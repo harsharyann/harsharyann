@@ -230,6 +230,10 @@ export interface PortfolioData {
     mobileCenterTrackText?: string;
     mobileCenterTrackIcon?: string;
     mobileCenterTrackTextColor?: string;
+    mobileCenterTrackBg?: string;
+    mobileCenterTrackBorder?: string;
+    mobileCenterTrackShadowColor?: string;
+    showMobileCenterTrackPill?: boolean;
     mobileRolePillText?: string;
     mobileRolePillIcon?: string;
     mobileRolePillBg?: string;
@@ -381,8 +385,12 @@ export const portfolioData: PortfolioData = {
     mobileNowBadgeBg: "#f43f5e",
     mobileNowBadgeTextColor: "#ffffff",
     mobileCenterTrackText: "INTERNSHIP · ACTIVE",
-    mobileCenterTrackIcon: "🛸",
-    mobileCenterTrackTextColor: "#000000",
+    mobileCenterTrackIcon: "✦",
+    mobileCenterTrackTextColor: "#0369a1",
+    mobileCenterTrackBg: "#e0f2fe",
+    mobileCenterTrackBorder: "#0284c7",
+    mobileCenterTrackShadowColor: "#000000",
+    showMobileCenterTrackPill: true,
     mobileRolePillText: "Data Science Intern",
     mobileRolePillIcon: "✦",
     mobileRolePillBg: "#fef08a",

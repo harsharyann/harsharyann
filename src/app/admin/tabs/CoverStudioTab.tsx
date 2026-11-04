@@ -91,6 +91,9 @@ export function CoverStudioTab({
             mobileCardShadowColor: pal.dominant,
             mobileRolePillBorder: pal.dominant,
             mobileWorkplacePillBorder: pal.secondary || pal.dominant,
+            mobileCenterTrackBg: `${pal.dominant}20`,
+            mobileCenterTrackBorder: pal.dominant,
+            mobileCenterTrackTextColor: pal.dominant,
             mobileCoverAutoPhotoColors: true,
           },
         };
@@ -170,9 +173,12 @@ export function CoverStudioTab({
         mobileNowBadgeText: "NOW",
         mobileNowBadgeBg: "#f43f5e",
         mobileNowBadgeTextColor: "#ffffff",
-        mobileCenterTrackIcon: "🛸",
+        mobileCenterTrackIcon: "✦",
         mobileCenterTrackText: "INTERNSHIP · ACTIVE",
-        mobileCenterTrackTextColor: "#000000",
+        mobileCenterTrackTextColor: "#0369a1",
+        mobileCenterTrackBg: "#e0f2fe",
+        mobileCenterTrackBorder: "#0284c7",
+        mobileCenterTrackShadowColor: "#000000",
         mobileRolePillText: "Data Science Intern",
         mobileRolePillIcon: "✦",
         mobileRolePillBg: "#fef08a",
@@ -208,7 +214,10 @@ export function CoverStudioTab({
         mobileNowBadgeTextColor: "#000000",
         mobileCenterTrackIcon: "⚡",
         mobileCenterTrackText: "AI LAB · CURRENT",
-        mobileCenterTrackTextColor: "#22c55e",
+        mobileCenterTrackTextColor: "#4ade80",
+        mobileCenterTrackBg: "#09090b",
+        mobileCenterTrackBorder: "#22c55e",
+        mobileCenterTrackShadowColor: "#22c55e",
         mobileRolePillText: "AI Systems Engineer",
         mobileRolePillIcon: "⚡",
         mobileRolePillBg: "#0f172a",
@@ -245,6 +254,9 @@ export function CoverStudioTab({
         mobileCenterTrackIcon: "🔥",
         mobileCenterTrackText: "RESEARCH FELLOW",
         mobileCenterTrackTextColor: "#9a3412",
+        mobileCenterTrackBg: "#ffedd5",
+        mobileCenterTrackBorder: "#ea580c",
+        mobileCenterTrackShadowColor: "#000000",
         mobileRolePillText: "Machine Learning Researcher",
         mobileRolePillIcon: "✦",
         mobileRolePillBg: "#ffedd5",
@@ -281,6 +293,9 @@ export function CoverStudioTab({
         mobileCenterTrackIcon: "●",
         mobileCenterTrackText: "RESEARCH & DEV",
         mobileCenterTrackTextColor: "#000000",
+        mobileCenterTrackBg: "#f4f4f5",
+        mobileCenterTrackBorder: "#000000",
+        mobileCenterTrackShadowColor: "#000000",
         mobileRolePillText: "Software Engineer",
         mobileRolePillIcon: "—",
         mobileRolePillBg: "#f4f4f5",
@@ -850,17 +865,85 @@ export function CoverStudioTab({
                 </div>
               </div>
 
-              {/* Section C: Header Row (NOW Pill & Center Track & Active Pill Toggle) */}
-              <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-3">
-                <span className="font-mono text-xs font-black uppercase text-stone-800">
-                  C. Header Row Badges &amp; Status:
-                </span>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {/* Section C: Header Row Badges & Mandate Pill Studio */}
+              <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-xs font-black uppercase text-stone-800">
+                    C. Header Row Badges &amp; Mandate Pill Studio:
+                  </span>
+                  <label className="flex items-center gap-1.5 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={portfolio.personal.showMobileCenterTrackPill !== false}
+                      onChange={(e) =>
+                        setPortfolio((prev) => ({
+                          ...prev,
+                          personal: {
+                            ...prev.personal,
+                            showMobileCenterTrackPill: e.target.checked,
+                          },
+                        }))
+                      }
+                      className="rounded border-stone-300 text-black focus:ring-0 cursor-pointer"
+                    />
+                    <span className="font-mono text-[10.5px] font-bold text-stone-700">
+                      Show Mandate Pill
+                    </span>
+                  </label>
+                </div>
+
+                {/* Live Pill Preview Card */}
+                <div className="p-3 rounded-xl bg-white border border-stone-200 flex items-center justify-between">
                   <div>
-                    <label className="block font-mono text-[10.5px] font-bold text-stone-600 mb-1">
-                      NOW Pill Text &amp; Color:
-                    </label>
-                    <div className="flex items-center gap-2">
+                    <span className="block font-mono text-[10px] font-bold uppercase tracking-wider text-stone-400">
+                      Live Pill Preview
+                    </span>
+                    <span className="font-mono text-[9px] text-stone-500">
+                      Renders in top-right of Dossier card
+                    </span>
+                  </div>
+                  {portfolio.personal.showMobileCenterTrackPill !== false ? (
+                    <span
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border-[1.5px] font-mono text-[10px] font-black uppercase tracking-wider transition-all select-none"
+                      style={{
+                        backgroundColor:
+                          portfolio.personal.mobileCenterTrackBg || "#e0f2fe",
+                        borderColor:
+                          portfolio.personal.mobileCenterTrackBorder || "#0284c7",
+                        color:
+                          portfolio.personal.mobileCenterTrackTextColor || "#0369a1",
+                        boxShadow: `2px 2px 0 ${
+                          portfolio.personal.mobileCenterTrackShadowColor || "#000000"
+                        }`,
+                      }}
+                    >
+                      {portfolio.personal.mobileCenterTrackIcon && (
+                        <span className="text-[11px] drop-shadow-xs">
+                          {portfolio.personal.mobileCenterTrackIcon}
+                        </span>
+                      )}
+                      <span>
+                        {portfolio.personal.mobileCenterTrackText ||
+                          "INTERNSHIP · ACTIVE"}
+                      </span>
+                    </span>
+                  ) : (
+                    <span className="font-mono text-xs text-stone-400 italic">
+                      (Mandate Pill Hidden)
+                    </span>
+                  )}
+                </div>
+
+                {/* NOW Pill Controls */}
+                <div className="p-3 rounded-xl bg-white border border-stone-200 space-y-2">
+                  <span className="block font-mono text-[10.5px] font-bold text-stone-700">
+                    Left: NOW Pill Badge:
+                  </span>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <div className="sm:col-span-1">
+                      <label className="block font-mono text-[9px] text-stone-500 mb-1">
+                        Pill Text:
+                      </label>
                       <input
                         type="text"
                         value={portfolio.personal.mobileNowBadgeText || "NOW"}
@@ -870,40 +953,91 @@ export function CoverStudioTab({
                             personal: { ...prev.personal, mobileNowBadgeText: e.target.value },
                           }))
                         }
-                        className="flex-1 px-3 py-1.5 rounded-xl bg-white border border-stone-300 font-mono text-xs"
-                      />
-                      <input
-                        type="color"
-                        value={portfolio.personal.mobileNowBadgeBg || "#f43f5e"}
-                        onChange={(e) =>
-                          setPortfolio((prev) => ({
-                            ...prev,
-                            personal: { ...prev.personal, mobileNowBadgeBg: e.target.value },
-                          }))
-                        }
-                        className="w-8 h-8 rounded-lg border border-black p-0.5 cursor-pointer"
-                        title="NOW Badge Background"
+                        className="w-full px-2.5 py-1.5 rounded-lg bg-stone-50 border border-stone-300 font-mono text-xs"
                       />
                     </div>
+                    <div>
+                      <label className="block font-mono text-[9px] text-stone-500 mb-1">
+                        Background:
+                      </label>
+                      <div className="flex items-center gap-1.5">
+                        <input
+                          type="color"
+                          value={portfolio.personal.mobileNowBadgeBg || "#f43f5e"}
+                          onChange={(e) =>
+                            setPortfolio((prev) => ({
+                              ...prev,
+                              personal: { ...prev.personal, mobileNowBadgeBg: e.target.value },
+                            }))
+                          }
+                          className="w-7 h-7 rounded border border-black p-0.5 cursor-pointer"
+                        />
+                        <span className="font-mono text-[10px] text-stone-600">
+                          {portfolio.personal.mobileNowBadgeBg || "#f43f5e"}
+                        </span>
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block font-mono text-[9px] text-stone-500 mb-1">
+                        Text Color:
+                      </label>
+                      <div className="flex items-center gap-1.5">
+                        <input
+                          type="color"
+                          value={portfolio.personal.mobileNowBadgeTextColor || "#ffffff"}
+                          onChange={(e) =>
+                            setPortfolio((prev) => ({
+                              ...prev,
+                              personal: {
+                                ...prev.personal,
+                                mobileNowBadgeTextColor: e.target.value,
+                              },
+                            }))
+                          }
+                          className="w-7 h-7 rounded border border-black p-0.5 cursor-pointer"
+                        />
+                        <span className="font-mono text-[10px] text-stone-600">
+                          {portfolio.personal.mobileNowBadgeTextColor || "#ffffff"}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Right: Mandate Pill Editor (Text, Icon, Colors, Presets) */}
+                <div className="p-3 rounded-xl bg-white border border-stone-200 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[10.5px] font-bold text-stone-700">
+                      Right: Mandate Status Pill (✦ INTERNSHIP · ACTIVE):
+                    </span>
+                    <span className="font-mono text-[9px] font-bold text-sky-600 bg-sky-50 px-2 py-0.5 rounded-md border border-sky-200">
+                      Neo-Brutalist Pill
+                    </span>
                   </div>
 
-                  <div>
-                    <label className="block font-mono text-[10.5px] font-bold text-stone-600 mb-1">
-                      Center Mandate Text &amp; Icon:
-                    </label>
-                    <div className="flex items-center gap-2">
+                  {/* Icon & Text inputs */}
+                  <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                    <div>
+                      <label className="block font-mono text-[9px] text-stone-500 mb-1">
+                        Icon / Symbol:
+                      </label>
                       <input
                         type="text"
-                        value={portfolio.personal.mobileCenterTrackIcon || "🛸"}
+                        value={portfolio.personal.mobileCenterTrackIcon ?? "✦"}
                         onChange={(e) =>
                           setPortfolio((prev) => ({
                             ...prev,
                             personal: { ...prev.personal, mobileCenterTrackIcon: e.target.value },
                           }))
                         }
-                        className="w-10 px-1 py-1.5 rounded-xl bg-white border border-stone-300 font-mono text-xs text-center"
-                        title="Emoji Icon"
+                        className="w-full px-2 py-1.5 rounded-lg bg-stone-50 border border-stone-300 font-mono text-xs text-center"
+                        placeholder="✦"
                       />
+                    </div>
+                    <div className="sm:col-span-3">
+                      <label className="block font-mono text-[9px] text-stone-500 mb-1">
+                        Mandate Text:
+                      </label>
                       <input
                         type="text"
                         value={portfolio.personal.mobileCenterTrackText || "INTERNSHIP · ACTIVE"}
@@ -913,44 +1047,291 @@ export function CoverStudioTab({
                             personal: { ...prev.personal, mobileCenterTrackText: e.target.value },
                           }))
                         }
-                        className="flex-1 px-3 py-1.5 rounded-xl bg-white border border-stone-300 font-mono text-xs"
+                        className="w-full px-2.5 py-1.5 rounded-lg bg-stone-50 border border-stone-300 font-mono text-xs"
+                        placeholder="INTERNSHIP · ACTIVE"
                       />
                     </div>
                   </div>
-                </div>
 
-                {/* Quick Helper to Remove or Add "· ACTIVE" */}
-                <div className="flex items-center gap-2 pt-1">
-                  <span className="font-mono text-[10px] text-stone-500">Quick Actions:</span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const curr = portfolio.personal.mobileCenterTrackText || "INTERNSHIP · ACTIVE";
-                      const cleaned = curr.replace(/\s*·\s*ACTIVE\s*/i, "").trim();
-                      setPortfolio((prev) => ({
-                        ...prev,
-                        personal: { ...prev.personal, mobileCenterTrackText: cleaned },
-                      }));
-                    }}
-                    className="px-2 py-0.5 rounded bg-white hover:bg-stone-200 border border-stone-300 font-mono text-[10px] text-stone-700 cursor-pointer"
-                  >
-                    Remove &quot;· ACTIVE&quot; from mandate
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const curr = portfolio.personal.mobileCenterTrackText || "INTERNSHIP";
-                      if (!curr.includes("ACTIVE")) {
+                  {/* Quick Icon Selector Chips */}
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="font-mono text-[9.5px] text-stone-400">Quick Icons:</span>
+                    {["✦", "🛸", "⚡", "⚗️", "●", "🔥", "👾", "🔬", "✨", "⭐"].map((icon) => (
+                      <button
+                        key={icon}
+                        type="button"
+                        onClick={() =>
+                          setPortfolio((prev) => ({
+                            ...prev,
+                            personal: { ...prev.personal, mobileCenterTrackIcon: icon },
+                          }))
+                        }
+                        className={`w-6 h-6 rounded flex items-center justify-center font-mono text-xs cursor-pointer border transition-all ${
+                          (portfolio.personal.mobileCenterTrackIcon ?? "✦") === icon
+                            ? "bg-black text-white border-black"
+                            : "bg-stone-50 hover:bg-stone-200 border-stone-200 text-stone-700"
+                        }`}
+                      >
+                        {icon}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Mandate Pill 4 Color Pickers */}
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 border-t border-stone-100">
+                    <div>
+                      <span className="block font-mono text-[9px] text-stone-500 mb-1">
+                        Pill Background:
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <input
+                          type="color"
+                          value={portfolio.personal.mobileCenterTrackBg || "#e0f2fe"}
+                          onChange={(e) =>
+                            setPortfolio((prev) => ({
+                              ...prev,
+                              personal: { ...prev.personal, mobileCenterTrackBg: e.target.value },
+                            }))
+                          }
+                          className="w-7 h-7 rounded border border-black p-0.5 cursor-pointer"
+                        />
+                        <span className="font-mono text-[10px] text-stone-600">
+                          {portfolio.personal.mobileCenterTrackBg || "#e0f2fe"}
+                        </span>
+                      </div>
+                    </div>
+                    <div>
+                      <span className="block font-mono text-[9px] text-stone-500 mb-1">
+                        Pill Border:
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <input
+                          type="color"
+                          value={portfolio.personal.mobileCenterTrackBorder || "#0284c7"}
+                          onChange={(e) =>
+                            setPortfolio((prev) => ({
+                              ...prev,
+                              personal: { ...prev.personal, mobileCenterTrackBorder: e.target.value },
+                            }))
+                          }
+                          className="w-7 h-7 rounded border border-black p-0.5 cursor-pointer"
+                        />
+                        <span className="font-mono text-[10px] text-stone-600">
+                          {portfolio.personal.mobileCenterTrackBorder || "#0284c7"}
+                        </span>
+                      </div>
+                    </div>
+                    <div>
+                      <span className="block font-mono text-[9px] text-stone-500 mb-1">
+                        Pill Text:
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <input
+                          type="color"
+                          value={portfolio.personal.mobileCenterTrackTextColor || "#0369a1"}
+                          onChange={(e) =>
+                            setPortfolio((prev) => ({
+                              ...prev,
+                              personal: {
+                                ...prev.personal,
+                                mobileCenterTrackTextColor: e.target.value,
+                              },
+                            }))
+                          }
+                          className="w-7 h-7 rounded border border-black p-0.5 cursor-pointer"
+                        />
+                        <span className="font-mono text-[10px] text-stone-600">
+                          {portfolio.personal.mobileCenterTrackTextColor || "#0369a1"}
+                        </span>
+                      </div>
+                    </div>
+                    <div>
+                      <span className="block font-mono text-[9px] text-stone-500 mb-1">
+                        3D Shadow:
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <input
+                          type="color"
+                          value={portfolio.personal.mobileCenterTrackShadowColor || "#000000"}
+                          onChange={(e) =>
+                            setPortfolio((prev) => ({
+                              ...prev,
+                              personal: {
+                                ...prev.personal,
+                                mobileCenterTrackShadowColor: e.target.value,
+                              },
+                            }))
+                          }
+                          className="w-7 h-7 rounded border border-black p-0.5 cursor-pointer"
+                        />
+                        <span className="font-mono text-[10px] text-stone-600">
+                          {portfolio.personal.mobileCenterTrackShadowColor || "#000000"}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* 1-Click Mandate Pill Color Presets */}
+                  <div className="space-y-1.5 pt-1">
+                    <span className="block font-mono text-[9.5px] font-bold text-stone-500">
+                      1-Click Pill Color Presets:
+                    </span>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                      {[
+                        {
+                          name: "🩵 Ice Cyan",
+                          bg: "#e0f2fe",
+                          border: "#0284c7",
+                          text: "#0369a1",
+                          shadow: "#000000",
+                        },
+                        {
+                          name: "💚 Mint Green",
+                          bg: "#dcfce7",
+                          border: "#16a34a",
+                          text: "#15803d",
+                          shadow: "#000000",
+                        },
+                        {
+                          name: "💛 Amber Gold",
+                          bg: "#fef3c7",
+                          border: "#d97706",
+                          text: "#b45309",
+                          shadow: "#000000",
+                        },
+                        {
+                          name: "🩷 Neon Rose",
+                          bg: "#ffe4e6",
+                          border: "#e11d48",
+                          text: "#be123c",
+                          shadow: "#000000",
+                        },
+                        {
+                          name: "💜 Electric",
+                          bg: "#ede9fe",
+                          border: "#7c3aed",
+                          text: "#6d28d9",
+                          shadow: "#000000",
+                        },
+                        {
+                          name: "⚫ Cyber Dark",
+                          bg: "#09090b",
+                          border: "#22c55e",
+                          text: "#4ade80",
+                          shadow: "#22c55e",
+                        },
+                        {
+                          name: "⚪ Pure Mono",
+                          bg: "#ffffff",
+                          border: "#000000",
+                          text: "#000000",
+                          shadow: "#000000",
+                        },
+                        {
+                          name: "🫐 Dark Blue",
+                          bg: "#1e293b",
+                          border: "#38bdf8",
+                          text: "#38bdf8",
+                          shadow: "#000000",
+                        },
+                      ].map((preset) => (
+                        <button
+                          key={preset.name}
+                          type="button"
+                          onClick={() =>
+                            setPortfolio((prev) => ({
+                              ...prev,
+                              personal: {
+                                ...prev.personal,
+                                mobileCenterTrackBg: preset.bg,
+                                mobileCenterTrackBorder: preset.border,
+                                mobileCenterTrackTextColor: preset.text,
+                                mobileCenterTrackShadowColor: preset.shadow,
+                              },
+                            }))
+                          }
+                          className="px-2 py-1 rounded-lg border border-stone-200 hover:border-black font-mono text-[10px] text-left flex items-center justify-between cursor-pointer transition-all bg-white hover:bg-stone-50"
+                        >
+                          <span className="font-semibold text-stone-700">{preset.name}</span>
+                          <span
+                            className="w-3.5 h-3.5 rounded-full border border-black/30"
+                            style={{ backgroundColor: preset.bg }}
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Quick Helper Presets to Append/Remove/Change Text */}
+                  <div className="flex items-center gap-1.5 flex-wrap pt-1.5 border-t border-stone-100">
+                    <span className="font-mono text-[9.5px] text-stone-400">Quick Text:</span>
+                    <button
+                      type="button"
+                      onClick={() =>
                         setPortfolio((prev) => ({
                           ...prev,
-                          personal: { ...prev.personal, mobileCenterTrackText: `${curr} · ACTIVE` },
-                        }));
+                          personal: {
+                            ...prev.personal,
+                            mobileCenterTrackIcon: "✦",
+                            mobileCenterTrackText: "INTERNSHIP · ACTIVE",
+                          },
+                        }))
                       }
-                    }}
-                    className="px-2 py-0.5 rounded bg-white hover:bg-stone-200 border border-stone-300 font-mono text-[10px] text-stone-700 cursor-pointer"
-                  >
-                    Append &quot;· ACTIVE&quot;
-                  </button>
+                      className="px-2 py-0.5 rounded bg-stone-100 hover:bg-stone-200 border border-stone-200 font-mono text-[10px] text-stone-700 cursor-pointer"
+                    >
+                      ✦ INTERNSHIP · ACTIVE
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setPortfolio((prev) => ({
+                          ...prev,
+                          personal: {
+                            ...prev.personal,
+                            mobileCenterTrackIcon: "✦",
+                            mobileCenterTrackText: "RESEARCH · ACTIVE",
+                          },
+                        }))
+                      }
+                      className="px-2 py-0.5 rounded bg-stone-100 hover:bg-stone-200 border border-stone-200 font-mono text-[10px] text-stone-700 cursor-pointer"
+                    >
+                      ✦ RESEARCH · ACTIVE
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const curr =
+                          portfolio.personal.mobileCenterTrackText || "INTERNSHIP · ACTIVE";
+                        const cleaned = curr.replace(/\s*·\s*ACTIVE\s*/i, "").trim();
+                        setPortfolio((prev) => ({
+                          ...prev,
+                          personal: { ...prev.personal, mobileCenterTrackText: cleaned },
+                        }));
+                      }}
+                      className="px-2 py-0.5 rounded bg-stone-100 hover:bg-stone-200 border border-stone-200 font-mono text-[10px] text-stone-700 cursor-pointer"
+                    >
+                      Remove &quot;· ACTIVE&quot;
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const curr =
+                          portfolio.personal.mobileCenterTrackText || "INTERNSHIP";
+                        if (!curr.includes("ACTIVE")) {
+                          setPortfolio((prev) => ({
+                            ...prev,
+                            personal: {
+                              ...prev.personal,
+                              mobileCenterTrackText: `${curr} · ACTIVE`,
+                            },
+                          }));
+                        }
+                      }}
+                      className="px-2 py-0.5 rounded bg-stone-100 hover:bg-stone-200 border border-stone-200 font-mono text-[10px] text-stone-700 cursor-pointer"
+                    >
+                      Append &quot;· ACTIVE&quot;
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -1380,7 +1761,7 @@ export function CoverStudioTab({
                     {/* Row 1 */}
                     <div className="flex items-center justify-between text-[8px] font-mono font-bold">
                       <span
-                        className="px-1.5 py-0.5 rounded-full border border-black text-[7.5px]"
+                        className="px-1.5 py-0.5 rounded-full border border-black text-[7.5px] font-black uppercase tracking-wider shadow-[1px_1px_0_#000]"
                         style={{
                           backgroundColor: portfolio.personal.mobileNowBadgeBg || "#f43f5e",
                           color: portfolio.personal.mobileNowBadgeTextColor || "#ffffff",
@@ -1388,10 +1769,32 @@ export function CoverStudioTab({
                       >
                         {portfolio.personal.mobileNowBadgeText || "NOW"}
                       </span>
-                      <span className="flex items-center gap-1 font-black">
-                        <span>{portfolio.personal.mobileCenterTrackIcon || "🛸"}</span>
-                        <span>{portfolio.personal.mobileCenterTrackText || "INTERNSHIP · ACTIVE"}</span>
-                      </span>
+
+                      {portfolio.personal.showMobileCenterTrackPill !== false && (
+                        <span
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[7.5px] font-black uppercase tracking-wider"
+                          style={{
+                            backgroundColor:
+                              portfolio.personal.mobileCenterTrackBg || "#e0f2fe",
+                            borderColor:
+                              portfolio.personal.mobileCenterTrackBorder || "#0284c7",
+                            color:
+                              portfolio.personal.mobileCenterTrackTextColor || "#0369a1",
+                            boxShadow: `1.5px 1.5px 0 ${
+                              portfolio.personal.mobileCenterTrackShadowColor || "#000000"
+                            }`,
+                          }}
+                        >
+                          {(portfolio.personal.mobileCenterTrackIcon ?? "✦") && (
+                            <span className="text-[8px]">
+                              {portfolio.personal.mobileCenterTrackIcon ?? "✦"}
+                            </span>
+                          )}
+                          <span>
+                            {portfolio.personal.mobileCenterTrackText || "INTERNSHIP · ACTIVE"}
+                          </span>
+                        </span>
+                      )}
                     </div>
 
                     {/* Name */}

@@ -455,22 +455,36 @@ export function MobileDoodleCover() {
                 <span>{portfolio?.personal?.mobileNowBadgeText || "NOW"}</span>
               </span>
 
-              {/* Center Track / Mandate */}
-              <div
-                className="flex items-center gap-1.5 font-mono text-[10.5px] font-black uppercase tracking-wider text-stone-900 dark:text-white"
-                style={
-                  portfolio?.personal?.mobileCenterTrackTextColor
-                    ? { color: portfolio.personal.mobileCenterTrackTextColor }
-                    : undefined
-                }
-              >
-                <span className="text-sm drop-shadow-xs">
-                  {portfolio?.personal?.mobileCenterTrackIcon || portfolio?.personal?.aboutRoleIcon || "🛸"}
+              {/* Center Track / Mandate Pill Badge */}
+              {portfolio?.personal?.showMobileCenterTrackPill !== false && (
+                <span
+                  className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border-[1.5px] font-mono text-[9px] sm:text-[9.5px] font-black uppercase tracking-wider transition-all select-none"
+                  style={{
+                    backgroundColor:
+                      portfolio?.personal?.mobileCenterTrackBg ||
+                      (isDark ? "#1e293b" : "#e0f2fe"),
+                    borderColor:
+                      portfolio?.personal?.mobileCenterTrackBorder ||
+                      (isDark ? "#38bdf8" : "#0284c7"),
+                    color:
+                      portfolio?.personal?.mobileCenterTrackTextColor ||
+                      (isDark ? "#38bdf8" : "#0369a1"),
+                    boxShadow: `1.5px 1.5px 0 ${
+                      portfolio?.personal?.mobileCenterTrackShadowColor ||
+                      (isDark ? "#ffffff" : "#000000")
+                    }`,
+                  }}
+                >
+                  {(portfolio?.personal?.mobileCenterTrackIcon ?? "✦") && (
+                    <span className="text-[10px] drop-shadow-xs">
+                      {portfolio?.personal?.mobileCenterTrackIcon ?? "✦"}
+                    </span>
+                  )}
+                  <span>
+                    {portfolio?.personal?.mobileCenterTrackText || trackLabel || "INTERNSHIP · ACTIVE"}
+                  </span>
                 </span>
-                <span>
-                  {portfolio?.personal?.mobileCenterTrackText || trackLabel || "INTERNSHIP · ACTIVE"}
-                </span>
-              </div>
+              )}
             </div>
 
             {/* Row 2: Profile Name inside Bento Card (Neo-Brutalist & Theme Adaptive) */}
