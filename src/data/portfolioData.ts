@@ -258,6 +258,8 @@ export interface PortfolioData {
     projectsSubtitle?: string;
     certificatesHeading?: string;
     certificatesSubtitle?: string;
+    skillsHeading?: string;
+    skillsSubtitle?: string;
     experienceTitle?: string;
     experienceSubtitle?: string;
     currentCountry?: string;
