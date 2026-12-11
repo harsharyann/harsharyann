@@ -120,7 +120,9 @@ export function resolveRoleTrack(
   let track: "research" | "internship" | "job" | "academic" | "fellowship" = "job";
   
   if (explicitType && explicitType !== "auto") {
-    track = explicitType as any;
+    if (explicitType in ROLE_TRACK_THEMES) {
+      track = explicitType as keyof typeof ROLE_TRACK_THEMES;
+    }
   } else {
     // Smart auto-detection based on keywords
     if (combined.includes("research") || combined.includes("fellow") || combined.includes("scientist") || combined.includes("lab")) {

@@ -3,22 +3,12 @@
 import React, { useState } from "react";
 import {
   Briefcase,
-  MapPin,
-  Calendar,
   Plus,
   Trash2,
   Edit,
-  Eye,
-  EyeOff,
-  Check,
   X,
-  ExternalLink,
   Milestone as MilestoneIcon,
   BarChart3,
-  Layers,
-  Sparkles,
-  ArrowUp,
-  ArrowDown,
 } from "lucide-react";
 import { BaseTabProps } from "../shared";
 import { Experience, TimelineMilestone } from "@/data/portfolioData";
@@ -195,16 +185,20 @@ export function CareerTab({
   return (
     <div className="space-y-6">
       {/* ── TOP SECTION HEADING & CONTROLS ── */}
-      <div className="p-6 rounded-3xl bg-white border border-stone-200 shadow-xs space-y-4">
+      <div className="p-5 sm:p-6 rounded-2xl bg-[#fffdf8] border-2 border-black shadow-[4px_4px_0_#000] space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="font-['Space_Grotesk'] text-xl sm:text-2xl font-black uppercase text-stone-900 flex items-center gap-2">
-              <Briefcase className="w-5 h-5 text-amber-500" />
-              <span>Career &amp; Development Hub</span>
-            </h2>
-            <p className="font-mono text-xs text-stone-500 mt-1">
-              Consolidated station for Work Experiences ({portfolio.experiences?.length || 0}), Trajectory Roadmap ({portfolio.milestones?.length || 0}), and Benchmarks ({portfolio.quickStats?.length || 0}).
-            </p>
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-sky-300 border-2 border-black shadow-[2px_2px_0_#000]">
+              <Briefcase className="w-4 h-4 text-black" />
+            </span>
+            <div>
+              <span className="block font-mono text-[10px] font-black uppercase tracking-widest text-sky-700">
+                Trajectory &amp; Benchmarks
+              </span>
+              <h2 className="font-['Space_Grotesk'] text-xl sm:text-2xl font-black uppercase text-stone-900 leading-none">
+                Career &amp; Development Hub
+              </h2>
+            </div>
           </div>
 
           {/* 3-Segment Switcher */}
@@ -312,7 +306,7 @@ export function CareerTab({
                 <button
                   key={f.id}
                   type="button"
-                  onClick={() => setExpStationFilter(f.id as any)}
+                  onClick={() => setExpStationFilter(f.id as "all" | "current" | "past")}
                   className={`px-3 py-1 rounded-lg font-mono text-xs font-bold transition-all cursor-pointer ${
                     expStationFilter === f.id
                       ? "bg-black text-white shadow-xs font-black"

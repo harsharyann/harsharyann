@@ -109,7 +109,7 @@ export async function DELETE(req: Request) {
 
     const ok = deleteStoredMessage(id);
     return NextResponse.json({ success: ok });
-  } catch (err) {
+  } catch {
     return NextResponse.json({ error: "Server error" }, { status: 500 });
   }
 }

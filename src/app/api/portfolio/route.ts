@@ -52,8 +52,11 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   const authed = await isAuthenticated();
-  if (!authed && process.env.NODE_ENV === "production") {
-    return NextResponse.json({ error: "Unauthorized access: Admin session expired or invalid" }, { status: 401 });
+  if (!authed) {
+    return NextResponse.json(
+      { error: "Unauthorized access: Admin session expired or invalid" },
+      { status: 401 }
+    );
   }
 
   try {
@@ -147,15 +150,16 @@ export async function POST(req: Request) {
         },
       }
     );
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error("Save portfolio error:", err);
-    return NextResponse.json({ error: err?.message || "Server error while saving" }, { status: 500 });
+    const message = err instanceof Error ? err.message : "Server error while saving";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }
 
 export async function PUT() {
   const authed = await isAuthenticated();
-  if (!authed && process.env.NODE_ENV === "production") {
+  if (!authed) {
     return NextResponse.json({ error: "Unauthorized access" }, { status: 401 });
   }
 

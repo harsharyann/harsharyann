@@ -4,11 +4,17 @@ import crypto from "crypto";
 export const AUTH_COOKIE = "portfolio_admin_auth";
 export const GATE_COOKIE = "portfolio_admin_gate";
 
-export const ADMIN_USERNAME = (process.env.ADMIN_USERNAME || "Harsharyann_").trim();
-export const ADMIN_PASSWORD = (process.env.ADMIN_PASSWORD || "Socius2529").trim();
-export const ADMIN_PIN = (process.env.ADMIN_PIN || "050107").trim();
-export const ADMIN_GATE_KEY = (process.env.ADMIN_GATE_KEY || "sociusden").trim();
-export const SECRET_KEY = (process.env.ADMIN_SECRET_KEY || "socius_runtime_hmac_secret_key_default").trim();
+// Ephemeral fallback secret per server process if ADMIN_SECRET_KEY is not configured
+const EPHEMERAL_SECRET = crypto.randomBytes(32).toString("hex");
+
+function getSecretKey(): string {
+  const configured = process.env.ADMIN_SECRET_KEY?.trim();
+  if (configured) return configured;
+  if (process.env.NODE_ENV === "production") {
+    console.warn("ADMIN_SECRET_KEY is not configured; using ephemeral runtime secret.");
+  }
+  return EPHEMERAL_SECRET;
+}
 
 /**
  * Timing-safe string comparison to prevent timing attacks
@@ -25,25 +31,9 @@ export function safeCompare(a: string, b: string): boolean {
   return crypto.timingSafeEqual(bufA, bufB);
 }
 
-/**
- * Check credentials: Username + Password (and optional 6-digit PIN).
- * Uses env variables if set, with safe defaults to prevent lockouts.
- */
-export function checkCredentials(user: string, pass: string, pin?: string): boolean {
-  if (!user || !pass) return false;
-
-  const normalizedUser = user.trim().toLowerCase();
-  const expectedUser = ADMIN_USERNAME.toLowerCase();
-
-  const isUserValid = safeCompare(normalizedUser, expectedUser);
-  const isPassValid = safeCompare(pass.trim(), ADMIN_PASSWORD);
-  const isPinValid = !pin || pin.trim() === "" ? true : safeCompare(pin.trim(), ADMIN_PIN);
-
-  return isUserValid && isPassValid && isPinValid;
-}
-
 export interface SessionPayload {
-  u: string; // username
+  u: string; // display name / username
+  email?: string; // verified Google email
   iat: number; // issued at (ms)
   exp: number; // expires at (ms)
   nonce: string; // unique cryptographic nonce
@@ -52,15 +42,16 @@ export interface SessionPayload {
 /**
  * Generate a dynamic HMAC-SHA256 signed session token (7-day validity)
  */
-export function createSessionToken(username: string): string {
+export function createSessionToken(username: string, email?: string): string {
   const payload: SessionPayload = {
-    u: username.trim().toLowerCase(),
+    u: username.trim(),
+    email: email?.trim().toLowerCase(),
     iat: Date.now(),
     exp: Date.now() + 7 * 24 * 60 * 60 * 1000, // 7 days
     nonce: crypto.randomBytes(16).toString("hex"),
   };
   const payloadStr = Buffer.from(JSON.stringify(payload)).toString("base64url");
-  const hmac = crypto.createHmac("sha256", SECRET_KEY);
+  const hmac = crypto.createHmac("sha256", getSecretKey());
   hmac.update(payloadStr);
   const signature = hmac.digest("base64url");
   return `${payloadStr}.${signature}`;
@@ -69,13 +60,15 @@ export function createSessionToken(username: string): string {
 /**
  * Verify HMAC signature and expiration of a dynamic session token
  */
-export function verifySessionToken(token: string | undefined): { valid: boolean; username?: string } {
+export function verifySessionToken(
+  token: string | undefined
+): { valid: boolean; username?: string; email?: string } {
   if (!token || typeof token !== "string") return { valid: false };
   const parts = token.split(".");
   if (parts.length !== 2) return { valid: false };
 
   const [payloadStr, signature] = parts;
-  const hmac = crypto.createHmac("sha256", SECRET_KEY);
+  const hmac = crypto.createHmac("sha256", getSecretKey());
   hmac.update(payloadStr);
   const expectedSig = hmac.digest("base64url");
 
@@ -89,43 +82,37 @@ export function verifySessionToken(token: string | undefined): { valid: boolean;
     if (!payload.exp || Date.now() > payload.exp) {
       return { valid: false };
     }
-    return { valid: true, username: payload.u };
+    return { valid: true, username: payload.u, email: payload.email };
   } catch {
     return { valid: false };
   }
 }
 
 /**
- * Create a cryptographic gate pass token
+ * Return current authenticated admin session details if valid
  */
-export function createGatePass(): string {
-  return crypto.createHmac("sha256", SECRET_KEY).update(ADMIN_GATE_KEY).digest("base64url");
-}
-
-/**
- * Verify whether a gate pass token matches
- */
-export function verifyGatePass(token: string | undefined): boolean {
-  if (!token || typeof token !== "string") return false;
-  const expected = createGatePass();
-  return safeCompare(token, expected);
-}
-
-/**
- * Check if the current incoming request has a valid signed session cookie or gate pass cookie
- */
-export async function isAuthenticated(): Promise<boolean> {
+export async function getAdminSession(): Promise<{
+  authenticated: boolean;
+  username?: string;
+  email?: string;
+}> {
   const cookieStore = await cookies();
   const token = cookieStore.get(AUTH_COOKIE)?.value;
-  if (verifySessionToken(token).valid) {
-    return true;
+  const verified = verifySessionToken(token);
+  if (verified.valid) {
+    return {
+      authenticated: true,
+      username: verified.username,
+      email: verified.email,
+    };
   }
+  return { authenticated: false };
+}
 
-  // Also accept a verified gate pass cookie (unlocked via secret admin gate key)
-  const gateToken = cookieStore.get(GATE_COOKIE)?.value;
-  if (verifyGatePass(gateToken)) {
-    return true;
-  }
-
-  return false;
+/**
+ * Check if the current incoming request has a valid signed Google OAuth session cookie
+ */
+export async function isAuthenticated(): Promise<boolean> {
+  const session = await getAdminSession();
+  return session.authenticated;
 }

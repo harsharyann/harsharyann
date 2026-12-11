@@ -1,47 +1,42 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   Inbox,
   RefreshCw,
   Search,
   Trash2,
   Mail,
-  Calendar,
-  CheckCircle,
   Clock,
-  Sparkles,
 } from "lucide-react";
-import { BaseTabProps, ContactMessage } from "../shared";
-import { supabase } from "@/lib/supabase";
+import {
+  BaseTabProps,
+  ContactMessage,
+  INK_CARD_CLASS,
+  INK_INPUT_CLASS,
+  INK_BUTTON_SECONDARY,
+} from "../shared";
 
-export function InquiriesTab({
-  portfolio,
-  setPortfolio,
-  saveInstantly,
-}: BaseTabProps) {
+export function InquiriesTab(_props: BaseTabProps) {
+  void _props;
   const [messages, setMessages] = useState<ContactMessage[]>([]);
   const [isLoadingMessages, setIsLoadingMessages] = useState(false);
   const [inquiriesSearchQuery, setInquiriesSearchQuery] = useState("");
   const [inquiriesCategoryFilter, setInquiriesCategoryFilter] = useState("all");
 
-  const fetchMessages = async () => {
+  const fetchMessages = useCallback(async () => {
     setIsLoadingMessages(true);
     try {
-      if (supabase) {
-        const { data, error } = await supabase
-          .from("contact_messages")
-          .select("*")
-          .order("timestamp", { ascending: false });
-        if (!error && Array.isArray(data)) {
-          setMessages(data);
-          setIsLoadingMessages(false);
-          return;
-        }
+      const res = await fetch("/api/contact", {
+        cache: "no-store",
+        credentials: "include",
+      });
+      if (!res.ok) {
+        setMessages([]);
+        return;
       }
-      const res = await fetch("/api/contact");
       const json = await res.json();
-      if (json.messages) {
+      if (Array.isArray(json.messages)) {
         setMessages(json.messages);
       }
     } catch (err) {
@@ -49,20 +44,46 @@ export function InquiriesTab({
     } finally {
       setIsLoadingMessages(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    fetchMessages();
+    let active = true;
+    (async () => {
+      try {
+        const res = await fetch("/api/contact", {
+          cache: "no-store",
+          credentials: "include",
+        });
+        if (!active) return;
+        if (!res.ok) {
+          setMessages([]);
+          return;
+        }
+        const json = await res.json();
+        if (active && Array.isArray(json.messages)) {
+          setMessages(json.messages);
+        }
+      } catch (err) {
+        console.error("Failed to load messages", err);
+      }
+    })();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleDeleteMessage = async (id: string) => {
     if (!confirm("Are you sure you want to delete this inquiry?")) return;
     try {
-      if (supabase) {
-        await supabase.from("contact_messages").delete().eq("id", id);
+      const res = await fetch(`/api/contact?id=${encodeURIComponent(id)}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+      if (res.ok) {
+        setMessages((prev) => prev.filter((m) => m.id !== id));
+      } else {
+        alert("Unauthorized or failed to delete inquiry.");
       }
-      await fetch(`/api/contact?id=${encodeURIComponent(id)}`, { method: "DELETE" });
-      setMessages((prev) => prev.filter((m) => m.id !== id));
     } catch (err) {
       console.error("Delete error", err);
       alert("Error deleting inquiry.");
@@ -72,11 +93,15 @@ export function InquiriesTab({
   const handleClearAllMessages = async () => {
     if (!confirm("Are you sure you want to clear ALL inquiries?")) return;
     try {
-      if (supabase) {
-        await supabase.from("contact_messages").delete().neq("id", "");
+      const res = await fetch("/api/contact?id=all", {
+        method: "DELETE",
+        credentials: "include",
+      });
+      if (res.ok) {
+        setMessages([]);
+      } else {
+        alert("Unauthorized or failed to clear inquiries.");
       }
-      await fetch("/api/contact?id=all", { method: "DELETE" });
-      setMessages([]);
     } catch (err) {
       console.error("Clear error", err);
       alert("Error clearing inquiries.");
@@ -101,25 +126,32 @@ export function InquiriesTab({
   return (
     <div className="space-y-6">
       {/* ── TOP BAR & ACTIONS ── */}
-      <div className="p-6 rounded-3xl bg-white border border-stone-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className={`${INK_CARD_CLASS} flex flex-col md:flex-row md:items-center justify-between gap-4`}>
         <div>
           <div className="flex items-center gap-2">
-            <Inbox className="w-5 h-5 text-amber-500" />
-            <h2 className="font-['Space_Grotesk'] text-xl sm:text-2xl font-black uppercase text-stone-900 tracking-tight">
-              Inquiries &amp; Dispatch Mailbox
-            </h2>
+            <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-teal-300 border-2 border-black shadow-[2px_2px_0_#000]">
+              <Inbox className="w-4 h-4 text-black" />
+            </span>
+            <div>
+              <span className="block font-mono text-[10px] font-black uppercase tracking-widest text-teal-700">
+                Communications • Authenticated Mailbox
+              </span>
+              <h2 className="font-['Space_Grotesk'] text-xl sm:text-2xl font-black uppercase text-stone-900 tracking-tight leading-none">
+                Inquiries &amp; Dispatch Mailbox
+              </h2>
+            </div>
           </div>
-          <p className="font-mono text-xs text-stone-500 mt-1">
-            Real-time messages sent by clients, recruiters, and collaborators via the direct contact portal.
+          <p className="font-mono text-xs text-stone-600 mt-2">
+            Messages submitted via your direct contact portal ({messages.length} total).
           </p>
         </div>
 
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={fetchMessages}
+            onClick={() => void fetchMessages()}
             disabled={isLoadingMessages}
-            className="px-3.5 py-1.5 rounded-xl border border-stone-300 hover:border-black bg-stone-50 hover:bg-white text-stone-800 font-mono text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all"
+            className={INK_BUTTON_SECONDARY}
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isLoadingMessages ? "animate-spin" : ""}`} />
             <span>Refresh</span>
@@ -129,7 +161,7 @@ export function InquiriesTab({
             <button
               type="button"
               onClick={handleClearAllMessages}
-              className="px-3.5 py-1.5 rounded-xl border border-red-300 bg-red-50 hover:bg-red-100 text-red-700 font-mono text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all"
+              className="px-3.5 py-2 rounded-xl border-2 border-black bg-rose-200 hover:bg-rose-300 text-black font-mono text-xs font-black flex items-center gap-1.5 cursor-pointer shadow-[2px_2px_0_#000]"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Clear All</span>
@@ -139,7 +171,7 @@ export function InquiriesTab({
       </div>
 
       {/* ── FILTER & SEARCH BAR ── */}
-      <div className="p-4 rounded-2xl bg-white border border-stone-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="p-4 rounded-2xl bg-[#fffdf8] border-2 border-black shadow-[3px_3px_0_#000] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
           <Search className="absolute left-3 top-2.5 w-4 h-4 text-stone-400" />
           <input
@@ -147,7 +179,7 @@ export function InquiriesTab({
             value={inquiriesSearchQuery}
             onChange={(e) => setInquiriesSearchQuery(e.target.value)}
             placeholder="Search by name, email, keyword..."
-            className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl border border-stone-300 font-mono bg-stone-50 focus:border-black focus:bg-white focus:outline-none"
+            className={`${INK_INPUT_CLASS} pl-9`}
           />
         </div>
 
@@ -157,10 +189,10 @@ export function InquiriesTab({
               key={cat}
               type="button"
               onClick={() => setInquiriesCategoryFilter(cat)}
-              className={`px-3 py-1 rounded-lg font-mono text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+              className={`px-3 py-1.5 rounded-xl font-mono text-xs font-bold border transition-all cursor-pointer whitespace-nowrap ${
                 inquiriesCategoryFilter === cat
-                  ? "bg-black text-white shadow-xs font-black"
-                  : "text-stone-600 hover:text-black bg-stone-100 hover:bg-stone-200"
+                  ? "bg-black text-amber-300 border-black font-black"
+                  : "text-stone-700 hover:text-black bg-[#faf7f0] border-black/20"
               }`}
             >
               {cat === "all" ? "All Inquiries" : cat}
@@ -171,19 +203,19 @@ export function InquiriesTab({
 
       {/* ── MESSAGES LIST ── */}
       {isLoadingMessages ? (
-        <div className="p-12 text-center rounded-3xl bg-white border border-stone-200 font-mono text-xs text-stone-500 flex items-center justify-center gap-2">
+        <div className="p-12 text-center rounded-2xl bg-[#fffdf8] border-2 border-black font-mono text-xs text-stone-600 flex items-center justify-center gap-2">
           <RefreshCw className="w-4 h-4 animate-spin text-amber-500" />
           <span>Fetching latest dispatch messages...</span>
         </div>
       ) : filteredMessages.length === 0 ? (
-        <div className="p-12 sm:p-16 text-center rounded-3xl bg-white border-2 border-dashed border-stone-200 font-mono space-y-2">
-          <div className="w-12 h-12 rounded-2xl bg-stone-100 flex items-center justify-center mx-auto text-stone-400">
+        <div className="p-12 sm:p-16 text-center rounded-2xl bg-[#fffdf8] border-2 border-dashed border-black/30 font-mono space-y-2">
+          <div className="w-12 h-12 rounded-2xl bg-stone-100 border-2 border-black flex items-center justify-center mx-auto text-stone-500">
             <Inbox className="w-6 h-6" />
           </div>
-          <p className="font-bold text-sm text-stone-800">No Messages Found</p>
+          <p className="font-bold text-sm text-stone-900">No Messages Found</p>
           <p className="text-xs text-stone-500 max-w-sm mx-auto">
             {messages.length === 0
-              ? "All caught up! New messages submitted via the site contact form will appear here in real-time."
+              ? "All caught up! New messages submitted via the site contact form will appear here."
               : "No messages match your search or category filter criteria."}
           </p>
         </div>
@@ -192,36 +224,36 @@ export function InquiriesTab({
           {filteredMessages.map((msg) => (
             <div
               key={msg.id}
-              className="p-5 sm:p-6 rounded-3xl bg-white border-2 border-black shadow-[3.5px_3.5px_0_#000] space-y-3 transition-all hover:translate-x-0.5"
+              className={`${INK_CARD_CLASS} space-y-3 transition-transform hover:-translate-y-0.5`}
             >
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stone-200">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-black/10">
                 <div className="flex items-center gap-2.5 flex-wrap">
                   <span className="font-['Space_Grotesk'] text-base font-black text-stone-900">
                     {msg.name || "Anonymous Sender"}
                   </span>
                   <a
                     href={`mailto:${msg.email}`}
-                    className="font-mono text-xs text-stone-600 hover:text-black flex items-center gap-1 bg-stone-100 px-2 py-0.5 rounded-md border border-stone-200 font-bold"
+                    className="font-mono text-xs text-stone-700 hover:text-black flex items-center gap-1 bg-[#faf7f0] px-2.5 py-0.5 rounded-lg border border-black/25 font-bold"
                   >
                     <Mail className="w-3 h-3 text-stone-500" />
                     <span>{msg.email}</span>
                   </a>
                   {msg.category && (
-                    <span className="font-mono text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
+                    <span className="font-mono text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-200 text-black border border-black">
                       {msg.category}
                     </span>
                   )}
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-[10px] text-stone-400 flex items-center gap-1">
+                  <span className="font-mono text-[10px] text-stone-500 flex items-center gap-1">
                     <Clock className="w-3 h-3" />
                     <span>{new Date(msg.timestamp).toLocaleString()}</span>
                   </span>
                   <button
                     type="button"
                     onClick={() => handleDeleteMessage(msg.id)}
-                    className="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 cursor-pointer ml-1"
+                    className="p-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 border border-black text-black cursor-pointer ml-1"
                     title="Delete Inquiry"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -229,7 +261,7 @@ export function InquiriesTab({
                 </div>
               </div>
 
-              <p className="font-mono text-xs text-stone-700 leading-relaxed whitespace-pre-wrap">
+              <p className="font-mono text-xs text-stone-800 leading-relaxed whitespace-pre-wrap">
                 {msg.message}
               </p>
             </div>

@@ -3,10 +3,8 @@
 import React, { useState, useEffect } from "react";
 import {
   Send,
-  MapPin,
   Clock,
   Mail,
-  Sparkles,
   Check,
   Globe,
   Radio,
@@ -43,15 +41,19 @@ export function ContactTab({
   return (
     <div className="space-y-6">
       {/* ── TOP SECTION HEADER & CONTROLS ── */}
-      <div className="p-6 rounded-3xl bg-white border border-stone-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="font-['Space_Grotesk'] text-xl sm:text-2xl font-black uppercase text-stone-900 flex items-center gap-2">
-            <Send className="w-5 h-5 text-amber-500" />
-            <span>Dispatch &amp; Coordinates Station</span>
-          </h2>
-          <p className="font-mono text-xs text-stone-500 mt-1">
-            Global coordinates, live station clock, contact copy, and footer wordmark.
-          </p>
+      <div className="p-5 sm:p-6 rounded-2xl bg-[#fffdf8] border-2 border-black shadow-[4px_4px_0_#000] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-2.5">
+          <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-pink-300 border-2 border-black shadow-[2px_2px_0_#000]">
+            <Send className="w-4 h-4 text-black" />
+          </span>
+          <div>
+            <span className="block font-mono text-[10px] font-black uppercase tracking-widest text-pink-700">
+              Chapter 04 • Coordinates
+            </span>
+            <h2 className="font-['Space_Grotesk'] text-xl sm:text-2xl font-black uppercase text-stone-900 leading-none">
+              Dispatch &amp; Coordinates Station
+            </h2>
+          </div>
         </div>
 
         <button

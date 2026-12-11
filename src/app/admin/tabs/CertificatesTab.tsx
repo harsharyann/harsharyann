@@ -11,21 +11,11 @@ import {
   Eye,
   EyeOff,
   Sparkles,
-  Link as LinkIcon,
   X,
-  Check,
-  Calendar,
-  BookOpen,
 } from "lucide-react";
-import {
-  BaseTabProps,
-  ADMIN_PALETTE_COLORS,
-} from "../shared";
+import { BaseTabProps } from "../shared";
 import { Certificate, LaurelItem } from "@/data/portfolioData";
-import {
-  formatGoogleDriveImageUrl,
-  isGoogleDriveUrl,
-} from "@/lib/googleDrive";
+import { formatGoogleDriveImageUrl } from "@/lib/googleDrive";
 
 export function CertificatesTab({
   portfolio,
@@ -231,16 +221,20 @@ export function CertificatesTab({
   return (
     <div className="space-y-6">
       {/* ── TOP SECTION HEADING & CONTROLS ── */}
-      <div className="p-6 rounded-3xl bg-white border border-stone-200 shadow-xs space-y-4">
+      <div className="p-5 sm:p-6 rounded-2xl bg-[#fffdf8] border-2 border-black shadow-[4px_4px_0_#000] space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="font-['Space_Grotesk'] text-xl sm:text-2xl font-black uppercase text-stone-900 flex items-center gap-2">
-              <Award className="w-5 h-5 text-amber-500" />
-              <span>Certificates &amp; Honors Hub</span>
-            </h2>
-            <p className="font-mono text-xs text-stone-500 mt-1">
-              Accredited credentials ({portfolio.certificates?.length || 0}) &bull; Laurels, Papers &amp; Books ({portfolio.laurelItems?.length || 0})
-            </p>
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-emerald-300 border-2 border-black shadow-[2px_2px_0_#000]">
+              <Award className="w-4 h-4 text-black" />
+            </span>
+            <div>
+              <span className="block font-mono text-[10px] font-black uppercase tracking-widest text-emerald-700">
+                Chapter 03 • Credentials
+              </span>
+              <h2 className="font-['Space_Grotesk'] text-xl sm:text-2xl font-black uppercase text-stone-900 leading-none">
+                Certificates &amp; Honors Hub
+              </h2>
+            </div>
           </div>
 
           <div className="flex items-center gap-2">
@@ -504,7 +498,7 @@ export function CertificatesTab({
               <button
                 key={f.id}
                 type="button"
-                onClick={() => setLaurelAdminFilter(f.id as any)}
+                onClick={() => setLaurelAdminFilter(f.id as "all" | "award" | "paper" | "book")}
                 className={`px-3 py-1 rounded-lg font-mono text-xs font-bold transition-all cursor-pointer ${
                   laurelAdminFilter === f.id
                     ? "bg-black text-white shadow-xs font-black"
@@ -774,7 +768,12 @@ export function CertificatesTab({
                   <label className="block text-stone-800 font-bold mb-1">Type:</label>
                   <select
                     value={laurelForm.type}
-                    onChange={(e) => setLaurelForm({ ...laurelForm, type: e.target.value as any })}
+                    onChange={(e) =>
+                      setLaurelForm({
+                        ...laurelForm,
+                        type: e.target.value as LaurelItem["type"],
+                      })
+                    }
                     className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 focus:border-black focus:outline-none"
                   >
                     <option value="award">🏆 Award / Distinction</option>

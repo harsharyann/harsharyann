@@ -310,7 +310,7 @@ export function ProjectsTab({ portfolio, setPortfolio, saveInstantly }: BaseTabP
                     ...portfolio,
                     personal: {
                       ...portfolio.personal,
-                      projectsNavIcon: opt.id as any,
+                      projectsNavIcon: opt.id as PortfolioData["personal"]["projectsNavIcon"],
                     },
                   };
                   setPortfolio(updated);
@@ -369,7 +369,7 @@ export function ProjectsTab({ portfolio, setPortfolio, saveInstantly }: BaseTabP
 
         <div className="flex flex-wrap gap-2 pt-1">
           {projectCats.length === 0 ? (
-            <span className="text-xs font-mono text-stone-400 italic">No project categories defined yet. Type above and click "+ Add".</span>
+            <span className="text-xs font-mono text-stone-400 italic">No project categories defined yet. Type above and click &quot;+ Add&quot;.</span>
           ) : (
             projectCats.map((cat) => (
               <span
@@ -395,7 +395,7 @@ export function ProjectsTab({ portfolio, setPortfolio, saveInstantly }: BaseTabP
       {(portfolio.projects || []).length === 0 ? (
         <div className="p-8 sm:p-12 text-center rounded-2xl bg-white border-2 border-dashed border-stone-200 font-mono space-y-2">
           <p className="text-stone-800 font-bold text-sm">No projects added yet</p>
-          <p className="text-stone-500 text-xs">Click "+ Add Project" above to publish your first project.</p>
+          <p className="text-stone-500 text-xs">Click &quot;+ Add Project&quot; above to publish your first project.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">

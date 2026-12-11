@@ -4,7 +4,8 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import {
   Inbox,
-  LayoutTemplate,
+  Monitor,
+  Phone,
   User,
   Briefcase,
   FolderGit2,
@@ -22,15 +23,17 @@ import {
   Clock,
   Download,
   Upload,
+  PanelLeftClose,
+  PanelLeftOpen,
+  ShieldCheck,
 } from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { PortfolioData } from "@/data/portfolioData";
-import { supabase } from "@/lib/supabase";
-import { GithubIcon, LinkedinIcon } from "@/components/SocialIcons";
 
 // Modular Tabs
 import { InquiriesTab } from "./tabs/InquiriesTab";
-import { CoverStudioTab } from "./tabs/CoverStudioTab";
+import { DesktopCoverStudioTab } from "./tabs/DesktopCoverStudioTab";
+import { MobileCoverStudioTab } from "./tabs/MobileCoverStudioTab";
 import { AboutTab } from "./tabs/AboutTab";
 import { CareerTab } from "./tabs/CareerTab";
 import { ProjectsTab } from "./tabs/ProjectsTab";
@@ -39,62 +42,115 @@ import { SkillsTab } from "./tabs/SkillsTab";
 import { ContactTab } from "./tabs/ContactTab";
 
 export type AdminTab =
-  | "inquiries"
-  | "cover"
+  | "desktop-cover"
+  | "mobile-cover"
   | "about"
   | "career"
   | "projects"
   | "certificates"
   | "skills"
   | "contact"
-  | "sublines"
-  | "badges"
-  | "experience"
-  | "milestones"
-  | "highlights";
+  | "inquiries";
+
+type VersionedPortfolio = PortfolioData & { _lastSavedAt?: number };
+
+interface GoogleCredentialResponse {
+  credential?: string;
+}
+
+interface GoogleAccountsWindow extends Window {
+  google?: {
+    accounts?: {
+      id?: {
+        initialize: (opts: {
+          client_id: string;
+          callback: (res: GoogleCredentialResponse) => void;
+        }) => void;
+        renderButton: (
+          el: HTMLElement,
+          opts: {
+            theme: string;
+            size: string;
+            width: number;
+            text: string;
+            shape: string;
+          }
+        ) => void;
+      };
+    };
+  };
+}
+
+interface NavGroup {
+  groupLabel: string;
+  items: {
+    id: AdminTab;
+    label: string;
+    shortLabel: string;
+    icon: React.ComponentType<{ className?: string }>;
+    badge: string;
+    accentBg: string;
+  }[];
+}
 
 export default function AdminPage() {
   const { data: initialData, updateData, refreshData } = usePortfolio();
 
   // Authentication State
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+  const [authUser, setAuthUser] = useState<{ name?: string; email?: string } | null>(null);
   const [authError, setAuthError] = useState("");
   const [inactivityNotice, setInactivityNotice] = useState<string | null>(null);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const googleBtnRef = useRef<HTMLDivElement>(null);
 
-  // Portfolio Form State & Smart Initialization
+  // Portfolio Form State & Smart Initialization (no render-time ref mutation)
   const [portfolio, setPortfolioState] = useState<PortfolioData>(initialData);
+  const [isDirty, setIsDirty] = useState(false);
   const isFormInitializedRef = useRef(false);
   const isDirtyRef = useRef(false);
-  const portfolioRef = useRef<PortfolioData>(portfolio);
-  portfolioRef.current = portfolio;
+  const portfolioRef = useRef<PortfolioData>(initialData);
 
-  const setPortfolio: React.Dispatch<React.SetStateAction<PortfolioData>> = useCallback((action) => {
-    isDirtyRef.current = true;
-    setPortfolioState(action);
-  }, []);
-
-  // Sync with initialData
   useEffect(() => {
-    if (initialData && initialData.personal) {
-      if (!isFormInitializedRef.current) {
+    portfolioRef.current = portfolio;
+  }, [portfolio]);
+
+  const setPortfolio: React.Dispatch<React.SetStateAction<PortfolioData>> = useCallback(
+    (action) => {
+      isDirtyRef.current = true;
+      setIsDirty(true);
+      setPortfolioState(action);
+    },
+    []
+  );
+
+  // Sync incoming initialData only when uninitialized or clean & newer
+  useEffect(() => {
+    if (!initialData || !initialData.personal) return;
+    if (!isFormInitializedRef.current) {
+      isFormInitializedRef.current = true;
+      portfolioRef.current = initialData;
+      // Defer state sync to microtask to satisfy react-hooks/set-state-in-effect
+      queueMicrotask(() => {
         setPortfolioState(initialData);
+      });
+      return;
+    }
+    if (!isDirtyRef.current) {
+      const currentSavedTime = (portfolioRef.current as VersionedPortfolio)?._lastSavedAt || 0;
+      const incomingSavedTime = (initialData as VersionedPortfolio)?._lastSavedAt || 0;
+      if (incomingSavedTime > currentSavedTime) {
         portfolioRef.current = initialData;
-        isFormInitializedRef.current = true;
-      } else if (!isDirtyRef.current) {
-        const currentSavedTime = (portfolioRef.current as any)?._lastSavedAt || 0;
-        const incomingSavedTime = (initialData as any)?._lastSavedAt || 0;
-        if (incomingSavedTime > currentSavedTime) {
+        queueMicrotask(() => {
           setPortfolioState(initialData);
-          portfolioRef.current = initialData;
-        }
+        });
       }
     }
   }, [initialData]);
 
-  // Tab State & UI States
-  const [activeTab, setActiveTab] = useState<AdminTab>("cover");
+  // Tab & Layout States
+  const [activeTab, setActiveTab] = useState<AdminTab>("desktop-cover");
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -102,65 +158,78 @@ export default function AdminPage() {
 
   // Check auth status on mount
   useEffect(() => {
+    let active = true;
     const checkAuth = async () => {
       try {
-        const res = await fetch("/api/admin/auth");
+        const res = await fetch("/api/admin/auth", { cache: "no-store" });
         const json = await res.json();
+        if (!active) return;
         setIsAuthenticated(Boolean(json.authenticated));
+        setAuthUser(json.user || null);
       } catch {
+        if (!active) return;
         setIsAuthenticated(false);
       }
     };
-    checkAuth();
+    void checkAuth();
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Google OAuth Credential Handler
-  const handleGoogleCredentialResponse = async (response: any) => {
-    if (!response?.credential) return;
-    setIsLoggingIn(true);
-    setAuthError("");
-    try {
-      const res = await fetch("/api/admin/auth/google", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ credential: response.credential }),
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        setIsAuthenticated(true);
-        await refreshData();
-      } else {
-        setAuthError(data.error || "Google authentication failed.");
+  const handleGoogleCredentialResponse = useCallback(
+    async (response: GoogleCredentialResponse) => {
+      if (!response?.credential) return;
+      setIsLoggingIn(true);
+      setAuthError("");
+      try {
+        const res = await fetch("/api/admin/auth/google", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ credential: response.credential }),
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          setIsAuthenticated(true);
+          setAuthUser(data.user || null);
+          await refreshData();
+        } else {
+          setAuthError(data.error || "Google authentication failed.");
+        }
+      } catch {
+        setAuthError("Failed to authenticate with Google. Check your network connection.");
+      } finally {
+        setIsLoggingIn(false);
       }
-    } catch {
-      setAuthError("Failed to authenticate with Google. Please check your network connection.");
-    } finally {
-      setIsLoggingIn(false);
-    }
-  };
+    },
+    [refreshData]
+  );
 
   // Mount Google GIS Button
   useEffect(() => {
-    if (isAuthenticated) return;
+    if (isAuthenticated !== false) return;
 
-    let retryTimer: NodeJS.Timeout | null = null;
-    const renderGoogleBtn = () => {
-      const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
-      if (!clientId) {
+    const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+    if (!clientId) {
+      queueMicrotask(() => {
         setAuthError("Google Client ID is missing. Check .env configuration.");
-        return true;
-      }
+      });
+      return;
+    }
 
-      const google = (window as any).google;
-      if (!google?.accounts?.id || !googleBtnRef.current) return false;
+    const renderGoogleBtn = () => {
+      const gWindow = window as GoogleAccountsWindow;
+      const gId = gWindow.google?.accounts?.id;
+      if (!gId || !googleBtnRef.current) return false;
 
       try {
-        google.accounts.id.initialize({
+        gId.initialize({
           client_id: clientId,
           callback: handleGoogleCredentialResponse,
         });
         googleBtnRef.current.innerHTML = "";
-        google.accounts.id.renderButton(googleBtnRef.current, {
+        gId.renderButton(googleBtnRef.current, {
           theme: "outline",
           size: "large",
           width: 320,
@@ -174,7 +243,9 @@ export default function AdminPage() {
       }
     };
 
-    let script = document.querySelector('script[src*="accounts.google.com/gsi/client"]') as HTMLScriptElement;
+    let script = document.querySelector(
+      'script[src*="accounts.google.com/gsi/client"]'
+    ) as HTMLScriptElement | null;
     if (!script) {
       script = document.createElement("script");
       script.src = "https://accounts.google.com/gsi/client";
@@ -184,23 +255,24 @@ export default function AdminPage() {
     }
 
     let attempts = 0;
-    retryTimer = setInterval(() => {
+    const retryTimer = setInterval(() => {
       attempts++;
       if (renderGoogleBtn() || attempts > 50) {
-        if (retryTimer) clearInterval(retryTimer);
+        clearInterval(retryTimer);
       }
     }, 100);
 
     return () => {
-      if (retryTimer) clearInterval(retryTimer);
+      clearInterval(retryTimer);
     };
-  }, [isAuthenticated]);
+  }, [isAuthenticated, handleGoogleCredentialResponse]);
 
   // Handle Logout
   const handleLogout = useCallback(async () => {
     try {
       await fetch("/api/admin/auth", { method: "DELETE" });
       setIsAuthenticated(false);
+      setAuthUser(null);
     } catch (err) {
       console.error("Logout error:", err);
     }
@@ -223,7 +295,7 @@ export default function AdminPage() {
     const interval = setInterval(() => {
       const elapsed = Date.now() - lastInteraction;
       if (elapsed >= INACTIVITY_LIMIT_MS) {
-        handleLogout();
+        void handleLogout();
         setInactivityNotice("Session ended due to 15 minutes of inactivity.");
       }
     }, 30000);
@@ -235,44 +307,59 @@ export default function AdminPage() {
   }, [isAuthenticated, handleLogout]);
 
   // Central Instant Save Handler
-  const saveInstantly = async (
-    dataToSave?: PortfolioData,
-    successMsg: string = "Saved to Portfolio!"
-  ) => {
-    const payload = dataToSave || portfolioRef.current || portfolio;
-    setIsSaving(true);
-    setSaveError("");
-    try {
-      const result = await updateData(payload);
-      if (result.success) {
-        isDirtyRef.current = false;
-        if (result.data) {
-          setPortfolioState(result.data);
-          portfolioRef.current = result.data;
+  const saveInstantly = useCallback(
+    async (dataToSave?: PortfolioData, successMsg: string = "Saved to Portfolio!") => {
+      const payload = dataToSave || portfolioRef.current;
+      setIsSaving(true);
+      setSaveError("");
+      try {
+        const result = await updateData(payload);
+        if (result.success) {
+          isDirtyRef.current = false;
+          setIsDirty(false);
+          if (result.data) {
+            setPortfolioState(result.data);
+            portfolioRef.current = result.data;
+          }
+          const displayMsg =
+            successMsg.includes("Supabase") || successMsg.includes("cloud")
+              ? successMsg
+              : `✦ ${successMsg}`;
+          setToastMessage(displayMsg);
+          setTimeout(() => setToastMessage(null), 3500);
+        } else {
+          const errorMsg = result.error || "Failed to save. Check admin session.";
+          setSaveError(errorMsg);
+          setTimeout(() => setSaveError(""), 5000);
         }
-        const displayMsg =
-          successMsg.includes("Supabase") || successMsg.includes("cloud")
-            ? successMsg
-            : `✦ ${successMsg} (Synced to Supabase!)`;
-        setToastMessage(displayMsg);
-        setTimeout(() => setToastMessage(null), 3500);
-      } else {
-        const errorMsg = result.error || "Failed to save. Make sure server is reachable.";
-        setSaveError(errorMsg);
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : "Error saving data.";
+        setSaveError(msg);
         setTimeout(() => setSaveError(""), 5000);
+      } finally {
+        setIsSaving(false);
       }
-    } catch (err: any) {
-      setSaveError(err?.message || "Error saving data.");
-      setTimeout(() => setSaveError(""), 5000);
-    } finally {
-      setIsSaving(false);
-    }
-  };
+    },
+    [updateData]
+  );
+
+  // Keyboard shortcut: Ctrl+S / Cmd+S
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        void saveInstantly(portfolioRef.current, "Saved via shortcut!");
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isAuthenticated, saveInstantly]);
 
   // Export Store Backup JSON
   const handleExportStore = () => {
     try {
-      const current = portfolioRef.current || portfolio;
+      const current = portfolioRef.current;
       const jsonStr = JSON.stringify(current, null, 2);
       const blob = new Blob([jsonStr], { type: "application/json" });
       const url = URL.createObjectURL(blob);
@@ -295,14 +382,14 @@ export default function AdminPage() {
     const reader = new FileReader();
     reader.onload = async (e) => {
       try {
-        const parsed = JSON.parse(e.target?.result as string);
+        const parsed = JSON.parse(e.target?.result as string) as PortfolioData;
         if (!parsed || !parsed.personal) {
           alert("Invalid portfolio store JSON: missing personal data.");
           return;
         }
         setPortfolio(parsed);
         portfolioRef.current = parsed;
-        await saveInstantly(parsed, "✦ Backup store imported & saved!");
+        await saveInstantly(parsed, "Backup store imported & saved!");
       } catch {
         alert("Failed to parse JSON file.");
       }
@@ -311,14 +398,14 @@ export default function AdminPage() {
   };
 
   // ═══════════════════════════════════════════════════════════════════
-  // ── AUTH CHECK / LOGIN VIEW ──
+  // ── AUTH CHECK / LOGIN VIEW (CRISP NEO-BRUTALIST INK & PAPER) ──
   // ═══════════════════════════════════════════════════════════════════
   if (isAuthenticated === null) {
     return (
-      <div className="min-h-screen bg-[#faf7f2] flex items-center justify-center">
-        <div className="flex items-center gap-3 font-mono text-sm font-bold text-stone-700 bg-white p-6 rounded-2xl border-2 border-black shadow-[4px_4px_0_#000]">
-          <RefreshCw className="w-5 h-5 animate-spin text-amber-500" />
-          <span>Verifying Admin Authorization...</span>
+      <div className="min-h-screen bg-[#f6f1e7] flex items-center justify-center p-4">
+        <div className="flex items-center gap-3 font-mono text-sm font-black text-stone-900 bg-[#fffdf8] p-6 rounded-2xl border-2 border-black shadow-[5px_5px_0_#000]">
+          <RefreshCw className="w-5 h-5 animate-spin text-amber-600" />
+          <span>Verifying Socius Session...</span>
         </div>
       </div>
     );
@@ -326,58 +413,66 @@ export default function AdminPage() {
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-[#f7f3ea] flex flex-col items-center justify-center p-4 sm:p-6 text-stone-900 font-sans selection:bg-amber-400 selection:text-black relative overflow-hidden">
-        <div
-          className="absolute inset-0 pointer-events-none opacity-[0.08]"
-          style={{
-            backgroundImage: "radial-gradient(currentColor 1.2px, transparent 1.2px)",
-            backgroundSize: "20px 20px",
-          }}
-        />
-
+      <div
+        className="min-h-screen bg-[#f6f1e7] flex flex-col items-center justify-center p-4 sm:p-6 text-stone-900 font-sans selection:bg-amber-300 selection:text-black relative overflow-hidden"
+        style={{
+          backgroundImage: "radial-gradient(rgba(0,0,0,0.12) 1.1px, transparent 1.1px)",
+          backgroundSize: "18px 18px",
+        }}
+      >
         <div className="relative w-full max-w-md">
-          <div className="w-full p-6 sm:p-8 rounded-[28px] bg-[#fffef9] border-[2.5px] border-black shadow-[8px_8px_0_#000] space-y-6 relative z-20">
+          <div className="w-full p-7 sm:p-8 rounded-3xl bg-[#fffdf8] border-[2.5px] border-black shadow-[8px_8px_0_#000] space-y-6 relative z-20">
+            <div className="flex items-center justify-between border-b-2 border-black/10 pb-3">
+              <span className="font-mono text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full bg-amber-200 border border-black text-black">
+                Socius CMS • v2
+              </span>
+              <span className="font-mono text-[10px] font-bold text-emerald-700 flex items-center gap-1">
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <span>OAuth Verified</span>
+              </span>
+            </div>
+
             {inactivityNotice && (
-              <div className="p-3.5 rounded-xl bg-amber-50 border-2 border-amber-400 text-amber-900 font-mono text-xs flex items-center gap-2 shadow-[2px_2px_0_#d97706]">
-                <Clock className="w-4 h-4 shrink-0 text-amber-600" />
+              <div className="p-3.5 rounded-xl bg-amber-100 border-2 border-black text-stone-900 font-mono text-xs flex items-center gap-2 shadow-[2px_2px_0_#000]">
+                <Clock className="w-4 h-4 shrink-0 text-amber-700" />
                 <span>{inactivityNotice}</span>
               </div>
             )}
 
             {authError && (
-              <div className="p-3.5 rounded-xl bg-red-50 border-2 border-red-400 text-red-700 font-mono text-xs flex items-center gap-2 shadow-[2px_2px_0_#dc2626]">
-                <AlertCircle className="w-4 h-4 shrink-0" />
+              <div className="p-3.5 rounded-xl bg-rose-100 border-2 border-black text-rose-900 font-mono text-xs flex items-center gap-2 shadow-[2px_2px_0_#000]">
+                <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
                 <span>{authError}</span>
               </div>
             )}
 
-            <div className="flex flex-col items-center text-center space-y-1.5 pt-2 pb-1">
-              <div className="w-12 h-12 rounded-2xl bg-amber-400 border-2 border-black shadow-[3px_3px_0_#000] flex items-center justify-center mb-2">
-                <span className="font-['Space_Grotesk'] text-xl font-black">H</span>
+            <div className="flex flex-col items-center text-center space-y-2 pt-1">
+              <div className="w-14 h-14 rounded-2xl bg-amber-300 border-2 border-black shadow-[3px_3px_0_#000] flex items-center justify-center mb-1">
+                <span className="font-['Space_Grotesk'] text-2xl font-black">HA</span>
               </div>
-              <h2 className="font-mono text-base font-black uppercase tracking-wider text-stone-900">
-                Admin Console
-              </h2>
-              <p className="font-mono text-xs text-stone-500">
-                Sign in with your Google account to manage portfolio
+              <h1 className="font-['Space_Grotesk'] text-2xl font-black uppercase tracking-tight text-stone-900">
+                Socius Admin Console
+              </h1>
+              <p className="font-mono text-xs text-stone-600">
+                Sign in with your authorized Google account to edit desktop, mobile, and portfolio chapters.
               </p>
             </div>
 
-            <div className="space-y-3 py-2 flex flex-col items-center">
+            <div className="py-2 flex flex-col items-center">
               {isLoggingIn ? (
-                <div className="w-full py-3.5 px-4 rounded-xl bg-amber-50 border-2 border-amber-400 text-amber-900 font-mono text-xs flex items-center justify-center gap-2 shadow-xs">
-                  <RefreshCw className="w-4 h-4 animate-spin text-amber-600" />
-                  <span className="font-bold">Signing in...</span>
+                <div className="w-full py-3.5 px-4 rounded-xl bg-amber-200 border-2 border-black text-black font-mono text-xs flex items-center justify-center gap-2 shadow-[2px_2px_0_#000]">
+                  <RefreshCw className="w-4 h-4 animate-spin" />
+                  <span className="font-black">Verifying Google Session...</span>
                 </div>
               ) : (
                 <div ref={googleBtnRef} className="w-full flex justify-center min-h-[44px]" />
               )}
             </div>
 
-            <div className="pt-4 border-t border-stone-200 text-center">
+            <div className="pt-4 border-t-2 border-black/10 text-center">
               <Link
                 href="/"
-                className="font-mono text-xs font-bold text-stone-500 hover:text-black transition-colors inline-flex items-center gap-1.5"
+                className="font-mono text-xs font-bold text-stone-600 hover:text-black transition-colors inline-flex items-center gap-1.5"
               >
                 <span>← Return to Live Portfolio</span>
               </Link>
@@ -389,122 +484,162 @@ export default function AdminPage() {
   }
 
   // ═══════════════════════════════════════════════════════════════════
-  // ── NAVIGATION STATIONS DEFINITION (7 FOCUSED HUBS) ──
+  // ── GROUPED NAVIGATION STATIONS (SEPARATE DESKTOP & MOBILE COVERS) ──
   // ═══════════════════════════════════════════════════════════════════
-  const navTabs = [
+  const navGroups: NavGroup[] = [
     {
-      id: "cover" as AdminTab,
-      label: "Hero & Cover Studio",
-      icon: LayoutTemplate,
-      category: "PRESENTATION",
-      badge: "Mobile & Desktop",
+      groupLabel: "COVER & STAGE",
+      items: [
+        {
+          id: "desktop-cover",
+          label: "Desktop & Laptop Cover",
+          shortLabel: "Desktop",
+          icon: Monitor,
+          badge: "PC / Laptop",
+          accentBg: "bg-amber-300",
+        },
+        {
+          id: "mobile-cover",
+          label: "Mobile Phone Cover",
+          shortLabel: "Mobile",
+          icon: Phone,
+          badge: "Phone Bento",
+          accentBg: "bg-rose-300",
+        },
+      ],
     },
     {
-      id: "about" as AdminTab,
-      label: "Identity & Bio Plaque",
-      icon: User,
-      category: "FOUNDATION",
-      badge: "Photo Mount",
+      groupLabel: "PORTFOLIO CHAPTERS",
+      items: [
+        {
+          id: "about",
+          label: "Identity & Bio Plaque",
+          shortLabel: "About",
+          icon: User,
+          badge: "Ch. 01",
+          accentBg: "bg-orange-300",
+        },
+        {
+          id: "career",
+          label: "Career & Roadmap",
+          shortLabel: "Career",
+          icon: Briefcase,
+          badge: `${(portfolio.experiences || []).length} Roles`,
+          accentBg: "bg-sky-300",
+        },
+        {
+          id: "projects",
+          label: "Projects Lab",
+          shortLabel: "Projects",
+          icon: FolderGit2,
+          badge: `${(portfolio.projects || []).length} Builds`,
+          accentBg: "bg-indigo-300",
+        },
+        {
+          id: "certificates",
+          label: "Certificates & Laurels",
+          shortLabel: "Certs",
+          icon: Award,
+          badge: `${(portfolio.certificates || []).length} Certs`,
+          accentBg: "bg-emerald-300",
+        },
+        {
+          id: "skills",
+          label: "Technical Arsenal",
+          shortLabel: "Skills",
+          icon: Code2,
+          badge: `${(portfolio.skills || []).length} Stacks`,
+          accentBg: "bg-violet-300",
+        },
+      ],
     },
     {
-      id: "career" as AdminTab,
-      label: "Career & Roadmap",
-      icon: Briefcase,
-      category: "TRAJECTORY",
-      badge: `${(portfolio.experiences || []).length} Roles`,
-    },
-    {
-      id: "projects" as AdminTab,
-      label: "Projects Lab",
-      icon: FolderGit2,
-      category: "CREATIONS",
-      badge: `${(portfolio.projects || []).length} Builds`,
-    },
-    {
-      id: "certificates" as AdminTab,
-      label: "Certificates & Laurels",
-      icon: Award,
-      category: "CREDENTIALS",
-      badge: `${(portfolio.certificates || []).length} Certs`,
-    },
-    {
-      id: "skills" as AdminTab,
-      label: "Technical Arsenal",
-      icon: Code2,
-      category: "CAPABILITIES",
-      badge: `${(portfolio.skills || []).length} Stacks`,
-    },
-    {
-      id: "contact" as AdminTab,
-      label: "Station & Coordinates",
-      icon: Send,
-      category: "COMMUNICATIONS",
-      badge: "Coordinates",
-    },
-    {
-      id: "inquiries" as AdminTab,
-      label: "Inquiries Dispatch",
-      icon: Inbox,
-      category: "COMMUNICATIONS",
-      badge: "Mailbox",
+      groupLabel: "COMMS & DISPATCH",
+      items: [
+        {
+          id: "contact",
+          label: "Station & Coordinates",
+          shortLabel: "Station",
+          icon: Send,
+          badge: "Ch. 04",
+          accentBg: "bg-pink-300",
+        },
+        {
+          id: "inquiries",
+          label: "Inquiries Mailbox",
+          shortLabel: "Inbox",
+          icon: Inbox,
+          badge: "Mailbox",
+          accentBg: "bg-teal-300",
+        },
+      ],
     },
   ];
 
-  // Map legacy tabs to consolidated stations
-  const resolvedActiveTab: AdminTab =
-    activeTab === "sublines" || activeTab === "badges"
-      ? "cover"
-      : activeTab === "experience" || activeTab === "milestones" || activeTab === "highlights"
-      ? "career"
-      : activeTab;
+  const flatTabs = navGroups.flatMap((g) =>
+    g.items.map((item) => ({ ...item, groupLabel: g.groupLabel }))
+  );
+  const currentTabMeta = flatTabs.find((t) => t.id === activeTab) || flatTabs[0];
 
   return (
-    <div className="min-h-screen bg-[#faf7f2] text-stone-900 selection:bg-amber-400 selection:text-black font-sans flex flex-col md:flex-row relative">
-      {/* Toast Notification */}
+    <div
+      className="min-h-screen bg-[#f6f1e7] text-stone-900 selection:bg-amber-300 selection:text-black font-sans flex flex-col md:flex-row relative"
+      style={{
+        backgroundImage: "radial-gradient(rgba(0,0,0,0.065) 1px, transparent 1px)",
+        backgroundSize: "20px 20px",
+      }}
+    >
+      {/* ── FLOATING STATUS TOASTS ── */}
       {isSaving && !toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-amber-400 text-black font-mono text-xs font-black uppercase tracking-wider shadow-[0_10px_30px_rgba(0,0,0,0.3)] border-2 border-black animate-in fade-in slide-in-from-bottom-3 duration-200">
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-amber-300 text-black font-mono text-xs font-black uppercase tracking-wider shadow-[4px_4px_0_#000] border-2 border-black">
           <RefreshCw className="w-4 h-4 animate-spin text-black shrink-0" />
-          <span>Saving changes...</span>
+          <span>Saving &amp; Syncing...</span>
         </div>
       )}
 
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-black text-white font-mono text-xs font-bold shadow-[0_10px_30px_rgba(0,0,0,0.5)] border border-white/20 animate-in fade-in slide-in-from-bottom-3 duration-200">
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-black text-white font-mono text-xs font-bold shadow-[4px_4px_0_#f59e0b] border-2 border-black">
           <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {saveError && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-rose-600 text-white font-mono text-xs font-bold shadow-lg border-2 border-black">
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-rose-600 text-white font-mono text-xs font-bold shadow-[4px_4px_0_#000] border-2 border-black">
           <AlertCircle className="w-4 h-4 text-white shrink-0" />
           <span>{saveError}</span>
         </div>
       )}
 
-      {/* Mobile Top Header */}
-      <div className="md:hidden sticky top-0 z-40 flex items-center justify-between px-4 py-3 bg-white/95 backdrop-blur-xl border-b border-stone-200 shadow-xs">
+      {/* ── MOBILE TOP HEADER ── */}
+      <div className="md:hidden sticky top-0 z-40 flex items-center justify-between px-4 py-3 bg-[#fffdf8] border-b-2 border-black">
         <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="p-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 cursor-pointer"
+            className="p-2 rounded-xl bg-[#faf7f0] border-2 border-black text-black cursor-pointer shadow-[2px_2px_0_#000]"
             aria-label="Toggle navigation menu"
           >
-            {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            {isMobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
-          <span className="font-['Space_Grotesk'] text-base font-black uppercase tracking-tight text-stone-900">
-            Socius Studio
-          </span>
+          <div>
+            <span className="font-['Space_Grotesk'] text-sm font-black uppercase tracking-tight text-stone-900 block leading-none">
+              Socius Studio
+            </span>
+            <span className="font-mono text-[9px] font-bold text-stone-500 uppercase">
+              {currentTabMeta.label}
+            </span>
+          </div>
         </div>
 
         <button
-          onClick={() => saveInstantly(portfolio, "All changes saved!")}
+          type="button"
+          onClick={() => void saveInstantly(portfolio, "All changes saved!")}
           disabled={isSaving}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-400 text-black font-mono text-xs font-black uppercase tracking-wider border border-black shadow-xs cursor-pointer"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-300 text-black font-mono text-xs font-black uppercase border-2 border-black shadow-[2px_2px_0_#000] cursor-pointer"
         >
           <Save className="w-3.5 h-3.5" />
-          <span>{isSaving ? "Saving..." : "Save"}</span>
+          <span>{isSaving ? "..." : "Save"}</span>
         </button>
       </div>
 
@@ -517,116 +652,188 @@ export default function AdminPage() {
       )}
 
       {/* ═══════════════════════════════════════════════════════════════════ */}
-      {/* ── SIDEBAR NAVIGATION ── */}
+      {/* ── COLLAPSIBLE INK & PAPER SIDEBAR ── */}
       {/* ═══════════════════════════════════════════════════════════════════ */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-72 bg-[#FAF8F5] text-stone-900 border-r-2 border-black flex flex-col justify-between transition-transform duration-200 ease-in-out md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 bg-[#fffdf8] text-stone-900 border-r-2 border-black flex flex-col justify-between transition-all duration-200 ease-in-out md:translate-x-0 ${
+          isSidebarCollapsed ? "md:w-[82px]" : "md:w-72"
+        } w-72 ${
           isMobileMenuOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full md:translate-x-0"
         }`}
       >
         <div className="flex flex-col flex-1 overflow-y-auto">
-          {/* Header Brand */}
-          <div className="p-5 border-b-2 border-stone-200 bg-white">
+          {/* Header Brand + Collapse Button */}
+          <div className="p-4 border-b-2 border-black flex items-center justify-between gap-2 bg-[#faf7f0]">
             <Link
               href="/"
-              className="flex items-center gap-3 group cursor-pointer"
+              className="flex items-center gap-2.5 group cursor-pointer min-w-0"
               title="Return to Live Portfolio"
             >
-              <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-amber-400 text-black border-2 border-black shadow-[2px_2px_0_#000] group-hover:scale-105 transition-transform overflow-hidden font-['Space_Grotesk'] font-black text-sm">
+              <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-amber-300 text-black border-2 border-black shadow-[2px_2px_0_#000] shrink-0 font-['Space_Grotesk'] font-black text-sm">
                 HA
               </div>
-              <div className="flex flex-col">
-                <span className="font-['Space_Grotesk'] text-base font-black tracking-tight text-stone-900 group-hover:text-amber-600 transition-colors leading-none">
-                  SOCIUS STUDIO
-                </span>
-                <span className="font-mono text-[9px] text-emerald-700 flex items-center gap-1.5 mt-1 font-bold tracking-wider">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_6px_#10b981]" />
-                  <span>SUPABASE SYNCED</span>
-                </span>
-              </div>
-            </Link>
-          </div>
-
-          {/* Navigation Links */}
-          <nav className="p-3 space-y-1 flex-1">
-            {navTabs.map((tab) => {
-              const Icon = tab.icon;
-              const isActive = resolvedActiveTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => {
-                    setActiveTab(tab.id);
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-mono text-xs transition-all cursor-pointer group ${
-                    isActive
-                      ? "bg-amber-400 text-black font-black border-2 border-black shadow-[2.5px_2.5px_0_#000]"
-                      : "text-stone-700 hover:bg-white hover:text-black font-bold border border-transparent"
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <Icon className={`w-4 h-4 ${isActive ? "text-black" : "text-stone-500 group-hover:text-black"}`} />
-                    <span>{tab.label}</span>
-                  </div>
-
-                  <span
-                    className={`text-[9px] px-2 py-0.5 rounded-full font-mono font-bold ${
-                      isActive ? "bg-black text-amber-300" : "bg-stone-200 text-stone-600"
-                    }`}
-                  >
-                    {tab.badge}
+              {!isSidebarCollapsed && (
+                <div className="flex flex-col min-w-0">
+                  <span className="font-['Space_Grotesk'] text-sm font-black tracking-tight text-stone-900 truncate leading-none">
+                    SOCIUS STUDIO
                   </span>
-                </button>
-              );
-            })}
-          </nav>
-
-          {/* Backup / Export / Import Controls */}
-          <div className="p-3 border-t border-stone-200 space-y-1.5 bg-stone-50">
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={handleExportStore}
-                className="flex-1 py-1.5 px-2 rounded-xl bg-white hover:bg-stone-100 border border-stone-300 font-mono text-[10px] font-bold text-stone-700 flex items-center justify-center gap-1 cursor-pointer transition-all"
-                title="Download backup JSON"
-              >
-                <Download className="w-3 h-3 text-stone-500" />
-                <span>Export JSON</span>
-              </button>
-              <label
-                className="flex-1 py-1.5 px-2 rounded-xl bg-white hover:bg-stone-100 border border-stone-300 font-mono text-[10px] font-bold text-stone-700 flex items-center justify-center gap-1 cursor-pointer transition-all"
-                title="Restore from JSON"
-              >
-                <Upload className="w-3 h-3 text-stone-500" />
-                <span>Import JSON</span>
-                <input
-                  type="file"
-                  accept="application/json"
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    if (f) handleImportStore(f);
-                  }}
-                  className="hidden"
-                />
-              </label>
-            </div>
-          </div>
-
-          {/* Footer User / Logout */}
-          <div className="p-4 border-t-2 border-stone-200 bg-white flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="font-mono text-xs font-bold text-stone-700 truncate max-w-[130px]">
-                {portfolio.personal?.name || "Harsh Aryan"}
-              </span>
-            </div>
+                  <span className="font-mono text-[9px] text-emerald-700 flex items-center gap-1 mt-1 font-bold tracking-wider">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    <span>LIVE SYNCED</span>
+                  </span>
+                </div>
+              )}
+            </Link>
 
             <button
               type="button"
-              onClick={handleLogout}
-              className="p-2 rounded-xl bg-stone-100 hover:bg-red-50 text-stone-600 hover:text-red-600 transition-colors cursor-pointer"
+              onClick={() => setIsSidebarCollapsed((prev) => !prev)}
+              className="hidden md:inline-flex p-1.5 rounded-lg bg-white hover:bg-amber-200 border-[1.5px] border-black text-black cursor-pointer shrink-0 transition-colors"
+              title={isSidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
+              aria-label={isSidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
+            >
+              {isSidebarCollapsed ? (
+                <PanelLeftOpen className="w-4 h-4" />
+              ) : (
+                <PanelLeftClose className="w-4 h-4" />
+              )}
+            </button>
+          </div>
+
+          {/* Grouped Navigation Links */}
+          <nav className="p-3 space-y-4 flex-1">
+            {navGroups.map((group) => (
+              <div key={group.groupLabel} className="space-y-1">
+                {!isSidebarCollapsed && (
+                  <div className="px-2.5 pb-1 font-mono text-[9.5px] font-black uppercase tracking-widest text-stone-500">
+                    {group.groupLabel}
+                  </div>
+                )}
+
+                {group.items.map((tab) => {
+                  const Icon = tab.icon;
+                  const isActive = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      title={tab.label}
+                      onClick={() => {
+                        setActiveTab(tab.id);
+                        setIsMobileMenuOpen(false);
+                      }}
+                      className={`w-full flex items-center ${
+                        isSidebarCollapsed ? "justify-center px-2" : "justify-between px-3"
+                      } py-2.5 rounded-xl font-mono text-xs transition-all cursor-pointer group ${
+                        isActive
+                          ? `${tab.accentBg} text-black font-black border-2 border-black shadow-[2.5px_2.5px_0_#000]`
+                          : "text-stone-700 hover:bg-[#faf7f0] hover:text-black font-bold border-2 border-transparent hover:border-black/20"
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <Icon className="w-4 h-4 shrink-0 text-black" />
+                        {!isSidebarCollapsed && (
+                          <span className="truncate">{tab.label}</span>
+                        )}
+                      </div>
+
+                      {!isSidebarCollapsed && (
+                        <span
+                          className={`text-[9px] px-2 py-0.5 rounded-full font-mono font-black shrink-0 border ${
+                            isActive
+                              ? "bg-black text-white border-black"
+                              : "bg-white text-stone-700 border-black/20"
+                          }`}
+                        >
+                          {tab.badge}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+          </nav>
+
+          {/* Backup Export / Import Controls */}
+          <div className="p-3 border-t-2 border-black/15 bg-[#faf7f0]">
+            {isSidebarCollapsed ? (
+              <div className="flex flex-col gap-1.5 items-center">
+                <button
+                  type="button"
+                  onClick={handleExportStore}
+                  className="p-2 rounded-xl bg-white hover:bg-amber-200 border border-black text-black cursor-pointer"
+                  title="Export JSON Backup"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                </button>
+                <label
+                  className="p-2 rounded-xl bg-white hover:bg-amber-200 border border-black text-black cursor-pointer"
+                  title="Import JSON Backup"
+                >
+                  <Upload className="w-3.5 h-3.5" />
+                  <input
+                    type="file"
+                    accept="application/json"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) handleImportStore(f);
+                    }}
+                    className="hidden"
+                  />
+                </label>
+              </div>
+            ) : (
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={handleExportStore}
+                  className="flex-1 py-1.5 px-2 rounded-xl bg-white hover:bg-stone-100 border-[1.5px] border-black font-mono text-[10px] font-bold text-stone-900 flex items-center justify-center gap-1 cursor-pointer"
+                >
+                  <Download className="w-3 h-3" />
+                  <span>Export JSON</span>
+                </button>
+                <label className="flex-1 py-1.5 px-2 rounded-xl bg-white hover:bg-stone-100 border-[1.5px] border-black font-mono text-[10px] font-bold text-stone-900 flex items-center justify-center gap-1 cursor-pointer">
+                  <Upload className="w-3 h-3" />
+                  <span>Import JSON</span>
+                  <input
+                    type="file"
+                    accept="application/json"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) handleImportStore(f);
+                    }}
+                    className="hidden"
+                  />
+                </label>
+              </div>
+            )}
+          </div>
+
+          {/* Footer User / Logout */}
+          <div className="p-3.5 border-t-2 border-black bg-white flex items-center justify-between gap-2">
+            {!isSidebarCollapsed && (
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                  <span className="font-mono text-xs font-black text-stone-900 truncate">
+                    {authUser?.name || portfolio.personal?.name || "Harsh Aryan"}
+                  </span>
+                </div>
+                {authUser?.email && (
+                  <span className="block font-mono text-[9.5px] text-stone-500 truncate pl-3.5">
+                    {authUser.email}
+                  </span>
+                )}
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => void handleLogout()}
+              className={`p-2 rounded-xl bg-stone-100 hover:bg-rose-200 border border-black/30 hover:border-black text-black transition-colors cursor-pointer ${
+                isSidebarCollapsed ? "mx-auto" : ""
+              }`}
               title="Log Out"
             >
               <LogOut className="w-4 h-4" />
@@ -636,73 +843,133 @@ export default function AdminPage() {
       </aside>
 
       {/* ═══════════════════════════════════════════════════════════════════ */}
-      {/* ── MAIN CONTENT AREA ── */}
+      {/* ── MAIN WORKSPACE WITH STICKY GLOBAL COMMAND BAR ── */}
       {/* ═══════════════════════════════════════════════════════════════════ */}
-      <main className="flex-1 md:ml-72 min-h-screen p-4 sm:p-6 lg:p-8 max-w-7xl">
-        {resolvedActiveTab === "cover" && (
-          <CoverStudioTab
-            portfolio={portfolio}
-            setPortfolio={setPortfolio}
-            saveInstantly={saveInstantly}
-          />
-        )}
+      <div
+        className={`flex-1 flex flex-col min-h-screen transition-all duration-200 ${
+          isSidebarCollapsed ? "md:ml-[82px]" : "md:ml-72"
+        }`}
+      >
+        {/* Sticky Desktop Command Bar */}
+        <header className="hidden md:flex sticky top-0 z-30 items-center justify-between gap-4 px-6 lg:px-8 py-3 bg-[#fffdf8]/95 backdrop-blur-md border-b-2 border-black">
+          <div className="flex items-center gap-3">
+            <span
+              className={`px-2.5 py-1 rounded-lg border-2 border-black font-mono text-[10px] font-black uppercase ${currentTabMeta.accentBg}`}
+            >
+              {currentTabMeta.groupLabel}
+            </span>
+            <h1 className="font-['Space_Grotesk'] text-base font-black uppercase tracking-tight text-stone-900">
+              {currentTabMeta.label}
+            </h1>
+            {isDirty ? (
+              <span className="px-2 py-0.5 rounded-full bg-amber-200 border border-black font-mono text-[10px] font-black text-black">
+                ● Unsaved Draft
+              </span>
+            ) : (
+              <span className="px-2 py-0.5 rounded-full bg-emerald-100 border border-emerald-700/30 font-mono text-[10px] font-bold text-emerald-800">
+                ✓ Synced
+              </span>
+            )}
+          </div>
 
-        {resolvedActiveTab === "about" && (
-          <AboutTab
-            portfolio={portfolio}
-            setPortfolio={setPortfolio}
-            saveInstantly={saveInstantly}
-          />
-        )}
+          <div className="flex items-center gap-2.5">
+            <Link
+              href="/"
+              target="_blank"
+              className="px-3 py-1.5 rounded-xl bg-white hover:bg-stone-100 border-2 border-black font-mono text-xs font-bold text-stone-900 inline-flex items-center gap-1.5 shadow-[2px_2px_0_#000] transition-all"
+            >
+              <span>Live Site</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </Link>
 
-        {resolvedActiveTab === "career" && (
-          <CareerTab
-            portfolio={portfolio}
-            setPortfolio={setPortfolio}
-            saveInstantly={saveInstantly}
-          />
-        )}
+            <button
+              type="button"
+              onClick={() => void saveInstantly(portfolio, "All changes saved!")}
+              disabled={isSaving}
+              className="px-4 py-1.5 rounded-xl bg-amber-300 hover:bg-amber-400 text-black font-mono text-xs font-black uppercase tracking-wider border-2 border-black shadow-[2.5px_2.5px_0_#000] hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
+              title="Save Changes (Ctrl+S / Cmd+S)"
+            >
+              <Save className="w-3.5 h-3.5" />
+              <span>{isSaving ? "Saving..." : "Save Changes"}</span>
+            </button>
+          </div>
+        </header>
 
-        {resolvedActiveTab === "projects" && (
-          <ProjectsTab
-            portfolio={portfolio}
-            setPortfolio={setPortfolio}
-            saveInstantly={saveInstantly}
-          />
-        )}
+        {/* Active Station Content */}
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full">
+          {activeTab === "desktop-cover" && (
+            <DesktopCoverStudioTab
+              portfolio={portfolio}
+              setPortfolio={setPortfolio}
+              saveInstantly={saveInstantly}
+            />
+          )}
 
-        {resolvedActiveTab === "certificates" && (
-          <CertificatesTab
-            portfolio={portfolio}
-            setPortfolio={setPortfolio}
-            saveInstantly={saveInstantly}
-          />
-        )}
+          {activeTab === "mobile-cover" && (
+            <MobileCoverStudioTab
+              portfolio={portfolio}
+              setPortfolio={setPortfolio}
+              saveInstantly={saveInstantly}
+            />
+          )}
 
-        {resolvedActiveTab === "skills" && (
-          <SkillsTab
-            portfolio={portfolio}
-            setPortfolio={setPortfolio}
-            saveInstantly={saveInstantly}
-          />
-        )}
+          {activeTab === "about" && (
+            <AboutTab
+              portfolio={portfolio}
+              setPortfolio={setPortfolio}
+              saveInstantly={saveInstantly}
+            />
+          )}
 
-        {resolvedActiveTab === "contact" && (
-          <ContactTab
-            portfolio={portfolio}
-            setPortfolio={setPortfolio}
-            saveInstantly={saveInstantly}
-          />
-        )}
+          {activeTab === "career" && (
+            <CareerTab
+              portfolio={portfolio}
+              setPortfolio={setPortfolio}
+              saveInstantly={saveInstantly}
+            />
+          )}
 
-        {resolvedActiveTab === "inquiries" && (
-          <InquiriesTab
-            portfolio={portfolio}
-            setPortfolio={setPortfolio}
-            saveInstantly={saveInstantly}
-          />
-        )}
-      </main>
+          {activeTab === "projects" && (
+            <ProjectsTab
+              portfolio={portfolio}
+              setPortfolio={setPortfolio}
+              saveInstantly={saveInstantly}
+            />
+          )}
+
+          {activeTab === "certificates" && (
+            <CertificatesTab
+              portfolio={portfolio}
+              setPortfolio={setPortfolio}
+              saveInstantly={saveInstantly}
+            />
+          )}
+
+          {activeTab === "skills" && (
+            <SkillsTab
+              portfolio={portfolio}
+              setPortfolio={setPortfolio}
+              saveInstantly={saveInstantly}
+            />
+          )}
+
+          {activeTab === "contact" && (
+            <ContactTab
+              portfolio={portfolio}
+              setPortfolio={setPortfolio}
+              saveInstantly={saveInstantly}
+            />
+          )}
+
+          {activeTab === "inquiries" && (
+            <InquiriesTab
+              portfolio={portfolio}
+              setPortfolio={setPortfolio}
+              saveInstantly={saveInstantly}
+            />
+          )}
+        </main>
+      </div>
     </div>
   );
 }

@@ -4,6 +4,8 @@ import React, { createContext, useContext, useEffect, useState, useCallback, use
 import { portfolioData as initialDefaultData, PortfolioData } from "@/data/portfolioData";
 import { supabase } from "@/lib/supabase";
 
+type VersionedPortfolioData = PortfolioData & { _lastSavedAt?: number };
+
 export interface SaveResult {
   success: boolean;
   error?: string;
@@ -75,7 +77,7 @@ export function PortfolioProvider({
 
       // If already dismissed in this session, or user has section hash, or is on another route:
       if (isDismissed || hasSpecificSectionHash || isNotHomeRoot) {
-        setIsCoverOpen(false);
+        queueMicrotask(() => setIsCoverOpen(false));
 
         // If there is a section hash (e.g. #projects, #about, #contact, #certificates), scroll right to it!
         if (hasSpecificSectionHash) {
@@ -136,45 +138,47 @@ export function PortfolioProvider({
     if (!force && now - lastRefreshTimeRef.current < 2000) return;
     lastRefreshTimeRef.current = now;
 
-    // 1. Direct Supabase Cloud Query (Fastest, zero edge-cache stale window)
-    try {
-      const { data: sbRecord, error: sbError } = await supabase
-        .from("portfolio_data")
-        .select("data")
-        .eq("id", "main")
-        .maybeSingle();
+    // 1. Direct Supabase Cloud Read (Fastest, zero edge-cache stale window)
+    if (supabase) {
+      try {
+        const { data: sbRecord, error: sbError } = await supabase
+          .from("portfolio_data")
+          .select("data")
+          .eq("id", "main")
+          .maybeSingle();
 
-      if (!sbError && sbRecord?.data && sbRecord.data.personal && !isSavingRef.current) {
-        const cloudData = sbRecord.data as PortfolioData;
+        if (!sbError && sbRecord?.data && sbRecord.data.personal && !isSavingRef.current) {
+          const cloudData = sbRecord.data as VersionedPortfolioData;
 
-        // Conflict check: if localStorage has newer uncommitted edits, preserve them unless forced
-        if (typeof window !== "undefined") {
-          try {
-            const localRaw = localStorage.getItem(LOCAL_STORAGE_KEY);
-            if (localRaw) {
-              const localParsed = JSON.parse(localRaw);
-              const localTime = (localParsed as any)?._lastSavedAt || 0;
-              const cloudTime = (cloudData as any)?._lastSavedAt || 0;
-              if (localTime > cloudTime && !force) {
-                setData(localParsed);
-                setIsLoading(false);
-                return;
+          // Conflict check: if localStorage has newer uncommitted edits, preserve them unless forced
+          if (typeof window !== "undefined") {
+            try {
+              const localRaw = localStorage.getItem(LOCAL_STORAGE_KEY);
+              if (localRaw) {
+                const localParsed = JSON.parse(localRaw) as VersionedPortfolioData;
+                const localTime = localParsed?._lastSavedAt || 0;
+                const cloudTime = cloudData?._lastSavedAt || 0;
+                if (localTime > cloudTime && !force) {
+                  setData(localParsed);
+                  setIsLoading(false);
+                  return;
+                }
               }
-            }
-          } catch {}
-        }
+            } catch {}
+          }
 
-        setData(cloudData);
-        if (typeof window !== "undefined") {
-          try {
-            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(cloudData));
-          } catch {}
+          setData(cloudData);
+          if (typeof window !== "undefined") {
+            try {
+              localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(cloudData));
+            } catch {}
+          }
+          setIsLoading(false);
+          return;
         }
-        setIsLoading(false);
-        return;
+      } catch (sbErr) {
+        console.warn("Direct Supabase fetch fallback to API route:", sbErr);
       }
-    } catch (sbErr) {
-      console.warn("Direct Supabase fetch fallback to API route:", sbErr);
     }
 
     // 2. Fallback to API route /api/portfolio
@@ -223,21 +227,25 @@ export function PortfolioProvider({
       try {
         const local = localStorage.getItem(LOCAL_STORAGE_KEY);
         if (local) {
-          const parsed = JSON.parse(local);
+          const parsed = JSON.parse(local) as PortfolioData;
           if (parsed && parsed.personal) {
-            setData(parsed);
+            queueMicrotask(() => setData(parsed));
           }
         }
       } catch {}
     }
-    refreshData(true);
+    queueMicrotask(() => {
+      void refreshData(true);
+    });
   }, [refreshData]);
 
   // ── Supabase Realtime Subscription (Instantly propagates to open phone / laptop) ──
   useEffect(() => {
-    let activeChannel: any = null;
+    const client = supabase;
+    if (!client) return;
+    let activeChannel: ReturnType<typeof client.channel> | null = null;
     try {
-      activeChannel = supabase
+      activeChannel = client
         .channel("portfolio_data_realtime")
         .on(
           "postgres_changes",
@@ -249,9 +257,9 @@ export function PortfolioProvider({
           },
           (payload) => {
             if (isSavingRef.current) return;
-            const newRecord = payload.new as any;
+            const newRecord = payload.new as { data?: PortfolioData } | null;
             if (newRecord?.data?.personal) {
-              const cloudData = newRecord.data as PortfolioData;
+              const cloudData = newRecord.data;
               setData(cloudData);
               if (typeof window !== "undefined") {
                 try {
@@ -272,7 +280,7 @@ export function PortfolioProvider({
     return () => {
       if (activeChannel) {
         try {
-          supabase.removeChannel(activeChannel);
+          client.removeChannel(activeChannel);
         } catch {}
       }
     };
@@ -327,12 +335,12 @@ export function PortfolioProvider({
     setIsSaving(true);
     setLastSaveError(null);
 
-    const dataWithTimestamp = {
+    const dataWithTimestamp: VersionedPortfolioData = {
       ...newData,
       _lastSavedAt: Date.now(),
     };
 
-    // 1. Optimistically update React state and local storage immediately (zero UI lag)
+    // Optimistically update React state and local storage immediately (zero UI lag)
     setData({ ...dataWithTimestamp });
     if (typeof window !== "undefined") {
       try {
@@ -343,36 +351,10 @@ export function PortfolioProvider({
       }
     }
 
-    // 2. Direct Supabase Cloud Save (Browser -> Supabase edge database)
-    let directSupabaseSuccess = false;
-    let directSupabaseError: string | null = null;
-    try {
-      const { error: sbErr } = await supabase
-        .from("portfolio_data")
-        .upsert(
-          {
-            id: "main",
-            data: dataWithTimestamp,
-            updated_at: new Date().toISOString(),
-          },
-          { onConflict: "id" }
-        );
-
-      if (!sbErr) {
-        directSupabaseSuccess = true;
-      } else {
-        directSupabaseError = sbErr.message || JSON.stringify(sbErr);
-        console.warn("Direct Supabase write notice:", sbErr);
-      }
-    } catch (e: any) {
-      directSupabaseError = e?.message || "Direct Supabase write exception";
-      console.warn("Direct Supabase write exception:", e);
-    }
-
-    // 3. Simultaneously inform server API for filesystem cache & Next.js cache revalidation
+    // Persist exclusively through authenticated server API (handles Supabase, local store, and cache revalidation)
     try {
       const controller = new AbortController();
-      const timeoutTimer = setTimeout(() => controller.abort(), 8000);
+      const timeoutTimer = setTimeout(() => controller.abort(), 12000);
 
       const res = await fetch("/api/portfolio", {
         method: "POST",
@@ -386,7 +368,7 @@ export function PortfolioProvider({
 
       if (res.ok) {
         const result = await res.json();
-        const savedData = result.data || dataWithTimestamp;
+        const savedData = (result.data || dataWithTimestamp) as VersionedPortfolioData;
         setData({ ...savedData });
         if (typeof window !== "undefined") {
           try {
@@ -400,13 +382,6 @@ export function PortfolioProvider({
         return { success: true, data: savedData };
       }
 
-      // If server returned 401 or failed, but direct Supabase succeeded:
-      if (directSupabaseSuccess) {
-        isSavingRef.current = false;
-        setIsSaving(false);
-        return { success: true, data: dataWithTimestamp };
-      }
-
       if (res.status === 401) {
         const errorMsg = "Admin session expired or unauthorized. Please re-login with Google.";
         setLastSaveError(errorMsg);
@@ -414,51 +389,37 @@ export function PortfolioProvider({
         setIsSaving(false);
         return { success: false, error: errorMsg };
       }
-    } catch (err: any) {
-      if (directSupabaseSuccess) {
-        isSavingRef.current = false;
-        setIsSaving(false);
-        return { success: true, data: dataWithTimestamp };
-      }
-      console.warn("Network sync exception:", err);
-    }
 
-    if (directSupabaseSuccess) {
+      const errBody = await res.json().catch(() => ({}));
+      const errorMsg = errBody?.error || `Save failed with status ${res.status}`;
+      setLastSaveError(errorMsg);
       isSavingRef.current = false;
       setIsSaving(false);
-      return { success: true, data: dataWithTimestamp };
+      return { success: false, error: errorMsg };
+    } catch (err: unknown) {
+      const errorMsg =
+        err instanceof Error ? err.message : "Network sync error: Could not reach server";
+      setLastSaveError(errorMsg);
+      isSavingRef.current = false;
+      setIsSaving(false);
+      return { success: false, error: errorMsg, data: dataWithTimestamp };
     }
-
-    const finalError = directSupabaseError || "Cloud sync error: Could not reach Supabase";
-    setLastSaveError(finalError);
-    isSavingRef.current = false;
-    setIsSaving(false);
-    return { success: false, error: finalError, data: dataWithTimestamp };
   };
 
   const resetData = async (): Promise<boolean> => {
     try {
+      const res = await fetch("/api/portfolio", {
+        method: "PUT",
+        credentials: "include",
+      });
+      if (!res.ok) return false;
       if (typeof window !== "undefined") {
         localStorage.removeItem(LOCAL_STORAGE_KEY);
       }
-      // Reset Supabase cloud database
-      await supabase
-        .from("portfolio_data")
-        .upsert(
-          {
-            id: "main",
-            data: initialDefaultData,
-            updated_at: new Date().toISOString(),
-          },
-          { onConflict: "id" }
-        );
-
-      await fetch("/api/portfolio", { method: "PUT" });
       setData(initialDefaultData);
       return true;
     } catch (err) {
       console.error("Failed to reset portfolio data:", err);
-      setData(initialDefaultData);
       return false;
     }
   };

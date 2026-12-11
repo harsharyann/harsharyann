@@ -77,8 +77,8 @@ export function getStoredPortfolioData(): PortfolioData {
     console.error("Error reading portfolio-store.json:", err);
   }
 
-  const tmpTime = (tmpData as any)?._lastSavedAt || 0;
-  const diskTime = (diskData as any)?._lastSavedAt || 0;
+  const tmpTime = (tmpData as (PortfolioData & { _lastSavedAt?: number }) | null)?._lastSavedAt || 0;
+  const diskTime = (diskData as (PortfolioData & { _lastSavedAt?: number }) | null)?._lastSavedAt || 0;
 
   let selected: PortfolioData | null = null;
   if (tmpData && diskData) {

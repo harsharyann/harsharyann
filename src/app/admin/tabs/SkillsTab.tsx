@@ -95,16 +95,20 @@ export function SkillsTab({
   return (
     <div className="space-y-6">
       {/* ── TOP SECTION HEADING & CONTROLS ── */}
-      <div className="p-6 rounded-3xl bg-white border border-stone-200 shadow-xs space-y-4">
+      <div className="p-5 sm:p-6 rounded-2xl bg-[#fffdf8] border-2 border-black shadow-[4px_4px_0_#000] space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="font-['Space_Grotesk'] text-xl sm:text-2xl font-black uppercase text-stone-900 flex items-center gap-2">
-              <Code2 className="w-5 h-5 text-amber-500" />
-              <span>Technical Arsenal &amp; Capabilities</span>
-            </h2>
-            <p className="font-mono text-xs text-stone-500 mt-1">
-              Organized skill stacks, frameworks, libraries, and computational tooling ({portfolio.skills?.length || 0} Categories)
-            </p>
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-violet-300 border-2 border-black shadow-[2px_2px_0_#000]">
+              <Code2 className="w-4 h-4 text-black" />
+            </span>
+            <div>
+              <span className="block font-mono text-[10px] font-black uppercase tracking-widest text-violet-700">
+                Capabilities • {portfolio.skills?.length || 0} Stacks
+              </span>
+              <h2 className="font-['Space_Grotesk'] text-xl sm:text-2xl font-black uppercase text-stone-900 leading-none">
+                Technical Arsenal &amp; Capabilities
+              </h2>
+            </div>
           </div>
 
           <div className="flex items-center gap-2">

@@ -719,7 +719,7 @@ export function DoodleCrewCover({
   const { theme } = useTheme()
   const isDark = theme === "dark"
   const { data: portfolio, closeCover } = usePortfolio()
-  const word = (portfolio?.personal?.name || portfolio?.personal?.desktopWordmark || wordmark).toUpperCase()
+  const word = (portfolio?.personal?.desktopWordmark || portfolio?.personal?.name || wordmark).toUpperCase()
   const chars = React.useMemo(() => Array.from(word), [word])
 
   // Dynamic photo and photo-extracted palette synchronization (PC / Desktop Cover Photo)
@@ -1346,7 +1346,7 @@ export function DoodleCrewCover({
             {/* Clean, Bold Name Heading (No cartoon characters) */}
             <div>
               <h1 className="font-hero-heading text-4xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tight text-black dark:text-white leading-none select-none">
-                {portfolio?.personal?.name || "HARSH ARYAN"}
+                {portfolio?.personal?.desktopWordmark || portfolio?.personal?.name || "HARSH ARYAN"}
               </h1>
             </div>
 
