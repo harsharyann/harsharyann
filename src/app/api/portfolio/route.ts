@@ -75,23 +75,23 @@ export async function POST(req: Request) {
 
     // 2. If Supabase is configured, persist directly to Supabase cloud table!
     if (isSupabaseConfigured && supabase) {
-      try {
-        const { error: sbErr } = await supabase
-          .from("portfolio_data")
-          .upsert(
-            {
-              id: "main",
-              data: dataToSave,
-              updated_at: new Date().toISOString(),
-            },
-            { onConflict: "id" }
-          );
+      const { error: sbErr } = await supabase
+        .from("portfolio_data")
+        .upsert(
+          {
+            id: "main",
+            data: dataToSave,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "id" }
+        );
 
-        if (sbErr) {
-          console.error("Supabase upsert error:", sbErr);
-        }
-      } catch (sbErr) {
-        console.error("Supabase upsert exception:", sbErr);
+      if (sbErr) {
+        console.error("Supabase upsert error:", sbErr);
+        return NextResponse.json(
+          { error: `Cloud sync failed: ${sbErr.message}` },
+          { status: 500 }
+        );
       }
     }
 

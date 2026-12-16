@@ -4,7 +4,7 @@ import React from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { usePortfolio } from "@/context/PortfolioContext"
-import { formatGoogleDriveImageUrl } from "@/lib/googleDrive"
+import { buildPhotoFallbackChain, getPhotoFramingStyle } from "@/lib/photoFraming"
 import { resolveRoleTrack } from "@/lib/roleTrack"
 import { resolveMilestoneStatus } from "@/lib/milestoneStatus"
 import {
@@ -778,6 +778,17 @@ export function AboutSection({ id = "about" }: { id?: string }) {
   const { data: portfolio } = usePortfolio()
   const { personal, skills, quickStats, milestones, experiences } = portfolio
 
+  const aboutPhotoCandidates = React.useMemo(
+    () => buildPhotoFallbackChain(personal?.aboutPhotoUrl, personal?.coverPhotoUrl),
+    [personal?.aboutPhotoUrl, personal?.coverPhotoUrl]
+  )
+  const [aboutPhotoIdx, setAboutPhotoIdx] = React.useState(0)
+  React.useEffect(() => {
+    setAboutPhotoIdx(0)
+  }, [aboutPhotoCandidates])
+  const aboutPhotoSrc =
+    aboutPhotoCandidates[aboutPhotoIdx] || aboutPhotoCandidates[aboutPhotoCandidates.length - 1]
+
   // Dynamic experience items with fallback
   const experiencesList = (experiences && experiences.length > 0)
     ? experiences
@@ -963,17 +974,23 @@ export function AboutSection({ id = "about" }: { id?: string }) {
             {/* Top Inset Photo Recess */}
             <div className="relative aspect-[4/5] w-full rounded-xl overflow-hidden border-2 border-black/20 dark:border-white/20 bg-stone-200 dark:bg-stone-900 shadow-inner group">
               <Image
-                src={formatGoogleDriveImageUrl(personal.aboutPhotoUrl || personal.coverPhotoUrl)}
+                key={aboutPhotoSrc}
+                src={aboutPhotoSrc}
                 alt={personal.name}
                 fill
                 priority
                 unoptimized
                 sizes="(max-width: 640px) 320px, 380px"
-                className="object-cover group-hover:scale-105 transition-transform duration-500 select-none"
-                style={{
-                  objectPosition: `${personal.aboutPhotoPositionX ?? 50}% ${personal.aboutPhotoPositionY ?? 20}%`,
-                  transform: `scale(${personal.aboutPhotoZoom ?? 1})`,
-                  transformOrigin: `${personal.aboutPhotoPositionX ?? 50}% ${personal.aboutPhotoPositionY ?? 20}%`,
+                className="transition-transform duration-300 select-none"
+                style={getPhotoFramingStyle(
+                  personal.aboutPhotoZoom,
+                  personal.aboutPhotoPositionX,
+                  personal.aboutPhotoPositionY
+                )}
+                onError={() => {
+                  setAboutPhotoIdx((idx) =>
+                    idx + 1 < aboutPhotoCandidates.length ? idx + 1 : idx
+                  );
                 }}
               />
 

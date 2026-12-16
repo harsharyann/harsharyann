@@ -10,7 +10,7 @@ import { ThemeToggle } from "./ThemeToggle"
 import { usePortfolio } from "@/context/PortfolioContext"
 import { GithubIcon, LinkedinIcon } from "./SocialIcons"
 import { DailySpark } from "./DailySpark"
-import { formatGoogleDriveImageUrl } from "@/lib/googleDrive"
+import { buildPhotoFallbackChain, getPhotoFramingStyle } from "@/lib/photoFraming"
 import { extractPhotoPalette, PhotoPalette, DEFAULT_PHOTO_PALETTE } from "@/lib/colorExtractor"
 import { resolveRoleTrack } from "@/lib/roleTrack"
 
@@ -723,14 +723,22 @@ export function DoodleCrewCover({
   const chars = React.useMemo(() => Array.from(word), [word])
 
   // Dynamic photo and photo-extracted palette synchronization (PC / Desktop Cover Photo)
-  const desktopPhotoRaw = portfolio?.personal?.desktopPhotoUrl || portfolio?.personal?.coverPhotoUrl;
-  const photoSrc = formatGoogleDriveImageUrl(desktopPhotoRaw);
-  const [displayPhotoSrc, setDisplayPhotoSrc] = React.useState<string>(photoSrc);
-  const [photoPalette, setPhotoPalette] = React.useState<PhotoPalette>(DEFAULT_PHOTO_PALETTE);
+  const photoCandidates = React.useMemo(
+    () =>
+      buildPhotoFallbackChain(
+        portfolio?.personal?.desktopPhotoUrl,
+        portfolio?.personal?.coverPhotoUrl
+      ),
+    [portfolio?.personal?.desktopPhotoUrl, portfolio?.personal?.coverPhotoUrl]
+  );
+  const [photoIdx, setPhotoIdx] = React.useState(0);
 
   React.useEffect(() => {
-    setDisplayPhotoSrc(photoSrc);
-  }, [photoSrc]);
+    setPhotoIdx(0);
+  }, [photoCandidates]);
+
+  const displayPhotoSrc = photoCandidates[photoIdx] || photoCandidates[photoCandidates.length - 1];
+  const [photoPalette, setPhotoPalette] = React.useState<PhotoPalette>(DEFAULT_PHOTO_PALETTE);
 
   React.useEffect(() => {
     let alive = true;
@@ -759,38 +767,7 @@ export function DoodleCrewCover({
     if (el) el.scrollIntoView({ behavior: "smooth" });
   }, [closeCover])
 
-  // 8-Second Visual Countdown Timer to Auto-Enter Portfolio (Desktop only; phone requires tap)
-  const [countdown, setCountdown] = React.useState(8);
-  const [isMobileDevice, setIsMobileDevice] = React.useState(false);
-
-  React.useEffect(() => {
-    const checkMobile = () => {
-      setIsMobileDevice(window.innerWidth < 768);
-    };
-    checkMobile();
-    window.addEventListener("resize", checkMobile);
-    return () => window.removeEventListener("resize", checkMobile);
-  }, []);
-
-  React.useEffect(() => {
-    // IN PHONE: Do NOT automatically navigate! Only navigate when user explicitly clicks.
-    if (isMobileDevice) {
-      return;
-    }
-
-    if (countdown <= 0) {
-      triggerLeave();
-      return;
-    }
-
-    const timer = setInterval(() => {
-      setCountdown((prev) => prev - 1);
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, [countdown, triggerLeave, isMobileDevice]);
-
-  // Clean native scroll: no event hijacking or wheel trapping
+  // Clean native scroll: no event hijacking or wheel trapping; cover stays open until user enters
 
   const rootRef = React.useRef<HTMLDivElement | null>(null)
   const svgRef = React.useRef<SVGSVGElement | null>(null)
@@ -1308,17 +1285,21 @@ export function DoodleCrewCover({
               {/* Photo Inset Frame */}
               <div className="relative aspect-[4/5] w-full rounded-2xl overflow-hidden border-2 border-black/20 dark:border-white/20 bg-stone-200 dark:bg-stone-900 shadow-inner group">
                 <Image
+                  key={displayPhotoSrc}
                   src={displayPhotoSrc}
                   alt={portfolio?.personal?.name || "Harsh Aryan"}
                   fill
                   priority
                   unoptimized
                   sizes="(max-width: 1024px) 300px, 340px"
-                  className="object-cover group-hover:scale-105 transition-transform duration-500 select-none"
-                  style={{
-                    objectPosition: `${portfolio?.personal?.desktopPhotoPositionX ?? portfolio?.personal?.coverPhotoPositionX ?? 50}% ${portfolio?.personal?.desktopPhotoPositionY ?? portfolio?.personal?.coverPhotoPositionY ?? 20}%`,
-                    transform: `scale(${portfolio?.personal?.desktopPhotoZoom ?? portfolio?.personal?.coverPhotoZoom ?? 1})`,
-                    transformOrigin: `${portfolio?.personal?.desktopPhotoPositionX ?? portfolio?.personal?.coverPhotoPositionX ?? 50}% ${portfolio?.personal?.desktopPhotoPositionY ?? portfolio?.personal?.coverPhotoPositionY ?? 20}%`,
+                  className="transition-transform duration-300 select-none"
+                  style={getPhotoFramingStyle(
+                    portfolio?.personal?.desktopPhotoZoom ?? portfolio?.personal?.coverPhotoZoom,
+                    portfolio?.personal?.desktopPhotoPositionX ?? portfolio?.personal?.coverPhotoPositionX,
+                    portfolio?.personal?.desktopPhotoPositionY ?? portfolio?.personal?.coverPhotoPositionY
+                  )}
+                  onError={() => {
+                    setPhotoIdx((idx) => (idx + 1 < photoCandidates.length ? idx + 1 : idx));
                   }}
                 />
 
@@ -1497,42 +1478,12 @@ export function DoodleCrewCover({
                 type="button"
                 onClick={triggerLeave}
                 className="dcf-enter-cta-btn group cursor-pointer select-none"
-                aria-label="Click here to enter portfolio or wait for countdown"
+                aria-label="Click here to enter portfolio"
               >
-                {/* Circular SVG Countdown Dial (Desktop) or Star Pin (Mobile) */}
-                {!isMobileDevice ? (
-                  <div className="relative w-6 h-6 flex items-center justify-center shrink-0">
-                    <svg className="w-6 h-6 -rotate-90" viewBox="0 0 32 32">
-                      <circle
-                        cx="16"
-                        cy="16"
-                        r="12"
-                        fill="none"
-                        stroke="rgba(0,0,0,0.18)"
-                        strokeWidth="3"
-                      />
-                      <circle
-                        cx="16"
-                        cy="16"
-                        r="12"
-                        fill="none"
-                        stroke="#000000"
-                        strokeWidth="3.2"
-                        strokeDasharray="75.4"
-                        strokeDashoffset={75.4 - (75.4 * countdown) / 8}
-                        strokeLinecap="round"
-                        className="transition-all duration-1000 ease-linear"
-                      />
-                    </svg>
-                    <span className="absolute inset-0 flex items-center justify-center font-mono text-[9px] font-black text-black">
-                      {countdown}
-                    </span>
-                  </div>
-                ) : (
-                  <div className="w-6 h-6 rounded-full bg-black text-amber-300 flex items-center justify-center shrink-0 shadow-xs">
-                    <span className="text-xs font-black">✦</span>
-                  </div>
-                )}
+                {/* Star Pin */}
+                <div className="w-6 h-6 rounded-full bg-black text-amber-300 flex items-center justify-center shrink-0 shadow-xs">
+                  <span className="text-xs font-black">✦</span>
+                </div>
 
                 {/* Action Label & Subtitle */}
                 <div className="flex flex-col text-left leading-tight pr-1">
@@ -1540,11 +1491,9 @@ export function DoodleCrewCover({
                     <span>ENTER PORTFOLIO</span>
                     <span className="text-amber-800">✦</span>
                   </span>
-                  {!isMobileDevice && (
-                    <span className="font-mono text-[9px] text-stone-800 font-bold tracking-tight">
-                      Auto-entering in {countdown}s • or tap now
-                    </span>
-                  )}
+                  <span className="font-mono text-[9px] text-stone-800 font-bold tracking-tight">
+                    Tap to explore projects &amp; story
+                  </span>
                 </div>
 
                 {/* Bouncing Arrow Box */}

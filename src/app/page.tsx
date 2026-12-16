@@ -31,22 +31,6 @@ export default function Home() {
     };
   }, [isCoverOpen]);
 
-  // 8-Second Auto Transition fallback (synced with desktop live countdown; phone requires tap)
-  useEffect(() => {
-    if (!isCoverOpen) return;
-    if (typeof window !== "undefined" && window.innerWidth < 768) return;
-
-    const autoTransitionTimer = setTimeout(() => {
-      closeCover();
-      const el = document.getElementById("about");
-      if (el) {
-        el.scrollIntoView({ behavior: "smooth" });
-      }
-    }, 8500); // 8.5s fallback
-
-    return () => clearTimeout(autoTransitionTimer);
-  }, [isCoverOpen, closeCover]);
-
   return (
     <main className="w-full min-h-screen bg-transparent text-black dark:text-white selection:bg-indigo-600 selection:text-white dark:selection:bg-white dark:selection:text-black transition-colors duration-200">
       {/* ── 01. COVER SCREEN (Dedicated Mobile & Desktop Versions - Fully Dismissable Portal) ── */}

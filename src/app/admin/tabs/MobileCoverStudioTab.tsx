@@ -23,6 +23,7 @@ import {
   INK_BUTTON_SECONDARY,
 } from "../shared";
 import { formatGoogleDriveImageUrl } from "@/lib/googleDrive";
+import { buildPhotoFallbackChain, getPhotoFramingStyle } from "@/lib/photoFraming";
 import { extractPhotoPalette } from "@/lib/colorExtractor";
 import { compressImageFile } from "@/lib/imageCompressor";
 
@@ -34,11 +35,26 @@ export function MobileCoverStudioTab({
   const [isSamplingPalette, setIsSamplingPalette] = useState(false);
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
   const [previewDark, setPreviewDark] = useState(false);
+  const [previewPhotoIdx, setPreviewPhotoIdx] = useState(0);
   const mobileFileInputRef = useRef<HTMLInputElement>(null);
 
-  const mobilePhotoRaw =
-    portfolio.personal.mobilePhotoUrl || portfolio.personal.coverPhotoUrl;
-  const mobilePhotoFormatted = formatGoogleDriveImageUrl(mobilePhotoRaw);
+  const mobilePhotoCandidates = React.useMemo(
+    () =>
+      buildPhotoFallbackChain(
+        portfolio.personal.mobilePhotoUrl,
+        portfolio.personal.coverPhotoUrl
+      ),
+    [portfolio.personal.mobilePhotoUrl, portfolio.personal.coverPhotoUrl]
+  );
+
+  React.useEffect(() => {
+    setPreviewPhotoIdx(0);
+  }, [mobilePhotoCandidates]);
+
+  const mobilePhotoFormatted =
+    mobilePhotoCandidates[previewPhotoIdx] ||
+    mobilePhotoCandidates[mobilePhotoCandidates.length - 1] ||
+    formatGoogleDriveImageUrl(portfolio.personal.mobilePhotoUrl || portfolio.personal.coverPhotoUrl);
 
   const handleAutoMatchPhotoColors = async () => {
     setIsSamplingPalette(true);
@@ -87,7 +103,7 @@ export function MobileCoverStudioTab({
     if (!file) return;
     setIsUploadingPhoto(true);
     try {
-      const compressedDataUrl = await compressImageFile(file, 1200, 0.85);
+      const compressedDataUrl = await compressImageFile(file, 1080, 0.78);
       const updated = {
         ...portfolio,
         personal: {
@@ -101,6 +117,7 @@ export function MobileCoverStudioTab({
       console.error(err);
       alert("Failed to upload mobile photo.");
     } finally {
+      e.target.value = "";
       setIsUploadingPhoto(false);
     }
   };
@@ -336,19 +353,43 @@ export function MobileCoverStudioTab({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-                  Mobile Photo URL or Google Drive Link:
-                </label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block font-mono text-[11px] font-bold text-stone-700">
+                    Mobile Photo URL or Google Drive Link:
+                  </label>
+                  {(portfolio.personal.mobilePhotoUrl || "").startsWith("data:") && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setPortfolio((prev) => ({
+                          ...prev,
+                          personal: { ...prev.personal, mobilePhotoUrl: "" },
+                        }))
+                      }
+                      className="font-mono text-[10px] font-bold text-rose-600 hover:underline cursor-pointer"
+                    >
+                      Clear Uploaded
+                    </button>
+                  )}
+                </div>
                 <input
                   type="text"
-                  value={portfolio.personal.mobilePhotoUrl || ""}
+                  value={
+                    (portfolio.personal.mobilePhotoUrl || "").startsWith("data:")
+                      ? ""
+                      : portfolio.personal.mobilePhotoUrl || ""
+                  }
                   onChange={(e) =>
                     setPortfolio((prev) => ({
                       ...prev,
                       personal: { ...prev.personal, mobilePhotoUrl: e.target.value },
                     }))
                   }
-                  placeholder="https://drive.google.com/file/d/..."
+                  placeholder={
+                    (portfolio.personal.mobilePhotoUrl || "").startsWith("data:")
+                      ? "Uploaded image active (paste URL to replace)"
+                      : "https://drive.google.com/file/d/..."
+                  }
                   className={INK_INPUT_CLASS}
                 />
               </div>
@@ -1099,15 +1140,20 @@ export function MobileCoverStudioTab({
               <div className="relative w-full h-[215px] overflow-hidden bg-stone-200">
                 {mobilePhotoFormatted && (
                   <Image
+                    key={mobilePhotoFormatted}
                     src={mobilePhotoFormatted}
                     alt="Mobile Cover Preview"
                     fill
                     unoptimized
-                    className="object-cover"
-                    style={{
-                      objectPosition: `${portfolio.personal.mobilePhotoPositionX ?? 50}% ${portfolio.personal.mobilePhotoPositionY ?? 20}%`,
-                      transform: `scale(${portfolio.personal.mobilePhotoZoom ?? 1})`,
-                      transformOrigin: `${portfolio.personal.mobilePhotoPositionX ?? 50}% ${portfolio.personal.mobilePhotoPositionY ?? 20}%`,
+                    style={getPhotoFramingStyle(
+                      portfolio.personal.mobilePhotoZoom ?? portfolio.personal.coverPhotoZoom,
+                      portfolio.personal.mobilePhotoPositionX ?? portfolio.personal.coverPhotoPositionX,
+                      portfolio.personal.mobilePhotoPositionY ?? portfolio.personal.coverPhotoPositionY
+                    )}
+                    onError={() => {
+                      setPreviewPhotoIdx((idx) =>
+                        idx + 1 < mobilePhotoCandidates.length ? idx + 1 : idx
+                      );
                     }}
                   />
                 )}

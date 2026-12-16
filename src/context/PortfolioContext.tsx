@@ -171,7 +171,11 @@ export function PortfolioProvider({
           if (typeof window !== "undefined") {
             try {
               localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(cloudData));
-            } catch {}
+            } catch {
+              try {
+                localStorage.removeItem(LOCAL_STORAGE_KEY);
+              } catch {}
+            }
           }
           setIsLoading(false);
           return;
@@ -348,13 +352,17 @@ export function PortfolioProvider({
         window.dispatchEvent(new CustomEvent("portfolio-data-synced", { detail: dataWithTimestamp }));
       } catch (e) {
         console.warn("localStorage write warning:", e);
+        try {
+          // Clear stale cached copy so old photos don't overwrite fresh cloud data on reload
+          localStorage.removeItem(LOCAL_STORAGE_KEY);
+        } catch {}
       }
     }
 
     // Persist exclusively through authenticated server API (handles Supabase, local store, and cache revalidation)
     try {
       const controller = new AbortController();
-      const timeoutTimer = setTimeout(() => controller.abort(), 12000);
+      const timeoutTimer = setTimeout(() => controller.abort(), 25000);
 
       const res = await fetch("/api/portfolio", {
         method: "POST",
@@ -375,6 +383,9 @@ export function PortfolioProvider({
             localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(savedData));
           } catch (e) {
             console.warn("localStorage write warning:", e);
+            try {
+              localStorage.removeItem(LOCAL_STORAGE_KEY);
+            } catch {}
           }
         }
         isSavingRef.current = false;

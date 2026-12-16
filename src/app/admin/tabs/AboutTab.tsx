@@ -22,7 +22,7 @@ import {
   INK_BUTTON_PRIMARY,
   INK_BUTTON_SECONDARY,
 } from "../shared";
-import { formatGoogleDriveImageUrl } from "@/lib/googleDrive";
+import { buildPhotoFallbackChain, getPhotoFramingStyle } from "@/lib/photoFraming";
 import { compressImageFile } from "@/lib/imageCompressor";
 
 function renderHighlightedBio(bio: string, wordsCsv: string, highlightColor: string) {
@@ -60,17 +60,31 @@ export function AboutTab({
 }: BaseTabProps) {
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
   const [previewDark, setPreviewDark] = useState(false);
+  const [previewPhotoIdx, setPreviewPhotoIdx] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const photoRaw = portfolio.personal.aboutPhotoUrl || portfolio.personal.coverPhotoUrl;
-  const photoFormatted = formatGoogleDriveImageUrl(photoRaw);
+  const photoCandidates = React.useMemo(
+    () =>
+      buildPhotoFallbackChain(
+        portfolio.personal.aboutPhotoUrl,
+        portfolio.personal.coverPhotoUrl
+      ),
+    [portfolio.personal.aboutPhotoUrl, portfolio.personal.coverPhotoUrl]
+  );
+
+  React.useEffect(() => {
+    setPreviewPhotoIdx(0);
+  }, [photoCandidates]);
+
+  const photoFormatted =
+    photoCandidates[previewPhotoIdx] || photoCandidates[photoCandidates.length - 1];
 
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setIsUploadingPhoto(true);
     try {
-      const compressedDataUrl = await compressImageFile(file, 1400, 0.85);
+      const compressedDataUrl = await compressImageFile(file, 1080, 0.78);
       const updated = {
         ...portfolio,
         personal: {
@@ -84,6 +98,7 @@ export function AboutTab({
       console.error(err);
       alert("Failed to upload photo.");
     } finally {
+      e.target.value = "";
       setIsUploadingPhoto(false);
     }
   };
@@ -505,15 +520,20 @@ export function AboutTab({
                 <div className="relative h-48 w-full rounded-xl overflow-hidden bg-stone-200 border border-black/15">
                   {photoFormatted ? (
                     <Image
+                      key={photoFormatted}
                       src={photoFormatted}
                       alt="About Preview"
                       fill
                       unoptimized
-                      className="object-cover"
-                      style={{
-                        objectPosition: `${portfolio.personal.aboutPhotoPositionX ?? 50}% ${portfolio.personal.aboutPhotoPositionY ?? 20}%`,
-                        transform: `scale(${portfolio.personal.aboutPhotoZoom ?? 1})`,
-                        transformOrigin: `${portfolio.personal.aboutPhotoPositionX ?? 50}% ${portfolio.personal.aboutPhotoPositionY ?? 20}%`,
+                      style={getPhotoFramingStyle(
+                        portfolio.personal.aboutPhotoZoom,
+                        portfolio.personal.aboutPhotoPositionX,
+                        portfolio.personal.aboutPhotoPositionY
+                      )}
+                      onError={() => {
+                        setPreviewPhotoIdx((idx) =>
+                          idx + 1 < photoCandidates.length ? idx + 1 : idx
+                        );
                       }}
                     />
                   ) : (

@@ -7,7 +7,7 @@ import { Mail } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "./SocialIcons";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { useTheme } from "./ThemeProvider";
-import { formatGoogleDriveImageUrl } from "@/lib/googleDrive";
+import { buildPhotoFallbackChain, getPhotoFramingStyle } from "@/lib/photoFraming";
 import { resolveRoleTrack } from "@/lib/roleTrack";
 import { extractPhotoPalette, PhotoPalette, DEFAULT_PHOTO_PALETTE } from "@/lib/colorExtractor";
 
@@ -86,21 +86,32 @@ export function MobileDoodleCover() {
   };
 
   // Resolve mobile photo source (Dedicated Phone Cover Photo with fallback)
-  const mobilePhotoRaw = portfolio?.personal?.mobilePhotoUrl || portfolio?.personal?.coverPhotoUrl;
-  const photoSrc = formatGoogleDriveImageUrl(mobilePhotoRaw);
-  const [displayPhotoSrc, setDisplayPhotoSrc] = useState<string>(photoSrc);
+  const photoCandidates = React.useMemo(
+    () =>
+      buildPhotoFallbackChain(
+        portfolio?.personal?.mobilePhotoUrl,
+        portfolio?.personal?.coverPhotoUrl
+      ),
+    [portfolio?.personal?.mobilePhotoUrl, portfolio?.personal?.coverPhotoUrl]
+  );
+  const [photoIdx, setPhotoIdx] = useState(0);
+
+  useEffect(() => {
+    setPhotoIdx(0);
+  }, [photoCandidates]);
+
+  const displayPhotoSrc = photoCandidates[photoIdx] || photoCandidates[photoCandidates.length - 1];
   const [photoPalette, setPhotoPalette] = useState<PhotoPalette>(DEFAULT_PHOTO_PALETTE);
 
   useEffect(() => {
-    setDisplayPhotoSrc(photoSrc);
-    if (photoSrc) {
-      extractPhotoPalette(photoSrc)
+    if (displayPhotoSrc) {
+      extractPhotoPalette(displayPhotoSrc)
         .then((pal) => {
           if (pal) setPhotoPalette(pal);
         })
         .catch(() => {});
     }
-  }, [photoSrc]);
+  }, [displayPhotoSrc]);
 
   const nameString = portfolio?.personal?.name || "HARSH ARYAN";
 
@@ -260,17 +271,21 @@ export function MobileDoodleCover() {
           style={{ transform: "translateZ(0)" }}
         >
           <Image
+            key={displayPhotoSrc}
             src={displayPhotoSrc}
             alt={portfolio?.personal?.name || "Harsh Aryan"}
             fill
             priority
             unoptimized
             sizes="100vw"
-            className="object-cover"
-            style={{
-              objectPosition: `${portfolio?.personal?.mobilePhotoPositionX ?? portfolio?.personal?.coverPhotoPositionX ?? 50}% ${portfolio?.personal?.mobilePhotoPositionY ?? portfolio?.personal?.coverPhotoPositionY ?? 20}%`,
-              transform: `scale(${portfolio?.personal?.mobilePhotoZoom ?? portfolio?.personal?.coverPhotoZoom ?? 1})`,
-              transformOrigin: `${portfolio?.personal?.mobilePhotoPositionX ?? portfolio?.personal?.coverPhotoPositionX ?? 50}% ${portfolio?.personal?.mobilePhotoPositionY ?? portfolio?.personal?.coverPhotoPositionY ?? 20}%`,
+            className="transition-transform duration-300 select-none"
+            style={getPhotoFramingStyle(
+              portfolio?.personal?.mobilePhotoZoom ?? portfolio?.personal?.coverPhotoZoom,
+              portfolio?.personal?.mobilePhotoPositionX ?? portfolio?.personal?.coverPhotoPositionX,
+              portfolio?.personal?.mobilePhotoPositionY ?? portfolio?.personal?.coverPhotoPositionY
+            )}
+            onError={() => {
+              setPhotoIdx((idx) => (idx + 1 < photoCandidates.length ? idx + 1 : idx));
             }}
           />
         </motion.div>

@@ -25,7 +25,7 @@ import {
   INK_BUTTON_PRIMARY,
   INK_BUTTON_SECONDARY,
 } from "../shared";
-import { formatGoogleDriveImageUrl } from "@/lib/googleDrive";
+import { buildPhotoFallbackChain, getPhotoFramingStyle } from "@/lib/photoFraming";
 import { compressImageFile } from "@/lib/imageCompressor";
 import { resolveRoleTrack } from "@/lib/roleTrack";
 import { DailyThought, DEFAULT_DAILY_THOUGHTS, resolveDailyThoughtColor } from "@/data/portfolioData";
@@ -37,11 +37,25 @@ export function DesktopCoverStudioTab({
 }: BaseTabProps) {
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
   const [previewDark, setPreviewDark] = useState(false);
+  const [previewPhotoIdx, setPreviewPhotoIdx] = useState(0);
   const desktopFileInputRef = useRef<HTMLInputElement>(null);
 
-  const desktopPhotoRaw =
-    portfolio.personal.desktopPhotoUrl || portfolio.personal.coverPhotoUrl;
-  const desktopPhotoFormatted = formatGoogleDriveImageUrl(desktopPhotoRaw);
+  const desktopPhotoCandidates = React.useMemo(
+    () =>
+      buildPhotoFallbackChain(
+        portfolio.personal.desktopPhotoUrl,
+        portfolio.personal.coverPhotoUrl
+      ),
+    [portfolio.personal.desktopPhotoUrl, portfolio.personal.coverPhotoUrl]
+  );
+
+  React.useEffect(() => {
+    setPreviewPhotoIdx(0);
+  }, [desktopPhotoCandidates]);
+
+  const desktopPhotoFormatted =
+    desktopPhotoCandidates[previewPhotoIdx] ||
+    desktopPhotoCandidates[desktopPhotoCandidates.length - 1];
 
   const handleDesktopPhotoUpload = async (
     e: React.ChangeEvent<HTMLInputElement>
@@ -50,7 +64,7 @@ export function DesktopCoverStudioTab({
     if (!file) return;
     setIsUploadingPhoto(true);
     try {
-      const compressedDataUrl = await compressImageFile(file, 1400, 0.85);
+      const compressedDataUrl = await compressImageFile(file, 1080, 0.78);
       const updated = {
         ...portfolio,
         personal: {
@@ -64,6 +78,7 @@ export function DesktopCoverStudioTab({
       console.error(err);
       alert("Failed to upload desktop photo.");
     } finally {
+      e.target.value = "";
       setIsUploadingPhoto(false);
     }
   };
@@ -225,15 +240,33 @@ export function DesktopCoverStudioTab({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-                  Desktop Photo URL or Google Drive Link:
-                </label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block font-mono text-[11px] font-bold text-stone-700">
+                    Desktop Photo URL or Google Drive Link:
+                  </label>
+                  {(portfolio.personal.desktopPhotoUrl || "").startsWith("data:") && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setPortfolio((prev) => ({
+                          ...prev,
+                          personal: { ...prev.personal, desktopPhotoUrl: "" },
+                        }))
+                      }
+                      className="font-mono text-[10px] font-bold text-rose-600 hover:underline cursor-pointer"
+                    >
+                      Clear Uploaded
+                    </button>
+                  )}
+                </div>
                 <input
                   type="text"
                   value={
-                    portfolio.personal.desktopPhotoUrl ??
-                    portfolio.personal.coverPhotoUrl ??
-                    ""
+                    (portfolio.personal.desktopPhotoUrl || "").startsWith("data:")
+                      ? ""
+                      : portfolio.personal.desktopPhotoUrl ??
+                        portfolio.personal.coverPhotoUrl ??
+                        ""
                   }
                   onChange={(e) =>
                     setPortfolio((prev) => ({
@@ -241,7 +274,11 @@ export function DesktopCoverStudioTab({
                       personal: { ...prev.personal, desktopPhotoUrl: e.target.value },
                     }))
                   }
-                  placeholder="https://drive.google.com/file/d/..."
+                  placeholder={
+                    (portfolio.personal.desktopPhotoUrl || "").startsWith("data:")
+                      ? "Uploaded image active (paste URL to replace)"
+                      : "https://drive.google.com/file/d/..."
+                  }
                   className={INK_INPUT_CLASS}
                 />
               </div>
@@ -594,35 +631,23 @@ export function DesktopCoverStudioTab({
                     <div className="relative aspect-[4/5] w-full rounded-xl overflow-hidden bg-stone-200 border border-black/15">
                       {desktopPhotoFormatted ? (
                         <Image
+                          key={desktopPhotoFormatted}
                           src={desktopPhotoFormatted}
                           alt="Desktop Cover Preview"
                           fill
                           unoptimized
-                          className="object-cover"
-                          style={{
-                            objectPosition: `${
-                              portfolio.personal.desktopPhotoPositionX ??
-                              portfolio.personal.coverPhotoPositionX ??
-                              50
-                            }% ${
-                              portfolio.personal.desktopPhotoPositionY ??
-                              portfolio.personal.coverPhotoPositionY ??
-                              20
-                            }%`,
-                            transform: `scale(${
-                              portfolio.personal.desktopPhotoZoom ??
-                              portfolio.personal.coverPhotoZoom ??
-                              1
-                            })`,
-                            transformOrigin: `${
-                              portfolio.personal.desktopPhotoPositionX ??
-                              portfolio.personal.coverPhotoPositionX ??
-                              50
-                            }% ${
-                              portfolio.personal.desktopPhotoPositionY ??
-                              portfolio.personal.coverPhotoPositionY ??
-                              20
-                            }%`,
+                          style={getPhotoFramingStyle(
+                            portfolio.personal.desktopPhotoZoom ??
+                              portfolio.personal.coverPhotoZoom,
+                            portfolio.personal.desktopPhotoPositionX ??
+                              portfolio.personal.coverPhotoPositionX,
+                            portfolio.personal.desktopPhotoPositionY ??
+                              portfolio.personal.coverPhotoPositionY
+                          )}
+                          onError={() => {
+                            setPreviewPhotoIdx((idx) =>
+                              idx + 1 < desktopPhotoCandidates.length ? idx + 1 : idx
+                            );
                           }}
                         />
                       ) : (
