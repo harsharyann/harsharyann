@@ -11,18 +11,61 @@ import {
   Eye,
   EyeOff,
   Sparkles,
+  Check,
   X,
 } from "lucide-react";
-import { BaseTabProps } from "../shared";
+import {
+  ADMIN_PALETTE_COLORS,
+  BaseTabProps,
+  INK_CARD_CLASS,
+  INK_INPUT_CLASS,
+  INK_BUTTON_PRIMARY,
+  INK_BUTTON_SECONDARY,
+} from "../shared";
 import { Certificate, LaurelItem } from "@/data/portfolioData";
-import { formatGoogleDriveImageUrl } from "@/lib/googleDrive";
+import { buildPhotoFallbackChain } from "@/lib/photoFraming";
+
+function CertThumbnail({ imageUrl, title }: { imageUrl?: string; title: string }) {
+  const candidates = React.useMemo(
+    () => (imageUrl ? buildPhotoFallbackChain(imageUrl).slice(0, -1) : []),
+    [imageUrl]
+  );
+  const [idx, setIdx] = useState(0);
+
+  React.useEffect(() => {
+    setIdx(0);
+  }, [candidates]);
+
+  const src = candidates[idx];
+  if (!src) {
+    return (
+      <div className="w-full h-full flex flex-col items-center justify-center text-stone-400 font-mono text-xs gap-1">
+        <Award className="w-6 h-6 stroke-1" />
+        <span>No Image Attached</span>
+      </div>
+    );
+  }
+
+  return (
+    <Image
+      key={src}
+      src={src}
+      alt={title}
+      fill
+      unoptimized
+      className="object-cover group-hover:scale-105 transition-transform duration-300"
+      onError={() => {
+        setIdx((prev) => (prev + 1 < candidates.length ? prev + 1 : prev));
+      }}
+    />
+  );
+}
 
 export function CertificatesTab({
   portfolio,
   setPortfolio,
   saveInstantly,
 }: BaseTabProps) {
-  // Category input state
   const [newCertCatInput, setNewCertCatInput] = useState("");
 
   // Certificate Modal State
@@ -60,7 +103,6 @@ export function CertificatesTab({
     isVisible: true,
   });
 
-  // Categories helper
   const certCats: string[] =
     portfolio.certificateCategories && portfolio.certificateCategories.length > 0
       ? portfolio.certificateCategories
@@ -83,7 +125,7 @@ export function CertificatesTab({
     const updated = { ...portfolio, certificateCategories: updatedCats };
     setPortfolio(updated);
     setNewCertCatInput("");
-    saveInstantly(updated, `Added "${val}" to Certificate Categories!`);
+    void saveInstantly(updated, `Added "${val}" to Certificate Categories!`);
   };
 
   const handleRemoveCertCategory = (catToRemove: string) => {
@@ -94,10 +136,9 @@ export function CertificatesTab({
     const updatedCats = certCats.filter((c) => c !== catToRemove);
     const updated = { ...portfolio, certificateCategories: updatedCats };
     setPortfolio(updated);
-    saveInstantly(updated, `Removed "${catToRemove}" from Certificate Categories.`);
+    void saveInstantly(updated, `Removed "${catToRemove}" from Certificate Categories.`);
   };
 
-  // Certificate Modal Actions
   const openNewCertModal = () => {
     setEditingCertId(null);
     setCertForm({
@@ -141,7 +182,7 @@ export function CertificatesTab({
     const updated = { ...portfolio, certificates: updatedList };
     setPortfolio(updated);
     setIsCertModalOpen(false);
-    saveInstantly(updated, editingCertId ? "Certificate updated!" : "New Certificate added!");
+    void saveInstantly(updated, editingCertId ? "Certificate updated!" : "New Certificate added!");
   };
 
   const handleDeleteCert = (id: string) => {
@@ -150,10 +191,9 @@ export function CertificatesTab({
     const updatedList = currentList.filter((c) => c.id !== id);
     const updated = { ...portfolio, certificates: updatedList };
     setPortfolio(updated);
-    saveInstantly(updated, "Certificate deleted.");
+    void saveInstantly(updated, "Certificate deleted.");
   };
 
-  // Laurel Item Actions
   const openNewLaurelModal = () => {
     setEditingLaurelId(null);
     setLaurelForm({
@@ -196,7 +236,7 @@ export function CertificatesTab({
     const updated = { ...portfolio, laurelItems: updatedList };
     setPortfolio(updated);
     setIsLaurelModalOpen(false);
-    saveInstantly(updated, editingLaurelId ? "Honor/Laurel updated!" : "New Laurel added!");
+    void saveInstantly(updated, editingLaurelId ? "Honor/Laurel updated!" : "New Laurel added!");
   };
 
   const handleDeleteLaurel = (id: string) => {
@@ -205,7 +245,7 @@ export function CertificatesTab({
     const updatedList = currentList.filter((i) => i.id !== id);
     const updated = { ...portfolio, laurelItems: updatedList };
     setPortfolio(updated);
-    saveInstantly(updated, "Laurel entry deleted.");
+    void saveInstantly(updated, "Laurel entry deleted.");
   };
 
   const handleToggleLaurelVisibility = (id: string) => {
@@ -215,21 +255,21 @@ export function CertificatesTab({
     );
     const updated = { ...portfolio, laurelItems: updatedList };
     setPortfolio(updated);
-    saveInstantly(updated, "Visibility updated.");
+    void saveInstantly(updated, "Visibility updated.");
   };
 
   return (
     <div className="space-y-6">
       {/* ── TOP SECTION HEADING & CONTROLS ── */}
-      <div className="p-5 sm:p-6 rounded-2xl bg-[#fffdf8] border-2 border-black shadow-[4px_4px_0_#000] space-y-4">
+      <div className={`${INK_CARD_CLASS} space-y-4`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-emerald-300 border-2 border-black shadow-[2px_2px_0_#000]">
+            <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-emerald-300 border-2 border-black shadow-[2.5px_2.5px_0_#000]">
               <Award className="w-4 h-4 text-black" />
             </span>
             <div>
               <span className="block font-mono text-[10px] font-black uppercase tracking-widest text-emerald-700">
-                Chapter 03 • Credentials
+                Chapter 03 • Credentials &amp; Laurels
               </span>
               <h2 className="font-['Space_Grotesk'] text-xl sm:text-2xl font-black uppercase text-stone-900 leading-none">
                 Certificates &amp; Honors Hub
@@ -237,11 +277,11 @@ export function CertificatesTab({
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={openNewCertModal}
-              className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-mono text-xs font-black uppercase tracking-wider border-2 border-black shadow-[2px_2px_0_#000] active:translate-y-0.5 transition-all cursor-pointer flex items-center gap-1.5"
+              className={INK_BUTTON_PRIMARY}
             >
               <Plus className="w-4 h-4 stroke-[3]" />
               <span>Add Certificate</span>
@@ -249,42 +289,50 @@ export function CertificatesTab({
             <button
               type="button"
               onClick={openNewLaurelModal}
-              className="px-4 py-2 rounded-xl bg-black text-white hover:bg-stone-800 font-mono text-xs font-black uppercase tracking-wider border-2 border-black shadow-[2px_2px_0_#000] active:translate-y-0.5 transition-all cursor-pointer flex items-center gap-1.5"
+              className={INK_BUTTON_SECONDARY}
             >
               <Plus className="w-4 h-4 stroke-[3]" />
-              <span>Add Honor / Laurel</span>
+              <span>Add Laurel</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => void saveInstantly(portfolio, "Certificates headings saved!")}
+              className="px-4 py-2 rounded-full bg-emerald-300 hover:bg-emerald-400 text-black font-mono text-xs font-black uppercase border-2 border-black shadow-[2.5px_2.5px_0_#000] cursor-pointer inline-flex items-center gap-1.5"
+            >
+              <Check className="w-3.5 h-3.5" />
+              <span>Save Headings</span>
             </button>
           </div>
         </div>
 
         {/* Embedded Section Titles Editor */}
-        <div className="pt-3 border-t border-stone-200 grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="pt-3 border-t-2 border-black/10 grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
-            <label className="block font-mono text-[10.5px] font-bold text-stone-600 mb-1">
+            <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
               Section Title (Displayed on Live Site):
             </label>
             <input
               type="text"
-              value={portfolio.personal?.certificatesHeading ?? "CERTIFIED ACADEMIC & RESEARCH CREDENTIALS"}
+              value={portfolio.personal?.certificatesHeading ?? "Certifications and Laurels"}
               onChange={(e) =>
                 setPortfolio((prev) => ({
                   ...prev,
                   personal: { ...prev.personal, certificatesHeading: e.target.value },
                 }))
               }
-              placeholder="CERTIFIED ACADEMIC & RESEARCH CREDENTIALS"
-              className="w-full px-3 py-1.5 rounded-xl bg-stone-50 border border-stone-300 font-mono text-xs focus:border-black focus:outline-none"
+              placeholder="Certifications and Laurels"
+              className={INK_INPUT_CLASS}
             />
           </div>
           <div>
-            <label className="block font-mono text-[10.5px] font-bold text-stone-600 mb-1">
+            <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
               Section Narrative Subtitle:
             </label>
             <input
               type="text"
               value={
                 portfolio.personal?.certificatesSubtitle ??
-                "Rigorous coursework, specialized technical nanodegrees, and certified problem-solving benchmarks."
+                "Verified academic achievements, hackathon laurels, and institutional recognitions."
               }
               onChange={(e) =>
                 setPortfolio((prev) => ({
@@ -292,22 +340,22 @@ export function CertificatesTab({
                   personal: { ...prev.personal, certificatesSubtitle: e.target.value },
                 }))
               }
-              placeholder="Rigorous coursework..."
-              className="w-full px-3 py-1.5 rounded-xl bg-stone-50 border border-stone-300 font-mono text-xs focus:border-black focus:outline-none"
+              placeholder="Verified academic achievements..."
+              className={INK_INPUT_CLASS}
             />
           </div>
         </div>
       </div>
 
       {/* ── DYNAMIC CERTIFICATE CATEGORIES BAR ── */}
-      <div className="p-5 rounded-3xl bg-white border border-stone-200 shadow-xs space-y-3">
+      <div className={`${INK_CARD_CLASS} space-y-3`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="font-mono text-xs font-black uppercase tracking-wider text-stone-800">
+            <span className="font-mono text-xs font-black uppercase tracking-wider text-stone-900">
               Certificate Categories ({certCats.length}):
             </span>
             <span className="text-[11px] text-stone-500 font-mono">
-              (Directly synced with the clothesline carousel filters on the live site)
+              (Synced with carousel filters on live site)
             </span>
           </div>
 
@@ -323,12 +371,12 @@ export function CertificatesTab({
                 }
               }}
               placeholder="New category..."
-              className="px-3 py-1.5 text-xs rounded-xl border border-stone-300 font-mono focus:border-black focus:outline-none bg-stone-50"
+              className="px-3.5 py-1.5 text-xs rounded-full border-2 border-black font-mono focus:outline-none bg-[#faf7f0] focus:bg-white shadow-[1.5px_1.5px_0_#000]"
             />
             <button
               type="button"
               onClick={handleAddCertCategory}
-              className="px-3 py-1.5 bg-black text-white hover:bg-stone-800 text-xs font-mono font-bold rounded-xl cursor-pointer"
+              className="px-3.5 py-1.5 bg-emerald-300 hover:bg-emerald-400 text-black border-2 border-black shadow-[2px_2px_0_#000] text-xs font-mono font-black rounded-full cursor-pointer"
             >
               + Add
             </button>
@@ -339,13 +387,13 @@ export function CertificatesTab({
           {certCats.map((cat) => (
             <span
               key={cat}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold bg-stone-100 text-stone-800 border border-stone-300"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold bg-emerald-50 text-stone-900 border-[1.5px] border-black shadow-[1.5px_1.5px_0_#000]"
             >
               <span>{cat}</span>
               <button
                 type="button"
                 onClick={() => handleRemoveCertCategory(cat)}
-                className="w-3.5 h-3.5 rounded-full hover:bg-stone-300 flex items-center justify-center text-stone-500 hover:text-black cursor-pointer"
+                className="w-4 h-4 rounded-full hover:bg-rose-500 hover:text-white flex items-center justify-center text-stone-500 cursor-pointer"
                 title={`Remove category "${cat}"`}
               >
                 &times;
@@ -359,23 +407,28 @@ export function CertificatesTab({
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="font-mono text-xs font-black uppercase text-stone-900 tracking-wider flex items-center gap-2">
-            <Award className="w-4 h-4 text-amber-500" />
+            <Award className="w-4 h-4 text-emerald-600" />
             <span>Verified Credentials ({portfolio.certificates?.length || 0})</span>
           </h3>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {(portfolio.certificates || []).map((cert) => {
-            const formattedImage = formatGoogleDriveImageUrl(cert.imageUrl);
-            return (
+        {(portfolio.certificates || []).length === 0 ? (
+          <div className={`${INK_CARD_CLASS} p-8 text-center border-dashed font-mono space-y-1.5`}>
+            <p className="text-sm font-black text-stone-900">No certificates added yet</p>
+            <p className="text-xs text-stone-600">Click &quot;Add Certificate&quot; above to showcase verified credentials.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {(portfolio.certificates || []).map((cert) => (
               <div
                 key={cert.id}
-                className="p-5 rounded-3xl bg-white border-2 border-stone-200 hover:border-black shadow-xs hover:shadow-[3px_3px_0_#000] transition-all flex flex-col justify-between space-y-4 group"
+                className={`${INK_CARD_CLASS} flex flex-col justify-between space-y-4 group hover:-translate-y-0.5`}
+                style={{ boxShadow: "5px 5px 0 #10b981" }}
               >
                 <div className="space-y-3">
                   {/* Top Bar with Category & Actions */}
-                  <div className="flex items-center justify-between pb-2 border-b border-stone-100">
-                    <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
+                  <div className="flex items-center justify-between pb-2 border-b border-black/10">
+                    <span className="font-mono text-[10px] font-black px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-black">
                       {cert.category}
                     </span>
 
@@ -383,7 +436,7 @@ export function CertificatesTab({
                       <button
                         type="button"
                         onClick={() => openEditCertModal(cert)}
-                        className="p-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 cursor-pointer"
+                        className="p-1.5 rounded-xl bg-amber-100 hover:bg-amber-300 border border-black text-black cursor-pointer"
                         title="Edit Certificate"
                       >
                         <Edit className="w-3.5 h-3.5" />
@@ -391,7 +444,7 @@ export function CertificatesTab({
                       <button
                         type="button"
                         onClick={() => handleDeleteCert(cert.id)}
-                        className="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 cursor-pointer"
+                        className="p-1.5 rounded-xl bg-rose-100 hover:bg-rose-300 border border-black text-black cursor-pointer"
                         title="Delete Certificate"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -399,54 +452,40 @@ export function CertificatesTab({
                     </div>
                   </div>
 
-                  {/* Image Preview */}
-                  <div className="relative w-full h-36 rounded-xl overflow-hidden bg-stone-100 border border-stone-200">
-                    {formattedImage ? (
-                      <Image
-                        src={formattedImage}
-                        alt={cert.title}
-                        fill
-                        unoptimized
-                        className="object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex flex-col items-center justify-center text-stone-400 font-mono text-xs gap-1">
-                        <Award className="w-6 h-6 stroke-1" />
-                        <span>No Image Attached</span>
-                      </div>
-                    )}
+                  {/* Image Preview with Google Drive Fallback */}
+                  <div className="relative w-full h-36 rounded-2xl overflow-hidden bg-stone-100 border-[1.5px] border-black/20">
+                    <CertThumbnail imageUrl={cert.imageUrl} title={cert.title} />
                   </div>
 
                   {/* Certificate Info */}
                   <div>
-                    <h4 className="font-mono font-black text-sm text-stone-900 line-clamp-2 leading-snug">
+                    <h4 className="font-['Space_Grotesk'] font-black text-sm text-stone-900 line-clamp-2 leading-snug uppercase">
                       {cert.title}
                     </h4>
                     <p className="font-mono text-xs text-stone-600 mt-1 flex items-center justify-between">
                       <span className="font-bold">{cert.issuer}</span>
-                      <span className="text-stone-400">{cert.issueDate}</span>
+                      <span className="text-stone-500">{cert.issueDate}</span>
                     </p>
                   </div>
 
                   {cert.description && (
-                    <p className="font-mono text-xs text-stone-500 line-clamp-2 leading-relaxed">
+                    <p className="font-mono text-xs text-stone-600 line-clamp-2 leading-relaxed">
                       {cert.description}
                     </p>
                   )}
 
-                  {/* Skills tags */}
                   {cert.skillsLearned && cert.skillsLearned.length > 0 && (
                     <div className="flex flex-wrap gap-1 pt-1">
                       {cert.skillsLearned.slice(0, 4).map((s) => (
                         <span
                           key={s}
-                          className="px-2 py-0.5 rounded bg-stone-50 border border-stone-200 font-mono text-[9px] text-stone-600"
+                          className="px-2 py-0.5 rounded-full bg-[#faf7f0] border border-black/20 font-mono text-[9.5px] font-bold text-stone-800"
                         >
                           {s}
                         </span>
                       ))}
                       {cert.skillsLearned.length > 4 && (
-                        <span className="px-1.5 py-0.5 rounded bg-stone-100 text-[9px] font-mono text-stone-500">
+                        <span className="px-1.5 py-0.5 rounded-full bg-stone-100 text-[9.5px] font-mono text-stone-600">
                           +{cert.skillsLearned.length - 4}
                         </span>
                       )}
@@ -455,8 +494,8 @@ export function CertificatesTab({
                 </div>
 
                 {/* Footer Link */}
-                <div className="pt-2 border-t border-stone-100 flex items-center justify-between font-mono text-[11px]">
-                  <span className="text-stone-400 truncate max-w-[140px]">
+                <div className="pt-2 border-t border-black/10 flex items-center justify-between font-mono text-[11px]">
+                  <span className="text-stone-500 truncate max-w-[140px]">
                     ID: {cert.credentialId || "N/A"}
                   </span>
                   {cert.credentialUrl && (
@@ -464,7 +503,7 @@ export function CertificatesTab({
                       href={cert.credentialUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-amber-700 hover:underline flex items-center gap-1 font-bold"
+                      className="text-emerald-700 hover:underline flex items-center gap-1 font-bold"
                     >
                       <span>Verify</span>
                       <ExternalLink className="w-3 h-3" />
@@ -472,139 +511,180 @@ export function CertificatesTab({
                   )}
                 </div>
               </div>
-            );
-          })}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* ── LAURELS, AWARDS, PAPERS & BOOKS ── */}
-      <div className="p-6 rounded-3xl bg-white border border-stone-200 shadow-xs space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-stone-200">
+      <div className={`${INK_CARD_CLASS} space-y-4`}>
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b-2 border-black/10">
           <div className="flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-amber-500" />
             <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-stone-900">
-              Laurels, Research Papers &amp; Published Works ({portfolio.laurelItems?.length || 0})
+              Laurels, Research Papers &amp; Books ({portfolio.laurelItems?.length || 0})
             </h3>
           </div>
 
-          {/* Filter Pills */}
-          <div className="flex items-center gap-1.5 p-1 rounded-xl bg-stone-100 border border-stone-200">
-            {[
-              { id: "all", label: "All Items" },
-              { id: "award", label: "Awards 🏆" },
-              { id: "paper", label: "Papers 📄" },
-              { id: "book", label: "Books 📚" },
-            ].map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => setLaurelAdminFilter(f.id as "all" | "award" | "paper" | "book")}
-                className={`px-3 py-1 rounded-lg font-mono text-xs font-bold transition-all cursor-pointer ${
-                  laurelAdminFilter === f.id
-                    ? "bg-black text-white shadow-xs font-black"
-                    : "text-stone-600 hover:text-black"
-                }`}
-              >
-                {f.label}
-              </button>
-            ))}
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Show/Hide Laurels Section Toggle */}
+            <button
+              type="button"
+              onClick={() => {
+                const updated = {
+                  ...portfolio,
+                  personal: {
+                    ...portfolio.personal,
+                    showLaurelsSection: portfolio.personal.showLaurelsSection === false ? true : false,
+                  },
+                };
+                setPortfolio(updated);
+                void saveInstantly(updated, "Laurels section visibility updated!");
+              }}
+              className={`px-3 py-1.5 rounded-full font-mono text-[10px] font-black uppercase border-2 border-black flex items-center gap-1 cursor-pointer ${
+                portfolio.personal.showLaurelsSection !== false
+                  ? "bg-emerald-300 text-black shadow-[2px_2px_0_#000]"
+                  : "bg-stone-200 text-stone-700"
+              }`}
+            >
+              {portfolio.personal.showLaurelsSection !== false ? (
+                <>
+                  <Eye className="w-3 h-3" />
+                  <span>Laurels Visible</span>
+                </>
+              ) : (
+                <>
+                  <EyeOff className="w-3 h-3" />
+                  <span>Laurels Hidden</span>
+                </>
+              )}
+            </button>
+
+            {/* Filter Pills */}
+            <div className="flex items-center gap-1 p-1 rounded-full bg-[#faf7f0] border-2 border-black">
+              {[
+                { id: "all", label: "All" },
+                { id: "award", label: "Awards 🏆" },
+                { id: "paper", label: "Papers 📄" },
+                { id: "book", label: "Books 📚" },
+              ].map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setLaurelAdminFilter(f.id as "all" | "award" | "paper" | "book")}
+                  className={`px-3 py-1 rounded-full font-mono text-[10.5px] font-bold transition-all cursor-pointer ${
+                    laurelAdminFilter === f.id
+                      ? "bg-amber-300 text-black border border-black font-black"
+                      : "text-stone-600 hover:text-black"
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
-        {/* Laurels Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {(portfolio.laurelItems || [])
-            .filter((item) => laurelAdminFilter === "all" || item.type === laurelAdminFilter)
-            .map((item) => {
-              const isVis = item.isVisible !== false;
-              return (
-                <div
-                  key={item.id}
-                  className={`p-5 rounded-2xl bg-white border-2 flex flex-col justify-between space-y-3 shadow-xs transition-all ${
-                    isVis ? "border-stone-200 hover:border-black" : "border-dashed border-stone-300 opacity-60 bg-stone-50/70"
-                  }`}
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between pb-2 border-b border-stone-100">
-                      <span className="font-mono text-[10px] font-black uppercase px-2 py-0.5 rounded-full border bg-amber-50 text-amber-900 border-amber-300">
-                        {item.type === "award" ? "🏆 Award" : item.type === "paper" ? "📄 Paper" : "📚 Book"}
-                      </span>
+        {(portfolio.laurelItems || []).length === 0 ? (
+          <div className="p-8 text-center rounded-2xl bg-[#faf7f0] border-2 border-dashed border-black/25 font-mono space-y-1">
+            <p className="text-sm font-black text-stone-800">No laurels or publications yet</p>
+            <p className="text-xs text-stone-500">Click &quot;Add Laurel&quot; above to showcase hackathon awards, papers, or books.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {(portfolio.laurelItems || [])
+              .filter((item) => laurelAdminFilter === "all" || item.type === laurelAdminFilter)
+              .map((item) => {
+                const isVis = item.isVisible !== false;
+                return (
+                  <div
+                    key={item.id}
+                    className={`p-5 rounded-2xl bg-white border-2 flex flex-col justify-between space-y-3 shadow-[3px_3px_0_#000] transition-all ${
+                      isVis ? "border-black" : "border-dashed border-stone-400 opacity-65 bg-stone-50"
+                    }`}
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between pb-2 border-b border-black/10">
+                        <span className="font-mono text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border border-black bg-amber-200 text-black">
+                          {item.type === "award" ? "🏆 Award" : item.type === "paper" ? "📄 Paper" : "📚 Book"}
+                        </span>
 
-                      <div className="flex items-center gap-1">
-                        <button
-                          type="button"
-                          onClick={() => handleToggleLaurelVisibility(item.id)}
-                          className="p-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 cursor-pointer"
-                          title={isVis ? "Click to Hide" : "Click to Show"}
-                        >
-                          {isVis ? <Eye className="w-3.5 h-3.5 text-emerald-600" /> : <EyeOff className="w-3.5 h-3.5 text-stone-400" />}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => openEditLaurelModal(item)}
-                          className="p-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 cursor-pointer"
-                        >
-                          <Edit className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteLaurel(item.id)}
-                          className="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 cursor-pointer"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => handleToggleLaurelVisibility(item.id)}
+                            className="p-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 border border-black text-stone-800 cursor-pointer"
+                            title={isVis ? "Click to Hide" : "Click to Show"}
+                          >
+                            {isVis ? <Eye className="w-3.5 h-3.5 text-emerald-600" /> : <EyeOff className="w-3.5 h-3.5 text-stone-400" />}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => openEditLaurelModal(item)}
+                            className="p-1.5 rounded-xl bg-amber-100 hover:bg-amber-300 border border-black text-black cursor-pointer"
+                          >
+                            <Edit className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteLaurel(item.id)}
+                            className="p-1.5 rounded-xl bg-rose-100 hover:bg-rose-300 border border-black text-black cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
                       </div>
-                    </div>
 
-                    <div className="flex items-center gap-1.5 text-[10px] font-mono text-stone-400">
-                      <span>{item.date}</span>
-                      {item.badge && <span className="px-1.5 py-0.5 rounded bg-stone-100 text-stone-700">{item.badge}</span>}
-                    </div>
+                      <div className="flex items-center gap-1.5 text-[10px] font-mono text-stone-500">
+                        <span>{item.date}</span>
+                        {item.badge && <span className="px-2 py-0.5 rounded-full bg-[#faf7f0] border border-black/20 text-stone-800 font-bold">{item.badge}</span>}
+                      </div>
 
-                    <h4 className="font-mono font-black text-sm text-stone-900 leading-snug">
-                      {item.title}
-                    </h4>
-                    <p className="font-mono text-xs text-stone-600">
-                      {item.issuerOrPublisher}
-                    </p>
-                    {item.description && (
-                      <p className="font-mono text-xs text-stone-500 line-clamp-2 leading-relaxed">
-                        {item.description}
+                      <h4 className="font-['Space_Grotesk'] font-black text-sm text-stone-900 leading-snug uppercase">
+                        {item.title}
+                      </h4>
+                      <p className="font-mono text-xs text-stone-600">
+                        {item.issuerOrPublisher}
                       </p>
+                      {item.description && (
+                        <p className="font-mono text-xs text-stone-500 line-clamp-2 leading-relaxed">
+                          {item.description}
+                        </p>
+                      )}
+                    </div>
+
+                    {item.link && (
+                      <div className="pt-2 border-t border-black/10 font-mono text-xs">
+                        <a
+                          href={item.link}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-amber-700 hover:underline flex items-center gap-1 font-bold text-[11px]"
+                        >
+                          <span>View Publication / Award</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      </div>
                     )}
                   </div>
-
-                  {item.link && (
-                    <div className="pt-2 border-t border-stone-100 font-mono text-xs">
-                      <a
-                        href={item.link}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-amber-700 hover:underline flex items-center gap-1 font-bold text-[11px]"
-                      >
-                        <span>View Publication / Award</span>
-                        <ExternalLink className="w-3 h-3" />
-                      </a>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-        </div>
+                );
+              })}
+          </div>
+        )}
       </div>
 
       {/* ── CERTIFICATE ADD/EDIT MODAL ── */}
       {isCertModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="relative w-full max-w-2xl bg-white rounded-3xl border-2 border-black shadow-[6px_6px_0_#000] p-6 space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-stone-200">
+          <div className="relative w-full max-w-2xl bg-[#fffdf8] rounded-3xl border-2 border-black shadow-[8px_8px_0_#000] p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b-2 border-black/10">
               <h3 className="font-['Space_Grotesk'] text-lg font-black uppercase text-stone-900">
                 {editingCertId ? "Edit Certificate" : "Add New Certificate"}
               </h3>
               <button
                 type="button"
                 onClick={() => setIsCertModalOpen(false)}
-                className="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-600 cursor-pointer"
+                className="w-8 h-8 rounded-full bg-rose-100 hover:bg-rose-300 border border-black flex items-center justify-center text-black cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -618,7 +698,7 @@ export function CertificatesTab({
                   value={certForm.title}
                   onChange={(e) => setCertForm({ ...certForm, title: e.target.value })}
                   placeholder="e.g. Deep Learning Specialization"
-                  className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 focus:border-black focus:outline-none"
+                  className={INK_INPUT_CLASS}
                 />
               </div>
 
@@ -630,7 +710,7 @@ export function CertificatesTab({
                     value={certForm.issuer}
                     onChange={(e) => setCertForm({ ...certForm, issuer: e.target.value })}
                     placeholder="e.g. DeepLearning.AI / Coursera"
-                    className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 focus:border-black focus:outline-none"
+                    className={INK_INPUT_CLASS}
                   />
                 </div>
                 <div>
@@ -640,7 +720,7 @@ export function CertificatesTab({
                     value={certForm.issueDate}
                     onChange={(e) => setCertForm({ ...certForm, issueDate: e.target.value })}
                     placeholder="e.g. Nov 2024"
-                    className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 focus:border-black focus:outline-none"
+                    className={INK_INPUT_CLASS}
                   />
                 </div>
               </div>
@@ -651,7 +731,7 @@ export function CertificatesTab({
                   <select
                     value={certForm.category}
                     onChange={(e) => setCertForm({ ...certForm, category: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 focus:border-black focus:outline-none"
+                    className={INK_INPUT_CLASS}
                   >
                     {certCats.map((cat) => (
                       <option key={cat} value={cat}>
@@ -664,10 +744,10 @@ export function CertificatesTab({
                   <label className="block text-stone-800 font-bold mb-1">Credential ID:</label>
                   <input
                     type="text"
-                    value={certForm.credentialId}
+                    value={certForm.credentialId || ""}
                     onChange={(e) => setCertForm({ ...certForm, credentialId: e.target.value })}
                     placeholder="e.g. DL-2024-94812"
-                    className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 focus:border-black focus:outline-none"
+                    className={INK_INPUT_CLASS}
                   />
                 </div>
               </div>
@@ -678,10 +758,10 @@ export function CertificatesTab({
                 </label>
                 <input
                   type="text"
-                  value={certForm.imageUrl}
+                  value={certForm.imageUrl || ""}
                   onChange={(e) => setCertForm({ ...certForm, imageUrl: e.target.value })}
                   placeholder="https://drive.google.com/file/d/... or https://..."
-                  className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 focus:border-black focus:outline-none"
+                  className={INK_INPUT_CLASS}
                 />
               </div>
 
@@ -691,10 +771,10 @@ export function CertificatesTab({
                 </label>
                 <input
                   type="text"
-                  value={certForm.credentialUrl}
+                  value={certForm.credentialUrl || ""}
                   onChange={(e) => setCertForm({ ...certForm, credentialUrl: e.target.value })}
                   placeholder="https://coursera.org/verify/..."
-                  className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 focus:border-black focus:outline-none"
+                  className={INK_INPUT_CLASS}
                 />
               </div>
 
@@ -709,7 +789,7 @@ export function CertificatesTab({
                     setCertForm({ ...certForm, skillsLearned: list });
                   }}
                   placeholder="CNNs, RNNs, PyTorch, Transformers"
-                  className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 focus:border-black focus:outline-none"
+                  className={INK_INPUT_CLASS}
                 />
               </div>
 
@@ -720,23 +800,23 @@ export function CertificatesTab({
                   value={certForm.description}
                   onChange={(e) => setCertForm({ ...certForm, description: e.target.value })}
                   placeholder="Overview of syllabus, theoretical rigorousness, and capstone project completed."
-                  className="w-full p-3 rounded-xl bg-stone-50 border border-stone-300 focus:border-black focus:outline-none"
+                  className={INK_INPUT_CLASS}
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-stone-200 font-mono text-xs">
+            <div className="flex items-center justify-end gap-3 pt-3 border-t-2 border-black/10 font-mono text-xs">
               <button
                 type="button"
                 onClick={() => setIsCertModalOpen(false)}
-                className="px-4 py-2 rounded-xl border border-stone-300 hover:bg-stone-100 font-bold text-stone-700 cursor-pointer"
+                className={INK_BUTTON_SECONDARY}
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleSaveCert}
-                className="px-5 py-2 rounded-xl bg-black text-white hover:bg-stone-800 font-black uppercase tracking-wider cursor-pointer"
+                className={INK_BUTTON_PRIMARY}
               >
                 Save Certificate
               </button>
@@ -748,22 +828,22 @@ export function CertificatesTab({
       {/* ── LAUREL ADD/EDIT MODAL ── */}
       {isLaurelModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="relative w-full max-w-xl bg-white rounded-3xl border-2 border-black shadow-[6px_6px_0_#000] p-6 space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-stone-200">
+          <div className="relative w-full max-w-xl bg-[#fffdf8] rounded-3xl border-2 border-black shadow-[8px_8px_0_#000] p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b-2 border-black/10">
               <h3 className="font-['Space_Grotesk'] text-lg font-black uppercase text-stone-900">
                 {editingLaurelId ? "Edit Honor / Laurel" : "Add Honor / Laurel"}
               </h3>
               <button
                 type="button"
                 onClick={() => setIsLaurelModalOpen(false)}
-                className="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-600 cursor-pointer"
+                className="w-8 h-8 rounded-full bg-rose-100 hover:bg-rose-300 border border-black flex items-center justify-center text-black cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="space-y-3 font-mono text-xs">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block text-stone-800 font-bold mb-1">Type:</label>
                   <select
@@ -774,7 +854,7 @@ export function CertificatesTab({
                         type: e.target.value as LaurelItem["type"],
                       })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 focus:border-black focus:outline-none"
+                    className={INK_INPUT_CLASS}
                   >
                     <option value="award">🏆 Award / Distinction</option>
                     <option value="paper">📄 Research Paper</option>
@@ -789,7 +869,18 @@ export function CertificatesTab({
                     value={laurelForm.date}
                     onChange={(e) => setLaurelForm({ ...laurelForm, date: e.target.value })}
                     placeholder="e.g. 2024"
-                    className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 focus:border-black focus:outline-none"
+                    className={INK_INPUT_CLASS}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-stone-800 font-bold mb-1">Badge Tag:</label>
+                  <input
+                    type="text"
+                    value={laurelForm.badge || ""}
+                    onChange={(e) => setLaurelForm({ ...laurelForm, badge: e.target.value })}
+                    placeholder="National / IEEE"
+                    className={INK_INPUT_CLASS}
                   />
                 </div>
               </div>
@@ -801,19 +892,32 @@ export function CertificatesTab({
                   value={laurelForm.title}
                   onChange={(e) => setLaurelForm({ ...laurelForm, title: e.target.value })}
                   placeholder="e.g. 1st Place National AI Hackathon"
-                  className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 focus:border-black focus:outline-none"
+                  className={INK_INPUT_CLASS}
                 />
               </div>
 
-              <div>
-                <label className="block text-stone-800 font-bold mb-1">Issuer / Conference / Publisher:</label>
-                <input
-                  type="text"
-                  value={laurelForm.issuerOrPublisher}
-                  onChange={(e) => setLaurelForm({ ...laurelForm, issuerOrPublisher: e.target.value })}
-                  placeholder="e.g. IIT Madras / IEEE"
-                  className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 focus:border-black focus:outline-none"
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-stone-800 font-bold mb-1">Issuer / Publisher:</label>
+                  <input
+                    type="text"
+                    value={laurelForm.issuerOrPublisher}
+                    onChange={(e) => setLaurelForm({ ...laurelForm, issuerOrPublisher: e.target.value })}
+                    placeholder="e.g. IIT Madras / IEEE"
+                    className={INK_INPUT_CLASS}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-stone-800 font-bold mb-1">Role or Award Rank:</label>
+                  <input
+                    type="text"
+                    value={laurelForm.roleOrAward || ""}
+                    onChange={(e) => setLaurelForm({ ...laurelForm, roleOrAward: e.target.value })}
+                    placeholder="e.g. Winner / First Author"
+                    className={INK_INPUT_CLASS}
+                  />
+                </div>
               </div>
 
               <div>
@@ -823,8 +927,29 @@ export function CertificatesTab({
                   value={laurelForm.link || ""}
                   onChange={(e) => setLaurelForm({ ...laurelForm, link: e.target.value })}
                   placeholder="https://..."
-                  className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 focus:border-black focus:outline-none"
+                  className={INK_INPUT_CLASS}
                 />
+              </div>
+
+              <div>
+                <label className="block text-stone-800 font-bold mb-1">Accent Color:</label>
+                <div className="flex flex-wrap gap-1.5">
+                  {ADMIN_PALETTE_COLORS.slice(0, 6).map((col) => (
+                    <button
+                      key={col.id}
+                      type="button"
+                      onClick={() => setLaurelForm({ ...laurelForm, color: col.id })}
+                      className={`px-2.5 py-1 rounded-full border font-mono text-[10px] font-bold flex items-center gap-1 cursor-pointer ${
+                        (laurelForm.color || "amber") === col.id
+                          ? "bg-black text-white border-black"
+                          : "bg-white text-stone-800 border-black/20"
+                      }`}
+                    >
+                      <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: col.hex }} />
+                      <span>{col.name}</span>
+                    </button>
+                  ))}
+                </div>
               </div>
 
               <div>
@@ -834,23 +959,23 @@ export function CertificatesTab({
                   value={laurelForm.description || ""}
                   onChange={(e) => setLaurelForm({ ...laurelForm, description: e.target.value })}
                   placeholder="Brief note on recognition or scope"
-                  className="w-full p-2.5 rounded-xl bg-stone-50 border border-stone-300 focus:border-black focus:outline-none"
+                  className={INK_INPUT_CLASS}
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-stone-200 font-mono text-xs">
+            <div className="flex items-center justify-end gap-3 pt-3 border-t-2 border-black/10 font-mono text-xs">
               <button
                 type="button"
                 onClick={() => setIsLaurelModalOpen(false)}
-                className="px-4 py-2 rounded-xl border border-stone-300 hover:bg-stone-100 font-bold text-stone-700 cursor-pointer"
+                className={INK_BUTTON_SECONDARY}
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleSaveLaurel}
-                className="px-5 py-2 rounded-xl bg-black text-white hover:bg-stone-800 font-black uppercase tracking-wider cursor-pointer"
+                className={INK_BUTTON_PRIMARY}
               >
                 Save Entry
               </button>

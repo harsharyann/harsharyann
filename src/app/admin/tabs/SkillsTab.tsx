@@ -12,7 +12,15 @@ import {
   X,
   Sparkles,
 } from "lucide-react";
-import { BaseTabProps } from "../shared";
+import {
+  ADMIN_PALETTE_COLORS,
+  SKILL_ICON_PRESETS,
+  BaseTabProps,
+  INK_CARD_CLASS,
+  INK_INPUT_CLASS,
+  INK_BUTTON_PRIMARY,
+  INK_BUTTON_SECONDARY,
+} from "../shared";
 
 export function SkillsTab({
   portfolio,
@@ -23,13 +31,15 @@ export function SkillsTab({
   const [newCatNameInput, setNewCatNameInput] = useState("");
   const [newSkillItemInput, setNewSkillItemInput] = useState<{ [catIdx: number]: string }>({});
 
-  // Add a new Category
   const handleAddCategory = () => {
     const val = newCatNameInput.trim();
     if (!val) return;
+    const paletteColor = ADMIN_PALETTE_COLORS[(portfolio.skills?.length || 0) % ADMIN_PALETTE_COLORS.length]?.id || "amber";
     const newCat = {
       category: val,
-      items: ["Example Skill 1", "Example Skill 2"],
+      icon: "code",
+      color: paletteColor,
+      items: ["Example Tool"],
     };
     const updated = {
       ...portfolio,
@@ -37,20 +47,18 @@ export function SkillsTab({
     };
     setPortfolio(updated);
     setNewCatNameInput("");
-    saveInstantly(updated, `Added "${val}" to Technical Arsenal!`);
+    void saveInstantly(updated, `Added "${val}" to Technical Arsenal!`);
   };
 
-  // Remove a Category
   const handleRemoveCategory = (catIdx: number) => {
     if (!confirm("Are you sure you want to delete this skill category?")) return;
     const current = portfolio.skills || [];
     const updated = current.filter((_, idx) => idx !== catIdx);
     const newPort = { ...portfolio, skills: updated };
     setPortfolio(newPort);
-    saveInstantly(newPort, "Category removed.");
+    void saveInstantly(newPort, "Category removed.");
   };
 
-  // Move Category Order
   const handleMoveCategory = (catIdx: number, direction: "up" | "down") => {
     const current = [...(portfolio.skills || [])];
     const targetIdx = direction === "up" ? catIdx - 1 : catIdx + 1;
@@ -60,10 +68,9 @@ export function SkillsTab({
     current[targetIdx] = temp;
     const newPort = { ...portfolio, skills: current };
     setPortfolio(newPort);
-    saveInstantly(newPort, "Category reordered.");
+    void saveInstantly(newPort, "Category reordered.");
   };
 
-  // Add Item to a Category
   const handleAddItemToCategory = (catIdx: number) => {
     const text = (newSkillItemInput[catIdx] || "").trim();
     if (!text) return;
@@ -76,10 +83,9 @@ export function SkillsTab({
     const newPort = { ...portfolio, skills: current };
     setPortfolio(newPort);
     setNewSkillItemInput((prev) => ({ ...prev, [catIdx]: "" }));
-    saveInstantly(newPort, `Added "${text}" to ${targetCat.category}`);
+    void saveInstantly(newPort, `Added "${text}" to ${targetCat.category}`);
   };
 
-  // Remove Item from a Category
   const handleRemoveItemFromCategory = (catIdx: number, itemIdx: number) => {
     const current = [...(portfolio.skills || [])];
     const targetCat = current[catIdx];
@@ -89,16 +95,16 @@ export function SkillsTab({
     current[catIdx] = { ...targetCat, items };
     const newPort = { ...portfolio, skills: current };
     setPortfolio(newPort);
-    saveInstantly(newPort, "Skill chip removed.");
+    void saveInstantly(newPort, "Skill chip removed.");
   };
 
   return (
     <div className="space-y-6">
       {/* ── TOP SECTION HEADING & CONTROLS ── */}
-      <div className="p-5 sm:p-6 rounded-2xl bg-[#fffdf8] border-2 border-black shadow-[4px_4px_0_#000] space-y-4">
+      <div className={`${INK_CARD_CLASS} space-y-4`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-violet-300 border-2 border-black shadow-[2px_2px_0_#000]">
+            <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-violet-300 border-2 border-black shadow-[2.5px_2.5px_0_#000]">
               <Code2 className="w-4 h-4 text-black" />
             </span>
             <div>
@@ -111,7 +117,7 @@ export function SkillsTab({
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <input
               type="text"
               value={newCatNameInput}
@@ -123,23 +129,31 @@ export function SkillsTab({
                 }
               }}
               placeholder="New Category Name..."
-              className="px-3 py-2 text-xs rounded-xl border border-stone-300 font-mono focus:border-black focus:outline-none bg-stone-50 w-48 sm:w-60"
+              className="px-3.5 py-2 text-xs rounded-full border-2 border-black font-mono focus:outline-none bg-[#faf7f0] focus:bg-white w-48 sm:w-56 shadow-[2px_2px_0_#000]"
             />
             <button
               type="button"
               onClick={handleAddCategory}
-              className="px-4 py-2 rounded-xl bg-black text-white hover:bg-stone-800 font-mono text-xs font-black uppercase tracking-wider border-2 border-black shadow-[2px_2px_0_#000] active:translate-y-0.5 transition-all cursor-pointer flex items-center gap-1.5"
+              className={INK_BUTTON_SECONDARY}
             >
-              <Plus className="w-4 h-4 stroke-[3]" />
-              <span>Add Category</span>
+              <Plus className="w-3.5 h-3.5 stroke-[3]" />
+              <span>Add Stack</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => void saveInstantly(portfolio, "Technical Arsenal & headings saved!")}
+              className={INK_BUTTON_PRIMARY}
+            >
+              <Check className="w-3.5 h-3.5" />
+              <span>Save Arsenal</span>
             </button>
           </div>
         </div>
 
         {/* Embedded Section Titles Editor */}
-        <div className="pt-3 border-t border-stone-200 grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="pt-3 border-t-2 border-black/10 grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
-            <label className="block font-mono text-[10.5px] font-bold text-stone-600 mb-1">
+            <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
               Section Title (Live Site):
             </label>
             <input
@@ -152,11 +166,11 @@ export function SkillsTab({
                 }))
               }
               placeholder="TECHNICAL ARSENAL & CORE CAPABILITIES"
-              className="w-full px-3 py-1.5 rounded-xl bg-stone-50 border border-stone-300 font-mono text-xs focus:border-black focus:outline-none"
+              className={INK_INPUT_CLASS}
             />
           </div>
           <div>
-            <label className="block font-mono text-[10.5px] font-bold text-stone-600 mb-1">
+            <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
               Section Narrative Subtitle:
             </label>
             <input
@@ -172,7 +186,7 @@ export function SkillsTab({
                 }))
               }
               placeholder="Engineered with mathematical precision..."
-              className="w-full px-3 py-1.5 rounded-xl bg-stone-50 border border-stone-300 font-mono text-xs focus:border-black focus:outline-none"
+              className={INK_INPUT_CLASS}
             />
           </div>
         </div>
@@ -182,25 +196,35 @@ export function SkillsTab({
       <div className="space-y-5">
         {(portfolio.skills || []).map((cat, cIdx) => {
           const isEditingThisCat = editingSkillCatIdx === cIdx;
+          const colorInfo =
+            ADMIN_PALETTE_COLORS.find((c) => c.id === cat.color) ||
+            ADMIN_PALETTE_COLORS[cIdx % ADMIN_PALETTE_COLORS.length];
+          const iconPreset =
+            SKILL_ICON_PRESETS.find((p) => p.id === cat.icon) || SKILL_ICON_PRESETS[0];
+
           return (
             <div
               key={cIdx}
-              className="p-5 sm:p-6 rounded-3xl bg-white border-2 border-black shadow-[3.5px_3.5px_0_#000] space-y-4"
+              className={`${INK_CARD_CLASS} space-y-4`}
+              style={{ boxShadow: `5px 5px 0 ${colorInfo.hex}` }}
             >
               {/* Category Header with Reorder Controls */}
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stone-200">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-black/10">
                 <div className="flex items-center gap-2.5 flex-1 min-w-[240px]">
-                  <span className="px-2 py-0.5 rounded-md bg-black text-amber-300 font-mono text-[10px] font-black shrink-0">
-                    STACK #{String(cIdx + 1).padStart(2, "0")}
+                  <span
+                    className="px-2.5 py-0.5 rounded-full border-2 border-black font-mono text-[10px] font-black shrink-0 text-black"
+                    style={{ backgroundColor: `${colorInfo.hex}44` }}
+                  >
+                    {iconPreset.emoji} STACK #{String(cIdx + 1).padStart(2, "0")}
                   </span>
 
                   {!isEditingThisCat ? (
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
                       <h3 className="font-['Space_Grotesk'] text-base font-black text-stone-900 uppercase">
                         {cat.category || "Untitled Category"}
                       </h3>
-                      <span className="text-[10px] font-mono text-stone-500 font-bold bg-stone-100 px-2 py-0.5 rounded-md border border-stone-200">
-                        {(cat.items || []).length} Tools &amp; Libraries
+                      <span className="text-[10px] font-mono text-stone-700 font-bold bg-[#faf7f0] px-2.5 py-0.5 rounded-full border border-black/20">
+                        {(cat.items || []).length} Tools
                       </span>
                     </div>
                   ) : (
@@ -215,7 +239,7 @@ export function SkillsTab({
                           return { ...prev, skills: updated };
                         });
                       }}
-                      className="flex-1 px-3 py-1.5 rounded-xl bg-white border border-stone-300 font-mono text-xs font-black text-stone-900 focus:border-black focus:outline-none uppercase"
+                      className={`${INK_INPUT_CLASS} flex-1 font-black uppercase`}
                       placeholder="Category Name"
                     />
                   )}
@@ -227,15 +251,15 @@ export function SkillsTab({
                     onClick={() => {
                       if (isEditingThisCat) {
                         setEditingSkillCatIdx(null);
-                        saveInstantly(portfolio, `Saved category "${cat.category}"`);
+                        void saveInstantly(portfolio, `Saved stack "${cat.category}"`);
                       } else {
                         setEditingSkillCatIdx(cIdx);
                       }
                     }}
-                    className={`px-3 py-1 rounded-xl font-mono text-[11px] font-black cursor-pointer flex items-center gap-1 border border-black shadow-[1.5px_1.5px_0_#000] active:translate-y-0.5 transition-all ${
+                    className={`px-3 py-1 rounded-full font-mono text-[11px] font-black cursor-pointer flex items-center gap-1 border-2 border-black shadow-[2px_2px_0_#000] transition-all ${
                       isEditingThisCat
-                        ? "bg-emerald-400 text-black hover:bg-emerald-300"
-                        : "bg-amber-400 text-black hover:bg-amber-300"
+                        ? "bg-emerald-300 text-black hover:bg-emerald-400"
+                        : "bg-amber-300 text-black hover:bg-amber-400"
                     }`}
                   >
                     {isEditingThisCat ? (
@@ -246,7 +270,7 @@ export function SkillsTab({
                     ) : (
                       <>
                         <Edit className="w-3 h-3" />
-                        <span>Edit Title</span>
+                        <span>Edit Stack</span>
                       </>
                     )}
                   </button>
@@ -255,10 +279,10 @@ export function SkillsTab({
                     type="button"
                     onClick={() => handleMoveCategory(cIdx, "up")}
                     disabled={cIdx === 0}
-                    className={`p-1.5 rounded-lg border bg-white cursor-pointer ${
+                    className={`p-1.5 rounded-xl border-2 bg-white cursor-pointer ${
                       cIdx === 0
                         ? "border-stone-200 text-stone-300 cursor-not-allowed"
-                        : "border-stone-300 text-stone-600 hover:text-black hover:border-black"
+                        : "border-black text-black hover:bg-amber-100 shadow-[1.5px_1.5px_0_#000]"
                     }`}
                     title="Move Category Up"
                   >
@@ -268,10 +292,10 @@ export function SkillsTab({
                     type="button"
                     onClick={() => handleMoveCategory(cIdx, "down")}
                     disabled={cIdx === (portfolio.skills?.length || 1) - 1}
-                    className={`p-1.5 rounded-lg border bg-white cursor-pointer ${
+                    className={`p-1.5 rounded-xl border-2 bg-white cursor-pointer ${
                       cIdx === (portfolio.skills?.length || 1) - 1
                         ? "border-stone-200 text-stone-300 cursor-not-allowed"
-                        : "border-stone-300 text-stone-600 hover:text-black hover:border-black"
+                        : "border-black text-black hover:bg-amber-100 shadow-[1.5px_1.5px_0_#000]"
                     }`}
                     title="Move Category Down"
                   >
@@ -280,7 +304,7 @@ export function SkillsTab({
                   <button
                     type="button"
                     onClick={() => handleRemoveCategory(cIdx)}
-                    className="p-1.5 rounded-lg border border-stone-300 text-stone-500 hover:text-red-600 hover:border-red-400 bg-white cursor-pointer ml-1"
+                    className="p-1.5 rounded-xl border-2 border-black bg-rose-100 hover:bg-rose-300 text-black cursor-pointer ml-1 shadow-[1.5px_1.5px_0_#000]"
                     title="Delete Category"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -288,20 +312,87 @@ export function SkillsTab({
                 </div>
               </div>
 
+              {/* Stack Appearance Picker when editing */}
+              {isEditingThisCat && (
+                <div className="p-3.5 rounded-2xl bg-[#faf7f0] border-[1.5px] border-black/20 grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div>
+                    <span className="block font-mono text-[10px] font-black uppercase text-stone-600 mb-1.5">
+                      Stack Accent Color:
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {ADMIN_PALETTE_COLORS.map((col) => {
+                        const active = (cat.color || colorInfo.id) === col.id;
+                        return (
+                          <button
+                            key={col.id}
+                            type="button"
+                            onClick={() => {
+                              setPortfolio((prev) => {
+                                const updated = [...(prev.skills || [])];
+                                updated[cIdx] = { ...updated[cIdx], color: col.id };
+                                return { ...prev, skills: updated };
+                              });
+                            }}
+                            className={`px-2 py-1 rounded-full border font-mono text-[10px] font-bold flex items-center gap-1 cursor-pointer ${
+                              active
+                                ? "bg-black text-white border-black"
+                                : "bg-white text-stone-800 border-black/25"
+                            }`}
+                          >
+                            <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: col.hex }} />
+                            <span>{col.name}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  <div>
+                    <span className="block font-mono text-[10px] font-black uppercase text-stone-600 mb-1.5">
+                      Stack Icon Preset:
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {SKILL_ICON_PRESETS.map((ic) => {
+                        const active = (cat.icon || "code") === ic.id;
+                        return (
+                          <button
+                            key={ic.id}
+                            type="button"
+                            onClick={() => {
+                              setPortfolio((prev) => {
+                                const updated = [...(prev.skills || [])];
+                                updated[cIdx] = { ...updated[cIdx], icon: ic.id };
+                                return { ...prev, skills: updated };
+                              });
+                            }}
+                            className={`px-2 py-1 rounded-full border font-mono text-[10px] font-bold cursor-pointer ${
+                              active
+                                ? "bg-amber-300 text-black border-black font-black"
+                                : "bg-white text-stone-700 border-black/25"
+                            }`}
+                          >
+                            {ic.emoji} {ic.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              )}
+
               {/* Skill Items List (Chips Grid) */}
               <div className="space-y-3">
                 <div className="flex flex-wrap gap-2">
                   {(cat.items || []).map((skill, sIdx) => (
                     <span
                       key={sIdx}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-300 font-mono text-xs font-bold text-stone-800 transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#faf7f0] hover:bg-white border-[1.5px] border-black/30 font-mono text-xs font-bold text-stone-900 transition-all shadow-[1.5px_1.5px_0_rgba(0,0,0,0.18)]"
                     >
-                      <Sparkles className="w-3 h-3 text-amber-500" />
+                      <Sparkles className="w-3 h-3" style={{ color: colorInfo.hex }} />
                       <span>{skill}</span>
                       <button
                         type="button"
                         onClick={() => handleRemoveItemFromCategory(cIdx, sIdx)}
-                        className="w-3.5 h-3.5 rounded-full hover:bg-stone-300 flex items-center justify-center text-stone-400 hover:text-black cursor-pointer ml-0.5"
+                        className="w-4 h-4 rounded-full hover:bg-rose-200 flex items-center justify-center text-stone-500 hover:text-black cursor-pointer ml-0.5"
                         title={`Remove "${skill}"`}
                       >
                         <X className="w-3 h-3" />
@@ -328,12 +419,12 @@ export function SkillsTab({
                       }
                     }}
                     placeholder="Add tool/skill (e.g. PyTorch, Next.js)..."
-                    className="flex-1 px-3 py-1.5 rounded-xl bg-stone-50 border border-stone-300 font-mono text-xs focus:border-black focus:outline-none"
+                    className={INK_INPUT_CLASS}
                   />
                   <button
                     type="button"
                     onClick={() => handleAddItemToCategory(cIdx)}
-                    className="px-3 py-1.5 rounded-xl bg-black text-white hover:bg-stone-800 font-mono text-xs font-bold cursor-pointer"
+                    className="px-3.5 py-2 rounded-full bg-black text-white hover:bg-stone-800 font-mono text-xs font-black whitespace-nowrap border-2 border-black shadow-[2px_2px_0_#f59e0b] cursor-pointer"
                   >
                     + Add Tool
                   </button>

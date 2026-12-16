@@ -39,16 +39,19 @@ export const SKILL_ICON_PRESETS = [
 ];
 
 export const INK_INPUT_CLASS =
-  "w-full px-3 py-2 rounded-xl bg-[#faf7f0] border-[1.5px] border-stone-900/25 font-mono text-xs text-stone-900 placeholder:text-stone-400 focus:bg-white focus:border-black focus:shadow-[2px_2px_0_#000] focus:outline-none transition-all";
+  "w-full px-3.5 py-2.5 rounded-xl bg-[#faf7f0] border-[1.5px] border-black/25 font-mono text-xs text-stone-900 placeholder:text-stone-400 focus:bg-white focus:border-black focus:shadow-[2.5px_2.5px_0_#000] focus:outline-none transition-all";
 
 export const INK_CARD_CLASS =
-  "p-5 sm:p-6 rounded-2xl bg-[#fffdf8] border-2 border-black shadow-[4px_4px_0_#000]";
+  "p-5 sm:p-6 rounded-3xl bg-[#fffdf8] border-2 border-black shadow-[5px_5px_0_#000] transition-all";
+
+export const INK_SUBCARD_CLASS =
+  "p-4 rounded-2xl bg-[#faf7f0] border-[1.5px] border-black/25 transition-all";
 
 export const INK_BUTTON_PRIMARY =
-  "px-4 py-2 rounded-xl bg-amber-300 hover:bg-amber-400 text-black font-mono text-xs font-black uppercase tracking-wider border-2 border-black shadow-[2.5px_2.5px_0_#000] hover:-translate-y-0.5 active:translate-y-0 active:shadow-[1px_1px_0_#000] transition-all cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50";
+  "px-4 py-2 rounded-full bg-amber-300 hover:bg-amber-400 text-black font-mono text-xs font-black uppercase tracking-wider border-2 border-black shadow-[3px_3px_0_#000] hover:-translate-y-0.5 active:translate-y-0 active:shadow-[1px_1px_0_#000] transition-all cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50";
 
 export const INK_BUTTON_SECONDARY =
-  "px-3.5 py-2 rounded-xl bg-white hover:bg-stone-100 text-stone-900 font-mono text-xs font-bold border-2 border-black shadow-[2px_2px_0_#000] active:translate-y-0.5 transition-all cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50";
+  "px-3.5 py-2 rounded-full bg-white hover:bg-stone-100 text-stone-900 font-mono text-xs font-bold border-2 border-black shadow-[2.5px_2.5px_0_#000] hover:-translate-y-0.5 active:translate-y-0 active:shadow-[1px_1px_0_#000] transition-all cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50";
 
 export function ColorPickerField({
   label,

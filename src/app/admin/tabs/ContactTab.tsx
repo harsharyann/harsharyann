@@ -9,8 +9,14 @@ import {
   Globe,
   Radio,
   FileText,
+  MapPin,
 } from "lucide-react";
-import { BaseTabProps } from "../shared";
+import {
+  BaseTabProps,
+  INK_CARD_CLASS,
+  INK_INPUT_CLASS,
+  INK_BUTTON_PRIMARY,
+} from "../shared";
 
 export function ContactTab({
   portfolio,
@@ -19,36 +25,39 @@ export function ContactTab({
 }: BaseTabProps) {
   const [currentTime, setCurrentTime] = useState("");
 
-  // Live Clock update
   useEffect(() => {
     const updateTime = () => {
       const now = new Date();
-      setCurrentTime(
-        now.toLocaleTimeString("en-US", {
-          timeZone: "Asia/Kolkata",
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-          hour12: true,
-        })
-      );
+      try {
+        setCurrentTime(
+          now.toLocaleTimeString("en-US", {
+            timeZone: portfolio.personal.currentTimezoneIana || "Asia/Kolkata",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: true,
+          })
+        );
+      } catch {
+        setCurrentTime(now.toLocaleTimeString("en-US"));
+      }
     };
     updateTime();
     const interval = setInterval(updateTime, 1000);
     return () => clearInterval(interval);
-  }, []);
+  }, [portfolio.personal.currentTimezoneIana]);
 
   return (
     <div className="space-y-6">
       {/* ── TOP SECTION HEADER & CONTROLS ── */}
-      <div className="p-5 sm:p-6 rounded-2xl bg-[#fffdf8] border-2 border-black shadow-[4px_4px_0_#000] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className={`${INK_CARD_CLASS} flex flex-col sm:flex-row sm:items-center justify-between gap-4`}>
         <div className="flex items-center gap-2.5">
-          <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-pink-300 border-2 border-black shadow-[2px_2px_0_#000]">
+          <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-pink-300 border-2 border-black shadow-[2.5px_2.5px_0_#000]">
             <Send className="w-4 h-4 text-black" />
           </span>
           <div>
             <span className="block font-mono text-[10px] font-black uppercase tracking-widest text-pink-700">
-              Chapter 04 • Coordinates
+              Chapter 04 • Coordinates &amp; Links
             </span>
             <h2 className="font-['Space_Grotesk'] text-xl sm:text-2xl font-black uppercase text-stone-900 leading-none">
               Dispatch &amp; Coordinates Station
@@ -58,270 +67,428 @@ export function ContactTab({
 
         <button
           type="button"
-          onClick={() => saveInstantly(portfolio, "Contact coordinates & setup saved!")}
-          className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-mono text-xs font-black uppercase tracking-wider border-2 border-black shadow-[2px_2px_0_#000] active:translate-y-0.5 transition-all cursor-pointer flex items-center gap-1.5"
+          onClick={() => void saveInstantly(portfolio, "Contact coordinates & setup saved!")}
+          className={INK_BUTTON_PRIMARY}
         >
           <Check className="w-4 h-4" />
-          <span>Save Changes</span>
+          <span>Save Station</span>
         </button>
       </div>
 
-      {/* ── SECTION 1: LIVE COORDINATES & STATION CLOCK ── */}
-      <div className="p-6 rounded-3xl bg-white border-2 border-black shadow-[4px_4px_0_#000] space-y-5">
-        <div className="flex items-center justify-between pb-3 border-b border-stone-200">
-          <div className="flex items-center gap-2">
-            <Radio className="w-4 h-4 text-emerald-500 animate-pulse" />
-            <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-stone-900">
-              1. Live Radar Coordinates &amp; Active Station
-            </h3>
+      {/* ── SPLIT PANE: CONTROLS + LIVE STATION PREVIEW ── */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        {/* LEFT: Editors (8 cols) */}
+        <div className="xl:col-span-8 space-y-6">
+          {/* ── SECTION 1: LIVE COORDINATES & STATION CLOCK ── */}
+          <div className={`${INK_CARD_CLASS} space-y-4`}>
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-black/10">
+              <div className="flex items-center gap-2">
+                <Radio className="w-4 h-4 text-emerald-500 animate-pulse" />
+                <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-stone-900">
+                  1. Live Radar Coordinates &amp; Active Station
+                </h3>
+              </div>
+              <div className="flex items-center gap-2 font-mono text-xs bg-emerald-100 text-emerald-900 px-3 py-1 rounded-full border-[1.5px] border-black font-black shadow-[1.5px_1.5px_0_#000]">
+                <Clock className="w-3.5 h-3.5 text-emerald-700" />
+                <span>{currentTime || "12:00:00 PM"}</span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
+                  Station Location / City:
+                </label>
+                <input
+                  type="text"
+                  value={portfolio.personal.location ?? ""}
+                  onChange={(e) =>
+                    setPortfolio((prev) => ({
+                      ...prev,
+                      personal: { ...prev.personal, location: e.target.value },
+                    }))
+                  }
+                  placeholder="Chennai, India"
+                  className={INK_INPUT_CLASS}
+                />
+              </div>
+
+              <div>
+                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
+                  Timezone Display Label:
+                </label>
+                <input
+                  type="text"
+                  value={portfolio.personal.currentTimezone ?? ""}
+                  onChange={(e) =>
+                    setPortfolio((prev) => ({
+                      ...prev,
+                      personal: { ...prev.personal, currentTimezone: e.target.value },
+                    }))
+                  }
+                  placeholder="Asia/Kolkata (UTC+5:30 IST)"
+                  className={INK_INPUT_CLASS}
+                />
+              </div>
+
+              <div>
+                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
+                  Live Radar Status Note:
+                </label>
+                <input
+                  type="text"
+                  value={portfolio.personal.currentStatusNote ?? ""}
+                  onChange={(e) =>
+                    setPortfolio((prev) => ({
+                      ...prev,
+                      personal: { ...prev.personal, currentStatusNote: e.target.value },
+                    }))
+                  }
+                  placeholder="Active & Open for Opportunities"
+                  className={INK_INPUT_CLASS}
+                />
+              </div>
+            </div>
           </div>
-          <div className="flex items-center gap-2 font-mono text-xs bg-emerald-50 text-emerald-800 px-3 py-1 rounded-full border border-emerald-300 font-bold">
-            <Clock className="w-3.5 h-3.5 text-emerald-600" />
-            <span>IST: {currentTime || "12:00:00 PM"}</span>
+
+          {/* ── SECTION 2: CONTACT SECTION HEADINGS & COPY ── */}
+          <div className={`${INK_CARD_CLASS} space-y-4`}>
+            <div className="flex items-center gap-2 pb-3 border-b-2 border-black/10">
+              <FileText className="w-4 h-4 text-amber-600" />
+              <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-stone-900">
+                2. Section Headings &amp; Direct Dispatch Copy
+              </h3>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
+                  Main Section Heading:
+                </label>
+                <input
+                  type="text"
+                  value={portfolio.personal?.contactTitle ?? "Send a Dispatch"}
+                  onChange={(e) =>
+                    setPortfolio((prev) => ({
+                      ...prev,
+                      personal: { ...prev.personal, contactTitle: e.target.value },
+                    }))
+                  }
+                  placeholder="Send a Dispatch"
+                  className={INK_INPUT_CLASS}
+                />
+              </div>
+
+              <div>
+                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
+                  Handwritten Sticker Quote:
+                </label>
+                <input
+                  type="text"
+                  value={portfolio.personal?.contactDoodleNote ?? "drop a note anytime 💌"}
+                  onChange={(e) =>
+                    setPortfolio((prev) => ({
+                      ...prev,
+                      personal: { ...prev.personal, contactDoodleNote: e.target.value },
+                    }))
+                  }
+                  placeholder="drop a note anytime 💌"
+                  className={INK_INPUT_CLASS}
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
+                Section Narrative Subtitle:
+              </label>
+              <textarea
+                rows={2}
+                value={
+                  portfolio.personal?.contactSubtitle ??
+                  "Have an interesting machine learning challenge, internship opportunity, or algorithmic project in mind? Drop your inquiry directly into my terminal."
+                }
+                onChange={(e) =>
+                  setPortfolio((prev) => ({
+                    ...prev,
+                    personal: { ...prev.personal, contactSubtitle: e.target.value },
+                  }))
+                }
+                className={INK_INPUT_CLASS}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
+                  Submit Button Text:
+                </label>
+                <input
+                  type="text"
+                  value={portfolio.personal?.contactButtonText ?? "SEND DISPATCH"}
+                  onChange={(e) =>
+                    setPortfolio((prev) => ({
+                      ...prev,
+                      personal: { ...prev.personal, contactButtonText: e.target.value },
+                    }))
+                  }
+                  placeholder="SEND DISPATCH"
+                  className={INK_INPUT_CLASS}
+                />
+              </div>
+
+              <div>
+                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
+                  Resume PDF Path / Link:
+                </label>
+                <input
+                  type="text"
+                  value={portfolio.personal?.resumeUrl ?? "/Harsh_Aryan_Resume.pdf"}
+                  onChange={(e) =>
+                    setPortfolio((prev) => ({
+                      ...prev,
+                      personal: { ...prev.personal, resumeUrl: e.target.value },
+                    }))
+                  }
+                  placeholder="/Harsh_Aryan_Resume.pdf"
+                  className={INK_INPUT_CLASS}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* ── SECTION 3: COMMUNICATIONS & SOCIAL CHANNELS ── */}
+          <div className={`${INK_CARD_CLASS} space-y-4`}>
+            <div className="flex items-center gap-2 pb-3 border-b-2 border-black/10">
+              <Mail className="w-4 h-4 text-rose-500" />
+              <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-stone-900">
+                3. Communications &amp; Connected Links
+              </h3>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div>
+                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
+                  Primary Mailbox Email:
+                </label>
+                <input
+                  type="email"
+                  value={portfolio.personal.email ?? ""}
+                  onChange={(e) =>
+                    setPortfolio((prev) => ({
+                      ...prev,
+                      personal: { ...prev.personal, email: e.target.value },
+                    }))
+                  }
+                  placeholder="harsharyan@outlook.com"
+                  className={INK_INPUT_CLASS}
+                />
+              </div>
+
+              <div>
+                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
+                  GitHub Profile Link:
+                </label>
+                <input
+                  type="text"
+                  value={portfolio.socialLinks?.github ?? ""}
+                  onChange={(e) =>
+                    setPortfolio((prev) => ({
+                      ...prev,
+                      socialLinks: { ...prev.socialLinks, github: e.target.value },
+                    }))
+                  }
+                  placeholder="https://github.com/harsharyann"
+                  className={INK_INPUT_CLASS}
+                />
+              </div>
+
+              <div>
+                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
+                  LinkedIn Profile Link:
+                </label>
+                <input
+                  type="text"
+                  value={portfolio.socialLinks?.linkedin ?? ""}
+                  onChange={(e) =>
+                    setPortfolio((prev) => ({
+                      ...prev,
+                      socialLinks: { ...prev.socialLinks, linkedin: e.target.value },
+                    }))
+                  }
+                  placeholder="https://linkedin.com/in/harsharyann"
+                  className={INK_INPUT_CLASS}
+                />
+              </div>
+
+              <div>
+                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
+                  Kaggle Profile Link:
+                </label>
+                <input
+                  type="text"
+                  value={portfolio.socialLinks?.kaggle ?? ""}
+                  onChange={(e) =>
+                    setPortfolio((prev) => ({
+                      ...prev,
+                      socialLinks: { ...prev.socialLinks, kaggle: e.target.value },
+                    }))
+                  }
+                  placeholder="https://kaggle.com/..."
+                  className={INK_INPUT_CLASS}
+                />
+              </div>
+
+              <div>
+                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
+                  LeetCode Profile Link:
+                </label>
+                <input
+                  type="text"
+                  value={portfolio.socialLinks?.leetcode ?? ""}
+                  onChange={(e) =>
+                    setPortfolio((prev) => ({
+                      ...prev,
+                      socialLinks: { ...prev.socialLinks, leetcode: e.target.value },
+                    }))
+                  }
+                  placeholder="https://leetcode.com/..."
+                  className={INK_INPUT_CLASS}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* ── SECTION 4: SITE FOOTER BRANDING ── */}
+          <div className={`${INK_CARD_CLASS} space-y-4`}>
+            <div className="flex items-center gap-2 pb-3 border-b-2 border-black/10">
+              <Globe className="w-4 h-4 text-indigo-600" />
+              <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-stone-900">
+                4. Site Footer Wordmark &amp; Brand
+              </h3>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
+                  Footer Wordmark:
+                </label>
+                <input
+                  type="text"
+                  value={portfolio.personal.footerBrandName ?? portfolio.personal.name ?? "HARSH ARYAN"}
+                  onChange={(e) =>
+                    setPortfolio((prev) => ({
+                      ...prev,
+                      personal: { ...prev.personal, footerBrandName: e.target.value },
+                    }))
+                  }
+                  placeholder="HARSH ARYAN"
+                  className={INK_INPUT_CLASS}
+                />
+              </div>
+
+              <div>
+                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
+                  Footer Subtitle:
+                </label>
+                <input
+                  type="text"
+                  value={portfolio.personal.footerSubtitle ?? "Teaching machines to learn • Scientific software"}
+                  onChange={(e) =>
+                    setPortfolio((prev) => ({
+                      ...prev,
+                      personal: { ...prev.personal, footerSubtitle: e.target.value },
+                    }))
+                  }
+                  placeholder="Teaching machines to learn..."
+                  className={INK_INPUT_CLASS}
+                />
+              </div>
+
+              <div>
+                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
+                  Footer Tagline:
+                </label>
+                <input
+                  type="text"
+                  value={portfolio.personal.footerTagline ?? "crafting with code & mathematics"}
+                  onChange={(e) =>
+                    setPortfolio((prev) => ({
+                      ...prev,
+                      personal: { ...prev.personal, footerTagline: e.target.value },
+                    }))
+                  }
+                  placeholder="crafting with code & mathematics"
+                  className={INK_INPUT_CLASS}
+                />
+              </div>
+            </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div>
-            <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-              Station Location / City:
-            </label>
-            <input
-              type="text"
-              value={portfolio.personal.location || "Chennai, India"}
-              onChange={(e) =>
-                setPortfolio((prev) => ({
-                  ...prev,
-                  personal: { ...prev.personal, location: e.target.value },
-                }))
-              }
-              placeholder="Chennai, India"
-              className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 font-mono text-xs focus:border-black focus:outline-none"
-            />
-          </div>
+        {/* RIGHT: Live Station & Dispatch Preview (4 cols) */}
+        <div className="xl:col-span-4 xl:sticky xl:top-24 space-y-4">
+          <div className="rounded-3xl bg-[#18181b] border-2 border-black shadow-[6px_6px_0_#000] overflow-hidden text-white">
+            <div className="px-4 py-2.5 bg-[#09090b] border-b border-white/10 flex items-center justify-between">
+              <span className="font-mono text-[10px] font-bold text-stone-400">
+                Chapter 04 — Live Station Preview
+              </span>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-mono text-[9px] font-black">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                LIVE
+              </span>
+            </div>
 
-          <div>
-            <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-              Timezone / Station Label:
-            </label>
-            <input
-              type="text"
-              value={portfolio.personal.currentTimezone || "IST (UTC+5:30)"}
-              onChange={(e) =>
-                setPortfolio((prev) => ({
-                  ...prev,
-                  personal: { ...prev.personal, currentTimezone: e.target.value },
-                }))
-              }
-              placeholder="IST (UTC+5:30)"
-              className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 font-mono text-xs focus:border-black focus:outline-none"
-            />
-          </div>
+            <div className="p-5 bg-[#faf8f3] text-stone-900 space-y-4">
+              <div className="space-y-1">
+                <span className="inline-block px-2.5 py-0.5 rounded-full bg-rose-200 border border-black font-mono text-[9px] font-black uppercase">
+                  ✦ Direct Dispatch
+                </span>
+                <h4 className="font-['Space_Grotesk'] text-xl font-black uppercase">
+                  {portfolio.personal?.contactTitle || "Send a Dispatch"}
+                </h4>
+                <p className="font-mono text-[10.5px] text-stone-600 line-clamp-2">
+                  {portfolio.personal?.contactSubtitle || "Drop your inquiry directly into my terminal."}
+                </p>
+              </div>
 
-          <div>
-            <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-              Live Radar Status Note:
-            </label>
-            <input
-              type="text"
-              value={portfolio.personal.currentStatusNote || "Active & Open for Opportunities"}
-              onChange={(e) =>
-                setPortfolio((prev) => ({
-                  ...prev,
-                  personal: { ...prev.personal, currentStatusNote: e.target.value },
-                }))
-              }
-              placeholder="Active & Open for Opportunities"
-              className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 font-mono text-xs focus:border-black focus:outline-none"
-            />
-          </div>
-        </div>
-      </div>
+              {/* Coordinates Card */}
+              <div className="p-3.5 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0_#000] space-y-2 font-mono text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="text-[9.5px] font-black uppercase text-stone-500">
+                    Current Coordinates
+                  </span>
+                  <span className="text-[9.5px] font-black text-emerald-700">
+                    {currentTime}
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5 font-bold text-stone-900">
+                  <MapPin className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                  <span>{portfolio.personal.location || "Chennai, India"}</span>
+                </div>
+                <div className="text-[10px] text-stone-600">
+                  {portfolio.personal.currentStatusNote || "Active & Open for Opportunities"}
+                </div>
+                <div className="pt-2 border-t border-dashed border-stone-300 flex items-center justify-between text-[10px]">
+                  <span className="font-bold text-stone-800 truncate">
+                    {portfolio.personal.email || "harsharyan@outlook.com"}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full bg-amber-200 border border-black font-black text-[9px]">
+                    {portfolio.personal?.contactButtonText || "SEND DISPATCH"}
+                  </span>
+                </div>
+              </div>
 
-      {/* ── SECTION 2: CONTACT SECTION HEADINGS & COPY ── */}
-      <div className="p-6 rounded-3xl bg-white border-2 border-black shadow-[4px_4px_0_#000] space-y-4">
-        <div className="flex items-center justify-between pb-3 border-b border-stone-200">
-          <div className="flex items-center gap-2">
-            <FileText className="w-4 h-4 text-amber-500" />
-            <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-stone-900">
-              2. Section Headings &amp; Direct Dispatch Copy
-            </h3>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-              Main Section Heading:
-            </label>
-            <input
-              type="text"
-              value={portfolio.personal?.contactTitle ?? "INITIATE DIRECT DISPATCH"}
-              onChange={(e) =>
-                setPortfolio((prev) => ({
-                  ...prev,
-                  personal: { ...prev.personal, contactTitle: e.target.value },
-                }))
-              }
-              placeholder="INITIATE DIRECT DISPATCH"
-              className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 font-mono text-xs focus:border-black focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-              Handwritten Sticker Quote:
-            </label>
-            <input
-              type="text"
-              value={portfolio.personal?.contactDoodleNote ?? "LET'S BUILD SOMETHING EXTRAORDINARY"}
-              onChange={(e) =>
-                setPortfolio((prev) => ({
-                  ...prev,
-                  personal: { ...prev.personal, contactDoodleNote: e.target.value },
-                }))
-              }
-              placeholder="LET'S BUILD SOMETHING EXTRAORDINARY"
-              className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 font-mono text-xs focus:border-black focus:outline-none"
-            />
-          </div>
-        </div>
-
-        <div>
-          <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-            Section Narrative Subtitle:
-          </label>
-          <textarea
-            rows={2}
-            value={
-              portfolio.personal?.contactSubtitle ??
-              "Have an ambitious research problem, innovative AI prototype, or collaborative venture? Drop a line into the station mailbox."
-            }
-            onChange={(e) =>
-              setPortfolio((prev) => ({
-                ...prev,
-                personal: { ...prev.personal, contactSubtitle: e.target.value },
-              }))
-            }
-            className="w-full p-3 rounded-xl bg-stone-50 border border-stone-300 font-mono text-xs focus:border-black focus:outline-none"
-          />
-        </div>
-      </div>
-
-      {/* ── SECTION 3: COMMUNICATIONS & SOCIAL CHANNELS ── */}
-      <div className="p-6 rounded-3xl bg-white border-2 border-black shadow-[4px_4px_0_#000] space-y-4">
-        <div className="flex items-center justify-between pb-3 border-b border-stone-200">
-          <div className="flex items-center gap-2">
-            <Mail className="w-4 h-4 text-amber-500" />
-            <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-stone-900">
-              3. Communications &amp; Connected Links
-            </h3>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div>
-            <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-              Primary Mailbox Email:
-            </label>
-            <input
-              type="email"
-              value={portfolio.personal.email || ""}
-              onChange={(e) =>
-                setPortfolio((prev) => ({
-                  ...prev,
-                  personal: { ...prev.personal, email: e.target.value },
-                }))
-              }
-              placeholder="harsharyan@outlook.com"
-              className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 font-mono text-xs focus:border-black focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-              GitHub Profile Link:
-            </label>
-            <input
-              type="text"
-              value={portfolio.socialLinks?.github || ""}
-              onChange={(e) =>
-                setPortfolio((prev) => ({
-                  ...prev,
-                  socialLinks: { ...prev.socialLinks, github: e.target.value },
-                }))
-              }
-              placeholder="https://github.com/harsharyann"
-              className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 font-mono text-xs focus:border-black focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-              LinkedIn Profile Link:
-            </label>
-            <input
-              type="text"
-              value={portfolio.socialLinks?.linkedin || ""}
-              onChange={(e) =>
-                setPortfolio((prev) => ({
-                  ...prev,
-                  socialLinks: { ...prev.socialLinks, linkedin: e.target.value },
-                }))
-              }
-              placeholder="https://linkedin.com/in/harsharyann"
-              className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 font-mono text-xs focus:border-black focus:outline-none"
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* ── SECTION 4: SITE FOOTER BRANDING ── */}
-      <div className="p-6 rounded-3xl bg-white border-2 border-black shadow-[4px_4px_0_#000] space-y-4">
-        <div className="flex items-center justify-between pb-3 border-b border-stone-200">
-          <div className="flex items-center gap-2">
-            <Globe className="w-4 h-4 text-amber-500" />
-            <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-stone-900">
-              4. Site Footer Wordmark &amp; Brand
-            </h3>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-              Footer Wordmark:
-            </label>
-            <input
-              type="text"
-              value={portfolio.personal.footerBrandName ?? portfolio.personal.name ?? "HARSH ARYAN"}
-              onChange={(e) =>
-                setPortfolio((prev) => ({
-                  ...prev,
-                  personal: { ...prev.personal, footerBrandName: e.target.value },
-                }))
-              }
-              placeholder="HARSH ARYAN"
-              className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 font-mono text-xs focus:border-black focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-              Footer Tagline:
-            </label>
-            <input
-              type="text"
-              value={portfolio.personal.footerTagline ?? "Teaching Machines To Learn • Building Scientific Software"}
-              onChange={(e) =>
-                setPortfolio((prev) => ({
-                  ...prev,
-                  personal: { ...prev.personal, footerTagline: e.target.value },
-                }))
-              }
-              placeholder="Teaching Machines To Learn..."
-              className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 font-mono text-xs focus:border-black focus:outline-none"
-            />
+              {/* Footer Mini Preview */}
+              <div className="p-3 rounded-2xl bg-stone-900 text-white border-2 border-black space-y-0.5 text-center">
+                <div className="font-['Space_Grotesk'] text-sm font-black uppercase tracking-tight">
+                  {portfolio.personal.footerBrandName || portfolio.personal.name || "HARSH ARYAN"}
+                </div>
+                <div className="font-mono text-[9px] text-stone-400">
+                  {portfolio.personal.footerTagline || "crafting with code & mathematics"}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>

@@ -731,7 +731,7 @@ export default function AdminPage() {
           type="button"
           onClick={() => void saveInstantly(portfolio, "All changes saved!")}
           disabled={isSaving}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-300 text-black font-mono text-xs font-black uppercase border-2 border-black shadow-[2px_2px_0_#000] cursor-pointer"
+          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-300 hover:bg-amber-400 text-black font-mono text-xs font-black uppercase border-2 border-black shadow-[2.5px_2.5px_0_#000] cursor-pointer"
         >
           <Save className="w-3.5 h-3.5" />
           <span>{isSaving ? "..." : "Save"}</span>
@@ -989,31 +989,48 @@ export default function AdminPage() {
       >
         {/* Sticky Desktop Command Bar */}
         <header className="hidden md:flex sticky top-0 z-30 items-center justify-between gap-4 px-6 lg:px-8 py-3 bg-[#fffdf8]/95 backdrop-blur-md border-b-2 border-black">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 min-w-0">
             <span
-              className={`px-2.5 py-1 rounded-lg border-2 border-black font-mono text-[10px] font-black uppercase ${currentTabMeta.accentBg}`}
+              className={`px-3 py-1 rounded-full border-2 border-black shadow-[2px_2px_0_#000] font-mono text-[10px] font-black uppercase ${currentTabMeta.accentBg}`}
             >
               {currentTabMeta.groupLabel}
             </span>
-            <h1 className="font-['Space_Grotesk'] text-base font-black uppercase tracking-tight text-stone-900">
+            <h1 className="font-['Space_Grotesk'] text-base font-black uppercase tracking-tight text-stone-900 truncate">
               {currentTabMeta.label}
             </h1>
             {isDirty ? (
-              <span className="px-2 py-0.5 rounded-full bg-amber-200 border border-black font-mono text-[10px] font-black text-black">
-                ● Unsaved Draft
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-200 border-[1.5px] border-black font-mono text-[10px] font-black text-black shadow-[1.5px_1.5px_0_#000]">
+                <span className="w-1.5 h-1.5 rounded-full bg-rose-600 animate-ping" />
+                <span>Unsaved Draft</span>
               </span>
             ) : (
-              <span className="px-2 py-0.5 rounded-full bg-emerald-100 border border-emerald-700/30 font-mono text-[10px] font-bold text-emerald-800">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 border-[1.5px] border-emerald-700/40 font-mono text-[10px] font-black text-emerald-800">
                 ✓ Synced
               </span>
             )}
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={async () => {
+                await refreshData(true);
+                isDirtyRef.current = false;
+                setIsDirty(false);
+                setToastMessage("✦ Refreshed from cloud!");
+                setTimeout(() => setToastMessage(null), 2500);
+              }}
+              className="px-3 py-1.5 rounded-full bg-sky-100 hover:bg-sky-200 border-2 border-black font-mono text-xs font-black text-stone-900 inline-flex items-center gap-1.5 shadow-[2px_2px_0_#000] hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer"
+              title="Pull latest saved data from cloud/store"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              <span>Sync</span>
+            </button>
+
             <Link
               href="/"
               target="_blank"
-              className="px-3 py-1.5 rounded-xl bg-white hover:bg-stone-100 border-2 border-black font-mono text-xs font-bold text-stone-900 inline-flex items-center gap-1.5 shadow-[2px_2px_0_#000] transition-all"
+              className="px-3.5 py-1.5 rounded-full bg-white hover:bg-violet-200 border-2 border-black font-mono text-xs font-black text-stone-900 inline-flex items-center gap-1.5 shadow-[2px_2px_0_#000] hover:-translate-y-0.5 active:translate-y-0 transition-all"
             >
               <span>Live Site</span>
               <ExternalLink className="w-3.5 h-3.5" />
@@ -1023,7 +1040,7 @@ export default function AdminPage() {
               type="button"
               onClick={() => void saveInstantly(portfolio, "All changes saved!")}
               disabled={isSaving}
-              className="px-4 py-1.5 rounded-xl bg-amber-300 hover:bg-amber-400 text-black font-mono text-xs font-black uppercase tracking-wider border-2 border-black shadow-[2.5px_2.5px_0_#000] hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
+              className="px-4 py-1.5 rounded-full bg-amber-300 hover:bg-amber-400 text-black font-mono text-xs font-black uppercase tracking-wider border-2 border-black shadow-[2.5px_2.5px_0_#000] hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
               title="Save Changes (Ctrl+S / Cmd+S)"
             >
               <Save className="w-3.5 h-3.5" />

@@ -7,10 +7,18 @@ import {
   Trash2,
   Edit,
   X,
+  Check,
   Milestone as MilestoneIcon,
   BarChart3,
 } from "lucide-react";
-import { BaseTabProps } from "../shared";
+import {
+  ADMIN_PALETTE_COLORS,
+  BaseTabProps,
+  INK_CARD_CLASS,
+  INK_INPUT_CLASS,
+  INK_BUTTON_PRIMARY,
+  INK_BUTTON_SECONDARY,
+} from "../shared";
 import { Experience, TimelineMilestone } from "@/data/portfolioData";
 
 export function CareerTab({
@@ -49,6 +57,8 @@ export function CareerTab({
     title: "",
     subtitle: "",
     description: "",
+    status: "active",
+    statusLabel: "",
   });
 
   // ── Experience Handlers ──
@@ -98,7 +108,7 @@ export function CareerTab({
     const updated = { ...portfolio, experiences: updatedList };
     setPortfolio(updated);
     setIsExpModalOpen(false);
-    saveInstantly(updated, editingExpId ? "Experience role updated!" : "New role added!");
+    void saveInstantly(updated, editingExpId ? "Experience role updated!" : "New role added!");
   };
 
   const handleDeleteExp = (id: string) => {
@@ -107,7 +117,7 @@ export function CareerTab({
     const updatedList = currentList.filter((e) => e.id !== id);
     const updated = { ...portfolio, experiences: updatedList };
     setPortfolio(updated);
-    saveInstantly(updated, "Experience removed.");
+    void saveInstantly(updated, "Experience removed.");
   };
 
   // ── Milestone Handlers ──
@@ -120,6 +130,8 @@ export function CareerTab({
       title: "",
       subtitle: "",
       description: "",
+      status: "active",
+      statusLabel: "",
     });
     setIsMilestoneModalOpen(true);
   };
@@ -147,7 +159,7 @@ export function CareerTab({
     const updated = { ...portfolio, milestones: currentList };
     setPortfolio(updated);
     setIsMilestoneModalOpen(false);
-    saveInstantly(updated, "Milestone roadmap updated!");
+    void saveInstantly(updated, "Milestone roadmap updated!");
   };
 
   const handleDeleteMilestone = (idx: number) => {
@@ -155,7 +167,7 @@ export function CareerTab({
     const currentList = (portfolio.milestones || []).filter((_, i) => i !== idx);
     const updated = { ...portfolio, milestones: currentList };
     setPortfolio(updated);
-    saveInstantly(updated, "Milestone phase removed.");
+    void saveInstantly(updated, "Milestone phase removed.");
   };
 
   // ── Quick Stat Handlers ──
@@ -164,31 +176,32 @@ export function CareerTab({
       label: "New Benchmark",
       value: "99+",
       sublabel: "Verified Metric",
+      tag: "METRIC",
       color: "amber",
-      icon: "Sparkles",
+      icon: "✨",
     };
     const updated = {
       ...portfolio,
       quickStats: [...(portfolio.quickStats || []), newStat],
     };
     setPortfolio(updated);
-    saveInstantly(updated, "Added new benchmark capsule!");
+    void saveInstantly(updated, "Added new benchmark capsule!");
   };
 
   const handleDeleteQuickStat = (idx: number) => {
     const updatedStats = (portfolio.quickStats || []).filter((_, i) => i !== idx);
     const updated = { ...portfolio, quickStats: updatedStats };
     setPortfolio(updated);
-    saveInstantly(updated, "Benchmark capsule removed.");
+    void saveInstantly(updated, "Benchmark capsule removed.");
   };
 
   return (
     <div className="space-y-6">
       {/* ── TOP SECTION HEADING & CONTROLS ── */}
-      <div className="p-5 sm:p-6 rounded-2xl bg-[#fffdf8] border-2 border-black shadow-[4px_4px_0_#000] space-y-4">
+      <div className={`${INK_CARD_CLASS} space-y-4`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-sky-300 border-2 border-black shadow-[2px_2px_0_#000]">
+            <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-sky-300 border-2 border-black shadow-[2.5px_2.5px_0_#000]">
               <Briefcase className="w-4 h-4 text-black" />
             </span>
             <div>
@@ -201,75 +214,86 @@ export function CareerTab({
             </div>
           </div>
 
-          {/* 3-Segment Switcher */}
-          <div className="inline-flex p-1 rounded-xl bg-stone-100 border border-stone-200">
+          <div className="flex flex-wrap items-center gap-2.5">
+            {/* 3-Segment Switcher */}
+            <div className="inline-flex p-1 rounded-full bg-[#faf7f0] border-2 border-black shadow-[2px_2px_0_#000]">
+              <button
+                type="button"
+                onClick={() => setCareerSubView("experience")}
+                className={`px-3 py-1.5 rounded-full font-mono text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                  careerSubView === "experience"
+                    ? "bg-sky-300 text-black border border-black font-black shadow-2xs"
+                    : "text-stone-600 hover:text-black"
+                }`}
+              >
+                <Briefcase className="w-3.5 h-3.5" />
+                <span>Experiences</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setCareerSubView("trajectory")}
+                className={`px-3 py-1.5 rounded-full font-mono text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                  careerSubView === "trajectory"
+                    ? "bg-amber-300 text-black border border-black font-black shadow-2xs"
+                    : "text-stone-600 hover:text-black"
+                }`}
+              >
+                <MilestoneIcon className="w-3.5 h-3.5" />
+                <span>Roadmap</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setCareerSubView("benchmarks")}
+                className={`px-3 py-1.5 rounded-full font-mono text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                  careerSubView === "benchmarks"
+                    ? "bg-emerald-300 text-black border border-black font-black shadow-2xs"
+                    : "text-stone-600 hover:text-black"
+                }`}
+              >
+                <BarChart3 className="w-3.5 h-3.5" />
+                <span>Benchmarks</span>
+              </button>
+            </div>
+
             <button
               type="button"
-              onClick={() => setCareerSubView("experience")}
-              className={`px-3.5 py-1.5 rounded-lg font-mono text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                careerSubView === "experience"
-                  ? "bg-black text-white shadow-xs font-black"
-                  : "text-stone-600 hover:text-black"
-              }`}
+              onClick={() => void saveInstantly(portfolio, "Career headings & benchmarks saved!")}
+              className={INK_BUTTON_PRIMARY}
             >
-              <Briefcase className="w-3.5 h-3.5" />
-              <span>Work Experiences</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setCareerSubView("trajectory")}
-              className={`px-3.5 py-1.5 rounded-lg font-mono text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                careerSubView === "trajectory"
-                  ? "bg-black text-white shadow-xs font-black"
-                  : "text-stone-600 hover:text-black"
-              }`}
-            >
-              <MilestoneIcon className="w-3.5 h-3.5" />
-              <span>Trajectory Roadmap</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setCareerSubView("benchmarks")}
-              className={`px-3.5 py-1.5 rounded-lg font-mono text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                careerSubView === "benchmarks"
-                  ? "bg-black text-white shadow-xs font-black"
-                  : "text-stone-600 hover:text-black"
-              }`}
-            >
-              <BarChart3 className="w-3.5 h-3.5" />
-              <span>Impact Benchmarks</span>
+              <Check className="w-3.5 h-3.5" />
+              <span>Save Career</span>
             </button>
           </div>
         </div>
 
         {/* Embedded Section Titles Editor */}
-        <div className="pt-3 border-t border-stone-200 grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="pt-3 border-t-2 border-black/10 grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
-            <label className="block font-mono text-[10.5px] font-bold text-stone-600 mb-1">
+            <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
               Section Title (Displayed on Live Site):
             </label>
             <input
               type="text"
-              value={portfolio.personal?.experienceTitle ?? "WORK STATIONS & LEADERSHIP ROLES"}
+              value={portfolio.personal?.experienceTitle ?? "WORK & LEADERSHIP"}
               onChange={(e) =>
                 setPortfolio((prev) => ({
                   ...prev,
                   personal: { ...prev.personal, experienceTitle: e.target.value },
                 }))
               }
-              placeholder="WORK STATIONS & LEADERSHIP ROLES"
-              className="w-full px-3 py-1.5 rounded-xl bg-stone-50 border border-stone-300 font-mono text-xs focus:border-black focus:outline-none"
+              placeholder="WORK & LEADERSHIP"
+              className={INK_INPUT_CLASS}
             />
           </div>
           <div>
-            <label className="block font-mono text-[10.5px] font-bold text-stone-600 mb-1">
+            <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
               Section Narrative Subtitle:
             </label>
             <input
               type="text"
               value={
                 portfolio.personal?.experienceSubtitle ??
-                "Chronological work stations, research internships, teaching clinics, and computational leadership roles."
+                "A chronological flight track of engineering leadership, academic mentorship, and industry contributions."
               }
               onChange={(e) =>
                 setPortfolio((prev) => ({
@@ -277,20 +301,18 @@ export function CareerTab({
                   personal: { ...prev.personal, experienceSubtitle: e.target.value },
                 }))
               }
-              placeholder="Chronological work stations..."
-              className="w-full px-3 py-1.5 rounded-xl bg-stone-50 border border-stone-300 font-mono text-xs focus:border-black focus:outline-none"
+              placeholder="A chronological flight track..."
+              className={INK_INPUT_CLASS}
             />
           </div>
         </div>
       </div>
 
-      {/* ═══════════════════════════════════════════════════════════════════ */}
       {/* ── 1. WORK EXPERIENCES SUB-VIEW ── */}
-      {/* ═══════════════════════════════════════════════════════════════════ */}
       {careerSubView === "experience" && (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-white border border-stone-200">
-            <div className="flex items-center gap-2">
+          <div className={`${INK_CARD_CLASS} !p-4 flex flex-wrap items-center justify-between gap-3`}>
+            <div className="flex items-center gap-2 flex-wrap">
               <span className="font-mono text-xs font-black uppercase text-stone-600">Filter:</span>
               {[
                 { id: "all", label: `All (${(portfolio.experiences || []).length})` },
@@ -307,10 +329,10 @@ export function CareerTab({
                   key={f.id}
                   type="button"
                   onClick={() => setExpStationFilter(f.id as "all" | "current" | "past")}
-                  className={`px-3 py-1 rounded-lg font-mono text-xs font-bold transition-all cursor-pointer ${
+                  className={`px-3 py-1 rounded-full font-mono text-xs font-bold border-[1.5px] transition-all cursor-pointer ${
                     expStationFilter === f.id
-                      ? "bg-black text-white shadow-xs font-black"
-                      : "text-stone-600 hover:text-black bg-stone-100"
+                      ? "bg-sky-300 text-black border-black font-black shadow-[2px_2px_0_#000]"
+                      : "text-stone-700 hover:text-black bg-[#faf7f0] border-black/20"
                   }`}
                 >
                   {f.label}
@@ -318,16 +340,14 @@ export function CareerTab({
               ))}
             </div>
 
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={openNewExpModal}
-                className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-mono text-xs font-black uppercase tracking-wider border-2 border-black shadow-[2px_2px_0_#000] active:translate-y-0.5 transition-all cursor-pointer flex items-center gap-1.5"
-              >
-                <Plus className="w-4 h-4 stroke-[3]" />
-                <span>Add Role</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={openNewExpModal}
+              className={INK_BUTTON_PRIMARY}
+            >
+              <Plus className="w-4 h-4 stroke-[3]" />
+              <span>Add Role</span>
+            </button>
           </div>
 
           {/* Experience Cards Grid */}
@@ -341,24 +361,29 @@ export function CareerTab({
               .map((exp) => (
                 <div
                   key={exp.id}
-                  className="p-5 sm:p-6 rounded-3xl bg-white border-2 border-black shadow-[3.5px_3.5px_0_#000] space-y-3"
+                  className={`${INK_CARD_CLASS} space-y-3`}
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stone-200">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-black/10">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span
-                        className={`px-2.5 py-0.5 rounded-full font-mono text-[10px] font-black uppercase border ${
+                        className={`px-2.5 py-0.5 rounded-full font-mono text-[10px] font-black uppercase border-[1.5px] border-black ${
                           exp.isCurrent
-                            ? "bg-emerald-100 text-emerald-900 border-emerald-400"
-                            : "bg-stone-100 text-stone-700 border-stone-300"
+                            ? "bg-emerald-300 text-black"
+                            : "bg-stone-200 text-stone-800"
                         }`}
                       >
                         {exp.isCurrent ? "🟢 Active Role" : "Past Role"}
                       </span>
-                      <span className="font-mono text-xs text-stone-500 font-bold">
+                      {exp.type && (
+                        <span className="px-2 py-0.5 rounded-full bg-sky-100 border border-sky-300 font-mono text-[10px] font-bold text-sky-900">
+                          {exp.type}
+                        </span>
+                      )}
+                      <span className="font-mono text-xs text-stone-600 font-bold">
                         {exp.period}
                       </span>
                       <span className="font-mono text-xs text-stone-400">•</span>
-                      <span className="font-mono text-xs text-stone-500">
+                      <span className="font-mono text-xs text-stone-600">
                         {exp.location}
                       </span>
                     </div>
@@ -367,7 +392,7 @@ export function CareerTab({
                       <button
                         type="button"
                         onClick={() => openEditExpModal(exp)}
-                        className="p-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 cursor-pointer"
+                        className="p-2 rounded-xl bg-amber-100 hover:bg-amber-300 border-[1.5px] border-black text-black cursor-pointer shadow-[1.5px_1.5px_0_#000]"
                         title="Edit Role"
                       >
                         <Edit className="w-3.5 h-3.5" />
@@ -375,7 +400,7 @@ export function CareerTab({
                       <button
                         type="button"
                         onClick={() => handleDeleteExp(exp.id)}
-                        className="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 cursor-pointer"
+                        className="p-2 rounded-xl bg-rose-100 hover:bg-rose-300 border-[1.5px] border-black text-black cursor-pointer shadow-[1.5px_1.5px_0_#000]"
                         title="Delete Role"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -398,13 +423,12 @@ export function CareerTab({
                     </p>
                   )}
 
-                  {/* Highlights Bullet List */}
                   {exp.highlights && exp.highlights.length > 0 && (
                     <ul className="space-y-1 pt-1">
                       {exp.highlights.map((h, hIdx) => (
                         <li
                           key={hIdx}
-                          className="font-mono text-xs text-stone-600 flex items-start gap-2"
+                          className="font-mono text-xs text-stone-700 flex items-start gap-2"
                         >
                           <span className="text-amber-500 font-black">✦</span>
                           <span>{h}</span>
@@ -413,13 +437,12 @@ export function CareerTab({
                     </ul>
                   )}
 
-                  {/* Skills tags */}
                   {exp.skillsUsed && exp.skillsUsed.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 pt-2 border-t border-stone-100">
+                    <div className="flex flex-wrap gap-1.5 pt-2 border-t border-black/10">
                       {exp.skillsUsed.map((s, sIdx) => (
                         <span
                           key={sIdx}
-                          className="px-2 py-0.5 rounded-md bg-stone-50 border border-stone-200 font-mono text-[10px] text-stone-700"
+                          className="px-2.5 py-0.5 rounded-full bg-[#faf7f0] border border-black/20 font-mono text-[10px] font-bold text-stone-800"
                         >
                           {s}
                         </span>
@@ -432,17 +455,15 @@ export function CareerTab({
         </div>
       )}
 
-      {/* ═══════════════════════════════════════════════════════════════════ */}
       {/* ── 2. DEVELOPMENT TRAJECTORY ROADMAP SUB-VIEW ── */}
-      {/* ═══════════════════════════════════════════════════════════════════ */}
       {careerSubView === "trajectory" && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between p-4 rounded-2xl bg-white border border-stone-200">
+          <div className={`${INK_CARD_CLASS} !p-4 flex flex-wrap items-center justify-between gap-3`}>
             <div>
               <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-stone-900">
                 Roadmap Milestones ({portfolio.milestones?.length || 0} Phases)
               </h3>
-              <p className="font-mono text-xs text-stone-500">
+              <p className="font-mono text-xs text-stone-600">
                 Phase-by-phase narrative journey of research, engineering, and product achievements.
               </p>
             </div>
@@ -450,7 +471,7 @@ export function CareerTab({
             <button
               type="button"
               onClick={openNewMilestoneModal}
-              className="px-4 py-2 rounded-xl bg-black text-white hover:bg-stone-800 font-mono text-xs font-black uppercase tracking-wider border-2 border-black shadow-[2px_2px_0_#000] active:translate-y-0.5 transition-all cursor-pointer flex items-center gap-1.5"
+              className={INK_BUTTON_PRIMARY}
             >
               <Plus className="w-4 h-4 stroke-[3]" />
               <span>Add Phase</span>
@@ -461,33 +482,40 @@ export function CareerTab({
             {(portfolio.milestones || []).map((m, idx) => (
               <div
                 key={idx}
-                className="p-5 rounded-3xl bg-white border-2 border-black shadow-[3.5px_3.5px_0_#000] space-y-3 flex flex-col justify-between"
+                className={`${INK_CARD_CLASS} space-y-3 flex flex-col justify-between`}
               >
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between pb-2 border-b border-stone-100">
-                    <span className="px-2.5 py-0.5 rounded-full bg-amber-400 text-black border border-black font-mono text-[10px] font-black uppercase">
-                      Phase {m.phaseNumber || String(idx + 1).padStart(2, "0")}
-                    </span>
+                  <div className="flex items-center justify-between pb-2 border-b border-black/10">
+                    <div className="flex items-center gap-1.5">
+                      <span className="px-2.5 py-0.5 rounded-full bg-amber-300 text-black border border-black font-mono text-[10px] font-black uppercase">
+                        Phase {m.phaseNumber || String(idx + 1).padStart(2, "0")}
+                      </span>
+                      {m.status && (
+                        <span className="px-2 py-0.5 rounded-full bg-sky-100 border border-sky-300 font-mono text-[9px] font-bold uppercase text-sky-900">
+                          {m.statusLabel || m.status}
+                        </span>
+                      )}
+                    </div>
 
                     <div className="flex items-center gap-1">
                       <button
                         type="button"
                         onClick={() => openEditMilestoneModal(m, idx)}
-                        className="p-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 cursor-pointer"
+                        className="p-1.5 rounded-xl bg-amber-100 hover:bg-amber-300 border border-black text-black cursor-pointer"
                       >
                         <Edit className="w-3.5 h-3.5" />
                       </button>
                       <button
                         type="button"
                         onClick={() => handleDeleteMilestone(idx)}
-                        className="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 cursor-pointer"
+                        className="p-1.5 rounded-xl bg-rose-100 hover:bg-rose-300 border border-black text-black cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </div>
 
-                  <span className="font-mono text-[11px] text-stone-400 font-bold block">
+                  <span className="font-mono text-[11px] text-stone-500 font-bold block">
                     {m.period}
                   </span>
 
@@ -513,81 +541,161 @@ export function CareerTab({
         </div>
       )}
 
-      {/* ═══════════════════════════════════════════════════════════════════ */}
       {/* ── 3. IMPACT BENCHMARKS SUB-VIEW ── */}
-      {/* ═══════════════════════════════════════════════════════════════════ */}
       {careerSubView === "benchmarks" && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between p-4 rounded-2xl bg-white border border-stone-200">
+          <div className={`${INK_CARD_CLASS} !p-4 flex flex-wrap items-center justify-between gap-3`}>
             <div>
               <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-stone-900">
                 Key Benchmarks &amp; Stat Capsules ({portfolio.quickStats?.length || 0})
               </h3>
-              <p className="font-mono text-xs text-stone-500">
+              <p className="font-mono text-xs text-stone-600">
                 Numerical metrics rendered directly underneath the Bio and Statement plaques.
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={handleAddQuickStat}
-              className="px-4 py-2 rounded-xl bg-black text-white hover:bg-stone-800 font-mono text-xs font-black uppercase tracking-wider border-2 border-black shadow-[2px_2px_0_#000] active:translate-y-0.5 transition-all cursor-pointer flex items-center gap-1.5"
-            >
-              <Plus className="w-4 h-4 stroke-[3]" />
-              <span>Add Stat Capsule</span>
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleAddQuickStat}
+                className={INK_BUTTON_SECONDARY}
+              >
+                <Plus className="w-4 h-4 stroke-[3]" />
+                <span>Add Stat Capsule</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => void saveInstantly(portfolio, "Benchmarks saved!")}
+                className={INK_BUTTON_PRIMARY}
+              >
+                <Check className="w-3.5 h-3.5" />
+                <span>Save Benchmarks</span>
+              </button>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {(portfolio.quickStats || []).map((stat, idx) => (
-              <div
-                key={idx}
-                className="p-4 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0_#000] space-y-3"
-              >
-                <div className="flex items-center justify-between pb-2 border-b border-stone-200">
-                  <span className="font-mono text-[10px] font-black uppercase text-stone-500">
-                    BENCHMARK #{idx + 1}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteQuickStat(idx)}
-                    className="p-1 rounded text-red-500 hover:bg-red-50 cursor-pointer"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
+            {(portfolio.quickStats || []).map((stat, idx) => {
+              const colorObj =
+                ADMIN_PALETTE_COLORS.find((c) => c.id === stat.color) ||
+                ADMIN_PALETTE_COLORS[idx % ADMIN_PALETTE_COLORS.length];
 
-                <div className="space-y-2">
-                  <div>
-                    <label className="block font-mono text-[10px] text-stone-600 mb-0.5">Value:</label>
-                    <input
-                      type="text"
-                      value={stat.value}
-                      onChange={(e) => {
-                        const next = [...(portfolio.quickStats || [])];
-                        next[idx] = { ...next[idx], value: e.target.value };
-                        setPortfolio((prev) => ({ ...prev, quickStats: next }));
-                      }}
-                      className="w-full px-2 py-1 rounded bg-stone-50 border border-stone-300 font-mono text-xs font-bold"
-                    />
+              return (
+                <div
+                  key={idx}
+                  className={`${INK_CARD_CLASS} !p-4 space-y-2.5`}
+                  style={{ boxShadow: `4px 4px 0 ${colorObj.hex}` }}
+                >
+                  <div className="flex items-center justify-between pb-2 border-b border-black/10">
+                    <span
+                      className="px-2 py-0.5 rounded-full border border-black font-mono text-[10px] font-black uppercase text-black"
+                      style={{ backgroundColor: `${colorObj.hex}44` }}
+                    >
+                      {stat.icon || "✨"} STAT #{idx + 1}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteQuickStat(idx)}
+                      className="p-1.5 rounded-lg bg-rose-100 hover:bg-rose-300 border border-black text-black cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
                   </div>
 
-                  <div>
-                    <label className="block font-mono text-[10px] text-stone-600 mb-0.5">Label:</label>
-                    <input
-                      type="text"
-                      value={stat.label}
-                      onChange={(e) => {
-                        const next = [...(portfolio.quickStats || [])];
-                        next[idx] = { ...next[idx], label: e.target.value };
-                        setPortfolio((prev) => ({ ...prev, quickStats: next }));
-                      }}
-                      className="w-full px-2 py-1 rounded bg-stone-50 border border-stone-300 font-mono text-xs"
-                    />
+                  <div className="space-y-2">
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className="block font-mono text-[10px] font-bold text-stone-600 mb-0.5">
+                          Value:
+                        </label>
+                        <input
+                          type="text"
+                          value={stat.value}
+                          onChange={(e) => {
+                            const next = [...(portfolio.quickStats || [])];
+                            next[idx] = { ...next[idx], value: e.target.value };
+                            setPortfolio((prev) => ({ ...prev, quickStats: next }));
+                          }}
+                          className={INK_INPUT_CLASS}
+                        />
+                      </div>
+                      <div>
+                        <label className="block font-mono text-[10px] font-bold text-stone-600 mb-0.5">
+                          Tag:
+                        </label>
+                        <input
+                          type="text"
+                          value={stat.tag || ""}
+                          onChange={(e) => {
+                            const next = [...(portfolio.quickStats || [])];
+                            next[idx] = { ...next[idx], tag: e.target.value };
+                            setPortfolio((prev) => ({ ...prev, quickStats: next }));
+                          }}
+                          placeholder="PROJECTS"
+                          className={INK_INPUT_CLASS}
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block font-mono text-[10px] font-bold text-stone-600 mb-0.5">
+                        Label:
+                      </label>
+                      <input
+                        type="text"
+                        value={stat.label}
+                        onChange={(e) => {
+                          const next = [...(portfolio.quickStats || [])];
+                          next[idx] = { ...next[idx], label: e.target.value };
+                          setPortfolio((prev) => ({ ...prev, quickStats: next }));
+                        }}
+                        className={INK_INPUT_CLASS}
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block font-mono text-[10px] font-bold text-stone-600 mb-0.5">
+                        Sublabel:
+                      </label>
+                      <input
+                        type="text"
+                        value={stat.sublabel || ""}
+                        onChange={(e) => {
+                          const next = [...(portfolio.quickStats || [])];
+                          next[idx] = { ...next[idx], sublabel: e.target.value };
+                          setPortfolio((prev) => ({ ...prev, quickStats: next }));
+                        }}
+                        className={INK_INPUT_CLASS}
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block font-mono text-[10px] font-bold text-stone-600 mb-1">
+                        Color:
+                      </label>
+                      <div className="flex flex-wrap gap-1">
+                        {ADMIN_PALETTE_COLORS.slice(0, 6).map((c) => (
+                          <button
+                            key={c.id}
+                            type="button"
+                            onClick={() => {
+                              const next = [...(portfolio.quickStats || [])];
+                              next[idx] = { ...next[idx], color: c.id };
+                              setPortfolio((prev) => ({ ...prev, quickStats: next }));
+                            }}
+                            className={`w-5 h-5 rounded-full border-2 cursor-pointer ${
+                              (stat.color || "amber") === c.id ? "border-black scale-110" : "border-black/20"
+                            }`}
+                            style={{ backgroundColor: c.hex }}
+                            title={c.name}
+                          />
+                        ))}
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}
@@ -595,15 +703,15 @@ export function CareerTab({
       {/* ── EXPERIENCE ADD/EDIT MODAL ── */}
       {isExpModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="relative w-full max-w-2xl bg-white rounded-3xl border-2 border-black shadow-[6px_6px_0_#000] p-6 space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-stone-200">
+          <div className="relative w-full max-w-2xl bg-[#fffdf8] rounded-3xl border-2 border-black shadow-[8px_8px_0_#000] p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b-2 border-black/10">
               <h3 className="font-['Space_Grotesk'] text-lg font-black uppercase text-stone-900">
                 {editingExpId ? "Edit Work Role" : "Add Work Role"}
               </h3>
               <button
                 type="button"
                 onClick={() => setIsExpModalOpen(false)}
-                className="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-600 cursor-pointer"
+                className="w-8 h-8 rounded-full bg-rose-100 hover:bg-rose-300 border border-black flex items-center justify-center text-black cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -618,7 +726,7 @@ export function CareerTab({
                     value={expForm.role}
                     onChange={(e) => setExpForm({ ...expForm, role: e.target.value })}
                     placeholder="e.g. Teaching Assistant"
-                    className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 focus:border-black focus:outline-none"
+                    className={INK_INPUT_CLASS}
                   />
                 </div>
                 <div>
@@ -628,7 +736,30 @@ export function CareerTab({
                     value={expForm.company}
                     onChange={(e) => setExpForm({ ...expForm, company: e.target.value })}
                     placeholder="e.g. IIT Madras"
-                    className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 focus:border-black focus:outline-none"
+                    className={INK_INPUT_CLASS}
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-stone-800 font-bold mb-1">Organization Website URL:</label>
+                  <input
+                    type="text"
+                    value={expForm.companyUrl || ""}
+                    onChange={(e) => setExpForm({ ...expForm, companyUrl: e.target.value })}
+                    placeholder="https://www.iitm.ac.in"
+                    className={INK_INPUT_CLASS}
+                  />
+                </div>
+                <div>
+                  <label className="block text-stone-800 font-bold mb-1">Engagement Type:</label>
+                  <input
+                    type="text"
+                    value={expForm.type || ""}
+                    onChange={(e) => setExpForm({ ...expForm, type: e.target.value })}
+                    placeholder="Academic & Mentorship / Internship"
+                    className={INK_INPUT_CLASS}
                   />
                 </div>
               </div>
@@ -641,17 +772,17 @@ export function CareerTab({
                     value={expForm.period}
                     onChange={(e) => setExpForm({ ...expForm, period: e.target.value })}
                     placeholder="2024 — Present"
-                    className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 focus:border-black focus:outline-none"
+                    className={INK_INPUT_CLASS}
                   />
                 </div>
                 <div>
                   <label className="block text-stone-800 font-bold mb-1">Location:</label>
                   <input
                     type="text"
-                    value={expForm.location}
+                    value={expForm.location || ""}
                     onChange={(e) => setExpForm({ ...expForm, location: e.target.value })}
                     placeholder="Chennai, India"
-                    className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 focus:border-black focus:outline-none"
+                    className={INK_INPUT_CLASS}
                   />
                 </div>
                 <div>
@@ -659,10 +790,10 @@ export function CareerTab({
                   <button
                     type="button"
                     onClick={() => setExpForm({ ...expForm, isCurrent: !expForm.isCurrent })}
-                    className={`w-full py-2 px-3 rounded-xl border font-bold cursor-pointer transition-all ${
+                    className={`w-full py-2.5 px-3 rounded-xl border-[1.5px] border-black font-black cursor-pointer transition-all ${
                       expForm.isCurrent
-                        ? "bg-emerald-100 text-emerald-900 border-emerald-400"
-                        : "bg-stone-100 text-stone-700 border-stone-300"
+                        ? "bg-emerald-300 text-black"
+                        : "bg-stone-200 text-stone-700"
                     }`}
                   >
                     {expForm.isCurrent ? "🟢 Current Active Role" : "Past Role"}
@@ -677,7 +808,7 @@ export function CareerTab({
                   value={expForm.description}
                   onChange={(e) => setExpForm({ ...expForm, description: e.target.value })}
                   placeholder="Overview of scope and impact"
-                  className="w-full p-2.5 rounded-xl bg-stone-50 border border-stone-300 focus:border-black focus:outline-none"
+                  className={INK_INPUT_CLASS}
                 />
               </div>
 
@@ -694,7 +825,7 @@ export function CareerTab({
                     setExpForm({ ...expForm, highlights: list });
                   }}
                   placeholder="Mentored 100+ students&#10;Hosted interactive Python clinics"
-                  className="w-full p-2.5 rounded-xl bg-stone-50 border border-stone-300 focus:border-black focus:outline-none"
+                  className={INK_INPUT_CLASS}
                 />
               </div>
 
@@ -711,23 +842,23 @@ export function CareerTab({
                     setExpForm({ ...expForm, skillsUsed: list });
                   }}
                   placeholder="Python, Algorithms, Data Structures"
-                  className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 focus:border-black focus:outline-none"
+                  className={INK_INPUT_CLASS}
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-stone-200 font-mono text-xs">
+            <div className="flex items-center justify-end gap-3 pt-3 border-t-2 border-black/10 font-mono text-xs">
               <button
                 type="button"
                 onClick={() => setIsExpModalOpen(false)}
-                className="px-4 py-2 rounded-xl border border-stone-300 hover:bg-stone-100 font-bold text-stone-700 cursor-pointer"
+                className={INK_BUTTON_SECONDARY}
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleSaveExp}
-                className="px-5 py-2 rounded-xl bg-black text-white hover:bg-stone-800 font-black uppercase tracking-wider cursor-pointer"
+                className={INK_BUTTON_PRIMARY}
               >
                 Save Role
               </button>
@@ -739,40 +870,64 @@ export function CareerTab({
       {/* ── MILESTONE ADD/EDIT MODAL ── */}
       {isMilestoneModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="relative w-full max-w-xl bg-white rounded-3xl border-2 border-black shadow-[6px_6px_0_#000] p-6 space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-stone-200">
+          <div className="relative w-full max-w-xl bg-[#fffdf8] rounded-3xl border-2 border-black shadow-[8px_8px_0_#000] p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b-2 border-black/10">
               <h3 className="font-['Space_Grotesk'] text-lg font-black uppercase text-stone-900">
                 {editingMilestoneId !== null ? "Edit Trajectory Phase" : "Add Trajectory Phase"}
               </h3>
               <button
                 type="button"
                 onClick={() => setIsMilestoneModalOpen(false)}
-                className="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-600 cursor-pointer"
+                className="w-8 h-8 rounded-full bg-rose-100 hover:bg-rose-300 border border-black flex items-center justify-center text-black cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="space-y-3 font-mono text-xs">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div>
-                  <label className="block text-stone-800 font-bold mb-1">Phase Number:</label>
+                  <label className="block text-stone-800 font-bold mb-1">Phase #:</label>
                   <input
                     type="text"
                     value={milestoneForm.phaseNumber}
                     onChange={(e) => setMilestoneForm({ ...milestoneForm, phaseNumber: e.target.value })}
                     placeholder="01"
-                    className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 focus:border-black focus:outline-none"
+                    className={INK_INPUT_CLASS}
                   />
                 </div>
                 <div>
-                  <label className="block text-stone-800 font-bold mb-1">Period / Range:</label>
+                  <label className="block text-stone-800 font-bold mb-1">Period:</label>
                   <input
                     type="text"
                     value={milestoneForm.period}
                     onChange={(e) => setMilestoneForm({ ...milestoneForm, period: e.target.value })}
-                    placeholder="2023 — 2024"
-                    className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 focus:border-black focus:outline-none"
+                    placeholder="Foundations"
+                    className={INK_INPUT_CLASS}
+                  />
+                </div>
+                <div>
+                  <label className="block text-stone-800 font-bold mb-1">Status:</label>
+                  <select
+                    value={milestoneForm.status || "active"}
+                    onChange={(e) => setMilestoneForm({ ...milestoneForm, status: e.target.value })}
+                    className={INK_INPUT_CLASS}
+                  >
+                    <option value="completed">Completed</option>
+                    <option value="active">Active</option>
+                    <option value="next">Next</option>
+                    <option value="planned">Planned</option>
+                    <option value="research">Research</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-stone-800 font-bold mb-1">Status Label:</label>
+                  <input
+                    type="text"
+                    value={milestoneForm.statusLabel || ""}
+                    onChange={(e) => setMilestoneForm({ ...milestoneForm, statusLabel: e.target.value })}
+                    placeholder="IN PROGRESS"
+                    className={INK_INPUT_CLASS}
                   />
                 </div>
               </div>
@@ -784,7 +939,7 @@ export function CareerTab({
                   value={milestoneForm.title}
                   onChange={(e) => setMilestoneForm({ ...milestoneForm, title: e.target.value })}
                   placeholder="e.g. Modern AI Systems & Interactive Tools"
-                  className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 focus:border-black focus:outline-none"
+                  className={INK_INPUT_CLASS}
                 />
               </div>
 
@@ -795,7 +950,7 @@ export function CareerTab({
                   value={milestoneForm.subtitle || ""}
                   onChange={(e) => setMilestoneForm({ ...milestoneForm, subtitle: e.target.value })}
                   placeholder="e.g. Full-Stack AI Prototypes & Deployment"
-                  className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 focus:border-black focus:outline-none"
+                  className={INK_INPUT_CLASS}
                 />
               </div>
 
@@ -806,23 +961,23 @@ export function CareerTab({
                   value={milestoneForm.description}
                   onChange={(e) => setMilestoneForm({ ...milestoneForm, description: e.target.value })}
                   placeholder="Detailed phase narrative..."
-                  className="w-full p-2.5 rounded-xl bg-stone-50 border border-stone-300 focus:border-black focus:outline-none"
+                  className={INK_INPUT_CLASS}
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-stone-200 font-mono text-xs">
+            <div className="flex items-center justify-end gap-3 pt-3 border-t-2 border-black/10 font-mono text-xs">
               <button
                 type="button"
                 onClick={() => setIsMilestoneModalOpen(false)}
-                className="px-4 py-2 rounded-xl border border-stone-300 hover:bg-stone-100 font-bold text-stone-700 cursor-pointer"
+                className={INK_BUTTON_SECONDARY}
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleSaveMilestone}
-                className="px-5 py-2 rounded-xl bg-black text-white hover:bg-stone-800 font-black uppercase tracking-wider cursor-pointer"
+                className={INK_BUTTON_PRIMARY}
               >
                 Save Phase
               </button>

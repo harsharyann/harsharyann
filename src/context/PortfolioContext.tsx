@@ -19,7 +19,7 @@ interface PortfolioContextType {
   lastSaveError: string | null;
   updateData: (newData: PortfolioData) => Promise<SaveResult>;
   resetData: () => Promise<boolean>;
-  refreshData: () => Promise<void>;
+  refreshData: (force?: boolean) => Promise<void>;
   isCoverOpen: boolean;
   openCover: () => void;
   closeCover: () => void;

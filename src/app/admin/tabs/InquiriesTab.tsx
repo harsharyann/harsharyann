@@ -189,9 +189,9 @@ export function InquiriesTab(_props: BaseTabProps) {
               key={cat}
               type="button"
               onClick={() => setInquiriesCategoryFilter(cat)}
-              className={`px-3 py-1.5 rounded-xl font-mono text-xs font-bold border transition-all cursor-pointer whitespace-nowrap ${
+              className={`px-3 py-1.5 rounded-full font-mono text-xs font-bold border-2 transition-all cursor-pointer whitespace-nowrap ${
                 inquiriesCategoryFilter === cat
-                  ? "bg-black text-amber-300 border-black font-black"
+                  ? "bg-teal-300 text-black border-black font-black shadow-[2px_2px_0_#000]"
                   : "text-stone-700 hover:text-black bg-[#faf7f0] border-black/20"
               }`}
             >
@@ -250,10 +250,16 @@ export function InquiriesTab(_props: BaseTabProps) {
                     <Clock className="w-3 h-3" />
                     <span>{new Date(msg.timestamp).toLocaleString()}</span>
                   </span>
+                  <a
+                    href={`mailto:${msg.email}?subject=${encodeURIComponent(`Re: ${msg.category || "Portfolio"} Inquiry`)}`}
+                    className="px-2.5 py-1 rounded-full bg-teal-200 hover:bg-teal-300 border border-black font-mono text-[10px] font-black text-black transition-colors"
+                  >
+                    Reply ↗
+                  </a>
                   <button
                     type="button"
                     onClick={() => handleDeleteMessage(msg.id)}
-                    className="p-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 border border-black text-black cursor-pointer ml-1"
+                    className="p-1.5 rounded-xl bg-rose-100 hover:bg-rose-300 border border-black text-black cursor-pointer"
                     title="Delete Inquiry"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
