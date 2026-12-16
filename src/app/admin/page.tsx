@@ -81,6 +81,90 @@ interface GoogleAccountsWindow extends Window {
   };
 }
 
+interface SidebarTheme {
+  activeBtn: string;
+  inactiveBtn: string;
+  iconBoxActive: string;
+  iconBoxInactive: string;
+  badgeInactive: string;
+  dotBg: string;
+}
+
+const SIDEBAR_ITEM_THEMES: Record<AdminTab, SidebarTheme> = {
+  "desktop-cover": {
+    activeBtn: "bg-amber-300 text-black border-black shadow-[3px_3px_0_#000]",
+    inactiveBtn: "bg-amber-50/75 text-stone-900 border-amber-300/70 hover:border-black hover:bg-amber-200/70 hover:shadow-[2.5px_2.5px_0_#000]",
+    iconBoxActive: "bg-black text-amber-300 border-black",
+    iconBoxInactive: "bg-amber-200/90 text-amber-900 border-amber-400",
+    badgeInactive: "bg-amber-100 text-amber-900 border-amber-300",
+    dotBg: "bg-amber-500",
+  },
+  "mobile-cover": {
+    activeBtn: "bg-rose-300 text-black border-black shadow-[3px_3px_0_#000]",
+    inactiveBtn: "bg-rose-50/75 text-stone-900 border-rose-300/70 hover:border-black hover:bg-rose-200/70 hover:shadow-[2.5px_2.5px_0_#000]",
+    iconBoxActive: "bg-black text-rose-300 border-black",
+    iconBoxInactive: "bg-rose-200/90 text-rose-900 border-rose-400",
+    badgeInactive: "bg-rose-100 text-rose-900 border-rose-300",
+    dotBg: "bg-rose-500",
+  },
+  about: {
+    activeBtn: "bg-orange-300 text-black border-black shadow-[3px_3px_0_#000]",
+    inactiveBtn: "bg-orange-50/75 text-stone-900 border-orange-300/70 hover:border-black hover:bg-orange-200/70 hover:shadow-[2.5px_2.5px_0_#000]",
+    iconBoxActive: "bg-black text-orange-300 border-black",
+    iconBoxInactive: "bg-orange-200/90 text-orange-900 border-orange-400",
+    badgeInactive: "bg-orange-100 text-orange-900 border-orange-300",
+    dotBg: "bg-orange-500",
+  },
+  career: {
+    activeBtn: "bg-sky-300 text-black border-black shadow-[3px_3px_0_#000]",
+    inactiveBtn: "bg-sky-50/75 text-stone-900 border-sky-300/70 hover:border-black hover:bg-sky-200/70 hover:shadow-[2.5px_2.5px_0_#000]",
+    iconBoxActive: "bg-black text-sky-300 border-black",
+    iconBoxInactive: "bg-sky-200/90 text-sky-900 border-sky-400",
+    badgeInactive: "bg-sky-100 text-sky-900 border-sky-300",
+    dotBg: "bg-sky-500",
+  },
+  projects: {
+    activeBtn: "bg-indigo-300 text-black border-black shadow-[3px_3px_0_#000]",
+    inactiveBtn: "bg-indigo-50/75 text-stone-900 border-indigo-300/70 hover:border-black hover:bg-indigo-200/70 hover:shadow-[2.5px_2.5px_0_#000]",
+    iconBoxActive: "bg-black text-indigo-300 border-black",
+    iconBoxInactive: "bg-indigo-200/90 text-indigo-900 border-indigo-400",
+    badgeInactive: "bg-indigo-100 text-indigo-900 border-indigo-300",
+    dotBg: "bg-indigo-500",
+  },
+  certificates: {
+    activeBtn: "bg-emerald-300 text-black border-black shadow-[3px_3px_0_#000]",
+    inactiveBtn: "bg-emerald-50/75 text-stone-900 border-emerald-300/70 hover:border-black hover:bg-emerald-200/70 hover:shadow-[2.5px_2.5px_0_#000]",
+    iconBoxActive: "bg-black text-emerald-300 border-black",
+    iconBoxInactive: "bg-emerald-200/90 text-emerald-900 border-emerald-400",
+    badgeInactive: "bg-emerald-100 text-emerald-900 border-emerald-300",
+    dotBg: "bg-emerald-500",
+  },
+  skills: {
+    activeBtn: "bg-violet-300 text-black border-black shadow-[3px_3px_0_#000]",
+    inactiveBtn: "bg-violet-50/75 text-stone-900 border-violet-300/70 hover:border-black hover:bg-violet-200/70 hover:shadow-[2.5px_2.5px_0_#000]",
+    iconBoxActive: "bg-black text-violet-300 border-black",
+    iconBoxInactive: "bg-violet-200/90 text-violet-900 border-violet-400",
+    badgeInactive: "bg-violet-100 text-violet-900 border-violet-300",
+    dotBg: "bg-violet-500",
+  },
+  contact: {
+    activeBtn: "bg-pink-300 text-black border-black shadow-[3px_3px_0_#000]",
+    inactiveBtn: "bg-pink-50/75 text-stone-900 border-pink-300/70 hover:border-black hover:bg-pink-200/70 hover:shadow-[2.5px_2.5px_0_#000]",
+    iconBoxActive: "bg-black text-pink-300 border-black",
+    iconBoxInactive: "bg-pink-200/90 text-pink-900 border-pink-400",
+    badgeInactive: "bg-pink-100 text-pink-900 border-pink-300",
+    dotBg: "bg-pink-500",
+  },
+  inquiries: {
+    activeBtn: "bg-teal-300 text-black border-black shadow-[3px_3px_0_#000]",
+    inactiveBtn: "bg-teal-50/75 text-stone-900 border-teal-300/70 hover:border-black hover:bg-teal-200/70 hover:shadow-[2.5px_2.5px_0_#000]",
+    iconBoxActive: "bg-black text-teal-300 border-black",
+    iconBoxInactive: "bg-teal-200/90 text-teal-900 border-teal-400",
+    badgeInactive: "bg-teal-100 text-teal-900 border-teal-300",
+    dotBg: "bg-teal-500",
+  },
+};
+
 interface NavGroup {
   groupLabel: string;
   items: {
@@ -652,123 +736,148 @@ export default function AdminPage() {
       )}
 
       {/* ═══════════════════════════════════════════════════════════════════ */}
-      {/* ── COLLAPSIBLE INK & PAPER SIDEBAR ── */}
+      {/* ── COLLAPSIBLE COLORFUL NEO-BRUTALIST SIDEBAR ── */}
       {/* ═══════════════════════════════════════════════════════════════════ */}
       <aside
         className={`fixed inset-y-0 left-0 z-50 bg-[#fffdf8] text-stone-900 border-r-2 border-black flex flex-col justify-between transition-all duration-200 ease-in-out md:translate-x-0 ${
-          isSidebarCollapsed ? "md:w-[82px]" : "md:w-72"
+          isSidebarCollapsed ? "md:w-[84px]" : "md:w-72"
         } w-72 ${
           isMobileMenuOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full md:translate-x-0"
         }`}
       >
-        <div className="flex flex-col flex-1 overflow-y-auto">
-          {/* Header Brand + Collapse Button */}
-          <div className="p-4 border-b-2 border-black flex items-center justify-between gap-2 bg-[#faf7f0]">
-            <Link
-              href="/"
-              className="flex items-center gap-2.5 group cursor-pointer min-w-0"
-              title="Return to Live Portfolio"
-            >
-              <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-amber-300 text-black border-2 border-black shadow-[2px_2px_0_#000] shrink-0 font-['Space_Grotesk'] font-black text-sm">
-                HA
+        {/* Header Brand + Collapse Button */}
+        <div className="relative p-4 border-b-2 border-black flex items-center justify-between gap-2 bg-[#faf7f0] shrink-0">
+          {/* Playful top washi tape strip matching MagazineNav */}
+          <div
+            className="absolute top-0 left-1/2 -translate-x-1/2 w-16 h-1.5 bg-amber-400 border-x border-b border-black/40 rounded-b-xs pointer-events-none"
+            aria-hidden="true"
+          />
+
+          <Link
+            href="/"
+            className="flex items-center gap-2.5 group cursor-pointer min-w-0"
+            title="Return to Live Portfolio"
+          >
+            <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-amber-300 text-black border-2 border-black shadow-[2.5px_2.5px_0_#000] group-hover:-translate-y-0.5 transition-transform shrink-0 font-['Space_Grotesk'] font-black text-sm">
+              HA
+            </div>
+            {!isSidebarCollapsed && (
+              <div className="flex flex-col min-w-0">
+                <span className="font-['Space_Grotesk'] text-sm font-black tracking-tight text-stone-900 truncate leading-none">
+                  SOCIUS STUDIO
+                </span>
+                <span className="font-mono text-[9px] text-emerald-700 flex items-center gap-1 mt-1 font-black tracking-wider uppercase">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span>LIVE SYNCED</span>
+                </span>
               </div>
+            )}
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => setIsSidebarCollapsed((prev) => !prev)}
+            className="hidden md:inline-flex p-1.5 rounded-xl bg-white hover:bg-amber-300 border-2 border-black shadow-[2px_2px_0_#000] text-black cursor-pointer shrink-0 transition-all hover:-translate-y-0.5 active:translate-y-0"
+            title={isSidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
+            aria-label={isSidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
+          >
+            {isSidebarCollapsed ? (
+              <PanelLeftOpen className="w-4 h-4" />
+            ) : (
+              <PanelLeftClose className="w-4 h-4" />
+            )}
+          </button>
+        </div>
+
+        {/* Grouped Colorful Navigation Links */}
+        <nav className="p-3 space-y-4 flex-1 overflow-y-auto">
+          {navGroups.map((group) => (
+            <div key={group.groupLabel} className="space-y-1.5">
               {!isSidebarCollapsed && (
-                <div className="flex flex-col min-w-0">
-                  <span className="font-['Space_Grotesk'] text-sm font-black tracking-tight text-stone-900 truncate leading-none">
-                    SOCIUS STUDIO
+                <div className="px-2 pb-0.5 flex items-center gap-2">
+                  <span className="font-mono text-[9px] font-black uppercase tracking-widest text-stone-500">
+                    {group.groupLabel}
                   </span>
-                  <span className="font-mono text-[9px] text-emerald-700 flex items-center gap-1 mt-1 font-bold tracking-wider">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    <span>LIVE SYNCED</span>
-                  </span>
+                  <span className="flex-1 border-b border-dashed border-black/15" />
                 </div>
               )}
-            </Link>
 
-            <button
-              type="button"
-              onClick={() => setIsSidebarCollapsed((prev) => !prev)}
-              className="hidden md:inline-flex p-1.5 rounded-lg bg-white hover:bg-amber-200 border-[1.5px] border-black text-black cursor-pointer shrink-0 transition-colors"
-              title={isSidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
-              aria-label={isSidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
-            >
-              {isSidebarCollapsed ? (
-                <PanelLeftOpen className="w-4 h-4" />
-              ) : (
-                <PanelLeftClose className="w-4 h-4" />
-              )}
-            </button>
-          </div>
-
-          {/* Grouped Navigation Links */}
-          <nav className="p-3 space-y-4 flex-1">
-            {navGroups.map((group) => (
-              <div key={group.groupLabel} className="space-y-1">
-                {!isSidebarCollapsed && (
-                  <div className="px-2.5 pb-1 font-mono text-[9.5px] font-black uppercase tracking-widest text-stone-500">
-                    {group.groupLabel}
-                  </div>
-                )}
-
-                {group.items.map((tab) => {
-                  const Icon = tab.icon;
-                  const isActive = activeTab === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      title={tab.label}
-                      onClick={() => {
-                        setActiveTab(tab.id);
-                        setIsMobileMenuOpen(false);
-                      }}
-                      className={`w-full flex items-center ${
-                        isSidebarCollapsed ? "justify-center px-2" : "justify-between px-3"
-                      } py-2.5 rounded-xl font-mono text-xs transition-all cursor-pointer group ${
-                        isActive
-                          ? `${tab.accentBg} text-black font-black border-2 border-black shadow-[2.5px_2.5px_0_#000]`
-                          : "text-stone-700 hover:bg-[#faf7f0] hover:text-black font-bold border-2 border-transparent hover:border-black/20"
-                      }`}
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <Icon className="w-4 h-4 shrink-0 text-black" />
-                        {!isSidebarCollapsed && (
-                          <span className="truncate">{tab.label}</span>
-                        )}
-                      </div>
-
+              {group.items.map((tab) => {
+                const Icon = tab.icon;
+                const isActive = activeTab === tab.id;
+                const theme = SIDEBAR_ITEM_THEMES[tab.id];
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    title={tab.label}
+                    onClick={() => {
+                      setActiveTab(tab.id);
+                      setIsMobileMenuOpen(false);
+                    }}
+                    className={`w-full flex items-center ${
+                      isSidebarCollapsed ? "justify-center px-2 py-2" : "justify-between px-2.5 py-2"
+                    } rounded-2xl font-mono text-xs border-2 transition-all duration-150 cursor-pointer group hover:-translate-y-0.5 active:translate-y-0 ${
+                      isActive
+                        ? `${theme.activeBtn} font-black`
+                        : `${theme.inactiveBtn} font-bold`
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span
+                        className={`w-7 h-7 rounded-xl border-[1.5px] flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 ${
+                          isActive ? theme.iconBoxActive : theme.iconBoxInactive
+                        }`}
+                      >
+                        <Icon className="w-3.5 h-3.5" />
+                      </span>
                       {!isSidebarCollapsed && (
-                        <span
-                          className={`text-[9px] px-2 py-0.5 rounded-full font-mono font-black shrink-0 border ${
-                            isActive
-                              ? "bg-black text-white border-black"
-                              : "bg-white text-stone-700 border-black/20"
-                          }`}
-                        >
-                          {tab.badge}
-                        </span>
+                        <span className="truncate tracking-tight">{tab.label}</span>
                       )}
-                    </button>
-                  );
-                })}
-              </div>
-            ))}
-          </nav>
+                    </div>
 
-          {/* Backup Export / Import Controls */}
-          <div className="p-3 border-t-2 border-black/15 bg-[#faf7f0]">
+                    {!isSidebarCollapsed && (
+                      <span
+                        className={`text-[9px] px-2 py-0.5 rounded-full font-mono font-black uppercase shrink-0 border ${
+                          isActive
+                            ? "bg-white text-black border-black shadow-2xs"
+                            : theme.badgeInactive
+                        }`}
+                      >
+                        {tab.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+        </nav>
+
+        {/* Footer: View Live Site Pill, Backup Export/Import & Super Admin */}
+        <div className="shrink-0">
+          {/* Live Site + Backup Controls */}
+          <div className="p-3 border-t-2 border-black/15 bg-[#faf7f0] space-y-2">
             {isSidebarCollapsed ? (
               <div className="flex flex-col gap-1.5 items-center">
+                <Link
+                  href="/"
+                  target="_blank"
+                  className="p-2 rounded-full bg-amber-300 hover:bg-amber-400 border-2 border-black shadow-[2px_2px_0_#000] text-black cursor-pointer transition-transform hover:-translate-y-0.5"
+                  title="View Live Website"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </Link>
                 <button
                   type="button"
                   onClick={handleExportStore}
-                  className="p-2 rounded-xl bg-white hover:bg-amber-200 border border-black text-black cursor-pointer"
+                  className="p-2 rounded-xl bg-sky-100 hover:bg-sky-200 border-[1.5px] border-black shadow-[1.5px_1.5px_0_#000] text-black cursor-pointer"
                   title="Export JSON Backup"
                 >
                   <Download className="w-3.5 h-3.5" />
                 </button>
                 <label
-                  className="p-2 rounded-xl bg-white hover:bg-amber-200 border border-black text-black cursor-pointer"
+                  className="p-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 border-[1.5px] border-black shadow-[1.5px_1.5px_0_#000] text-black cursor-pointer"
                   title="Import JSON Backup"
                 >
                   <Upload className="w-3.5 h-3.5" />
@@ -778,60 +887,77 @@ export default function AdminPage() {
                     onChange={(e) => {
                       const f = e.target.files?.[0];
                       if (f) handleImportStore(f);
+                      e.target.value = "";
                     }}
                     className="hidden"
                   />
                 </label>
               </div>
             ) : (
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={handleExportStore}
-                  className="flex-1 py-1.5 px-2 rounded-xl bg-white hover:bg-stone-100 border-[1.5px] border-black font-mono text-[10px] font-bold text-stone-900 flex items-center justify-center gap-1 cursor-pointer"
+              <>
+                <Link
+                  href="/"
+                  target="_blank"
+                  className="w-full py-2 px-3 rounded-full bg-white hover:bg-amber-300 border-2 border-black shadow-[2.5px_2.5px_0_#000] hover:-translate-y-0.5 active:translate-y-0 font-mono text-[11px] font-black uppercase tracking-wide text-black flex items-center justify-between transition-all cursor-pointer"
                 >
-                  <Download className="w-3 h-3" />
-                  <span>Export JSON</span>
-                </button>
-                <label className="flex-1 py-1.5 px-2 rounded-xl bg-white hover:bg-stone-100 border-[1.5px] border-black font-mono text-[10px] font-bold text-stone-900 flex items-center justify-center gap-1 cursor-pointer">
-                  <Upload className="w-3 h-3" />
-                  <span>Import JSON</span>
-                  <input
-                    type="file"
-                    accept="application/json"
-                    onChange={(e) => {
-                      const f = e.target.files?.[0];
-                      if (f) handleImportStore(f);
-                    }}
-                    className="hidden"
-                  />
-                </label>
-              </div>
+                  <span className="flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                    <span>View Live Website</span>
+                  </span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </Link>
+
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={handleExportStore}
+                    className="flex-1 py-1.5 px-2 rounded-xl bg-sky-100/90 hover:bg-sky-200 border-[1.5px] border-black shadow-[1.5px_1.5px_0_#000] font-mono text-[10px] font-black text-stone-900 flex items-center justify-center gap-1 cursor-pointer transition-all hover:-translate-y-0.5"
+                  >
+                    <Download className="w-3 h-3 text-sky-800" />
+                    <span>Export</span>
+                  </button>
+                  <label className="flex-1 py-1.5 px-2 rounded-xl bg-emerald-100/90 hover:bg-emerald-200 border-[1.5px] border-black shadow-[1.5px_1.5px_0_#000] font-mono text-[10px] font-black text-stone-900 flex items-center justify-center gap-1 cursor-pointer transition-all hover:-translate-y-0.5">
+                    <Upload className="w-3 h-3 text-emerald-800" />
+                    <span>Import</span>
+                    <input
+                      type="file"
+                      accept="application/json"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) handleImportStore(f);
+                        e.target.value = "";
+                      }}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+              </>
             )}
           </div>
 
           {/* Footer User / Logout */}
-          <div className="p-3.5 border-t-2 border-black bg-white flex items-center justify-between gap-2">
+          <div className="p-3 border-t-2 border-black bg-white flex items-center justify-between gap-2">
             {!isSidebarCollapsed && (
-              <div className="min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-                  <span className="font-mono text-xs font-black text-stone-900 truncate">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-8 h-8 rounded-full bg-amber-300 border-2 border-black shadow-[1.5px_1.5px_0_#000] flex items-center justify-center font-['Space_Grotesk'] text-xs font-black text-black shrink-0">
+                  HA
+                </div>
+                <div className="min-w-0">
+                  <span className="block font-mono text-xs font-black text-stone-900 truncate leading-tight">
                     {authUser?.name || portfolio.personal?.name || "Harsh Aryan"}
                   </span>
-                </div>
-                {authUser?.email && (
-                  <span className="block font-mono text-[9.5px] text-stone-500 truncate pl-3.5">
-                    {authUser.email}
+                  <span className="flex items-center gap-1 font-mono text-[9.5px] font-bold text-emerald-700 truncate">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                    <span className="truncate">{authUser?.email || "Super Admin"}</span>
                   </span>
-                )}
+                </div>
               </div>
             )}
 
             <button
               type="button"
               onClick={() => void handleLogout()}
-              className={`p-2 rounded-xl bg-stone-100 hover:bg-rose-200 border border-black/30 hover:border-black text-black transition-colors cursor-pointer ${
+              className={`p-2 rounded-xl bg-rose-100 hover:bg-rose-300 border-[1.5px] border-black shadow-[1.5px_1.5px_0_#000] text-black transition-all hover:-translate-y-0.5 cursor-pointer ${
                 isSidebarCollapsed ? "mx-auto" : ""
               }`}
               title="Log Out"
@@ -847,7 +973,7 @@ export default function AdminPage() {
       {/* ═══════════════════════════════════════════════════════════════════ */}
       <div
         className={`flex-1 flex flex-col min-h-screen transition-all duration-200 ${
-          isSidebarCollapsed ? "md:ml-[82px]" : "md:ml-72"
+          isSidebarCollapsed ? "md:ml-[84px]" : "md:ml-72"
         }`}
       >
         {/* Sticky Desktop Command Bar */}
