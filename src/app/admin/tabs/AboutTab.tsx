@@ -137,9 +137,9 @@ export function AboutTab({
       </div>
 
       {/* ── SPLIT-PANE EDITOR + LIVE ABOUT PLAQUE PREVIEW ── */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* LEFT: Controls (7 cols) */}
-        <div className="xl:col-span-7 space-y-6">
+        <div className="lg:col-span-7 space-y-6">
           {/* Section Headings & Core Identity */}
           <div className={`${INK_CARD_CLASS} space-y-4`}>
             <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-stone-900 pb-2 border-b-2 border-black/10">
@@ -149,7 +149,7 @@ export function AboutTab({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
                 <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-                  Display Name (Global):
+                  Full Name (About Plaque &amp; Site Metadata):
                 </label>
                 <input
                   type="text"
@@ -336,7 +336,7 @@ export function AboutTab({
 
             <div>
               <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-                Personal Statement / Mission Headline:
+                About Statement Quote (Chapter 01 Only — Cover uses Cover Studio):
               </label>
               <textarea
                 rows={2}
@@ -462,7 +462,7 @@ export function AboutTab({
         </div>
 
         {/* RIGHT: Live About Plaque Preview (5 cols) */}
-        <div className="xl:col-span-5 xl:sticky xl:top-6 space-y-4">
+        <div className="lg:col-span-5 lg:sticky lg:top-4 space-y-4">
           <div className="rounded-3xl bg-[#18181b] border-2 border-slate-900 shadow-[6px_6px_0_#0f172a] overflow-hidden text-white">
             <div className="px-4 py-2.5 bg-[#09090b] border-b border-white/10 flex items-center justify-between">
               <div className="flex items-center gap-2">

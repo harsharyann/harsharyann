@@ -34,6 +34,7 @@ export function DesktopCoverStudioTab({
   portfolio,
   setPortfolio,
   saveInstantly,
+  onNavigateTab,
 }: BaseTabProps) {
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
   const [previewDark, setPreviewDark] = useState(false);
@@ -122,10 +123,10 @@ export function DesktopCoverStudioTab({
               </span>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
                 <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-                  Desktop Brush Wordmark &amp; Hero Name:
+                  Desktop Brush Wordmark:
                 </label>
                 <input
                   type="text"
@@ -137,6 +138,24 @@ export function DesktopCoverStudioTab({
                     }))
                   }
                   placeholder="HARSH ARYAN"
+                  className={INK_INPUT_CLASS}
+                />
+              </div>
+
+              <div>
+                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
+                  Portrait Cursive Signature:
+                </label>
+                <input
+                  type="text"
+                  value={portfolio.personal.desktopPhotoSignature ?? portfolio.personal.name ?? "Harsh Aryan"}
+                  onChange={(e) =>
+                    setPortfolio((prev) => ({
+                      ...prev,
+                      personal: { ...prev.personal, desktopPhotoSignature: e.target.value },
+                    }))
+                  }
+                  placeholder="Harsh Aryan"
                   className={INK_INPUT_CLASS}
                 />
               </div>
@@ -203,29 +222,36 @@ export function DesktopCoverStudioTab({
                   <label className="block font-mono text-[11px] font-bold text-stone-700">
                     Desktop Photo URL or Google Drive Link:
                   </label>
-                  {(portfolio.personal.desktopPhotoUrl || "").startsWith("data:") && (
+                  {(Boolean(portfolio.personal.desktopPhotoUrl) || Boolean(portfolio.personal.coverPhotoUrl)) && (
                     <button
                       type="button"
                       onClick={() =>
-                        setPortfolio((prev) => ({
-                          ...prev,
-                          personal: { ...prev.personal, desktopPhotoUrl: "" },
-                        }))
+                        setPortfolio((prev) => {
+                          const legacyFallback = prev.personal.coverPhotoUrl;
+                          return {
+                            ...prev,
+                            personal: {
+                              ...prev.personal,
+                              desktopPhotoUrl: "",
+                              // Preserve shared legacy cover photo for Mobile if Mobile didn't have its own yet, then clear fallback
+                              mobilePhotoUrl: prev.personal.mobilePhotoUrl || legacyFallback || "",
+                              coverPhotoUrl: "",
+                            },
+                          };
+                        })
                       }
                       className="font-mono text-[10px] font-bold text-rose-600 hover:underline cursor-pointer"
                     >
-                      Clear Uploaded
+                      Clear Photo
                     </button>
                   )}
                 </div>
                 <input
                   type="text"
                   value={
-                    (portfolio.personal.desktopPhotoUrl || "").startsWith("data:")
+                    ((portfolio.personal.desktopPhotoUrl || portfolio.personal.coverPhotoUrl || "").startsWith("data:")
                       ? ""
-                      : portfolio.personal.desktopPhotoUrl ??
-                        portfolio.personal.coverPhotoUrl ??
-                        ""
+                      : portfolio.personal.desktopPhotoUrl || portfolio.personal.coverPhotoUrl || "")
                   }
                   onChange={(e) =>
                     setPortfolio((prev) => ({
@@ -234,8 +260,8 @@ export function DesktopCoverStudioTab({
                     }))
                   }
                   placeholder={
-                    (portfolio.personal.desktopPhotoUrl || "").startsWith("data:")
-                      ? "Uploaded image active (paste URL to replace)"
+                    (portfolio.personal.desktopPhotoUrl || portfolio.personal.coverPhotoUrl || "").startsWith("data:")
+                      ? "Uploaded photo active (paste URL to replace)"
                       : "https://drive.google.com/file/d/..."
                   }
                   className={INK_INPUT_CLASS}
@@ -461,6 +487,43 @@ export function DesktopCoverStudioTab({
               </span>
             </div>
 
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-2xl bg-slate-50 border-[1.5px] border-slate-300">
+              <div>
+                <label className="block font-mono text-[10px] font-bold uppercase text-slate-600 mb-1">
+                  Card Eyebrow Header:
+                </label>
+                <input
+                  type="text"
+                  value={portfolio.personal.coverDailyThoughtHeader ?? "A LITTLE THOUGHT FOR TODAY"}
+                  onChange={(e) =>
+                    setPortfolio((prev) => ({
+                      ...prev,
+                      personal: { ...prev.personal, coverDailyThoughtHeader: e.target.value },
+                    }))
+                  }
+                  placeholder="A LITTLE THOUGHT FOR TODAY"
+                  className={INK_INPUT_CLASS}
+                />
+              </div>
+              <div>
+                <label className="block font-mono text-[10px] font-bold uppercase text-slate-600 mb-1">
+                  Card Footer Signature:
+                </label>
+                <input
+                  type="text"
+                  value={portfolio.personal.coverDailyThoughtSignature ?? "— Harsh’s Daily Thoughts"}
+                  onChange={(e) =>
+                    setPortfolio((prev) => ({
+                      ...prev,
+                      personal: { ...prev.personal, coverDailyThoughtSignature: e.target.value },
+                    }))
+                  }
+                  placeholder="— Harsh’s Daily Thoughts"
+                  className={INK_INPUT_CLASS}
+                />
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {activeThoughtsList.map((item, idx) => {
                 const sparkHex = normalizeHexForPicker(
@@ -538,6 +601,135 @@ export function DesktopCoverStudioTab({
                   </div>
                 );
               })}
+            </div>
+          </div>
+
+          {/* 5. Desktop Action Pills, CTA Button & Top Links */}
+          <div className={`${INK_CARD_CLASS} space-y-4`}>
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-slate-900/10">
+              <div className="flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-indigo-600" />
+                <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-slate-900">
+                  5. Action Buttons &amp; Enter Portfolio CTA
+                </h3>
+              </div>
+              {onNavigateTab && (
+                <button
+                  type="button"
+                  onClick={() => onNavigateTab("contact")}
+                  className="font-mono text-[10px] font-black text-indigo-700 hover:underline cursor-pointer"
+                >
+                  Edit Top-Right Social &amp; Email Links →
+                </button>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
+                  Projects Button Label:
+                </label>
+                <input
+                  type="text"
+                  value={portfolio.personal.desktopProjectsBtnText ?? "Explore Projects"}
+                  onChange={(e) =>
+                    setPortfolio((prev) => ({
+                      ...prev,
+                      personal: { ...prev.personal, desktopProjectsBtnText: e.target.value },
+                    }))
+                  }
+                  placeholder="Explore Projects"
+                  className={INK_INPUT_CLASS}
+                />
+              </div>
+              <div>
+                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
+                  About Button Label:
+                </label>
+                <input
+                  type="text"
+                  value={portfolio.personal.desktopAboutBtnText ?? "About & Story"}
+                  onChange={(e) =>
+                    setPortfolio((prev) => ({
+                      ...prev,
+                      personal: { ...prev.personal, desktopAboutBtnText: e.target.value },
+                    }))
+                  }
+                  placeholder="About & Story"
+                  className={INK_INPUT_CLASS}
+                />
+              </div>
+              <div>
+                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
+                  Contact Button Label:
+                </label>
+                <input
+                  type="text"
+                  value={portfolio.personal.desktopContactBtnText ?? "Contact Desk"}
+                  onChange={(e) =>
+                    setPortfolio((prev) => ({
+                      ...prev,
+                      personal: { ...prev.personal, desktopContactBtnText: e.target.value },
+                    }))
+                  }
+                  placeholder="Contact Desk"
+                  className={INK_INPUT_CLASS}
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+              <div>
+                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
+                  Floating CTA Bubble:
+                </label>
+                <input
+                  type="text"
+                  value={portfolio.personal.desktopClickHereText ?? "CLICK HERE"}
+                  onChange={(e) =>
+                    setPortfolio((prev) => ({
+                      ...prev,
+                      personal: { ...prev.personal, desktopClickHereText: e.target.value },
+                    }))
+                  }
+                  placeholder="CLICK HERE"
+                  className={INK_INPUT_CLASS}
+                />
+              </div>
+              <div>
+                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
+                  Enter CTA Title:
+                </label>
+                <input
+                  type="text"
+                  value={portfolio.personal.desktopCtaTitle ?? "ENTER PORTFOLIO"}
+                  onChange={(e) =>
+                    setPortfolio((prev) => ({
+                      ...prev,
+                      personal: { ...prev.personal, desktopCtaTitle: e.target.value },
+                    }))
+                  }
+                  placeholder="ENTER PORTFOLIO"
+                  className={INK_INPUT_CLASS}
+                />
+              </div>
+              <div>
+                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
+                  Enter CTA Subtitle:
+                </label>
+                <input
+                  type="text"
+                  value={portfolio.personal.desktopCtaSubtitle ?? "Tap to explore projects & story"}
+                  onChange={(e) =>
+                    setPortfolio((prev) => ({
+                      ...prev,
+                      personal: { ...prev.personal, desktopCtaSubtitle: e.target.value },
+                    }))
+                  }
+                  placeholder="Tap to explore projects & story"
+                  className={INK_INPUT_CLASS}
+                />
+              </div>
             </div>
           </div>
         </div>

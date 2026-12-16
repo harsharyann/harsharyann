@@ -70,9 +70,10 @@ const QUICK_COLOR_SWATCHES = [
 export function normalizeHexForPicker(raw?: string, fallback = "#6366f1"): string {
   const trimmed = (raw || "").trim();
   if (/^#[0-9a-fA-F]{6}$/.test(trimmed)) return trimmed.toLowerCase();
-  const shortMatch = trimmed.match(/^#([0-9a-fA-F]{3})$/);
+  if (/^#[0-9a-fA-F]{8}$/.test(trimmed)) return trimmed.slice(0, 7).toLowerCase();
+  const shortMatch = trimmed.match(/^#([0-9a-fA-F]{3,4})$/);
   if (shortMatch) {
-    const [r, g, b] = shortMatch[1].split("");
+    const [r, g, b] = shortMatch[1].slice(0, 3).split("");
     return `#${r}${r}${g}${g}${b}${b}`.toLowerCase();
   }
   return fallback;
@@ -90,12 +91,12 @@ export function ColorPickerField({
   const pickerHex = normalizeHexForPicker(value, "#6366f1");
 
   return (
-    <div className="space-y-1.5">
-      <div className="flex items-center justify-between gap-2">
-        <label className="block font-mono text-[10px] font-black uppercase tracking-wider text-slate-600">
+    <div className="space-y-1.5 min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-1.5">
+        <label className="block font-mono text-[10px] font-black uppercase tracking-wider text-slate-600 truncate">
           {label}
         </label>
-        <div className="flex items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1">
           {QUICK_COLOR_SWATCHES.map((swatch) => {
             const isActive = pickerHex === swatch;
             return (
@@ -400,4 +401,5 @@ export interface BaseTabProps {
   portfolio: PortfolioData;
   setPortfolio: React.Dispatch<React.SetStateAction<PortfolioData>>;
   saveInstantly: (dataToSave?: PortfolioData, successMsg?: string) => Promise<void>;
+  onNavigateTab?: (tabId: "desktop-cover" | "mobile-cover" | "about" | "career" | "projects" | "certificates" | "skills" | "contact" | "inquiries") => void;
 }

@@ -1354,7 +1354,7 @@ export function DoodleCrewCover({
               {/* Lower Plaque inside Frame */}
               <div className="pt-2 border-t-2 border-dashed border-stone-300 dark:border-stone-700/80 flex items-center justify-between font-mono text-xs font-bold">
                 <span className="font-signature text-2xl sm:text-3xl font-bold tracking-wide italic text-black dark:text-white leading-none rotate-[-1deg]">
-                  {portfolio?.personal?.name || "Harsh Aryan"}
+                  {portfolio?.personal?.desktopPhotoSignature || portfolio?.personal?.name || "Harsh Aryan"}
                 </span>
                 <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-400 font-black uppercase text-[10.5px] animate-doodle-float-reverse transition-transform hover:scale-105">
                   {portfolio?.personal?.desktopPhotoTag || "AI & DS"}
@@ -1464,7 +1464,7 @@ export function DoodleCrewCover({
                 className="dcf-btn is-projects is-solid cursor-pointer"
               >
                 <DoodleIcon kind="bolt" size={14} isDark={isDark} />
-                <span>Explore Projects</span>
+                <span>{portfolio?.personal?.desktopProjectsBtnText || "Explore Projects"}</span>
                 <span className="dcf-btn-arrow">↗</span>
               </a>
 
@@ -1481,7 +1481,7 @@ export function DoodleCrewCover({
                 className="dcf-btn is-about is-outline cursor-pointer"
               >
                 <DoodleIcon kind="star" size={14} isDark={isDark} />
-                <span>About &amp; Story</span>
+                <span>{portfolio?.personal?.desktopAboutBtnText || "About & Story"}</span>
               </a>
 
               <a
@@ -1497,7 +1497,7 @@ export function DoodleCrewCover({
                 className="dcf-btn is-contact is-outline cursor-pointer"
               >
                 <DoodleIcon kind="plane" size={14} isDark={isDark} />
-                <span>Contact Desk</span>
+                <span>{portfolio?.personal?.desktopContactBtnText || "Contact Desk"}</span>
               </a>
             </div>
 
@@ -1517,7 +1517,7 @@ export function DoodleCrewCover({
               <div className="absolute -top-3.5 right-6 z-20 pointer-events-none select-none">
                 <div className="px-2.5 py-0.5 bg-yellow-300 text-black border-2 border-black rounded-full font-mono text-[9px] font-black uppercase tracking-wider shadow-[2px_2px_0_#000] flex items-center gap-1.5 animate-bounce">
                   <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping shrink-0" />
-                  <span>CLICK HERE</span>
+                  <span>{portfolio?.personal?.desktopClickHereText || "CLICK HERE"}</span>
                   <span className="text-[11px] leading-none">👇</span>
                   <div className="absolute -bottom-1.5 right-4 w-2 h-2 bg-yellow-300 border-r-2 border-b-2 border-black rotate-45" />
                 </div>
@@ -1538,11 +1538,11 @@ export function DoodleCrewCover({
                 {/* Action Label & Subtitle */}
                 <div className="flex flex-col text-left leading-tight pr-1">
                   <span className="font-['Space_Grotesk'] text-xs sm:text-[13px] font-black uppercase tracking-wider text-black flex items-center gap-1.5">
-                    <span>ENTER PORTFOLIO</span>
+                    <span>{portfolio?.personal?.desktopCtaTitle || "ENTER PORTFOLIO"}</span>
                     <span className="text-amber-800">✦</span>
                   </span>
                   <span className="font-mono text-[9px] text-stone-800 font-bold tracking-tight">
-                    Tap to explore projects &amp; story
+                    {portfolio?.personal?.desktopCtaSubtitle || "Tap to explore projects & story"}
                   </span>
                 </div>
 

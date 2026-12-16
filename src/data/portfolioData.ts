@@ -181,6 +181,13 @@ export interface PortfolioData {
     desktopTagline?: string;
     desktopPhotoChip?: string;
     desktopPhotoTag?: string;
+    desktopPhotoSignature?: string;
+    desktopProjectsBtnText?: string;
+    desktopAboutBtnText?: string;
+    desktopContactBtnText?: string;
+    desktopClickHereText?: string;
+    desktopCtaTitle?: string;
+    desktopCtaSubtitle?: string;
     desktopEyebrow?: string;
     mobileBadge1?: string;
     mobileBadge2?: string;
@@ -253,6 +260,13 @@ export interface PortfolioData {
     mobileConnectNoteColor?: string;
     mobileClickHereBadgeText?: string;
     mobileCtaButtonText?: string;
+    showMobileTopHud?: boolean;
+    mobileTopStatusText?: string;
+    showMobileSubtitle?: boolean;
+    mobileSubtitle?: string;
+    showMobileFocusChips?: boolean;
+    mobileFocusChips?: string;
+    mobileDarkAdaptiveCard?: boolean;
     aboutHighlightedWords?: string;
     aboutHighlightColor?: string;
     aboutZoneBadge?: string;
@@ -374,6 +388,13 @@ export const portfolioData: PortfolioData = {
     desktopRole: "Teaching Assistant • IIT Madras",
     desktopHeadline: "Exploring Data Science, Machine Learning Foundations & Scientific Computing.",
     desktopTagline: "DESIGN · CODE · MACHINE LEARNING",
+    desktopPhotoSignature: "Harsh Aryan",
+    desktopProjectsBtnText: "Explore Projects",
+    desktopAboutBtnText: "About & Story",
+    desktopContactBtnText: "Contact Desk",
+    desktopClickHereText: "CLICK HERE",
+    desktopCtaTitle: "ENTER PORTFOLIO",
+    desktopCtaSubtitle: "Tap to explore projects & story",
     mobileBadge1: "TA IIT Madras",
     mobileBadge2: "AI & Data Science",
     mobileTagline: "Teaching Machines To Learn • Building Scientific Software",
@@ -407,6 +428,13 @@ export const portfolioData: PortfolioData = {
     mobileCardBg: "#ffffff",
     mobileCardBorder: "#000000",
     mobileCardShadowColor: "#000000",
+    showMobileTopHud: true,
+    mobileTopStatusText: "📍 Chennai · Open to AI/ML",
+    showMobileSubtitle: true,
+    mobileSubtitle: "Exploring Data Science, ML & Scientific Computing",
+    showMobileFocusChips: true,
+    mobileFocusChips: "Python, PyTorch, Data Science, ML",
+    mobileDarkAdaptiveCard: true,
     showDesktopCurrentRole: true,
     showMobileCurrentRole: true,
     coverPersonaColor: "",

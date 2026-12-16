@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import "./globals.css";
 import { ScrollProgressBar } from "@/components/ScrollProgressBar";
 import { MagazineNav } from "@/components/MagazineNav";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { PortfolioProvider } from "@/context/PortfolioContext";
+import { ServerPortfolioHydrator } from "@/components/ServerPortfolioHydrator";
 import { FluidBackground } from "@/components/FluidBackground";
 import { getStoredPortfolioData } from "@/lib/portfolioStore";
 import { PortfolioData, Project } from "@/data/portfolioData";
@@ -291,6 +293,9 @@ export default function RootLayout({
       <body className="min-h-screen bg-news-texture flex flex-col antialiased selection:bg-indigo-600 selection:text-white dark:selection:bg-white dark:selection:text-black transition-colors duration-200 pb-24 md:pb-0">
         <ThemeProvider>
           <PortfolioProvider initialData={initialPortfolioData}>
+            <Suspense fallback={null}>
+              <ServerPortfolioHydrator />
+            </Suspense>
             <FluidBackground />
             <ScrollProgressBar />
             <MagazineNav />

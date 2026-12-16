@@ -32,6 +32,7 @@ export function MobileCoverStudioTab({
   portfolio,
   setPortfolio,
   saveInstantly,
+  onNavigateTab,
 }: BaseTabProps) {
   const [isSamplingPalette, setIsSamplingPalette] = useState(false);
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
@@ -159,6 +160,46 @@ export function MobileCoverStudioTab({
         mobileClickHereBadgeBg: "#86efac",
         mobileClickHereBadgeTextColor: "#000000",
       };
+    } else if (presetKey === "midnight") {
+      updates = {
+        mobileWashiTapeColor: "#6366f1",
+        mobileWashiTapeStyle: "striped",
+        mobileNowBadgeText: "LIVE",
+        mobileNowBadgeBg: "#6366f1",
+        mobileNowBadgeTextColor: "#ffffff",
+        mobileCenterTrackIcon: "✦",
+        mobileCenterTrackText: "AI & ML STUDIO",
+        mobileCenterTrackTextColor: "#e0e7ff",
+        mobileCenterTrackBg: "#1e1b4b",
+        mobileCenterTrackBorder: "#818cf8",
+        mobileCenterTrackShadowColor: "#000000",
+        mobileRolePillText: "ML Engineer & Researcher",
+        mobileRolePillIcon: "✦",
+        mobileRolePillBg: "#eef2ff",
+        mobileRolePillBorder: "#4f46e5",
+        mobileRolePillTextColor: "#312e81",
+        mobileWorkplacePillText: "@ IIT Madras",
+        mobileWorkplacePillIcon: "✦",
+        mobileWorkplacePillBg: "#ecfeff",
+        mobileWorkplacePillBorder: "#06b6d4",
+        mobileWorkplacePillTextColor: "#155e75",
+        mobileSocialButtonStyle: "light",
+        mobileConnectNote: "LET'S CONNECT",
+        mobileConnectNoteColor: "#e2e8f0",
+        mobileCardBg: "#0f172a",
+        mobileCardBorder: "#6366f1",
+        mobileCardShadowColor: "#4f46e5",
+        mobileNameColor: "#ffffff",
+        mobileScrollColor1: "#4f46e5",
+        mobileScrollTextColor1: "#ffffff",
+        mobileScrollColor2: "#06b6d4",
+        mobileScrollTextColor2: "#0f172a",
+        mobileCtaButtonBg: "#4f46e5",
+        mobileCtaButtonTextColor: "#ffffff",
+        mobileCtaButtonShadowColor: "#22d3ee",
+        mobileClickHereBadgeBg: "#e0e7ff",
+        mobileClickHereBadgeTextColor: "#1e1b4b",
+      };
     } else if (presetKey === "cyber") {
       updates = {
         mobileWashiTapeColor: "#22c55e",
@@ -278,6 +319,10 @@ export function MobileCoverStudioTab({
       };
     }
 
+    if (presetKey !== "midnight" && presetKey !== "cyber") {
+      updates.mobileNameColor = updates.mobileNameColor ?? "#000000";
+    }
+
     const updated = {
       ...portfolio,
       personal: {
@@ -352,27 +397,36 @@ export function MobileCoverStudioTab({
                   <label className="block font-mono text-[11px] font-bold text-stone-700">
                     Mobile Photo URL or Google Drive Link:
                   </label>
-                  {(portfolio.personal.mobilePhotoUrl || "").startsWith("data:") && (
+                  {(Boolean(portfolio.personal.mobilePhotoUrl) || Boolean(portfolio.personal.coverPhotoUrl)) && (
                     <button
                       type="button"
                       onClick={() =>
-                        setPortfolio((prev) => ({
-                          ...prev,
-                          personal: { ...prev.personal, mobilePhotoUrl: "" },
-                        }))
+                        setPortfolio((prev) => {
+                          const legacyFallback = prev.personal.coverPhotoUrl;
+                          return {
+                            ...prev,
+                            personal: {
+                              ...prev.personal,
+                              mobilePhotoUrl: "",
+                              // Preserve shared legacy cover photo for Desktop if Desktop didn't have its own yet
+                              desktopPhotoUrl: prev.personal.desktopPhotoUrl || legacyFallback || "",
+                              coverPhotoUrl: "",
+                            },
+                          };
+                        })
                       }
                       className="font-mono text-[10px] font-bold text-rose-600 hover:underline cursor-pointer"
                     >
-                      Clear Uploaded
+                      Clear Photo
                     </button>
                   )}
                 </div>
                 <input
                   type="text"
                   value={
-                    (portfolio.personal.mobilePhotoUrl || "").startsWith("data:")
+                    (portfolio.personal.mobilePhotoUrl || portfolio.personal.coverPhotoUrl || "").startsWith("data:")
                       ? ""
-                      : portfolio.personal.mobilePhotoUrl || ""
+                      : portfolio.personal.mobilePhotoUrl || portfolio.personal.coverPhotoUrl || ""
                   }
                   onChange={(e) =>
                     setPortfolio((prev) => ({
@@ -381,8 +435,8 @@ export function MobileCoverStudioTab({
                     }))
                   }
                   placeholder={
-                    (portfolio.personal.mobilePhotoUrl || "").startsWith("data:")
-                      ? "Uploaded image active (paste URL to replace)"
+                    (portfolio.personal.mobilePhotoUrl || portfolio.personal.coverPhotoUrl || "").startsWith("data:")
+                      ? "Uploaded photo active (paste URL to replace)"
                       : "https://drive.google.com/file/d/..."
                   }
                   className={INK_INPUT_CLASS}
@@ -478,7 +532,6 @@ export function MobileCoverStudioTab({
                     personal: {
                       ...prev.personal,
                       mobileScrollText1: e.target.value,
-                      mobileTagline: e.target.value,
                     },
                   }))
                 }
@@ -571,43 +624,103 @@ export function MobileCoverStudioTab({
               <span className="block font-mono text-xs font-black uppercase text-stone-800">
                 1-Click Colorway Presets:
               </span>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                 <button
                   type="button"
                   onClick={() => applyPreset("comic")}
-                  className="p-2.5 rounded-xl border-2 border-black bg-pink-200 hover:bg-pink-300 font-mono text-xs font-black text-black cursor-pointer shadow-[2px_2px_0_#000] active:translate-y-0.5"
+                  className="p-2 rounded-xl border-2 border-black bg-pink-200 hover:bg-pink-300 font-mono text-[11px] font-black text-black cursor-pointer shadow-[2px_2px_0_#000] active:translate-y-0.5"
                 >
                   🎨 Pop Comic
                 </button>
                 <button
                   type="button"
-                  onClick={() => applyPreset("cyber")}
-                  className="p-2.5 rounded-xl border-2 border-black bg-emerald-950 text-emerald-300 hover:bg-emerald-900 font-mono text-xs font-black cursor-pointer shadow-[2px_2px_0_#22c55e] active:translate-y-0.5"
+                  onClick={() => applyPreset("midnight")}
+                  className="p-2 rounded-xl border-2 border-slate-900 bg-indigo-950 text-indigo-100 hover:bg-indigo-900 font-mono text-[11px] font-black cursor-pointer shadow-[2px_2px_0_#6366f1] active:translate-y-0.5"
                 >
-                  ⚡ Cyber Matrix
+                  🌌 Midnight
+                </button>
+                <button
+                  type="button"
+                  onClick={() => applyPreset("cyber")}
+                  className="p-2 rounded-xl border-2 border-black bg-emerald-950 text-emerald-300 hover:bg-emerald-900 font-mono text-[11px] font-black cursor-pointer shadow-[2px_2px_0_#22c55e] active:translate-y-0.5"
+                >
+                  ⚡ Cyber
                 </button>
                 <button
                   type="button"
                   onClick={() => applyPreset("sunset")}
-                  className="p-2.5 rounded-xl border-2 border-slate-900 bg-rose-100 hover:bg-rose-200 font-mono text-xs font-black text-rose-950 cursor-pointer shadow-[2px_2px_0_#0f172a] active:translate-y-0.5"
+                  className="p-2 rounded-xl border-2 border-slate-900 bg-rose-100 hover:bg-rose-200 font-mono text-[11px] font-black text-rose-950 cursor-pointer shadow-[2px_2px_0_#0f172a] active:translate-y-0.5"
                 >
-                  🌇 Sunset Rose
+                  🌇 Sunset
                 </button>
                 <button
                   type="button"
                   onClick={() => applyPreset("minimalist")}
-                  className="p-2.5 rounded-xl border-2 border-black bg-white hover:bg-stone-100 font-mono text-xs font-black text-black cursor-pointer shadow-[2px_2px_0_#000] active:translate-y-0.5"
+                  className="p-2 rounded-xl border-2 border-black bg-white hover:bg-stone-100 font-mono text-[11px] font-black text-black cursor-pointer shadow-[2px_2px_0_#000] active:translate-y-0.5 col-span-2 sm:col-span-1"
                 >
-                  ⚪ Minimal Mono
+                  ⚪ Minimal
                 </button>
               </div>
             </div>
 
+            {/* 0. Top HUD Status Bar */}
+            <div className="p-4 rounded-2xl bg-slate-50 border-[1.5px] border-slate-300 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-xs font-black uppercase text-stone-900">
+                  Top Floating HUD Status Bar (With Light/Dark Toggle)
+                </span>
+                <label className="flex items-center gap-1.5 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={portfolio.personal.showMobileTopHud !== false}
+                    onChange={(e) =>
+                      setPortfolio((prev) => ({
+                        ...prev,
+                        personal: { ...prev.personal, showMobileTopHud: e.target.checked },
+                      }))
+                    }
+                    className="rounded border-slate-900 text-indigo-600 focus:ring-0 cursor-pointer"
+                  />
+                  <span className="font-mono text-[10.5px] font-bold text-slate-800">Show HUD</span>
+                </label>
+              </div>
+              <input
+                type="text"
+                value={portfolio.personal.mobileTopStatusText ?? "📍 Chennai · Open to AI/ML"}
+                onChange={(e) =>
+                  setPortfolio((prev) => ({
+                    ...prev,
+                    personal: { ...prev.personal, mobileTopStatusText: e.target.value },
+                  }))
+                }
+                placeholder="📍 Chennai · Open to AI/ML"
+                className={INK_INPUT_CLASS}
+              />
+            </div>
+
             {/* A. Hero Name & Card Surface */}
             <div className="p-4 rounded-2xl bg-slate-50 border-[1.5px] border-slate-300 space-y-3">
-              <span className="block font-mono text-xs font-black uppercase text-stone-900">
-                A. Dossier Card Name &amp; Surface Colors
-              </span>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="block font-mono text-xs font-black uppercase text-stone-900">
+                  A. Dossier Card Name &amp; Surface Colors
+                </span>
+                <label className="flex items-center gap-1.5 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={portfolio.personal.mobileDarkAdaptiveCard !== false}
+                    onChange={(e) =>
+                      setPortfolio((prev) => ({
+                        ...prev,
+                        personal: { ...prev.personal, mobileDarkAdaptiveCard: e.target.checked },
+                      }))
+                    }
+                    className="rounded border-slate-900 text-indigo-600 focus:ring-0 cursor-pointer"
+                  />
+                  <span className="font-mono text-[10px] font-bold text-slate-700">
+                    Dark Mode Glass Adapt
+                  </span>
+                </label>
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-mono text-[10px] font-bold uppercase text-stone-600 mb-1">
@@ -636,7 +749,7 @@ export function MobileCoverStudioTab({
                   }
                 />
               </div>
-              <div className="grid grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <ColorPickerField
                   label="Card Fill"
                   value={portfolio.personal.mobileCardBg || "#ffffff"}
@@ -667,6 +780,86 @@ export function MobileCoverStudioTab({
                     }))
                   }
                 />
+              </div>
+            </div>
+
+            {/* A2. Mobile Bio Line & Quick Focus Chips */}
+            <div className="p-4 rounded-2xl bg-slate-50 border-[1.5px] border-slate-300 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-mono text-xs font-black uppercase text-stone-900">
+                  Focus Tagline &amp; Micro Stack Chips
+                </span>
+                <div className="flex items-center gap-3">
+                  <label className="flex items-center gap-1.5 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={portfolio.personal.showMobileSubtitle !== false}
+                      onChange={(e) =>
+                        setPortfolio((prev) => ({
+                          ...prev,
+                          personal: { ...prev.personal, showMobileSubtitle: e.target.checked },
+                        }))
+                      }
+                      className="rounded border-slate-900 text-indigo-600 focus:ring-0 cursor-pointer"
+                    />
+                    <span className="font-mono text-[10px] font-bold text-slate-700">Subtitle</span>
+                  </label>
+                  <label className="flex items-center gap-1.5 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={portfolio.personal.showMobileFocusChips !== false}
+                      onChange={(e) =>
+                        setPortfolio((prev) => ({
+                          ...prev,
+                          personal: { ...prev.personal, showMobileFocusChips: e.target.checked },
+                        }))
+                      }
+                      className="rounded border-slate-900 text-indigo-600 focus:ring-0 cursor-pointer"
+                    />
+                    <span className="font-mono text-[10px] font-bold text-slate-700">Chips</span>
+                  </label>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-mono text-[10px] font-bold uppercase text-stone-600 mb-1">
+                    Mobile Card Subtitle:
+                  </label>
+                  <input
+                    type="text"
+                    value={
+                      portfolio.personal.mobileSubtitle ??
+                      "Exploring Data Science, ML & Scientific Computing"
+                    }
+                    onChange={(e) =>
+                      setPortfolio((prev) => ({
+                        ...prev,
+                        personal: { ...prev.personal, mobileSubtitle: e.target.value },
+                      }))
+                    }
+                    placeholder="Exploring Data Science, ML & Scientific Computing"
+                    className={INK_INPUT_CLASS}
+                  />
+                </div>
+                <div>
+                  <label className="block font-mono text-[10px] font-bold uppercase text-stone-600 mb-1">
+                    Focus Stack Chips (Comma-separated, max 4):
+                  </label>
+                  <input
+                    type="text"
+                    value={
+                      portfolio.personal.mobileFocusChips ?? "Python, PyTorch, Data Science, ML"
+                    }
+                    onChange={(e) =>
+                      setPortfolio((prev) => ({
+                        ...prev,
+                        personal: { ...prev.personal, mobileFocusChips: e.target.value },
+                      }))
+                    }
+                    placeholder="Python, PyTorch, Data Science, ML"
+                    className={INK_INPUT_CLASS}
+                  />
+                </div>
               </div>
             </div>
 
@@ -737,20 +930,21 @@ export function MobileCoverStudioTab({
               </div>
 
               {/* NOW Pill */}
-              <div className="p-3 rounded-xl bg-white border border-black/20 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <div>
+              <div className="p-3 rounded-xl bg-white border border-black/20 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="sm:col-span-2">
                   <label className="block font-mono text-[10px] font-bold uppercase text-stone-600 mb-1">
                     NOW Pill Text
                   </label>
                   <input
                     type="text"
-                    value={portfolio.personal.mobileNowBadgeText || "NOW"}
+                    value={portfolio.personal.mobileNowBadgeText ?? "NOW"}
                     onChange={(e) =>
                       setPortfolio((prev) => ({
                         ...prev,
                         personal: { ...prev.personal, mobileNowBadgeText: e.target.value },
                       }))
                     }
+                    placeholder="NOW"
                     className={INK_INPUT_CLASS}
                   />
                 </div>
@@ -801,13 +995,14 @@ export function MobileCoverStudioTab({
                     </label>
                     <input
                       type="text"
-                      value={portfolio.personal.mobileCenterTrackText || "INTERNSHIP · ACTIVE"}
+                      value={portfolio.personal.mobileCenterTrackText ?? ""}
                       onChange={(e) =>
                         setPortfolio((prev) => ({
                           ...prev,
                           personal: { ...prev.personal, mobileCenterTrackText: e.target.value },
                         }))
                       }
+                      placeholder="Auto-follows Role Track if left blank (e.g. INTERNSHIP · ACTIVE)"
                       className={INK_INPUT_CLASS}
                     />
                   </div>
@@ -836,7 +1031,7 @@ export function MobileCoverStudioTab({
                   ))}
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <ColorPickerField
                     label="Pill Fill"
                     value={portfolio.personal.mobileCenterTrackBg || "#e0f2fe"}
@@ -887,120 +1082,209 @@ export function MobileCoverStudioTab({
                 D. Role &amp; Workplace Capsules
               </span>
 
-              <div className="p-3 rounded-xl bg-white border border-black/20 grid grid-cols-1 sm:grid-cols-4 gap-2.5">
-                <div className="sm:col-span-2">
-                  <label className="block font-mono text-[10px] font-bold uppercase text-stone-600 mb-1">
-                    Role Capsule Text
-                  </label>
-                  <input
-                    type="text"
-                    value={portfolio.personal.mobileRolePillText || "Data Science Intern"}
-                    onChange={(e) =>
+              <div className="p-3 rounded-xl bg-white border border-black/20 space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+                  <div>
+                    <label className="block font-mono text-[10px] font-bold uppercase text-stone-600 mb-1">
+                      Icon
+                    </label>
+                    <input
+                      type="text"
+                      value={portfolio.personal.mobileRolePillIcon ?? "✦"}
+                      onChange={(e) =>
+                        setPortfolio((prev) => ({
+                          ...prev,
+                          personal: { ...prev.personal, mobileRolePillIcon: e.target.value },
+                        }))
+                      }
+                      className={`${INK_INPUT_CLASS} text-center`}
+                    />
+                  </div>
+                  <div className="sm:col-span-3">
+                    <label className="block font-mono text-[10px] font-bold uppercase text-stone-600 mb-1">
+                      Role Capsule Text
+                    </label>
+                    <input
+                      type="text"
+                      value={portfolio.personal.mobileRolePillText ?? "Data Science Intern"}
+                      onChange={(e) =>
+                        setPortfolio((prev) => ({
+                          ...prev,
+                          personal: { ...prev.personal, mobileRolePillText: e.target.value },
+                        }))
+                      }
+                      placeholder="Data Science Intern"
+                      className={INK_INPUT_CLASS}
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <ColorPickerField
+                    label="Fill"
+                    value={portfolio.personal.mobileRolePillBg || "#fef08a"}
+                    onChange={(val) =>
                       setPortfolio((prev) => ({
                         ...prev,
-                        personal: { ...prev.personal, mobileRolePillText: e.target.value },
+                        personal: { ...prev.personal, mobileRolePillBg: val },
                       }))
                     }
-                    className={INK_INPUT_CLASS}
+                  />
+                  <ColorPickerField
+                    label="Border"
+                    value={portfolio.personal.mobileRolePillBorder || "#8b5cf6"}
+                    onChange={(val) =>
+                      setPortfolio((prev) => ({
+                        ...prev,
+                        personal: { ...prev.personal, mobileRolePillBorder: val },
+                      }))
+                    }
+                  />
+                  <ColorPickerField
+                    label="Text"
+                    value={portfolio.personal.mobileRolePillTextColor || "#6d28d9"}
+                    onChange={(val) =>
+                      setPortfolio((prev) => ({
+                        ...prev,
+                        personal: { ...prev.personal, mobileRolePillTextColor: val },
+                      }))
+                    }
                   />
                 </div>
-                <ColorPickerField
-                  label="Fill"
-                  value={portfolio.personal.mobileRolePillBg || "#fef08a"}
-                  onChange={(val) =>
-                    setPortfolio((prev) => ({
-                      ...prev,
-                      personal: { ...prev.personal, mobileRolePillBg: val },
-                    }))
-                  }
-                />
-                <ColorPickerField
-                  label="Border"
-                  value={portfolio.personal.mobileRolePillBorder || "#8b5cf6"}
-                  onChange={(val) =>
-                    setPortfolio((prev) => ({
-                      ...prev,
-                      personal: { ...prev.personal, mobileRolePillBorder: val },
-                    }))
-                  }
-                />
               </div>
 
-              <div className="p-3 rounded-xl bg-white border border-black/20 grid grid-cols-1 sm:grid-cols-4 gap-2.5">
-                <div className="sm:col-span-2">
-                  <label className="block font-mono text-[10px] font-bold uppercase text-stone-600 mb-1">
-                    Workplace Capsule Text
-                  </label>
-                  <input
-                    type="text"
-                    value={portfolio.personal.mobileWorkplacePillText || "@ IIT Madras"}
-                    onChange={(e) =>
+              <div className="p-3 rounded-xl bg-white border border-black/20 space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+                  <div>
+                    <label className="block font-mono text-[10px] font-bold uppercase text-stone-600 mb-1">
+                      Icon
+                    </label>
+                    <input
+                      type="text"
+                      value={portfolio.personal.mobileWorkplacePillIcon ?? "✦"}
+                      onChange={(e) =>
+                        setPortfolio((prev) => ({
+                          ...prev,
+                          personal: { ...prev.personal, mobileWorkplacePillIcon: e.target.value },
+                        }))
+                      }
+                      className={`${INK_INPUT_CLASS} text-center`}
+                    />
+                  </div>
+                  <div className="sm:col-span-3">
+                    <label className="block font-mono text-[10px] font-bold uppercase text-stone-600 mb-1">
+                      Workplace Capsule Text
+                    </label>
+                    <input
+                      type="text"
+                      value={portfolio.personal.mobileWorkplacePillText ?? "@ IIT Madras"}
+                      onChange={(e) =>
+                        setPortfolio((prev) => ({
+                          ...prev,
+                          personal: { ...prev.personal, mobileWorkplacePillText: e.target.value },
+                        }))
+                      }
+                      placeholder="@ IIT Madras"
+                      className={INK_INPUT_CLASS}
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <ColorPickerField
+                    label="Fill"
+                    value={portfolio.personal.mobileWorkplacePillBg || "#bae6fd"}
+                    onChange={(val) =>
                       setPortfolio((prev) => ({
                         ...prev,
-                        personal: { ...prev.personal, mobileWorkplacePillText: e.target.value },
+                        personal: { ...prev.personal, mobileWorkplacePillBg: val },
                       }))
                     }
-                    className={INK_INPUT_CLASS}
+                  />
+                  <ColorPickerField
+                    label="Border"
+                    value={portfolio.personal.mobileWorkplacePillBorder || "#8b5cf6"}
+                    onChange={(val) =>
+                      setPortfolio((prev) => ({
+                        ...prev,
+                        personal: { ...prev.personal, mobileWorkplacePillBorder: val },
+                      }))
+                    }
+                  />
+                  <ColorPickerField
+                    label="Text"
+                    value={portfolio.personal.mobileWorkplacePillTextColor || "#0369a1"}
+                    onChange={(val) =>
+                      setPortfolio((prev) => ({
+                        ...prev,
+                        personal: { ...prev.personal, mobileWorkplacePillTextColor: val },
+                      }))
+                    }
                   />
                 </div>
-                <ColorPickerField
-                  label="Fill"
-                  value={portfolio.personal.mobileWorkplacePillBg || "#bae6fd"}
-                  onChange={(val) =>
-                    setPortfolio((prev) => ({
-                      ...prev,
-                      personal: { ...prev.personal, mobileWorkplacePillBg: val },
-                    }))
-                  }
-                />
-                <ColorPickerField
-                  label="Border"
-                  value={portfolio.personal.mobileWorkplacePillBorder || "#8b5cf6"}
-                  onChange={(val) =>
-                    setPortfolio((prev) => ({
-                      ...prev,
-                      personal: { ...prev.personal, mobileWorkplacePillBorder: val },
-                    }))
-                  }
-                />
               </div>
             </div>
 
             {/* E. Social Buttons & Curved Note */}
-            <div className="p-4 rounded-2xl bg-slate-50 border-[1.5px] border-slate-300 grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block font-mono text-[10px] font-bold uppercase text-stone-600 mb-1">
-                  Social Button Style
-                </label>
-                <select
-                  value={portfolio.personal.mobileSocialButtonStyle || "light"}
-                  onChange={(e) =>
-                    setPortfolio((prev) => ({
-                      ...prev,
-                      personal: { ...prev.personal, mobileSocialButtonStyle: e.target.value },
-                    }))
-                  }
-                  className={INK_INPUT_CLASS}
-                >
-                  <option value="light">Tinted Colorway (Sky &amp; Rose)</option>
-                  <option value="white">Clean White &amp; Solid Border</option>
-                  <option value="dark">Jet Black Minimalist</option>
-                </select>
+            <div className="p-4 rounded-2xl bg-slate-50 border-[1.5px] border-slate-300 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-mono text-xs font-black uppercase text-stone-900">
+                  E. Social Buttons &amp; Note
+                </span>
+                {onNavigateTab && (
+                  <button
+                    type="button"
+                    onClick={() => onNavigateTab("contact")}
+                    className="font-mono text-[10px] font-black text-indigo-700 hover:underline cursor-pointer"
+                  >
+                    Edit GitHub / LinkedIn / Email URLs →
+                  </button>
+                )}
               </div>
-              <div>
-                <label className="block font-mono text-[10px] font-bold uppercase text-stone-600 mb-1">
-                  Handwritten Note Text
-                </label>
-                <input
-                  type="text"
-                  value={portfolio.personal.mobileConnectNote || "LET'S CONNECT"}
-                  onChange={(e) =>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block font-mono text-[10px] font-bold uppercase text-stone-600 mb-1">
+                    Social Button Style
+                  </label>
+                  <select
+                    value={portfolio.personal.mobileSocialButtonStyle || "light"}
+                    onChange={(e) =>
+                      setPortfolio((prev) => ({
+                        ...prev,
+                        personal: { ...prev.personal, mobileSocialButtonStyle: e.target.value },
+                      }))
+                    }
+                    className={INK_INPUT_CLASS}
+                  >
+                    <option value="light">Tinted Colorway (Sky &amp; Rose)</option>
+                    <option value="white">Clean White &amp; Solid Border</option>
+                    <option value="dark">Jet Black Minimalist</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-mono text-[10px] font-bold uppercase text-stone-600 mb-1">
+                    Handwritten Note Text
+                  </label>
+                  <input
+                    type="text"
+                    value={portfolio.personal.mobileConnectNote ?? "LET'S CONNECT"}
+                    onChange={(e) =>
+                      setPortfolio((prev) => ({
+                        ...prev,
+                        personal: { ...prev.personal, mobileConnectNote: e.target.value },
+                      }))
+                    }
+                    placeholder="LET'S CONNECT"
+                    className={INK_INPUT_CLASS}
+                  />
+                </div>
+                <ColorPickerField
+                  label="Note Color"
+                  value={portfolio.personal.mobileConnectNoteColor || "#18181b"}
+                  onChange={(val) =>
                     setPortfolio((prev) => ({
                       ...prev,
-                      personal: { ...prev.personal, mobileConnectNote: e.target.value },
+                      personal: { ...prev.personal, mobileConnectNoteColor: val },
                     }))
                   }
-                  className={INK_INPUT_CLASS}
                 />
               </div>
             </div>
@@ -1015,20 +1299,21 @@ export function MobileCoverStudioTab({
               </h3>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-slate-50 border-[1.5px] border-slate-300 grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
+            <div className="p-3.5 rounded-2xl bg-slate-50 border-[1.5px] border-slate-300 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="sm:col-span-2">
                 <label className="block font-mono text-[10px] font-bold uppercase text-stone-600 mb-1">
                   Floating Badge Text
                 </label>
                 <input
                   type="text"
-                  value={portfolio.personal.mobileClickHereBadgeText || "CLICK HERE ↓"}
+                  value={portfolio.personal.mobileClickHereBadgeText ?? "CLICK HERE ↓"}
                   onChange={(e) =>
                     setPortfolio((prev) => ({
                       ...prev,
                       personal: { ...prev.personal, mobileClickHereBadgeText: e.target.value },
                     }))
                   }
+                  placeholder="CLICK HERE ↓"
                   className={INK_INPUT_CLASS}
                 />
               </div>
@@ -1055,19 +1340,20 @@ export function MobileCoverStudioTab({
             </div>
 
             <div className="p-3.5 rounded-2xl bg-slate-50 border-[1.5px] border-slate-300 grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
+              <div className="sm:col-span-3">
                 <label className="block font-mono text-[10px] font-bold uppercase text-stone-600 mb-1">
                   CTA Button Label
                 </label>
                 <input
                   type="text"
-                  value={portfolio.personal.mobileCtaButtonText || "EXPLORE PORTFOLIO"}
+                  value={portfolio.personal.mobileCtaButtonText ?? "EXPLORE PORTFOLIO"}
                   onChange={(e) =>
                     setPortfolio((prev) => ({
                       ...prev,
                       personal: { ...prev.personal, mobileCtaButtonText: e.target.value },
                     }))
                   }
+                  placeholder="EXPLORE PORTFOLIO"
                   className={INK_INPUT_CLASS}
                 />
               </div>
@@ -1078,6 +1364,16 @@ export function MobileCoverStudioTab({
                   setPortfolio((prev) => ({
                     ...prev,
                     personal: { ...prev.personal, mobileCtaButtonBg: val },
+                  }))
+                }
+              />
+              <ColorPickerField
+                label="CTA Text"
+                value={portfolio.personal.mobileCtaButtonTextColor || "#ffffff"}
+                onChange={(val) =>
+                  setPortfolio((prev) => ({
+                    ...prev,
+                    personal: { ...prev.personal, mobileCtaButtonTextColor: val },
                   }))
                 }
               />

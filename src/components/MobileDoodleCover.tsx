@@ -5,6 +5,7 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { Mail } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "./SocialIcons";
+import { ThemeToggle } from "./ThemeToggle";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { useTheme } from "./ThemeProvider";
 import { buildPhotoFallbackChain, getPhotoFramingStyle } from "@/lib/photoFraming";
@@ -84,8 +85,9 @@ export function MobileDoodleCover({
     const endY = e.changedTouches[0].clientY;
     const diffX = Math.abs(endX - touchStartX);
     const diffY = Math.abs(endY - touchStartY);
+    const swipedUp = touchStartY - endY > 45 && diffY > diffX;
 
-    if (!hasMoved && diffX < 10 && diffY < 10) {
+    if ((!hasMoved && diffX < 10 && diffY < 10) || swipedUp) {
       triggerRipple(endX, endY, e.currentTarget);
       if (!isPreview) {
         setTimeout(() => {
@@ -274,8 +276,47 @@ export function MobileDoodleCover({
         />
       ))}
 
-      {/* ── 1. PORTRAIT PHOTO SECTION WITH COMIC DOODLE OVERLAYS ── */}
-      <div className={`relative w-full ${isPreview ? "h-[48%]" : "h-[51vh] sm:h-[53vh]"} shrink-0 overflow-hidden z-10`}>
+      {/* ── 1. PORTRAIT PHOTO SECTION WITH TOP HUD & COMIC DOODLE OVERLAYS ── */}
+      <div
+        className={`relative w-full ${
+          isPreview ? "h-[39%]" : "h-[39dvh] min-h-[195px] max-h-[320px]"
+        } shrink-0 overflow-hidden z-10`}
+      >
+        {/* Top Safe-Area Floating HUD Bar */}
+        {portfolio?.personal?.showMobileTopHud !== false && (
+          <div
+            onClick={(e) => e.stopPropagation()}
+            onTouchStart={(e) => e.stopPropagation()}
+            onTouchEnd={(e) => e.stopPropagation()}
+            className={`absolute top-0 inset-x-0 z-30 flex items-center justify-between gap-2 px-3 ${
+              isPreview ? "pt-7" : "pt-2.5"
+            } pointer-events-auto`}
+          >
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/85 dark:bg-stone-950/80 backdrop-blur-md border-[1.5px] border-black dark:border-white/40 shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_#fff] font-mono text-[9px] font-black text-stone-900 dark:text-stone-100 max-w-[68%] truncate">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0 animate-pulse" />
+              <span className="truncate">
+                {portfolio?.personal?.mobileTopStatusText || "📍 Chennai · Open to AI/ML"}
+              </span>
+            </div>
+
+            {isPreview ? (
+              <span
+                className={`inline-flex h-6 px-2 items-center justify-center rounded-full border-[1.5px] font-mono text-[8.5px] font-black tracking-wider shrink-0 ${
+                  isDark
+                    ? "border-white/70 bg-[#0c0d14] text-cyan-300 shadow-[1.5px_1.5px_0_#fff]"
+                    : "border-black bg-amber-300 text-stone-950 shadow-[1.5px_1.5px_0_#000]"
+                }`}
+              >
+                {isDark ? "☾ DARK" : "☀ LIGHT"}
+              </span>
+            ) : (
+              <div className="scale-90 origin-right shrink-0">
+                <ThemeToggle />
+              </div>
+            )}
+          </div>
+        )}
+
         <motion.div
           className="relative w-full h-full"
           initial={{ scale: 1 }}
@@ -313,7 +354,7 @@ export function MobileDoodleCover({
         {/* ── PLAYFUL COMIC DOODLE OVERLAYS (Matches Uploaded Spec 1:1) ── */}
 
         {/* Top-Left: Paper Airplane Doodle with Looping Dashed Flight Trail */}
-        <div className="absolute top-3 left-2.5 w-28 h-20 pointer-events-none z-20">
+        <div className="absolute top-11 left-2.5 w-24 h-16 pointer-events-none z-20">
           <svg viewBox="0 0 110 70" fill="none" className="w-full h-full">
             <path
               d="M 6 52 C 16 62, 38 60, 42 40 C 46 18, 20 18, 26 34 C 32 48, 62 44, 82 22"
@@ -363,6 +404,10 @@ export function MobileDoodleCover({
         <span className="absolute top-[37%] right-8 pointer-events-none z-20 text-[#f97316] font-bold text-sm">✦</span>
         <span className="absolute top-[41%] right-14 pointer-events-none z-20 text-[#10b981] font-black text-xs">+</span>
         <span className="absolute top-[35%] left-14 pointer-events-none z-20 text-[#a855f7] font-black text-xs">×</span>
+
+        {/* Architectural Camera Brackets (Matches Studio Aesthetic) */}
+        <div className="absolute bottom-7 left-3 w-3 h-3 border-b-2 border-l-2 border-white/70 pointer-events-none z-20" />
+        <div className="absolute bottom-7 right-3 w-3 h-3 border-b-2 border-r-2 border-white/70 pointer-events-none z-20" />
 
         {/* ── SMOOTH FROSTED BLUR TRANSITION AT BOTTOM OF PHOTO (Blends into Theme Paper) ── */}
         <div
@@ -467,15 +512,30 @@ export function MobileDoodleCover({
                 }, 220);
               }
             }}
-            className="relative w-full rounded-[24px] p-3.5 sm:p-4 border-[2.5px] flex flex-col gap-2.5 cursor-pointer select-none transition-all hover:scale-[1.01] active:scale-[0.99]"
-            style={{
-              backgroundColor: portfolio?.personal?.mobileCardBg || (isDark ? "#11131a" : "#ffffff"),
-              borderColor: portfolio?.personal?.mobileCardBorder || (isDark ? "#52525b" : "#000000"),
-              boxShadow: `5px 5px 0 ${
-                portfolio?.personal?.mobileCardShadowColor || (isDark ? "#ffffff" : "#000000")
-              }`,
-              color: isDark ? "#f4f4f5" : "#18181b",
-            }}
+            className="relative w-full rounded-[22px] p-3 sm:p-3.5 border-[2.5px] flex flex-col gap-2 cursor-pointer select-none transition-all hover:scale-[1.01] active:scale-[0.99]"
+            style={(() => {
+              const rawCardBg = (portfolio?.personal?.mobileCardBg || "#ffffff").trim();
+              const isDefaultLightBg =
+                rawCardBg.toLowerCase() === "#ffffff" || rawCardBg.toLowerCase() === "#fffaf5";
+              const useDarkAdaptive =
+                isDark && portfolio?.personal?.mobileDarkAdaptiveCard !== false && isDefaultLightBg;
+              const resolvedBg = useDarkAdaptive ? "#11131a" : rawCardBg;
+              const resolvedBorder =
+                useDarkAdaptive && (!portfolio?.personal?.mobileCardBorder || portfolio.personal.mobileCardBorder === "#000000")
+                  ? "#52525b"
+                  : portfolio?.personal?.mobileCardBorder || (isDark ? "#52525b" : "#000000");
+              const resolvedShadow =
+                useDarkAdaptive && (!portfolio?.personal?.mobileCardShadowColor || portfolio.personal.mobileCardShadowColor === "#000000")
+                  ? "#ffffff"
+                  : portfolio?.personal?.mobileCardShadowColor || (isDark ? "#ffffff" : "#000000");
+              const isDarkCard = useDarkAdaptive || resolvedBg.toLowerCase() === "#09090b" || resolvedBg.toLowerCase() === "#0f172a";
+              return {
+                backgroundColor: resolvedBg,
+                borderColor: resolvedBorder,
+                boxShadow: `4.5px 4.5px 0 ${resolvedShadow}`,
+                color: isDarkCard ? "#f4f4f5" : "#18181b",
+              };
+            })()}
           >
             {/* Row 1: Header / Mandate row */}
             <div className="flex items-center justify-between w-full">
@@ -524,13 +584,13 @@ export function MobileDoodleCover({
               )}
             </div>
 
-            {/* Row 2: Profile Name inside Bento Card (Neo-Brutalist & Theme Adaptive) */}
-            <div className="w-full text-center py-0.5 select-none">
+            {/* Row 2: Profile Name & Compact Bio Subtitle inside Bento Card */}
+            <div className="w-full text-center space-y-1 select-none">
               <motion.h2
                 initial={{ opacity: 0, scale: 0.98 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.3 }}
-                className="font-hero-heading text-[clamp(1.35rem,5.8vw,1.75rem)] font-black uppercase tracking-tight leading-none text-stone-900 dark:text-stone-100"
+                className="font-hero-heading text-[clamp(1.25rem,5.4vw,1.65rem)] font-black uppercase tracking-tight leading-none text-stone-900 dark:text-stone-100"
                 style={{
                   fontFamily: "'Amanojaku', 'Dela Gothic One', 'Syne', system-ui, sans-serif",
                   color: portfolio?.personal?.mobileNameColor || (isDark ? "#ffffff" : "#000000"),
@@ -541,6 +601,14 @@ export function MobileDoodleCover({
               >
                 {portfolio?.personal?.mobileCardName || nameString}
               </motion.h2>
+
+              {portfolio?.personal?.showMobileSubtitle !== false && (
+                <p className="font-mono text-[9.5px] leading-snug opacity-80 px-1 line-clamp-2">
+                  {portfolio?.personal?.mobileSubtitle ||
+                    portfolio?.personal?.headline ||
+                    "Exploring Data Science, ML & Scientific Computing"}
+                </p>
+              )}
             </div>
 
             {/* Row 2: Role & Workplace Capsule Pills */}
@@ -589,6 +657,28 @@ export function MobileDoodleCover({
               </div>
             </div>
 
+            {/* Optional Quick Stack Focus Chips */}
+            {portfolio?.personal?.showMobileFocusChips !== false && (() => {
+              const chips = (portfolio?.personal?.mobileFocusChips ?? "Python, PyTorch, Data Science, ML")
+                .split(",")
+                .map((c) => c.trim())
+                .filter(Boolean)
+                .slice(0, 4);
+              if (chips.length === 0) return null;
+              return (
+                <div className="flex items-center justify-center gap-1 flex-wrap">
+                  {chips.map((chip) => (
+                    <span
+                      key={chip}
+                      className="px-2 py-0.5 rounded-md border border-black/20 dark:border-white/20 bg-black/[0.04] dark:bg-white/[0.07] font-mono text-[8.5px] font-bold tracking-tight"
+                    >
+                      {chip}
+                    </span>
+                  ))}
+                </div>
+              );
+            })()}
+
             {/* Row 3: Circular Social Connect Buttons + Doodle Curved Arrow */}
             <div className="flex items-center justify-between w-full pt-1.5 border-t border-dashed border-stone-300 dark:border-stone-700">
               <div className="flex items-center gap-2">
@@ -598,15 +688,19 @@ export function MobileDoodleCover({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={(e) => e.stopPropagation()}
+                  onTouchStart={(e) => e.stopPropagation()}
+                  onTouchEnd={(e) => e.stopPropagation()}
                   aria-label="GitHub Profile"
                   title="GitHub"
-                  className={`w-9 h-9 rounded-full border-2 border-black flex items-center justify-center transition-all cursor-pointer hover:-translate-y-0.5 hover:scale-105 active:scale-95 shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_#fff] ${
+                  className={`w-8 h-8 rounded-full border-2 border-black flex items-center justify-center transition-all cursor-pointer hover:-translate-y-0.5 hover:scale-105 active:scale-95 shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_#fff] ${
                     portfolio?.personal?.mobileSocialButtonStyle === "dark"
                       ? "bg-stone-900 border-white text-white"
-                      : "bg-[#f8fafc] dark:bg-stone-800 text-black dark:text-white hover:bg-amber-300 hover:text-black"
+                      : portfolio?.personal?.mobileSocialButtonStyle === "white"
+                      ? "bg-white dark:bg-stone-800 text-black dark:text-white"
+                      : "bg-[#f1f5f9] dark:bg-stone-800 text-black dark:text-white hover:bg-indigo-100"
                   }`}
                 >
-                  <GithubIcon className="w-4 h-4" />
+                  <GithubIcon className="w-3.5 h-3.5" />
                 </a>
 
                 {/* LinkedIn */}
@@ -615,34 +709,38 @@ export function MobileDoodleCover({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={(e) => e.stopPropagation()}
+                  onTouchStart={(e) => e.stopPropagation()}
+                  onTouchEnd={(e) => e.stopPropagation()}
                   aria-label="LinkedIn Profile"
                   title="LinkedIn"
-                  className={`w-9 h-9 rounded-full border-2 border-black flex items-center justify-center transition-all cursor-pointer hover:-translate-y-0.5 hover:scale-105 active:scale-95 shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_#fff] ${
+                  className={`w-8 h-8 rounded-full border-2 border-black flex items-center justify-center transition-all cursor-pointer hover:-translate-y-0.5 hover:scale-105 active:scale-95 shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_#fff] ${
                     portfolio?.personal?.mobileSocialButtonStyle === "dark"
                       ? "bg-stone-900 border-white text-sky-400"
                       : portfolio?.personal?.mobileSocialButtonStyle === "white"
-                      ? "bg-white dark:bg-stone-800 text-[#0284c7] hover:bg-amber-300 hover:text-black"
+                      ? "bg-white dark:bg-stone-800 text-[#0284c7]"
                       : "bg-[#e0f2fe] dark:bg-sky-950/70 text-[#0284c7] dark:text-sky-300 hover:bg-sky-200"
                   }`}
                 >
-                  <LinkedinIcon className="w-4 h-4" />
+                  <LinkedinIcon className="w-3.5 h-3.5" />
                 </a>
 
                 {/* Email */}
                 <a
                   href={`mailto:${portfolio?.personal?.email || "harsharyan@outlook.com"}`}
                   onClick={(e) => e.stopPropagation()}
+                  onTouchStart={(e) => e.stopPropagation()}
+                  onTouchEnd={(e) => e.stopPropagation()}
                   aria-label="Send Email"
                   title="Email"
-                  className={`w-9 h-9 rounded-full border-2 border-black flex items-center justify-center transition-all cursor-pointer hover:-translate-y-0.5 hover:scale-105 active:scale-95 shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_#fff] ${
+                  className={`w-8 h-8 rounded-full border-2 border-black flex items-center justify-center transition-all cursor-pointer hover:-translate-y-0.5 hover:scale-105 active:scale-95 shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_#fff] ${
                     portfolio?.personal?.mobileSocialButtonStyle === "dark"
                       ? "bg-stone-900 border-white text-rose-400"
                       : portfolio?.personal?.mobileSocialButtonStyle === "white"
-                      ? "bg-white dark:bg-stone-800 text-rose-500 hover:bg-amber-300 hover:text-black"
+                      ? "bg-white dark:bg-stone-800 text-rose-500"
                       : "bg-[#ffe4e6] dark:bg-rose-950/70 text-[#e11d48] dark:text-rose-300 hover:bg-rose-200"
                   }`}
                 >
-                  <Mail className="w-4 h-4" />
+                  <Mail className="w-3.5 h-3.5" />
                 </a>
               </div>
 
@@ -671,11 +769,19 @@ export function MobileDoodleCover({
                 </svg>
                 <div
                   className="font-mono font-black text-[8.5px] uppercase tracking-wider leading-tight text-stone-900 dark:text-stone-100 text-left"
-                  style={
-                    portfolio?.personal?.mobileConnectNoteColor
-                      ? { color: portfolio.personal.mobileConnectNoteColor }
-                      : undefined
-                  }
+                  style={(() => {
+                    const noteColor = (portfolio?.personal?.mobileConnectNoteColor || "").trim().toLowerCase();
+                    const rawCardBg = (portfolio?.personal?.mobileCardBg || "#ffffff").trim().toLowerCase();
+                    const isDarkCard =
+                      (isDark && portfolio?.personal?.mobileDarkAdaptiveCard !== false && (rawCardBg === "#ffffff" || rawCardBg === "#fffaf5")) ||
+                      rawCardBg === "#09090b" ||
+                      rawCardBg === "#0f172a";
+                    if (!noteColor) return undefined;
+                    if (isDarkCard && (noteColor === "#000000" || noteColor === "#18181b" || noteColor === "#0f172a")) {
+                      return { color: "#e4e4e7" };
+                    }
+                    return { color: portfolio?.personal?.mobileConnectNoteColor };
+                  })()}
                 >
                   <span>{portfolio?.personal?.mobileConnectNote || "LET'S CONNECT"}</span>
                 </div>

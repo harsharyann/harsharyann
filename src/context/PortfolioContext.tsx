@@ -20,6 +20,7 @@ interface PortfolioContextType {
   updateData: (newData: PortfolioData) => Promise<SaveResult>;
   resetData: () => Promise<boolean>;
   refreshData: (force?: boolean) => Promise<void>;
+  syncServerSnapshot: (serverData: PortfolioData) => void;
   isCoverOpen: boolean;
   openCover: () => void;
   closeCover: () => void;
@@ -33,12 +34,14 @@ const PortfolioContext = createContext<PortfolioContextType>({
   updateData: async () => ({ success: false, error: "Not initialized" }),
   resetData: async () => false,
   refreshData: async () => {},
+  syncServerSnapshot: () => {},
   isCoverOpen: true,
   openCover: () => {},
   closeCover: () => {},
 });
 
 const LOCAL_STORAGE_KEY = "harsh_portfolio_data_v3";
+const BROADCAST_CHANNEL_NAME = "socius_portfolio_sync";
 const COVER_SESSION_KEY = "socius_cover_dismissed";
 const LAST_SECTION_KEY = "socius_last_section";
 
@@ -148,24 +151,14 @@ export function PortfolioProvider({
           .maybeSingle();
 
         if (!sbError && sbRecord?.data && sbRecord.data.personal && !isSavingRef.current) {
-          const cloudData = sbRecord.data as VersionedPortfolioData;
-
-          // Conflict check: if localStorage has newer uncommitted edits, preserve them unless forced
-          if (typeof window !== "undefined") {
-            try {
-              const localRaw = localStorage.getItem(LOCAL_STORAGE_KEY);
-              if (localRaw) {
-                const localParsed = JSON.parse(localRaw) as VersionedPortfolioData;
-                const localTime = localParsed?._lastSavedAt || 0;
-                const cloudTime = cloudData?._lastSavedAt || 0;
-                if (localTime > cloudTime && !force) {
-                  setData(localParsed);
-                  setIsLoading(false);
-                  return;
-                }
-              }
-            } catch {}
-          }
+          const rawCloud = sbRecord.data as VersionedPortfolioData;
+          const cloudData: VersionedPortfolioData = {
+            ...rawCloud,
+            personal: {
+              ...initialDefaultData.personal,
+              ...rawCloud.personal,
+            },
+          };
 
           setData(cloudData);
           if (typeof window !== "undefined") {
@@ -321,6 +314,20 @@ export function PortfolioProvider({
       }
     };
 
+    // 4. BroadcastChannel listener (handles large payloads with base64 photos that exceed localStorage 5MB quota)
+    let bc: BroadcastChannel | null = null;
+    if (typeof BroadcastChannel !== "undefined") {
+      try {
+        bc = new BroadcastChannel(BROADCAST_CHANNEL_NAME);
+        bc.onmessage = (ev) => {
+          const incoming = ev?.data as PortfolioData | undefined;
+          if (incoming && incoming.personal && !isSavingRef.current) {
+            setData(incoming);
+          }
+        };
+      } catch {}
+    }
+
     window.addEventListener("storage", handleStorageChange);
     window.addEventListener("portfolio-data-synced", handleCustomSync);
     window.addEventListener("focus", handleVisibility);
@@ -331,8 +338,31 @@ export function PortfolioProvider({
       window.removeEventListener("portfolio-data-synced", handleCustomSync);
       window.removeEventListener("focus", handleVisibility);
       document.removeEventListener("visibilitychange", handleVisibility);
+      if (bc) {
+        try {
+          bc.close();
+        } catch {}
+      }
     };
   }, [refreshData]);
+
+  const syncServerSnapshot = useCallback((serverData: PortfolioData) => {
+    if (!serverData || !serverData.personal || isSavingRef.current) return;
+    setData((current) => {
+      const currentTs = (current as VersionedPortfolioData)?._lastSavedAt || 0;
+      const serverTs = (serverData as VersionedPortfolioData)?._lastSavedAt || 0;
+      if (serverTs > 0 && currentTs > serverTs) {
+        return current;
+      }
+      return {
+        ...serverData,
+        personal: {
+          ...initialDefaultData.personal,
+          ...serverData.personal,
+        },
+      };
+    });
+  }, []);
 
   const updateData = async (newData: PortfolioData): Promise<SaveResult> => {
     isSavingRef.current = true;
@@ -344,20 +374,8 @@ export function PortfolioProvider({
       _lastSavedAt: Date.now(),
     };
 
-    // Optimistically update React state and local storage immediately (zero UI lag)
+    // Update current React state immediately for crisp UX; do NOT commit to localStorage until server confirms
     setData({ ...dataWithTimestamp });
-    if (typeof window !== "undefined") {
-      try {
-        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(dataWithTimestamp));
-        window.dispatchEvent(new CustomEvent("portfolio-data-synced", { detail: dataWithTimestamp }));
-      } catch (e) {
-        console.warn("localStorage write warning:", e);
-        try {
-          // Clear stale cached copy so old photos don't overwrite fresh cloud data on reload
-          localStorage.removeItem(LOCAL_STORAGE_KEY);
-        } catch {}
-      }
-    }
 
     // Persist exclusively through authenticated server API (handles Supabase, local store, and cache revalidation)
     try {
@@ -387,6 +405,14 @@ export function PortfolioProvider({
               localStorage.removeItem(LOCAL_STORAGE_KEY);
             } catch {}
           }
+          try {
+            window.dispatchEvent(new CustomEvent("portfolio-data-synced", { detail: savedData }));
+            if (typeof BroadcastChannel !== "undefined") {
+              const bc = new BroadcastChannel(BROADCAST_CHANNEL_NAME);
+              bc.postMessage(savedData);
+              bc.close();
+            }
+          } catch {}
         }
         isSavingRef.current = false;
         setIsSaving(false);
@@ -445,6 +471,7 @@ export function PortfolioProvider({
         updateData,
         resetData,
         refreshData,
+        syncServerSnapshot,
         isCoverOpen,
         openCover,
         closeCover,
