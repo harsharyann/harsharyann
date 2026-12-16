@@ -60,7 +60,11 @@ export async function POST(req: Request) {
     const payload = await googleRes.json();
 
     // Verify OAuth audience matches our configured Google Client ID
-    const expectedClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim();
+    const expectedClientId = (
+      process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ||
+      process.env.GOOGLE_CLIENT_ID ||
+      ""
+    ).trim();
     if (expectedClientId && payload.aud !== expectedClientId) {
       if (isFormPost) {
         return NextResponse.redirect(new URL("/admin?error=invalid_audience", req.url));

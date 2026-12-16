@@ -7,10 +7,16 @@ import {
 
 export async function GET() {
   const session = await getAdminSession();
+  const googleClientId = (
+    process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ||
+    process.env.GOOGLE_CLIENT_ID ||
+    ""
+  ).trim();
 
   return NextResponse.json(
     {
       authenticated: session.authenticated,
+      googleClientId,
       user: session.authenticated
         ? {
             name: session.username,

@@ -186,6 +186,9 @@ export default function AdminPage() {
   const [authError, setAuthError] = useState("");
   const [inactivityNotice, setInactivityNotice] = useState<string | null>(null);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const [googleClientId, setGoogleClientId] = useState<string>(
+    (process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "").trim()
+  );
   const googleBtnRef = useRef<HTMLDivElement>(null);
 
   // Portfolio Form State & Smart Initialization (no render-time ref mutation)
@@ -248,6 +251,9 @@ export default function AdminPage() {
         const res = await fetch("/api/admin/auth", { cache: "no-store" });
         const json = await res.json();
         if (!active) return;
+        if (typeof json.googleClientId === "string" && json.googleClientId.trim()) {
+          setGoogleClientId(json.googleClientId.trim());
+        }
         setIsAuthenticated(Boolean(json.authenticated));
         setAuthUser(json.user || null);
       } catch {
@@ -294,13 +300,18 @@ export default function AdminPage() {
   useEffect(() => {
     if (isAuthenticated !== false) return;
 
-    const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+    const clientId = googleClientId.trim();
     if (!clientId) {
       queueMicrotask(() => {
         setAuthError("Google Client ID is missing. Check .env configuration.");
       });
       return;
     }
+    queueMicrotask(() => {
+      setAuthError((prev) =>
+        prev === "Google Client ID is missing. Check .env configuration." ? "" : prev
+      );
+    });
 
     const renderGoogleBtn = () => {
       const gWindow = window as GoogleAccountsWindow;
@@ -349,7 +360,7 @@ export default function AdminPage() {
     return () => {
       clearInterval(retryTimer);
     };
-  }, [isAuthenticated, handleGoogleCredentialResponse]);
+  }, [isAuthenticated, googleClientId, handleGoogleCredentialResponse]);
 
   // Handle Logout
   const handleLogout = useCallback(async () => {
