@@ -3,11 +3,6 @@
 import React, { useState } from "react";
 import {
   FolderCode,
-  Folder,
-  Terminal,
-  Code2,
-  Layers,
-  Sparkles,
   Plus,
   Trash2,
   Edit,
@@ -269,64 +264,7 @@ export function ProjectsTab({ portfolio, setPortfolio, saveInstantly }: BaseTabP
         )}
       </div>
 
-      {/* ── 2. NAVIGATION DOCK ICON SELECTOR ── */}
-      <div className={`${INK_CARD_CLASS} space-y-3`}>
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <div className="font-mono text-xs font-black uppercase tracking-wider text-stone-900 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-              <span>Projects Navigation Icon (Laptop Menu &amp; Mobile Dock)</span>
-            </div>
-            <p className="text-[11px] font-mono text-stone-600">
-              Choose which icon represents Projects across both laptop dropdown and mobile bottom dock.
-            </p>
-          </div>
-
-          <span className="px-3 py-0.5 rounded-full bg-indigo-100 border-[1.5px] border-black text-indigo-900 font-mono text-[10px] font-black uppercase self-start">
-            Active: {portfolio.personal.projectsNavIcon || "foldercode"}
-          </span>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2 pt-1">
-          {[
-            { id: "foldercode", label: "Folder Code (<>)", icon: FolderCode },
-            { id: "code", label: "Code Brackets (</>)", icon: Code2 },
-            { id: "folder", label: "Clean Folder", icon: Folder },
-            { id: "terminal", label: "Terminal (>_)", icon: Terminal },
-            { id: "layers", label: "Stack Layers", icon: Layers },
-          ].map((opt) => {
-            const isSelected = (portfolio.personal.projectsNavIcon || "foldercode") === opt.id;
-            const IconComp = opt.icon;
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={async () => {
-                  const updated = {
-                    ...portfolio,
-                    personal: {
-                      ...portfolio.personal,
-                      projectsNavIcon: opt.id as PortfolioData["personal"]["projectsNavIcon"],
-                    },
-                  };
-                  setPortfolio(updated);
-                  await saveInstantly(updated, `✓ Projects icon changed to "${opt.label}"!`);
-                }}
-                className={`px-3.5 py-2 rounded-full font-mono text-xs font-bold border-2 transition-all cursor-pointer flex items-center gap-2 ${
-                  isSelected
-                    ? "bg-indigo-300 text-black border-black font-black shadow-[2.5px_2.5px_0_#000]"
-                    : "bg-[#faf7f0] hover:bg-indigo-100/70 text-stone-800 border-black/20 hover:border-black"
-                }`}
-              >
-                <IconComp className={`w-4 h-4 ${isSelected ? "text-black stroke-[2.5]" : "text-indigo-600"}`} />
-                <span>{opt.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* ── 3. DYNAMIC CATEGORIES BAR ── */}
+      {/* ── 2. DYNAMIC CATEGORIES BAR ── */}
       <div className={`${INK_CARD_CLASS} space-y-3`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">

@@ -4,7 +4,6 @@ import React, { useState, useRef } from "react";
 import Image from "next/image";
 import {
   User,
-  GraduationCap,
   Check,
   Upload,
   Image as ImageIcon,
@@ -398,67 +397,6 @@ export function AboutTab({
               />
             </div>
           </div>
-
-          {/* Academic Background */}
-          <div className={`${INK_CARD_CLASS} space-y-4`}>
-            <div className="flex items-center gap-2 pb-2 border-b-2 border-black/10">
-              <GraduationCap className="w-4 h-4 text-orange-600" />
-              <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-stone-900">
-                4. Academic Background &amp; Degree Card
-              </h3>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-                  Degree &amp; Program:
-                </label>
-                <input
-                  type="text"
-                  value={portfolio.personal.degree || ""}
-                  onChange={(e) =>
-                    setPortfolio((prev) => ({
-                      ...prev,
-                      personal: { ...prev.personal, degree: e.target.value },
-                    }))
-                  }
-                  className={INK_INPUT_CLASS}
-                />
-              </div>
-              <div>
-                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-                  College / University:
-                </label>
-                <input
-                  type="text"
-                  value={portfolio.personal.college || ""}
-                  onChange={(e) =>
-                    setPortfolio((prev) => ({
-                      ...prev,
-                      personal: { ...prev.personal, college: e.target.value },
-                    }))
-                  }
-                  className={INK_INPUT_CLASS}
-                />
-              </div>
-              <div>
-                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-                  Score / Status / CGPA:
-                </label>
-                <input
-                  type="text"
-                  value={portfolio.personal.cgpa || ""}
-                  onChange={(e) =>
-                    setPortfolio((prev) => ({
-                      ...prev,
-                      personal: { ...prev.personal, cgpa: e.target.value },
-                    }))
-                  }
-                  className={INK_INPUT_CLASS}
-                />
-              </div>
-            </div>
-          </div>
         </div>
 
         {/* RIGHT: Live About Plaque Preview (5 cols) */}
@@ -570,29 +508,6 @@ export function AboutTab({
                     portfolio.personal.aboutHighlightColor || "#f59e0b"
                   )}
                 </p>
-              </div>
-
-              {/* Degree Pill */}
-              <div
-                className={`p-3 rounded-xl border-[1.5px] flex items-center justify-between gap-2 font-mono text-[10px] ${
-                  previewDark
-                    ? "bg-stone-900 border-white/25"
-                    : "bg-indigo-50 border-indigo-300"
-                }`}
-              >
-                <div>
-                  <div className="font-black uppercase">
-                    {portfolio.personal.college || "IIT Madras"}
-                  </div>
-                  <div className="opacity-75">
-                    {portfolio.personal.degree || "BS in Data Science & Applications"}
-                  </div>
-                </div>
-                {portfolio.personal.cgpa && (
-                  <span className="px-2 py-0.5 rounded bg-indigo-600 text-white font-black text-[9px] shrink-0">
-                    {portfolio.personal.cgpa}
-                  </span>
-                )}
               </div>
             </div>
           </div>

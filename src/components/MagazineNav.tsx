@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Lock, Sparkles, Home, User, FolderCode, Code2, Folder, Terminal, Layers, Award, Mail } from "lucide-react";
+import { Lock, Sparkles, Home, User, FolderCode, Award, Mail } from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
 
 interface NavSection {
@@ -178,24 +178,6 @@ export function MagazineNav() {
     return null;
   }
 
-  const getProjectsIcon = (active: boolean) => {
-    const iconType = portfolio?.personal?.projectsNavIcon || "foldercode";
-    const iconClass = `w-4 h-4 transition-transform group-hover:scale-110 ${active ? "stroke-[2.5]" : "stroke-2"}`;
-    switch (iconType) {
-      case "code":
-        return <Code2 className={iconClass} />;
-      case "folder":
-        return <Folder className={iconClass} />;
-      case "terminal":
-        return <Terminal className={iconClass} />;
-      case "layers":
-        return <Layers className={iconClass} />;
-      case "foldercode":
-      default:
-        return <FolderCode className={iconClass} />;
-    }
-  };
-
   const sections: NavSection[] = [
     {
       name: "About",
@@ -217,7 +199,9 @@ export function MagazineNav() {
       badge: "Work",
       shortLabel: "Projects",
       accentHex: "#6366f1",
-      icon: (active) => getProjectsIcon(active),
+      icon: (active) => (
+        <FolderCode className={`w-4 h-4 transition-transform group-hover:scale-110 ${active ? "stroke-[2.5]" : "stroke-2"}`} />
+      ),
     },
     {
       name: "Certificates",

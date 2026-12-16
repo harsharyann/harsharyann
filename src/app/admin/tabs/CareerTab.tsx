@@ -10,6 +10,8 @@ import {
   Check,
   Milestone as MilestoneIcon,
   BarChart3,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import {
   ADMIN_PALETTE_COLORS,
@@ -340,14 +342,49 @@ export function CareerTab({
               ))}
             </div>
 
-            <button
-              type="button"
-              onClick={openNewExpModal}
-              className={INK_BUTTON_PRIMARY}
-            >
-              <Plus className="w-4 h-4 stroke-[3]" />
-              <span>Add Role</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const nextVal = portfolio.personal?.showExperienceSection === false;
+                  const updated = {
+                    ...portfolio,
+                    personal: { ...portfolio.personal, showExperienceSection: nextVal },
+                  };
+                  setPortfolio(updated);
+                  void saveInstantly(
+                    updated,
+                    nextVal ? "Work & Leadership section shown!" : "Work & Leadership section hidden!"
+                  );
+                }}
+                className={`px-3 py-1.5 rounded-full font-mono text-[10.5px] font-black uppercase border-2 border-slate-900 flex items-center gap-1.5 cursor-pointer transition-all ${
+                  portfolio.personal?.showExperienceSection !== false
+                    ? "bg-emerald-200 text-slate-900 shadow-[2px_2px_0_#0f172a]"
+                    : "bg-slate-200 text-slate-600"
+                }`}
+              >
+                {portfolio.personal?.showExperienceSection !== false ? (
+                  <>
+                    <Eye className="w-3.5 h-3.5" />
+                    <span>Section Visible</span>
+                  </>
+                ) : (
+                  <>
+                    <EyeOff className="w-3.5 h-3.5" />
+                    <span>Section Hidden</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={openNewExpModal}
+                className={INK_BUTTON_PRIMARY}
+              >
+                <Plus className="w-4 h-4 stroke-[3]" />
+                <span>Add Role</span>
+              </button>
+            </div>
           </div>
 
           {/* Experience Cards Grid */}
@@ -468,14 +505,51 @@ export function CareerTab({
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={openNewMilestoneModal}
-              className={INK_BUTTON_PRIMARY}
-            >
-              <Plus className="w-4 h-4 stroke-[3]" />
-              <span>Add Phase</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const nextVal = portfolio.personal?.showDevelopmentTrajectory === false;
+                  const updated = {
+                    ...portfolio,
+                    personal: { ...portfolio.personal, showDevelopmentTrajectory: nextVal },
+                  };
+                  setPortfolio(updated);
+                  void saveInstantly(
+                    updated,
+                    nextVal
+                      ? "Development Trajectory section shown on live site!"
+                      : "Development Trajectory section hidden on live site!"
+                  );
+                }}
+                className={`px-3.5 py-2 rounded-full font-mono text-[10.5px] font-black uppercase border-2 border-slate-900 flex items-center gap-1.5 cursor-pointer transition-all ${
+                  portfolio.personal?.showDevelopmentTrajectory !== false
+                    ? "bg-emerald-200 text-slate-900 shadow-[2px_2px_0_#0f172a]"
+                    : "bg-slate-200 text-slate-600"
+                }`}
+              >
+                {portfolio.personal?.showDevelopmentTrajectory !== false ? (
+                  <>
+                    <Eye className="w-3.5 h-3.5" />
+                    <span>Trajectory Visible</span>
+                  </>
+                ) : (
+                  <>
+                    <EyeOff className="w-3.5 h-3.5" />
+                    <span>Trajectory Hidden</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={openNewMilestoneModal}
+                className={INK_BUTTON_PRIMARY}
+              >
+                <Plus className="w-4 h-4 stroke-[3]" />
+                <span>Add Phase</span>
+              </button>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
