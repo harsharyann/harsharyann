@@ -37,6 +37,7 @@ export function MobileCoverStudioTab({
   const [isSamplingPalette, setIsSamplingPalette] = useState(false);
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
   const [previewDark, setPreviewDark] = useState(false);
+  const [activeGroup, setActiveGroup] = useState<"all" | "photo" | "ribbons" | "card" | "cta">("photo");
   const mobileFileInputRef = useRef<HTMLInputElement>(null);
 
   const mobilePhotoCandidates = React.useMemo(
@@ -370,14 +371,42 @@ export function MobileCoverStudioTab({
       {/* ── SPLIT-PANE EDITOR + LIVE PHONE SIMULATOR ── */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* LEFT: Mobile Controls (7 cols) */}
-        <div className="lg:col-span-7 space-y-6">
-          {/* 1. Mobile Portrait Photo & Framing */}
+        <div className="lg:col-span-7 space-y-5">
+          {/* Clean Studio Section Switcher */}
+          <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-white border-2 border-slate-900 shadow-[3px_3px_0_#0f172a]">
+            {[
+              { id: "photo", label: "1. Photo & HUD" },
+              { id: "ribbons", label: "2. Ribbons & Theme" },
+              { id: "card", label: "3. Card & Badges" },
+              { id: "cta", label: "4. Socials & CTA" },
+              { id: "all", label: "All Sections" },
+            ].map((grp) => {
+              const isSelected = activeGroup === grp.id;
+              return (
+                <button
+                  key={grp.id}
+                  type="button"
+                  onClick={() => setActiveGroup(grp.id as typeof activeGroup)}
+                  className={`px-3 py-1.5 rounded-xl font-mono text-[11px] font-black transition-all cursor-pointer ${
+                    isSelected
+                      ? "bg-indigo-600 text-white shadow-xs"
+                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                  }`}
+                >
+                  {grp.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* 1. Top HUD & Mobile Portrait Photo & Framing */}
+          {(activeGroup === "all" || activeGroup === "photo") && (
           <div className={`${INK_CARD_CLASS} space-y-4`}>
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-black/10">
               <div className="flex items-center gap-2">
                 <ImageIcon className="w-4 h-4 text-rose-600" />
                 <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-stone-900">
-                  1. Mobile Portrait Photo &amp; Framing
+                  1. Top HUD &amp; Mobile Portrait Photo
                 </h3>
               </div>
               <button
@@ -389,6 +418,41 @@ export function MobileCoverStudioTab({
                 <Wand2 className="w-3.5 h-3.5 text-cyan-200" />
                 <span>{isSamplingPalette ? "Sampling..." : "Auto-Match Colors From Photo"}</span>
               </button>
+            </div>
+
+            {/* Top HUD Status Bar */}
+            <div className="p-3.5 rounded-2xl bg-slate-50 border-[1.5px] border-slate-300 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-xs font-black uppercase text-stone-900">
+                  Top Floating HUD Pill (With Light/Dark Toggle)
+                </span>
+                <label className="flex items-center gap-1.5 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={portfolio.personal.showMobileTopHud !== false}
+                    onChange={(e) =>
+                      setPortfolio((prev) => ({
+                        ...prev,
+                        personal: { ...prev.personal, showMobileTopHud: e.target.checked },
+                      }))
+                    }
+                    className="rounded border-slate-900 text-indigo-600 focus:ring-0 cursor-pointer"
+                  />
+                  <span className="font-mono text-[10.5px] font-bold text-slate-800">Show HUD</span>
+                </label>
+              </div>
+              <input
+                type="text"
+                value={portfolio.personal.mobileTopStatusText ?? "📍 Chennai · Open to AI/ML"}
+                onChange={(e) =>
+                  setPortfolio((prev) => ({
+                    ...prev,
+                    personal: { ...prev.personal, mobileTopStatusText: e.target.value },
+                  }))
+                }
+                placeholder="📍 Chennai · Open to AI/ML"
+                className={INK_INPUT_CLASS}
+              />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -499,8 +563,10 @@ export function MobileCoverStudioTab({
               }
             />
           </div>
+          )}
 
-          {/* 2. Crossed Ticker Ribbons */}
+          {/* 2. Crossed Ticker Ribbons & Presets */}
+          {(activeGroup === "all" || activeGroup === "ribbons") && (
           <div className={`${INK_CARD_CLASS} space-y-4`}>
             <div className="flex items-center justify-between pb-3 border-b-2 border-black/10">
               <div className="flex items-center gap-2">
@@ -604,8 +670,10 @@ export function MobileCoverStudioTab({
               </div>
             </div>
           </div>
+          )}
 
           {/* 3. Bento Dossier Card Studio */}
+          {(activeGroup === "all" || activeGroup === "card") && (
           <div className={`${INK_CARD_CLASS} space-y-5`}>
             <div className="flex items-center justify-between pb-3 border-b-2 border-black/10">
               <div className="flex items-center gap-2">
@@ -661,41 +729,6 @@ export function MobileCoverStudioTab({
                   ⚪ Minimal
                 </button>
               </div>
-            </div>
-
-            {/* 0. Top HUD Status Bar */}
-            <div className="p-4 rounded-2xl bg-slate-50 border-[1.5px] border-slate-300 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-xs font-black uppercase text-stone-900">
-                  Top Floating HUD Status Bar (With Light/Dark Toggle)
-                </span>
-                <label className="flex items-center gap-1.5 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={portfolio.personal.showMobileTopHud !== false}
-                    onChange={(e) =>
-                      setPortfolio((prev) => ({
-                        ...prev,
-                        personal: { ...prev.personal, showMobileTopHud: e.target.checked },
-                      }))
-                    }
-                    className="rounded border-slate-900 text-indigo-600 focus:ring-0 cursor-pointer"
-                  />
-                  <span className="font-mono text-[10.5px] font-bold text-slate-800">Show HUD</span>
-                </label>
-              </div>
-              <input
-                type="text"
-                value={portfolio.personal.mobileTopStatusText ?? "📍 Chennai · Open to AI/ML"}
-                onChange={(e) =>
-                  setPortfolio((prev) => ({
-                    ...prev,
-                    personal: { ...prev.personal, mobileTopStatusText: e.target.value },
-                  }))
-                }
-                placeholder="📍 Chennai · Open to AI/ML"
-                className={INK_INPUT_CLASS}
-              />
             </div>
 
             {/* A. Hero Name & Card Surface */}
@@ -1222,12 +1255,24 @@ export function MobileCoverStudioTab({
                 </div>
               </div>
             </div>
+          </div>
+          )}
 
-            {/* E. Social Buttons & Curved Note */}
+          {/* 4. Social Buttons, Note & Explore CTA */}
+          {(activeGroup === "all" || activeGroup === "cta") && (
+          <div className={`${INK_CARD_CLASS} space-y-4`}>
+            <div className="flex items-center gap-2 pb-3 border-b-2 border-black/10">
+              <Sparkles className="w-4 h-4 text-rose-600" />
+              <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-stone-900">
+                4. Social Connect &amp; &quot;Explore Portfolio&quot; CTA
+              </h3>
+            </div>
+
+            {/* Social Buttons & Curved Note */}
             <div className="p-4 rounded-2xl bg-slate-50 border-[1.5px] border-slate-300 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-mono text-xs font-black uppercase text-stone-900">
-                  E. Social Buttons &amp; Note
+                  Social Buttons &amp; Note
                 </span>
                 {onNavigateTab && (
                   <button
@@ -1287,16 +1332,6 @@ export function MobileCoverStudioTab({
                   }
                 />
               </div>
-            </div>
-          </div>
-
-          {/* 4. Explore Portfolio CTA Button & Floating Badge */}
-          <div className={`${INK_CARD_CLASS} space-y-4`}>
-            <div className="flex items-center gap-2 pb-3 border-b-2 border-black/10">
-              <Sparkles className="w-4 h-4 text-rose-600" />
-              <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-stone-900">
-                4. &quot;Explore Portfolio&quot; CTA &amp; Badge
-              </h3>
             </div>
 
             <div className="p-3.5 rounded-2xl bg-slate-50 border-[1.5px] border-slate-300 grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1389,6 +1424,7 @@ export function MobileCoverStudioTab({
               />
             </div>
           </div>
+          )}
         </div>
 
         {/* RIGHT: 1:1 Real Live Mobile Cover Preview (5 cols) */}

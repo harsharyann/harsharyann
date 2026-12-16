@@ -815,8 +815,8 @@ export function AboutSection({ id = "about" }: { id?: string }) {
 
   // Year-wise & Station-wise (Current vs Past) Experience state
   const [activeExpYear, setActiveExpYear] = React.useState<string>("all");
-  // Default to "current" roles view as requested ("current role wla openn ho jb vi aae all wala nahi")
-  const [expStationFilter, setExpStationFilter] = React.useState<"current" | "past" | "all">("current");
+  // Smart default: show current roles when present, otherwise show full timeline instead of an empty radar box
+  const [expStationFilter, setExpStationFilter] = React.useState<"current" | "past" | "all" | null>(null);
 
   const isCurrentRoleItem = (exp: { isCurrent?: boolean; period?: string }) => {
     if (exp.isCurrent === true) return true;
@@ -843,6 +843,8 @@ export function AboutSection({ id = "about" }: { id?: string }) {
       .sort((a, b) => parseEndYear(b.period) - parseEndYear(a.period));
   }, [experiencesList]);
 
+  const effectiveExpFilter = expStationFilter ?? (currentExperiences.length > 0 ? "current" : "all");
+
   const expYearsList = React.useMemo(() => {
     const years = new Set<string>();
     experiencesList.forEach((exp) => {
@@ -866,9 +868,9 @@ export function AboutSection({ id = "about" }: { id?: string }) {
     const allSorted = [...currentExperiences, ...pastExperiences];
 
     let baseList = allSorted;
-    if (expStationFilter === "current") {
+    if (effectiveExpFilter === "current") {
       baseList = currentExperiences;
-    } else if (expStationFilter === "past") {
+    } else if (effectiveExpFilter === "past") {
       baseList = pastExperiences;
     }
 
@@ -877,7 +879,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
       return baseList.filter(isCurrentRoleItem);
     }
     return baseList.filter((exp) => exp.period?.includes(activeExpYear));
-  }, [currentExperiences, pastExperiences, expStationFilter, activeExpYear]);
+  }, [currentExperiences, pastExperiences, effectiveExpFilter, activeExpYear]);
 
   // Dynamic milestone phases from portfolio state with fallback
   const timelineMilestones = (milestones && milestones.length > 0)
@@ -1348,46 +1350,83 @@ export function AboutSection({ id = "about" }: { id?: string }) {
         )}
       </div>
 
-      {/* ── PROFESSIONAL EXPERIENCE: Year-Wise Flight Track & Dossier ── */}
+      {/* ── PROFESSIONAL EXPERIENCE: Modern Editorial Career Timeline ── */}
       {personal?.showExperienceSection !== false && (
         <div className="space-y-6 pt-4">
-          {/* Section Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b-2 border-black/15 dark:border-white/10">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <span className="sketch-stamp bg-amber-400 text-black font-black">
-                  {personal?.experienceTitle || "WORK & LEADERSHIP"}
+          {/* Sleek Section Header */}
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b-2 border-black/15 dark:border-white/10">
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="px-3 py-1 rounded-full bg-indigo-600 text-white border-2 border-black dark:border-indigo-400 font-mono text-[10.5px] font-black uppercase tracking-widest shadow-[2.5px_2.5px_0_#000] dark:shadow-[2.5px_2.5px_0_#818cf8]">
+                  ✦ Career Dossier
                 </span>
-                <span className="font-mono text-xs font-bold text-stone-500 dark:text-stone-400">
-                  [CHRONOLOGICAL TIMELINE]
+                <span className="font-mono text-[11px] font-bold text-stone-500 dark:text-stone-400 uppercase tracking-wider">
+                  {experiencesList.length} {experiencesList.length === 1 ? "Role" : "Roles"} Logged
                 </span>
               </div>
-              <p className="text-xs font-mono text-stone-600 dark:text-stone-400">
-                {personal?.experienceSubtitle || "A chronological flight track of engineering leadership, academic mentorship, and industry contributions."}
+              <h3 className="font-hero-heading text-2xl sm:text-4xl font-black uppercase tracking-tight text-black dark:text-white leading-none">
+                {personal?.experienceTitle || "WORK & LEADERSHIP"}
+              </h3>
+              <p className="text-xs sm:text-sm font-mono text-stone-600 dark:text-stone-400 max-w-2xl">
+                {personal?.experienceSubtitle || "A chronological track of engineering leadership, academic mentorship, and technical impact."}
               </p>
             </div>
             <ExperienceBriefcaseDoodle />
           </div>
 
-          {/* ── INTERACTIVE VIEW SWITCHER (Current Stations vs Past Milestones) ── */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1 pb-1">
-            {/* Primary Track Filter: Current Roles first by default */}
-            <div className="inline-flex p-1 rounded-2xl bg-stone-100 dark:bg-stone-900 border-2 border-black dark:border-white shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_#fff] self-start sm:self-auto">
+          {/* Compact Open-To-Work Radar Strip (when 0 active current roles) */}
+          {currentExperiences.length === 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-emerald-50/90 dark:bg-emerald-950/30 border-2 border-emerald-500/50 dark:border-emerald-500/40">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="relative flex h-2.5 w-2.5 shrink-0">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
+                </span>
+                <span className="font-mono text-[11px] sm:text-xs font-bold text-emerald-950 dark:text-emerald-200 truncate">
+                  {personal?.availability || personal?.currentStatusNote || "Open for Summer Internships, Research & Engineering Roles"}
+                </span>
+              </div>
+              <span className="font-mono text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-white dark:bg-stone-900 border border-emerald-400/60 text-emerald-800 dark:text-emerald-300 shrink-0">
+                📍 {personal?.currentCity || personal?.location || "Chennai, India"}
+              </span>
+            </div>
+          )}
+
+          {/* Filter & Year Navigation Bar */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="inline-flex p-1 rounded-2xl bg-white dark:bg-stone-900 border-2 border-black dark:border-stone-700 shadow-[3px_3px_0_#000] dark:shadow-[3px_3px_0_#fff] self-start sm:self-auto">
               <button
                 type="button"
                 onClick={() => {
-                  setExpStationFilter("current");
+                  setExpStationFilter("all");
                   setActiveExpYear("all");
                 }}
-                className={`px-3 py-1.5 rounded-xl font-mono text-xs font-black uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 ${
-                  expStationFilter === "current"
-                    ? "bg-emerald-400 text-black shadow-xs font-black scale-102"
-                    : "text-stone-600 dark:text-stone-400 hover:text-emerald-500"
+                className={`px-3 py-1.5 rounded-xl font-mono text-[11px] font-black uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 ${
+                  effectiveExpFilter === "all"
+                    ? "bg-indigo-600 text-white shadow-xs"
+                    : "text-stone-600 dark:text-stone-400 hover:text-black dark:hover:text-white"
                 }`}
               >
-                <span className="w-2 h-2 rounded-full bg-emerald-600 animate-ping" />
-                <span>CURRENT ROLES ({currentExperiences.length})</span>
+                <span>✦ All ({experiencesList.length})</span>
               </button>
+
+              {currentExperiences.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setExpStationFilter("current");
+                    setActiveExpYear("all");
+                  }}
+                  className={`px-3 py-1.5 rounded-xl font-mono text-[11px] font-black uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 ${
+                    effectiveExpFilter === "current"
+                      ? "bg-emerald-500 text-black shadow-xs"
+                      : "text-stone-600 dark:text-stone-400 hover:text-emerald-600"
+                  }`}
+                >
+                  <span className="w-2 h-2 rounded-full bg-current animate-pulse" />
+                  <span>Active ({currentExperiences.length})</span>
+                </button>
+              )}
 
               <button
                 type="button"
@@ -1395,33 +1434,17 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                   setExpStationFilter("past");
                   setActiveExpYear("all");
                 }}
-                className={`px-3 py-1.5 rounded-xl font-mono text-xs font-black uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 ${
-                  expStationFilter === "past"
-                    ? "bg-amber-400 text-black shadow-xs font-black scale-102"
-                    : "text-stone-600 dark:text-stone-400 hover:text-amber-500"
-                }`}
-              >
-                <Calendar className="w-3 h-3" />
-                <span>PAST MILESTONES ({pastExperiences.length})</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setExpStationFilter("all");
-                  setActiveExpYear("all");
-                }}
-                className={`px-3 py-1.5 rounded-xl font-mono text-xs font-black uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 ${
-                  expStationFilter === "all"
-                    ? "bg-black text-white dark:bg-white dark:text-black shadow-xs scale-102"
+                className={`px-3 py-1.5 rounded-xl font-mono text-[11px] font-black uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 ${
+                  effectiveExpFilter === "past"
+                    ? "bg-slate-900 text-white dark:bg-white dark:text-black shadow-xs"
                     : "text-stone-600 dark:text-stone-400 hover:text-black dark:hover:text-white"
                 }`}
               >
-                <span>✦ ALL ({experiencesList.length})</span>
+                <Calendar className="w-3 h-3" />
+                <span>Milestones ({pastExperiences.length})</span>
               </button>
             </div>
 
-            {/* Year-Wise Segmented Filter Chips */}
             {expYearsList.length > 0 && (
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="font-mono text-[10px] font-black uppercase text-stone-400 mr-1">
@@ -1448,13 +1471,11 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                       onClick={() => setActiveExpYear(yr)}
                       className={`px-2.5 py-0.5 rounded-full border font-mono text-[11px] font-black uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1 ${
                         isSelected
-                          ? "bg-amber-400 text-black border-black shadow-xs font-black scale-105"
-                          : "bg-white text-stone-700 dark:bg-stone-800 dark:text-stone-300 border-stone-300 dark:border-stone-700 hover:border-amber-400"
+                          ? "bg-indigo-600 text-white border-black shadow-xs font-black"
+                          : "bg-white text-stone-700 dark:bg-stone-800 dark:text-stone-300 border-stone-300 dark:border-stone-700 hover:border-indigo-500"
                       }`}
                     >
-                      {yr === "Current" ? (
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                      ) : null}
+                      {yr === "Current" && <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />}
                       <span>{yr === "Current" ? "NOW" : yr}</span>
                     </button>
                   );
@@ -1463,366 +1484,232 @@ export function AboutSection({ id = "about" }: { id?: string }) {
             )}
           </div>
 
-          {/* Chronological Spine Rail */}
-          <div className="relative pl-5 sm:pl-8 ml-2 sm:ml-4 border-l-2 sm:border-l-3 border-dashed border-stone-300 dark:border-stone-700/80 space-y-8">
+          {/* Redesigned Timeline Spine & Cards */}
+          <div className="relative pl-5 sm:pl-8 ml-2 sm:ml-3 border-l-2 border-indigo-300 dark:border-indigo-700/70 space-y-6">
             {filteredExperiences.length === 0 ? (
-              expStationFilter === "current" ? (
-                /* High-energy fallback when 0 current roles are configured yet */
-                <div className="relative rounded-3xl bg-[#fffdfa] dark:bg-[#11131a] border-2 sm:border-3 border-black dark:border-stone-700 shadow-[6px_6px_0_#10b981] p-6 sm:p-8 space-y-4">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-mono text-[11px] font-black uppercase bg-emerald-400 text-black border-2 border-black shadow-[2px_2px_0_#000]">
-                      <span className="w-2 h-2 rounded-full bg-black animate-ping" />
-                      <span>LIVE RADAR &middot; OPEN FOR NEW HORIZONS</span>
-                    </span>
-                    <span className="px-2.5 py-1 rounded-full font-mono text-[11px] font-bold uppercase bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border border-stone-300 dark:border-stone-700">
-                      ✦ IIT MADRAS &bull; CHENNAI
-                    </span>
-                  </div>
-
-                  <div className="space-y-2">
-                    <h3 className="font-['Space_Grotesk'] text-2xl sm:text-3xl font-black uppercase tracking-tight text-black dark:text-white">
-                      Actively Seeking Next Engineering &amp; Research Station
-                    </h3>
-                    <p className="text-xs sm:text-sm font-sans text-stone-700 dark:text-stone-300 leading-relaxed max-w-2xl">
-                      Harsh is currently immersed in foundational Machine Learning, exploratory modeling &amp; Python architectures at IIT Madras. Open for Summer 2026 internships, hackathon collaborations, and high-impact engineering roles.
-                    </p>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-3 pt-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setExpStationFilter("past");
-                        setActiveExpYear("all");
-                      }}
-                      className="px-4 py-2.5 rounded-xl bg-amber-400 text-black border-2 border-black font-mono text-xs font-black shadow-[3px_3px_0_#000] hover:translate-x-0.5 hover:translate-y-0.5 transition-all cursor-pointer flex items-center gap-2"
-                    >
-                      <Calendar className="w-4 h-4" />
-                      <span>Explore Past Milestones &amp; Flight Log ({pastExperiences.length}) &rarr;</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setExpStationFilter("all");
-                        setActiveExpYear("all");
-                      }}
-                      className="px-4 py-2.5 rounded-xl bg-white dark:bg-stone-800 text-black dark:text-white border-2 border-black dark:border-white font-mono text-xs font-bold shadow-[3px_3px_0_#000] hover:translate-x-0.5 hover:translate-y-0.5 transition-all cursor-pointer"
-                    >
-                      <span>✦ View All Historical Roles ({experiencesList.length})</span>
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div className="p-8 rounded-2xl bg-stone-50 dark:bg-stone-900 border-2 border-dashed border-stone-300 dark:border-stone-700 text-center font-mono text-xs text-stone-500 space-y-3">
-                  <p>No roles found for this selected filter ({activeExpYear !== "all" ? `Year ${activeExpYear}` : expStationFilter}).</p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setExpStationFilter("current");
-                      setActiveExpYear("all");
-                    }}
-                    className="px-3.5 py-1.5 rounded-xl bg-black text-white dark:bg-white dark:text-black font-mono text-xs font-bold cursor-pointer"
-                  >
-                    Reset to Current Roles
-                  </button>
-                </div>
-              )
+              <div className="p-6 rounded-2xl bg-white dark:bg-stone-900 border-2 border-dashed border-stone-300 dark:border-stone-700 text-center font-mono text-xs text-stone-500 space-y-3">
+                <p>No roles matched this filter ({activeExpYear !== "all" ? `Year ${activeExpYear}` : effectiveExpFilter}).</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setExpStationFilter("all");
+                    setActiveExpYear("all");
+                  }}
+                  className="px-4 py-1.5 rounded-full bg-indigo-600 text-white font-mono text-xs font-black uppercase cursor-pointer"
+                >
+                  Show All Roles
+                </button>
+              </div>
             ) : (
               filteredExperiences.map((exp, idx) => {
                 const yearMatch = exp.period?.match(/\b(20\d{2})\b/);
-                const watermarkYear = yearMatch ? yearMatch[1] : (exp.isCurrent ? "NOW" : "EXP");
+                const watermarkYear = yearMatch ? yearMatch[1] : exp.isCurrent ? "NOW" : "EXP";
                 const isCurrentRole = isCurrentRoleItem(exp);
-                const isFirstPast = expStationFilter === "all" && !isCurrentRole && idx > 0 && isCurrentRoleItem(filteredExperiences[idx - 1]);
 
                 return (
-                  <React.Fragment key={exp.id || idx}>
-                    {/* Visual Segment Separator when transitioning from Current Roles to Past Milestones */}
-                    {isFirstPast && (
-                      <div className="pt-4 pb-2 relative -ml-5 sm:-ml-8 flex items-center gap-3">
-                        <div className="h-0.5 flex-1 bg-stone-300 dark:bg-stone-700/80 border-b border-dashed border-stone-400 dark:border-stone-600" />
-                        <span className="font-mono text-[10.5px] font-black uppercase text-stone-600 dark:text-stone-300 bg-stone-100 dark:bg-stone-900 px-3.5 py-1 rounded-full border-2 border-stone-300 dark:border-stone-700 flex items-center gap-1.5 shadow-2xs">
-                          <Calendar className="w-3.5 h-3.5 text-stone-500" />
-                          <span>Past Milestones &amp; Flight Log</span>
-                        </span>
-                        <div className="h-0.5 flex-1 bg-stone-300 dark:bg-stone-700/80 border-b border-dashed border-stone-400 dark:border-stone-600" />
-                      </div>
-                    )}
+                  <div key={exp.id || idx} className="relative">
+                    {/* Timeline Pin */}
+                    <div
+                      className={`absolute -left-5 sm:-left-8 -translate-x-1/2 top-6 flex items-center justify-center rounded-full z-10 border-2 ${
+                        isCurrentRole
+                          ? "h-7 w-7 bg-emerald-400 border-black dark:border-white shadow-[0_0_12px_rgba(16,185,129,0.5)]"
+                          : "h-6 w-6 bg-indigo-600 text-white border-black dark:border-white shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_#fff] text-[10px] font-black"
+                      }`}
+                    >
+                      {isCurrentRole ? (
+                        <span className="h-2.5 w-2.5 rounded-full bg-black animate-pulse" />
+                      ) : (
+                        <span>{String(idx + 1).padStart(2, "0")}</span>
+                      )}
+                    </div>
 
-                    <div className="relative space-y-2">
-                      {/* Timeline Radar Node */}
+                    {/* Crisp Editorial Role Card */}
+                    <article
+                      className={`group/expCard relative overflow-hidden rounded-3xl border-2 p-5 sm:p-6 space-y-4 transition-all duration-200 hover:-translate-y-0.5 ${
+                        isCurrentRole
+                          ? "bg-white dark:bg-[#0d1017] border-black dark:border-emerald-400 shadow-[5px_5px_0_#10b981]"
+                          : "bg-white dark:bg-[#11131b] border-black dark:border-stone-600 shadow-[5px_5px_0_#0f172a] dark:shadow-[5px_5px_0_#6366f1]"
+                      }`}
+                    >
+                      {/* Top Accent Bar */}
                       <div
-                        className={`absolute -left-5 sm:-left-8 -translate-x-1/2 top-5 flex items-center justify-center rounded-full z-10 transition-all ${
+                        className={`absolute top-0 inset-x-0 h-1.5 ${
                           isCurrentRole
-                            ? "h-8 w-8 border-2 sm:border-3 bg-emerald-400 text-black border-black dark:border-white shadow-[0_0_14px_rgba(16,185,129,0.55)] scale-105"
-                            : "h-7 w-7 border-2 border-black dark:border-white bg-white dark:bg-stone-800 shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_#fff] text-stone-900 dark:text-stone-100 font-black text-xs"
+                            ? "bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400"
+                            : "bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-500"
                         }`}
+                        aria-hidden="true"
+                      />
+
+                      {/* Faint Watermark Year */}
+                      <div
+                        className="absolute right-5 bottom-2 text-6xl sm:text-7xl font-black font-mono tracking-tighter select-none pointer-events-none text-stone-900/[0.04] dark:text-white/[0.04]"
+                        aria-hidden="true"
                       >
-                        {isCurrentRole ? (
-                          <span className="relative flex h-3 w-3">
-                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-200 opacity-90" />
-                            <span className="relative inline-flex rounded-full h-3 w-3 bg-black" />
-                          </span>
-                        ) : (
-                          <span>✓</span>
-                        )}
+                        {watermarkYear}
                       </div>
 
-                      {/* Executive Dossier Card (100% crisp contrast, no dull opacity wash) */}
-                      <div
-                        className={
-                          isCurrentRole
-                            ? "group/expCard relative overflow-hidden rounded-[26px] bg-[#fffdfa] dark:bg-[#0c0e14] border-2 sm:border-3 border-black dark:border-emerald-400 shadow-[6px_6px_0_#10b981] dark:shadow-[6px_6px_0_#059669] p-5 sm:p-7 space-y-5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[9px_9px_0_#000] dark:hover:shadow-[9px_9px_0_#34d399]"
-                            : "group/expCard relative overflow-hidden rounded-[26px] bg-[#fffefc] dark:bg-[#11131a] border-2 sm:border-3 border-black dark:border-stone-600 shadow-[5px_5px_0_#000] dark:shadow-[5px_5px_0_#fff] p-5 sm:p-7 space-y-5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[8px_8px_0_#000] dark:hover:shadow-[8px_8px_0_#f59e0b]"
-                        }
-                      >
-                        {/* Background Typographic Year Watermark */}
-                        <div
-                          className={`absolute right-4 -bottom-4 text-7xl sm:text-8xl font-black font-mono tracking-tighter select-none pointer-events-none uppercase ${
-                            isCurrentRole
-                              ? "text-emerald-500/10 dark:text-emerald-400/15"
-                              : "text-stone-900/5 dark:text-stone-100/5"
-                          }`}
-                          aria-hidden="true"
-                        >
-                          {watermarkYear}
-                        </div>
-
-                        {/* Realistic Washi Tape pinned to top right */}
-                        <div
-                          className={`absolute -top-1.5 right-8 sm:right-12 rounded-xs pointer-events-none z-10 ${
-                            isCurrentRole
-                              ? "w-20 sm:w-24 h-3.5 bg-gradient-to-r from-amber-300 via-emerald-300 to-teal-300 border border-black/40 shadow-xs rotate-[2deg]"
-                              : "w-16 sm:w-20 h-3 bg-amber-300/80 dark:bg-amber-400/60 border border-black/30 dark:border-white/20 shadow-xs rotate-[-1.5deg]"
-                          }`}
-                          aria-hidden="true"
-                        />
-
-                        {/* Top Bar: Station Banner, Role Type, Status Marker */}
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b-2 border-stone-200 dark:border-stone-800 relative z-10">
-                          <div className="flex flex-wrap items-center gap-2">
-                            {/* Station Pill */}
-                            <span
-                              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-mono text-[11px] font-black uppercase border-2 border-black transition-all ${
-                                isCurrentRole
-                                  ? "bg-gradient-to-r from-emerald-400 via-teal-300 to-emerald-400 text-black shadow-[2px_2px_0_#000]"
-                                  : "bg-stone-200 dark:bg-stone-800 text-stone-900 dark:text-stone-100 shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_#fff]"
-                              }`}
-                            >
-                              {isCurrentRole ? (
-                                <>
-                                  <span className="w-2 h-2 rounded-full bg-black animate-ping" />
-                                  <span>ACTIVE STATION &middot; {exp.period}</span>
-                                </>
-                              ) : (
-                                <>
-                                  <Calendar className="w-3.5 h-3.5 text-stone-700 dark:text-stone-300" />
-                                  <span>MILESTONE &middot; {exp.period}</span>
-                                </>
-                              )}
-                            </span>
-
-                            {/* Role Type Tag */}
-                            {exp.type && (
-                              <span className="inline-flex items-center px-2.5 py-1 rounded-full font-mono text-[11px] font-bold uppercase bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300 border-2 border-black dark:border-stone-600">
-                                ✦ {exp.type}
-                              </span>
-                            )}
-                          </div>
-
-                          {/* Status Marker Pill */}
-                          <div className="self-start sm:self-auto shrink-0">
-                            <span
-                              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-mono text-[10.5px] font-black uppercase border-2 ${
-                                isCurrentRole
-                                  ? "bg-black text-emerald-300 dark:bg-emerald-950/80 dark:text-emerald-300 border-black dark:border-emerald-500 shadow-xs"
-                                  : "bg-white dark:bg-stone-800 text-stone-700 dark:text-stone-300 border-stone-400 dark:border-stone-700 shadow-2xs"
-                              }`}
-                            >
-                              {isCurrentRole ? (
-                                <>
-                                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                                  <span>⚡ CURRENT MANDATE</span>
-                                </>
-                              ) : (
-                                <span>✓ PAST JOURNEY</span>
-                              )}
-                            </span>
-                          </div>
-                        </div>
-
-                        {/* Title, Organization & Coordinates */}
-                        <div className="space-y-1.5 relative z-10">
-                          <h3 className="font-['Space_Grotesk'] text-2xl sm:text-3xl font-black uppercase text-black dark:text-white tracking-tight leading-tight">
-                            {exp.role}
-                          </h3>
-
-                          <div className="flex flex-wrap items-center gap-3 font-mono text-xs sm:text-sm font-bold text-stone-700 dark:text-stone-300">
-                            <div
-                              className={`flex items-center gap-1.5 font-black ${
-                                isCurrentRole
-                                  ? "text-emerald-700 dark:text-emerald-400"
-                                  : "text-amber-600 dark:text-amber-400"
-                              }`}
-                            >
-                              <Building2 className="w-4 h-4 shrink-0" />
-                              {exp.companyUrl ? (
-                                <Link
-                                  href={exp.companyUrl.startsWith("http") ? exp.companyUrl : `https://${exp.companyUrl}`}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="hover:underline inline-flex items-center gap-1 font-bold"
-                                >
-                                  <span>{exp.company}</span>
-                                  <ExternalLink className="w-3.5 h-3.5" />
-                                </Link>
-                              ) : (
-                                <span>{exp.company}</span>
-                              )}
-                            </div>
-
-                            {exp.location && (
-                              <div
-                                className="flex items-center gap-1 font-bold text-stone-600 dark:text-stone-400"
-                                style={personal?.locationBadgeColor ? { color: personal.locationBadgeColor } : undefined}
-                              >
-                                <span>•</span>
-                                <MapPin
-                                  className="w-3.5 h-3.5 text-rose-500 shrink-0"
-                                  style={personal?.locationBadgeColor ? { color: personal.locationBadgeColor } : undefined}
-                                />
-                                <span>{exp.location}</span>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-
-                        {/* Two-Column Bento Split: Left Narrative + Right Impact Box */}
-                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch pt-1 relative z-10">
-                          {/* Left: Role Scope & Description */}
-                          <div
-                            className={`${
-                              exp.highlights && exp.highlights.length > 0 ? "lg:col-span-7" : "lg:col-span-12"
-                            } bg-stone-50/90 dark:bg-stone-900/60 rounded-2xl p-4 sm:p-5 border-2 border-stone-200 dark:border-stone-800 space-y-3 flex flex-col justify-between`}
+                      {/* Header Row: Period + Type + Status */}
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 relative z-10">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span
+                            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-mono text-[10.5px] font-black uppercase border-[1.5px] border-black ${
+                              isCurrentRole
+                                ? "bg-emerald-300 text-black"
+                                : "bg-indigo-100 dark:bg-indigo-950/70 text-indigo-950 dark:text-indigo-200 dark:border-indigo-400/50"
+                            }`}
                           >
-                            <div className="space-y-2.5">
-                              <div className="flex items-center gap-2 pb-2 border-b border-stone-200 dark:border-stone-800">
-                                <span className="font-mono text-[11px] font-black uppercase tracking-wider text-stone-800 dark:text-stone-200 flex items-center gap-1.5">
-                                  📋 ROLE MANDATE &amp; SCOPE
-                                </span>
-                                <div className="h-px flex-1 bg-stone-200 dark:bg-stone-800" />
-                              </div>
-                              {(() => {
-                                const desc = (exp.description || "").trim();
-                                if (!desc) {
-                                  return (
-                                    <p className="text-xs sm:text-sm text-stone-500 italic">
-                                      No description provided for this mandate.
-                                    </p>
-                                  );
-                                }
-                                // Smart bullet / paragraph parser (handles ✦, •, -, or newlines without ugly text jamming)
-                                const hasBulletSeparators = desc.includes("✦") || desc.includes("•") || desc.includes("\n");
-                                if (hasBulletSeparators) {
-                                  const bulletItems = desc
-                                    .split(/(?:[✦•\n]+)/)
-                                    .map((s) => s.trim().replace(/^[-*•✦]\s*/, ""))
-                                    .filter((s) => s.length > 0);
-                                  if (bulletItems.length > 1) {
-                                    return (
-                                      <ul className="space-y-2 pt-0.5">
-                                        {bulletItems.map((item, bIdx) => (
-                                          <li
-                                            key={bIdx}
-                                            className="flex items-start gap-2.5 text-xs sm:text-[13px] text-stone-800 dark:text-stone-200 leading-relaxed font-sans"
-                                          >
-                                            <span className="shrink-0 mt-1 text-amber-500 dark:text-amber-400 font-black text-xs">
-                                              ✦
-                                            </span>
-                                            <span>{item}</span>
-                                          </li>
-                                        ))}
-                                      </ul>
-                                    );
-                                  }
-                                }
-                                return (
-                                  <p className="text-xs sm:text-sm text-stone-800 dark:text-stone-200 leading-relaxed font-sans">
-                                    {desc}
-                                  </p>
-                                );
-                              })()}
-                            </div>
-                          </div>
+                            <Calendar className="w-3 h-3" />
+                            <span>{exp.period}</span>
+                          </span>
 
-                          {/* Right: Key Deliverables & Impact Box */}
-                          {exp.highlights && exp.highlights.length > 0 && (
-                            <div
-                              className={`lg:col-span-5 rounded-2xl p-4 sm:p-5 border-2 space-y-3 flex flex-col justify-between ${
-                                isCurrentRole
-                                  ? "bg-gradient-to-br from-emerald-50/80 via-teal-50/40 to-emerald-50/80 dark:from-emerald-950/30 dark:via-teal-950/20 dark:to-emerald-950/30 border-emerald-300 dark:border-emerald-800 shadow-2xs"
-                                  : "bg-gradient-to-br from-amber-50/70 via-stone-50/40 to-amber-50/60 dark:from-stone-900/90 dark:via-stone-900/60 dark:to-stone-900/90 border-amber-200 dark:border-stone-700 shadow-2xs"
-                              }`}
-                            >
-                              <div className="space-y-2.5">
-                                <div
-                                  className={`flex items-center gap-2 pb-2 border-b ${
-                                    isCurrentRole
-                                      ? "border-emerald-200/80 dark:border-emerald-900/60 text-emerald-900 dark:text-emerald-300"
-                                      : "border-amber-200 dark:border-stone-800 text-amber-900 dark:text-amber-300"
-                                  }`}
-                                >
-                                  <span className="font-mono text-[11px] font-black uppercase tracking-wider flex items-center gap-1.5">
-                                    <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                                    KEY DELIVERABLES &amp; IMPACT
-                                  </span>
-                                </div>
-
-                                <ul className="space-y-2">
-                                  {exp.highlights.map((h, hIdx) => (
-                                    <li
-                                      key={hIdx}
-                                      className="flex items-start gap-2.5 text-xs sm:text-[13px] text-stone-800 dark:text-stone-200 leading-relaxed font-sans"
-                                    >
-                                      <span
-                                        className={`shrink-0 mt-0.5 text-xs font-black ${
-                                          isCurrentRole ? "text-emerald-600 dark:text-emerald-400" : "text-amber-500"
-                                        }`}
-                                      >
-                                        ✦
-                                      </span>
-                                      <span>{h}</span>
-                                    </li>
-                                  ))}
-                                </ul>
-                              </div>
-                            </div>
+                          {exp.type && (
+                            <span className="px-2.5 py-1 rounded-full font-mono text-[10.5px] font-bold uppercase bg-stone-100 dark:bg-stone-800 text-stone-800 dark:text-stone-200 border border-stone-300 dark:border-stone-700">
+                              {exp.type}
+                            </span>
                           )}
                         </div>
 
-                        {/* Bottom Skills / Domain Tag Strip */}
-                        {exp.skillsUsed && exp.skillsUsed.length > 0 && (
-                          <div className="flex flex-wrap items-center gap-2 pt-3 border-t-2 border-dashed border-stone-200 dark:border-stone-800 relative z-10">
-                            <span className="font-mono text-[10.5px] font-black uppercase tracking-wider text-stone-500 dark:text-stone-400 mr-1">
-                              DOMAIN:
-                            </span>
-                            {exp.skillsUsed.map((skill) => (
-                              <span
-                                key={skill}
-                                className={`font-mono text-[11px] px-2.5 py-1 rounded-lg border-2 transition-all cursor-default flex items-center gap-1 ${
-                                  isCurrentRole
-                                    ? "bg-white dark:bg-stone-900 border-black dark:border-emerald-500/50 text-black dark:text-emerald-200 font-bold shadow-[2px_2px_0_#10b981] hover:-translate-y-0.5"
-                                    : "bg-white dark:bg-stone-800 border-black dark:border-stone-600 text-black dark:text-white font-bold shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_#fff] hover:-translate-y-0.5"
-                                }`}
+                        <span
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-mono text-[10px] font-black uppercase ${
+                            isCurrentRole
+                              ? "bg-emerald-600 text-white"
+                              : "bg-slate-900 dark:bg-white/10 text-white"
+                          }`}
+                        >
+                          {isCurrentRole ? "● Active" : "✓ Completed"}
+                        </span>
+                      </div>
+
+                      {/* Role & Organization Title */}
+                      <div className="space-y-1.5 relative z-10">
+                        <h4 className="font-['Space_Grotesk'] text-xl sm:text-2xl font-black uppercase text-black dark:text-white tracking-tight leading-snug">
+                          {exp.role}
+                        </h4>
+
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs sm:text-sm font-bold">
+                          <div
+                            className={`inline-flex items-center gap-1.5 ${
+                              isCurrentRole
+                                ? "text-emerald-700 dark:text-emerald-400"
+                                : "text-indigo-700 dark:text-indigo-300"
+                            }`}
+                          >
+                            <Building2 className="w-4 h-4 shrink-0" />
+                            {exp.companyUrl ? (
+                              <Link
+                                href={exp.companyUrl.startsWith("http") ? exp.companyUrl : `https://${exp.companyUrl}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="hover:underline inline-flex items-center gap-1 font-black"
                               >
-                                <span className="text-amber-500 font-black">✦</span>
-                                <span>{skill}</span>
-                              </span>
-                            ))}
+                                <span>{exp.company}</span>
+                                <ExternalLink className="w-3.5 h-3.5" />
+                              </Link>
+                            ) : (
+                              <span className="font-black">{exp.company}</span>
+                            )}
+                          </div>
+
+                          {exp.location && (
+                            <div className="inline-flex items-center gap-1 text-stone-600 dark:text-stone-400 text-xs">
+                              <MapPin className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                              <span>{exp.location}</span>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Content Grid: Mandate + Deliverables */}
+                      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 relative z-10">
+                        <div
+                          className={`${
+                            exp.highlights && exp.highlights.length > 0 ? "lg:col-span-6" : "lg:col-span-12"
+                          } rounded-2xl bg-slate-50 dark:bg-stone-900/70 border border-stone-200 dark:border-stone-800 p-4 space-y-2`}
+                        >
+                          <div className="font-mono text-[10.5px] font-black uppercase tracking-wider text-stone-500 dark:text-stone-400">
+                            Scope &amp; Contribution
+                          </div>
+                          {(() => {
+                            const desc = (exp.description || "").trim();
+                            if (!desc) {
+                              return (
+                                <p className="text-xs text-stone-500 italic">
+                                  No description provided.
+                                </p>
+                              );
+                            }
+                            const bulletItems = desc
+                              .split(/(?:[✦•\n]+)/)
+                              .map((s) => s.trim().replace(/^[-*•✦]\s*/, ""))
+                              .filter(Boolean);
+                            if (bulletItems.length > 1) {
+                              return (
+                                <ul className="space-y-1.5">
+                                  {bulletItems.map((item, bIdx) => (
+                                    <li
+                                      key={bIdx}
+                                      className="flex items-start gap-2 text-xs sm:text-[13px] text-stone-800 dark:text-stone-200 leading-relaxed"
+                                    >
+                                      <span className="shrink-0 mt-1 text-indigo-500 font-black text-[10px]">
+                                        ▸
+                                      </span>
+                                      <span>{item}</span>
+                                    </li>
+                                  ))}
+                                </ul>
+                              );
+                            }
+                            return (
+                              <p className="text-xs sm:text-[13px] text-stone-800 dark:text-stone-200 leading-relaxed">
+                                {desc}
+                              </p>
+                            );
+                          })()}
+                        </div>
+
+                        {exp.highlights && exp.highlights.length > 0 && (
+                          <div className="lg:col-span-6 rounded-2xl bg-indigo-50/60 dark:bg-indigo-950/25 border border-indigo-200 dark:border-indigo-900/60 p-4 space-y-2">
+                            <div className="font-mono text-[10.5px] font-black uppercase tracking-wider text-indigo-900 dark:text-indigo-300 flex items-center gap-1.5">
+                              <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                              <span>Key Outcomes &amp; Impact</span>
+                            </div>
+                            <ul className="space-y-1.5">
+                              {exp.highlights.map((h, hIdx) => (
+                                <li
+                                  key={hIdx}
+                                  className="flex items-start gap-2 text-xs sm:text-[13px] text-stone-800 dark:text-stone-200 leading-relaxed"
+                                >
+                                  <span
+                                    className={`shrink-0 mt-1 text-[10px] font-black ${
+                                      isCurrentRole ? "text-emerald-600" : "text-indigo-600 dark:text-indigo-400"
+                                    }`}
+                                  >
+                                    ✓
+                                  </span>
+                                  <span>{h}</span>
+                                </li>
+                              ))}
+                            </ul>
                           </div>
                         )}
                       </div>
-                    </div>
-                  </React.Fragment>
+
+                      {/* Stack / Domain Tags */}
+                      {exp.skillsUsed && exp.skillsUsed.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-dashed border-stone-200 dark:border-stone-800 relative z-10">
+                          {exp.skillsUsed.map((skill) => (
+                            <span
+                              key={skill}
+                              className="font-mono text-[10.5px] font-bold px-2.5 py-0.5 rounded-lg bg-white dark:bg-stone-900 border-[1.5px] border-stone-300 dark:border-stone-700 text-stone-800 dark:text-stone-200"
+                            >
+                              {skill}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </article>
+                  </div>
                 );
               })
             )}

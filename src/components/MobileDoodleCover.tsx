@@ -501,42 +501,50 @@ export function MobileDoodleCover({
             />
           )}
 
-          {/* Bento Card Body (Neo-Brutalist White & Solid 3D Drop Shadow) */}
-          <div
-            onClick={(e) => {
-              e.stopPropagation();
-              triggerRipple(e.clientX, e.clientY, e.currentTarget);
-              if (!isPreview) {
-                setTimeout(() => {
-                  closeCover();
-                }, 220);
-              }
-            }}
-            className="relative w-full rounded-[22px] p-3 sm:p-3.5 border-[2.5px] flex flex-col gap-2 cursor-pointer select-none transition-all hover:scale-[1.01] active:scale-[0.99]"
-            style={(() => {
-              const rawCardBg = (portfolio?.personal?.mobileCardBg || "#ffffff").trim();
-              const isDefaultLightBg =
-                rawCardBg.toLowerCase() === "#ffffff" || rawCardBg.toLowerCase() === "#fffaf5";
-              const useDarkAdaptive =
-                isDark && portfolio?.personal?.mobileDarkAdaptiveCard !== false && isDefaultLightBg;
-              const resolvedBg = useDarkAdaptive ? "#11131a" : rawCardBg;
-              const resolvedBorder =
-                useDarkAdaptive && (!portfolio?.personal?.mobileCardBorder || portfolio.personal.mobileCardBorder === "#000000")
-                  ? "#52525b"
-                  : portfolio?.personal?.mobileCardBorder || (isDark ? "#52525b" : "#000000");
-              const resolvedShadow =
-                useDarkAdaptive && (!portfolio?.personal?.mobileCardShadowColor || portfolio.personal.mobileCardShadowColor === "#000000")
-                  ? "#ffffff"
-                  : portfolio?.personal?.mobileCardShadowColor || (isDark ? "#ffffff" : "#000000");
-              const isDarkCard = useDarkAdaptive || resolvedBg.toLowerCase() === "#09090b" || resolvedBg.toLowerCase() === "#0f172a";
-              return {
-                backgroundColor: resolvedBg,
-                borderColor: resolvedBorder,
-                boxShadow: `4.5px 4.5px 0 ${resolvedShadow}`,
-                color: isDarkCard ? "#f4f4f5" : "#18181b",
-              };
-            })()}
-          >
+          {/* Bento Card Body (Neo-Brutalist & Theme / Surface Adaptive) */}
+          {(() => {
+            const rawCardBg = (portfolio?.personal?.mobileCardBg || "#ffffff").trim();
+            const isDefaultLightBg =
+              rawCardBg.toLowerCase() === "#ffffff" || rawCardBg.toLowerCase() === "#fffaf5";
+            const useDarkAdaptive =
+              isDark && portfolio?.personal?.mobileDarkAdaptiveCard !== false && isDefaultLightBg;
+            const resolvedBg = useDarkAdaptive ? "#11131a" : rawCardBg;
+            const resolvedBorder =
+              useDarkAdaptive && (!portfolio?.personal?.mobileCardBorder || portfolio.personal.mobileCardBorder === "#000000")
+                ? "#52525b"
+                : portfolio?.personal?.mobileCardBorder || (isDark ? "#52525b" : "#000000");
+            const resolvedShadow =
+              useDarkAdaptive && (!portfolio?.personal?.mobileCardShadowColor || portfolio.personal.mobileCardShadowColor === "#000000")
+                ? "#ffffff"
+                : portfolio?.personal?.mobileCardShadowColor || (isDark ? "#ffffff" : "#000000");
+            const lowerBg = resolvedBg.toLowerCase();
+            const isDarkCard =
+              useDarkAdaptive ||
+              lowerBg === "#09090b" ||
+              lowerBg === "#0f172a" ||
+              lowerBg === "#11131a" ||
+              lowerBg === "#18181b" ||
+              lowerBg === "#000000";
+
+            return (
+              <div
+                onClick={(e) => {
+                  e.stopPropagation();
+                  triggerRipple(e.clientX, e.clientY, e.currentTarget);
+                  if (!isPreview) {
+                    setTimeout(() => {
+                      closeCover();
+                    }, 220);
+                  }
+                }}
+                className="relative w-full rounded-[22px] p-3 sm:p-3.5 border-[2.5px] flex flex-col gap-2 cursor-pointer select-none transition-all hover:scale-[1.01] active:scale-[0.99]"
+                style={{
+                  backgroundColor: resolvedBg,
+                  borderColor: resolvedBorder,
+                  boxShadow: `4.5px 4.5px 0 ${resolvedShadow}`,
+                  color: isDarkCard ? "#f4f4f5" : "#18181b",
+                }}
+              >
             {/* Row 1: Header / Mandate row */}
             <div className="flex items-center justify-between w-full">
               {/* NOW Pill Badge */}
@@ -590,12 +598,12 @@ export function MobileDoodleCover({
                 initial={{ opacity: 0, scale: 0.98 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.3 }}
-                className="font-hero-heading text-[clamp(1.25rem,5.4vw,1.65rem)] font-black uppercase tracking-tight leading-none text-stone-900 dark:text-stone-100"
+                className="font-hero-heading text-[clamp(1.25rem,5.4vw,1.65rem)] font-black uppercase tracking-tight leading-none"
                 style={{
                   fontFamily: "'Amanojaku', 'Dela Gothic One', 'Syne', system-ui, sans-serif",
-                  color: portfolio?.personal?.mobileNameColor || (isDark ? "#ffffff" : "#000000"),
-                  textShadow: isDark
-                    ? "1.5px 1.5px 0 #000000, -1.5px -1.5px 0 #000000, 1.5px -1.5px 0 #000000, -1.5px 1.5px 0 #000000, 2px 2px 0 rgba(245, 158, 11, 0.4)"
+                  color: portfolio?.personal?.mobileNameColor || (isDarkCard ? "#ffffff" : "#000000"),
+                  textShadow: isDarkCard
+                    ? "1.5px 1.5px 0 #000000, -1.5px -1.5px 0 #000000, 1.5px -1.5px 0 #000000, -1.5px 1.5px 0 #000000, 2px 2px 0 rgba(99, 102, 241, 0.45)"
                     : "1.5px 1.5px 0 #ffffff, -1.5px -1.5px 0 #ffffff, 1.5px -1.5px 0 #ffffff, -1.5px 1.5px 0 #ffffff, 2px 2px 0 rgba(0, 0, 0, 0.14)",
                 }}
               >
@@ -670,7 +678,11 @@ export function MobileDoodleCover({
                   {chips.map((chip) => (
                     <span
                       key={chip}
-                      className="px-2 py-0.5 rounded-md border border-black/20 dark:border-white/20 bg-black/[0.04] dark:bg-white/[0.07] font-mono text-[8.5px] font-bold tracking-tight"
+                      className={`px-2 py-0.5 rounded-md border font-mono text-[8.5px] font-bold tracking-tight ${
+                        isDarkCard
+                          ? "border-white/25 bg-white/10 text-zinc-100"
+                          : "border-black/15 bg-black/[0.04] text-stone-800"
+                      }`}
                     >
                       {chip}
                     </span>
@@ -680,7 +692,11 @@ export function MobileDoodleCover({
             })()}
 
             {/* Row 3: Circular Social Connect Buttons + Doodle Curved Arrow */}
-            <div className="flex items-center justify-between w-full pt-1.5 border-t border-dashed border-stone-300 dark:border-stone-700">
+            <div
+              className={`flex items-center justify-between w-full pt-1.5 border-t border-dashed ${
+                isDarkCard ? "border-white/20" : "border-stone-300"
+              }`}
+            >
               <div className="flex items-center gap-2">
                 {/* GitHub */}
                 <a
@@ -751,7 +767,9 @@ export function MobileDoodleCover({
                   height="20"
                   viewBox="0 0 34 20"
                   fill="none"
-                  className="rotate-[-6deg] text-black dark:text-white shrink-0"
+                  className={`rotate-[-6deg] shrink-0 ${
+                    isDarkCard ? "text-zinc-200" : "text-black"
+                  }`}
                 >
                   <path
                     d="M30 4 C 18 2, 7 7, 5 16"
@@ -768,14 +786,11 @@ export function MobileDoodleCover({
                   />
                 </svg>
                 <div
-                  className="font-mono font-black text-[8.5px] uppercase tracking-wider leading-tight text-stone-900 dark:text-stone-100 text-left"
+                  className={`font-mono font-black text-[8.5px] uppercase tracking-wider leading-tight text-left ${
+                    isDarkCard ? "text-zinc-200" : "text-stone-900"
+                  }`}
                   style={(() => {
                     const noteColor = (portfolio?.personal?.mobileConnectNoteColor || "").trim().toLowerCase();
-                    const rawCardBg = (portfolio?.personal?.mobileCardBg || "#ffffff").trim().toLowerCase();
-                    const isDarkCard =
-                      (isDark && portfolio?.personal?.mobileDarkAdaptiveCard !== false && (rawCardBg === "#ffffff" || rawCardBg === "#fffaf5")) ||
-                      rawCardBg === "#09090b" ||
-                      rawCardBg === "#0f172a";
                     if (!noteColor) return undefined;
                     if (isDarkCard && (noteColor === "#000000" || noteColor === "#18181b" || noteColor === "#0f172a")) {
                       return { color: "#e4e4e7" };
@@ -787,7 +802,9 @@ export function MobileDoodleCover({
                 </div>
               </div>
             </div>
-          </div>
+              </div>
+            );
+          })()}
         </div>
 
         {/* ── 4. CTA AREA: "CLICK HERE ↓" BADGE & EXPLORE PORTFOLIO BUTTON ── */}
