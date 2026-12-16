@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useRef } from "react";
-import Image from "next/image";
 import {
   Monitor,
   Image as ImageIcon,
@@ -20,15 +19,16 @@ import {
   BaseTabProps,
   PhotoFramingControls,
   ColorPickerField,
+  LiveCoverViewport,
+  normalizeHexForPicker,
   INK_CARD_CLASS,
   INK_INPUT_CLASS,
   INK_BUTTON_PRIMARY,
   INK_BUTTON_SECONDARY,
 } from "../shared";
-import { buildPhotoFallbackChain, getPhotoFramingStyle } from "@/lib/photoFraming";
 import { compressImageFile } from "@/lib/imageCompressor";
-import { resolveRoleTrack } from "@/lib/roleTrack";
 import { DailyThought, DEFAULT_DAILY_THOUGHTS, resolveDailyThoughtColor } from "@/data/portfolioData";
+import { DoodleCrewCover } from "@/components/DoodleCrewCover";
 
 export function DesktopCoverStudioTab({
   portfolio,
@@ -37,25 +37,8 @@ export function DesktopCoverStudioTab({
 }: BaseTabProps) {
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
   const [previewDark, setPreviewDark] = useState(false);
-  const [previewPhotoIdx, setPreviewPhotoIdx] = useState(0);
+  const [previewDayIndex, setPreviewDayIndex] = useState<number | null>(null);
   const desktopFileInputRef = useRef<HTMLInputElement>(null);
-
-  const desktopPhotoCandidates = React.useMemo(
-    () =>
-      buildPhotoFallbackChain(
-        portfolio.personal.desktopPhotoUrl,
-        portfolio.personal.coverPhotoUrl
-      ),
-    [portfolio.personal.desktopPhotoUrl, portfolio.personal.coverPhotoUrl]
-  );
-
-  React.useEffect(() => {
-    setPreviewPhotoIdx(0);
-  }, [desktopPhotoCandidates]);
-
-  const desktopPhotoFormatted =
-    desktopPhotoCandidates[previewPhotoIdx] ||
-    desktopPhotoCandidates[desktopPhotoCandidates.length - 1];
 
   const handleDesktopPhotoUpload = async (
     e: React.ChangeEvent<HTMLInputElement>
@@ -88,49 +71,25 @@ export function DesktopCoverStudioTab({
       ? portfolio.dailyThoughts
       : DEFAULT_DAILY_THOUGHTS;
 
-  const todayIndex = new Date().getDay();
-  const todayThought =
-    activeThoughtsList.find((t) => t.dayIndex === todayIndex) || activeThoughtsList[0];
-  const todaySparkColor = resolveDailyThoughtColor(
-    todayThought?.dayIndex ?? todayIndex,
-    todayThought?.personaColor
-  );
-
-  const rawRole = (portfolio.personal.aboutCurrentWork || portfolio.personal.role || "").trim();
-  const workplace = (portfolio.personal.aboutWorkPlace || "").trim();
-  const displayRole =
-    workplace && rawRole.toLowerCase().includes(`@ ${workplace.toLowerCase()}`)
-      ? rawRole.replace(new RegExp(`\\s*@\\s*${workplace}`, "i"), "").trim()
-      : rawRole;
-  const customTrackColor = portfolio.personal.coverRoleTrackColor;
-  const track = resolveRoleTrack(
-    rawRole,
-    workplace,
-    portfolio.personal.aboutRoleType,
-    customTrackColor,
-    portfolio.personal.aboutRoleStatusText,
-    portfolio.personal.aboutRoleIcon
-  );
-
   return (
     <div className="space-y-6">
       {/* ── STATION HEADER ── */}
       <div className={`${INK_CARD_CLASS} flex flex-col sm:flex-row sm:items-center justify-between gap-4`}>
         <div>
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-amber-300 border-2 border-black shadow-[2px_2px_0_#000]">
-              <Monitor className="w-4 h-4 text-black" />
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-indigo-100 border-2 border-slate-900 shadow-[2px_2px_0_#0f172a]">
+              <Monitor className="w-4 h-4 text-indigo-700" />
             </span>
             <div>
-              <span className="block font-mono text-[10px] font-black uppercase tracking-widest text-amber-700">
+              <span className="block font-mono text-[10px] font-black uppercase tracking-widest text-indigo-600">
                 Desktop &amp; Laptop Cover (md+ Breakpoint)
               </span>
-              <h2 className="font-['Space_Grotesk'] text-xl sm:text-2xl font-black uppercase text-stone-900 tracking-tight leading-none">
+              <h2 className="font-['Space_Grotesk'] text-xl sm:text-2xl font-black uppercase text-slate-900 tracking-tight leading-none">
                 Desktop &amp; Laptop Stage Studio
               </h2>
             </div>
           </div>
-          <p className="font-mono text-xs text-stone-600 mt-2">
+          <p className="font-mono text-xs text-slate-600 mt-2">
             Dedicated editor for the widescreen interactive sketchbook hero, desktop portrait plaque, and Daily Spark card. Changes here do not touch your mobile phone cover.
           </p>
         </div>
@@ -146,19 +105,19 @@ export function DesktopCoverStudioTab({
       </div>
 
       {/* ── SPLIT-PANE EDITOR + LIVE DESKTOP SIMULATOR ── */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* LEFT: Desktop Controls (7 cols) */}
-        <div className="xl:col-span-7 space-y-6">
+        <div className="lg:col-span-7 space-y-6">
           {/* 1. Desktop Wordmark & Headline */}
           <div className={`${INK_CARD_CLASS} space-y-4`}>
-            <div className="flex items-center justify-between pb-3 border-b-2 border-black/10">
+            <div className="flex items-center justify-between pb-3 border-b-2 border-slate-900/10">
               <div className="flex items-center gap-2">
-                <Type className="w-4 h-4 text-amber-600" />
-                <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-stone-900">
+                <Type className="w-4 h-4 text-indigo-600" />
+                <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-slate-900">
                   1. Desktop Hero Wordmark &amp; Headline
                 </h3>
               </div>
-              <span className="font-mono text-[10px] font-black uppercase px-2 py-0.5 rounded bg-amber-100 border border-black/30 text-stone-800">
+              <span className="font-mono text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-indigo-100 border border-slate-900/30 text-indigo-900">
                 Laptop / PC Only
               </span>
             </div>
@@ -226,10 +185,10 @@ export function DesktopCoverStudioTab({
 
           {/* 2. Desktop Portrait Photo & Framing */}
           <div className={`${INK_CARD_CLASS} space-y-4`}>
-            <div className="flex items-center justify-between pb-3 border-b-2 border-black/10">
+            <div className="flex items-center justify-between pb-3 border-b-2 border-slate-900/10">
               <div className="flex items-center gap-2">
-                <ImageIcon className="w-4 h-4 text-amber-600" />
-                <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-stone-900">
+                <ImageIcon className="w-4 h-4 text-indigo-600" />
+                <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-slate-900">
                   2. Desktop Portrait Photo &amp; Focal Crop
                 </h3>
               </div>
@@ -354,10 +313,10 @@ export function DesktopCoverStudioTab({
 
           {/* 3. Desktop Role Beacon Pill & Track Color */}
           <div className={`${INK_CARD_CLASS} space-y-4`}>
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-black/10">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-slate-900/10">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-amber-600" />
-                <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-stone-900">
+                <Sparkles className="w-4 h-4 text-indigo-600" />
+                <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-slate-900">
                   3. Desktop Role Beacon &amp; Track Accent
                 </h3>
               </div>
@@ -476,7 +435,7 @@ export function DesktopCoverStudioTab({
 
               <ColorPickerField
                 label="Track Accent Hex"
-                value={portfolio.personal.coverRoleTrackColor || "#f59e0b"}
+                value={portfolio.personal.coverRoleTrackColor || "#6366f1"}
                 onChange={(val) =>
                   setPortfolio((prev) => ({
                     ...prev,
@@ -489,95 +448,125 @@ export function DesktopCoverStudioTab({
 
           {/* 4. Daily Spark 7-Day Thoughts */}
           <div className={`${INK_CARD_CLASS} space-y-4`}>
-            <div className="flex items-center justify-between pb-3 border-b-2 border-black/10">
+            <div className="flex items-center justify-between pb-3 border-b-2 border-slate-900/10">
               <div className="flex items-center gap-2">
-                <Smile className="w-4 h-4 text-amber-600" />
-                <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-stone-900">
+                <Smile className="w-4 h-4 text-indigo-600" />
+                <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-slate-900">
                   4. Desktop Daily Spark (7-Day Rotating Thoughts)
                 </h3>
               </div>
-              <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-black/20 flex items-center gap-1">
+              <span className="font-mono text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-900 border border-slate-900/20 flex items-center gap-1">
                 <Calendar className="w-3 h-3" />
-                <span>Sun – Sat</span>
+                <span>Sun – Sat (Click day to preview)</span>
               </span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {activeThoughtsList.map((item, idx) => (
-                <div
-                  key={item.dayName || idx}
-                  className="p-3 rounded-xl bg-[#faf7f0] border-[1.5px] border-black/25 space-y-2"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] font-black uppercase text-stone-900">
-                      {item.dayName}
-                    </span>
-                    <div className="flex items-center gap-1.5">
-                      <input
-                        type="text"
-                        value={item.persona}
-                        onChange={(e) => {
-                          const next = [...activeThoughtsList];
-                          next[idx] = { ...next[idx], persona: e.target.value };
-                          setPortfolio((prev) => ({ ...prev, dailyThoughts: next }));
-                        }}
-                        className="w-28 px-2 py-0.5 rounded bg-white border border-black/20 font-mono text-[10px] font-bold text-stone-700"
-                        placeholder="Persona"
-                      />
-                      <input
-                        type="color"
-                        value={resolveDailyThoughtColor(item.dayIndex, item.personaColor)}
-                        onChange={(e) => {
-                          const next = [...activeThoughtsList];
-                          next[idx] = { ...next[idx], personaColor: e.target.value };
-                          setPortfolio((prev) => ({ ...prev, dailyThoughts: next }));
-                        }}
-                        className="w-6 h-6 rounded border border-black p-0.5 cursor-pointer bg-white"
-                        title="Spark Accent Color"
-                      />
+              {activeThoughtsList.map((item, idx) => {
+                const sparkHex = normalizeHexForPicker(
+                  resolveDailyThoughtColor(item.dayIndex, item.personaColor),
+                  "#6366f1"
+                );
+                const isSelectedPreview =
+                  (previewDayIndex ?? new Date().getDay()) === item.dayIndex;
+                return (
+                  <div
+                    key={item.dayName || idx}
+                    className={`p-3 rounded-2xl border-[1.5px] space-y-2 transition-colors ${
+                      isSelectedPreview
+                        ? "bg-indigo-50/70 border-indigo-400"
+                        : "bg-slate-50 border-slate-300"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setPreviewDayIndex(item.dayIndex)}
+                        className="font-mono text-[11px] font-black uppercase text-slate-900 hover:text-indigo-700 cursor-pointer flex items-center gap-1.5"
+                        title="Preview this day on the Desktop Cover"
+                      >
+                        <span>{item.dayName}</span>
+                        {isSelectedPreview && (
+                          <span className="px-1.5 py-0.2 rounded bg-indigo-600 text-white text-[8.5px]">
+                            LIVE
+                          </span>
+                        )}
+                      </button>
+                      <div className="flex items-center gap-1.5">
+                        <input
+                          type="text"
+                          value={item.persona}
+                          onFocus={() => setPreviewDayIndex(item.dayIndex)}
+                          onChange={(e) => {
+                            const next = [...activeThoughtsList];
+                            next[idx] = { ...next[idx], persona: e.target.value };
+                            setPortfolio((prev) => ({ ...prev, dailyThoughts: next }));
+                          }}
+                          className="w-28 px-2 py-0.5 rounded-lg bg-white border border-slate-300 font-mono text-[10px] font-bold text-slate-800"
+                          placeholder="Persona"
+                        />
+                        <label
+                          className="relative w-6 h-6 rounded-full border-2 border-slate-900 cursor-pointer overflow-hidden shrink-0 shadow-[1.5px_1.5px_0_#0f172a]"
+                          style={{ backgroundColor: sparkHex }}
+                          title="Spark Accent Color"
+                        >
+                          <input
+                            type="color"
+                            value={sparkHex}
+                            onFocus={() => setPreviewDayIndex(item.dayIndex)}
+                            onChange={(e) => {
+                              const next = [...activeThoughtsList];
+                              next[idx] = { ...next[idx], personaColor: e.target.value };
+                              setPortfolio((prev) => ({ ...prev, dailyThoughts: next }));
+                            }}
+                            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                          />
+                        </label>
+                      </div>
                     </div>
+                    <input
+                      type="text"
+                      value={item.quote}
+                      onFocus={() => setPreviewDayIndex(item.dayIndex)}
+                      onChange={(e) => {
+                        const next = [...activeThoughtsList];
+                        next[idx] = { ...next[idx], quote: e.target.value };
+                        setPortfolio((prev) => ({ ...prev, dailyThoughts: next }));
+                      }}
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 font-mono text-xs text-slate-900 focus:border-indigo-600 focus:outline-none"
+                    />
                   </div>
-                  <input
-                    type="text"
-                    value={item.quote}
-                    onChange={(e) => {
-                      const next = [...activeThoughtsList];
-                      next[idx] = { ...next[idx], quote: e.target.value };
-                      setPortfolio((prev) => ({ ...prev, dailyThoughts: next }));
-                    }}
-                    className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-black/20 font-mono text-xs text-stone-900 focus:border-black focus:outline-none"
-                  />
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>
 
-        {/* RIGHT: Live Desktop / Laptop Stage Simulator (5 cols) */}
-        <div className="xl:col-span-5 xl:sticky xl:top-24 space-y-4">
-          <div className="rounded-3xl bg-[#18181b] border-2 border-black shadow-[6px_6px_0_#000] overflow-hidden text-white">
+        {/* RIGHT: 1:1 Real Live Desktop Cover Preview (5 cols) */}
+        <div className="lg:col-span-5 lg:sticky lg:top-4 space-y-4">
+          <div className="rounded-3xl bg-[#18181b] border-2 border-slate-900 shadow-[6px_6px_0_#0f172a] overflow-hidden text-white">
             {/* Browser Chrome Bar */}
-            <div className="px-4 py-2.5 bg-[#09090b] border-b border-white/10 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="flex items-center gap-1.5">
+            <div className="px-4 py-2.5 bg-[#09090b] border-b border-white/10 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="flex items-center gap-1.5 shrink-0">
                   <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-indigo-400" />
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
                 </div>
-                <span className="font-mono text-[10px] text-stone-400 ml-2 px-2 py-0.5 rounded bg-white/5 border border-white/10">
-                  harsharyann.me — Desktop Stage
+                <span className="font-mono text-[10px] text-stone-300 ml-1 px-2 py-0.5 rounded bg-white/5 border border-white/10 truncate">
+                  Live 1:1 Desktop Cover
                 </span>
               </div>
 
               <button
                 type="button"
                 onClick={() => setPreviewDark((p) => !p)}
-                className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 font-mono text-[10px] font-bold flex items-center gap-1 cursor-pointer transition-colors"
+                className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 font-mono text-[10px] font-bold flex items-center gap-1 cursor-pointer transition-colors shrink-0"
                 title="Toggle Light/Dark Simulator Theme"
               >
                 {previewDark ? (
                   <>
-                    <Sun className="w-3 h-3 text-amber-300" />
+                    <Sun className="w-3 h-3 text-cyan-300" />
                     <span>Light</span>
                   </>
                 ) : (
@@ -589,179 +578,22 @@ export function DesktopCoverStudioTab({
               </button>
             </div>
 
-            {/* Simulated Desktop Canvas */}
-            <div
-              className={`p-5 transition-colors duration-300 ${
-                previewDark
-                  ? "bg-[#07080d] text-white"
-                  : "bg-[#faf8f3] text-black"
-              }`}
-              style={{
-                backgroundImage: previewDark
-                  ? "linear-gradient(to right, rgba(99,102,241,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(99,102,241,0.08) 1px, transparent 1px)"
-                  : "linear-gradient(to right, rgba(24,24,27,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(24,24,27,0.05) 1px, transparent 1px)",
-                backgroundSize: "20px 20px",
-              }}
-            >
-              {/* Simulated Top-Right Toolbar (Theme + Social Badges) */}
-              <div className="flex items-center justify-end gap-1.5 pb-3 border-b border-dashed border-stone-400/25">
-                <span className="px-2 py-0.5 rounded-full bg-amber-300 text-black border border-black font-mono text-[8px] font-black">
-                  {previewDark ? "☾ DARK" : "☀ LIGHT"}
-                </span>
-                <span className="w-4 h-4 rounded bg-amber-200 border border-black inline-block" />
-                <span className="w-4 h-4 rounded bg-sky-200 border border-black inline-block" />
-                <span className="w-4 h-4 rounded bg-rose-200 border border-black inline-block" />
-                <span className="w-4 h-4 rounded bg-white border border-black inline-block" />
-              </div>
-
-              {/* 2-Column Desktop Hero Stage */}
-              <div className="grid grid-cols-12 gap-4 items-center pt-4">
-                {/* Photo Plaque (5 cols) */}
-                <div className="col-span-5">
-                  <div
-                    className={`rounded-2xl border-2 p-2 space-y-1.5 ${
-                      previewDark
-                        ? "bg-[#13141b] border-white shadow-[3px_3px_0_#fff]"
-                        : "bg-[#fffdfa] border-black shadow-[3px_3px_0_#000]"
-                    }`}
-                  >
-                    <div className="relative aspect-[4/5] w-full rounded-xl overflow-hidden bg-stone-200 border border-black/15">
-                      {desktopPhotoFormatted ? (
-                        <Image
-                          key={desktopPhotoFormatted}
-                          src={desktopPhotoFormatted}
-                          alt="Desktop Cover Preview"
-                          fill
-                          unoptimized
-                          style={getPhotoFramingStyle(
-                            portfolio.personal.desktopPhotoZoom ??
-                              portfolio.personal.coverPhotoZoom,
-                            portfolio.personal.desktopPhotoPositionX ??
-                              portfolio.personal.coverPhotoPositionX,
-                            portfolio.personal.desktopPhotoPositionY ??
-                              portfolio.personal.coverPhotoPositionY
-                          )}
-                          onError={() => {
-                            setPreviewPhotoIdx((idx) =>
-                              idx + 1 < desktopPhotoCandidates.length ? idx + 1 : idx
-                            );
-                          }}
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center font-mono text-[9px] text-stone-500">
-                          No Photo
-                        </div>
-                      )}
-                    </div>
-                    <div className="flex items-center justify-between pt-1 border-t border-dashed border-stone-400/40">
-                      <span className="font-['Caveat'] text-sm font-bold leading-none">
-                        {portfolio.personal.name || "Harsh Aryan"}
-                      </span>
-                      <span className="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 text-amber-600 dark:text-amber-400 font-mono text-[8px] font-black uppercase">
-                        {portfolio.personal.desktopPhotoTag || "AI & DS"}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Right Info Column (7 cols) */}
-                <div className="col-span-7 space-y-2.5">
-                  <div className="font-['Space_Grotesk'] text-lg font-black uppercase leading-tight">
-                    {portfolio.personal.desktopWordmark ||
-                      portfolio.personal.name ||
-                      "HARSH ARYAN"}
-                  </div>
-
-                  {portfolio.personal.showDesktopCurrentRole !== false && (
-                    <div
-                      className={`inline-flex items-center flex-wrap gap-1.5 px-2.5 py-1 rounded-lg border-[1.5px] text-[9px] font-mono font-bold ${
-                        previewDark
-                          ? "bg-stone-900 border-white shadow-[2px_2px_0_#fff]"
-                          : "bg-white border-black shadow-[2px_2px_0_#000]"
-                      }`}
-                      style={
-                        customTrackColor
-                          ? { borderColor: customTrackColor }
-                          : undefined
-                      }
-                    >
-                      <span
-                        className="w-2 h-2 rounded-full"
-                        style={{
-                          backgroundColor: customTrackColor || track.activeColor,
-                        }}
-                      />
-                      <span
-                        className="font-black uppercase"
-                        style={{ color: customTrackColor || track.activeColor }}
-                      >
-                        {track.label}
-                      </span>
-                      {displayRole && (
-                        <span className="font-bold opacity-90">· {displayRole}</span>
-                      )}
-                      {workplace && (
-                        <span className="px-1.5 py-0.2 rounded bg-amber-200/70 text-black font-black">
-                          @ {workplace}
-                        </span>
-                      )}
-                    </div>
-                  )}
-
-                  <p className="font-mono text-[10px] leading-relaxed opacity-80 line-clamp-3">
-                    {portfolio.personal.desktopHeadline ||
-                      portfolio.personal.headline ||
-                      "Exploring Data Science, Machine Learning Foundations & Scientific Computing"}
-                  </p>
-
-                  {/* Action Pills */}
-                  <div className="flex flex-wrap gap-1.5 pt-0.5">
-                    <span className="px-2 py-0.5 rounded-full bg-indigo-600 text-white font-mono text-[8px] font-black border border-black">
-                      ⚡ Explore Projects ↗
-                    </span>
-                    <span
-                      className={`px-2 py-0.5 rounded-full font-mono text-[8px] font-bold border ${
-                        previewDark ? "border-white/40" : "border-black"
-                      }`}
-                    >
-                      ★ About
-                    </span>
-                  </div>
-
-                  {/* Mini Daily Spark Card */}
-                  {todayThought && (
-                    <div
-                      className={`p-2 rounded-xl border-[1.5px] text-[9px] font-mono ${
-                        previewDark
-                          ? "bg-stone-900/90 border-white/40"
-                          : "bg-white border-black"
-                      }`}
-                      style={{ boxShadow: `2px 2px 0 ${todaySparkColor}` }}
-                    >
-                      <div className="flex items-center justify-between mb-0.5">
-                        <span
-                          className="font-black uppercase text-[8px]"
-                          style={{ color: todaySparkColor }}
-                        >
-                          ✦ {todayThought.dayName} · {todayThought.persona}
-                        </span>
-                      </div>
-                      <p className="italic opacity-85 line-clamp-2">
-                        &ldquo;{todayThought.quote}&rdquo;
-                      </p>
-                    </div>
-                  )}
-
-                  {/* Enter Portfolio CTA */}
-                  <div className="pt-1">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-yellow-300 text-black border-2 border-black shadow-[2px_2px_0_#000] font-mono text-[9px] font-black uppercase">
-                      Enter Portfolio →
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
+            {/* Real Scaled DoodleCrewCover Canvas */}
+            <LiveCoverViewport virtualWidth={1220} virtualHeight={740}>
+              <DoodleCrewCover
+                isPreview
+                previewData={portfolio}
+                previewDark={previewDark}
+                previewDayIndex={previewDayIndex}
+                doodleCount={14}
+                interactive={false}
+                onTogglePreviewDark={() => setPreviewDark((p) => !p)}
+              />
+            </LiveCoverViewport>
           </div>
+          <p className="font-mono text-[10.5px] text-slate-500 text-center">
+            Exact live mirror of your desktop cover page — every edit updates instantly.
+          </p>
         </div>
       </div>
     </div>

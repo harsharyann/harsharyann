@@ -177,7 +177,7 @@ export function CareerTab({
       value: "99+",
       sublabel: "Verified Metric",
       tag: "METRIC",
-      color: "amber",
+      color: "indigo",
       icon: "✨",
     };
     const updated = {
@@ -234,8 +234,8 @@ export function CareerTab({
                 onClick={() => setCareerSubView("trajectory")}
                 className={`px-3 py-1.5 rounded-full font-mono text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                   careerSubView === "trajectory"
-                    ? "bg-amber-300 text-black border border-black font-black shadow-2xs"
-                    : "text-stone-600 hover:text-black"
+                    ? "bg-indigo-600 text-white border border-slate-900 font-black shadow-2xs"
+                    : "text-slate-600 hover:text-slate-900"
                 }`}
               >
                 <MilestoneIcon className="w-3.5 h-3.5" />
@@ -392,7 +392,7 @@ export function CareerTab({
                       <button
                         type="button"
                         onClick={() => openEditExpModal(exp)}
-                        className="p-2 rounded-xl bg-amber-100 hover:bg-amber-300 border-[1.5px] border-black text-black cursor-pointer shadow-[1.5px_1.5px_0_#000]"
+                        className="p-2 rounded-xl bg-indigo-100 hover:bg-indigo-200 border-[1.5px] border-slate-900 text-slate-900 cursor-pointer shadow-[1.5px_1.5px_0_#0f172a]"
                         title="Edit Role"
                       >
                         <Edit className="w-3.5 h-3.5" />
@@ -409,10 +409,10 @@ export function CareerTab({
                   </div>
 
                   <div>
-                    <h3 className="font-['Space_Grotesk'] text-lg font-black uppercase text-stone-900">
+                    <h3 className="font-['Space_Grotesk'] text-lg font-black uppercase text-slate-900">
                       {exp.role}
                     </h3>
-                    <p className="font-mono text-xs font-bold text-amber-700 mt-0.5">
+                    <p className="font-mono text-xs font-bold text-indigo-600 mt-0.5">
                       @ {exp.company}
                     </p>
                   </div>
@@ -430,7 +430,7 @@ export function CareerTab({
                           key={hIdx}
                           className="font-mono text-xs text-stone-700 flex items-start gap-2"
                         >
-                          <span className="text-amber-500 font-black">✦</span>
+                          <span className="text-indigo-500 font-black">✦</span>
                           <span>{h}</span>
                         </li>
                       ))}
@@ -487,7 +487,7 @@ export function CareerTab({
                 <div className="space-y-2">
                   <div className="flex items-center justify-between pb-2 border-b border-black/10">
                     <div className="flex items-center gap-1.5">
-                      <span className="px-2.5 py-0.5 rounded-full bg-amber-300 text-black border border-black font-mono text-[10px] font-black uppercase">
+                      <span className="px-2.5 py-0.5 rounded-full bg-indigo-600 text-white border border-slate-900 font-mono text-[10px] font-black uppercase">
                         Phase {m.phaseNumber || String(idx + 1).padStart(2, "0")}
                       </span>
                       {m.status && (
@@ -501,7 +501,7 @@ export function CareerTab({
                       <button
                         type="button"
                         onClick={() => openEditMilestoneModal(m, idx)}
-                        className="p-1.5 rounded-xl bg-amber-100 hover:bg-amber-300 border border-black text-black cursor-pointer"
+                        className="p-1.5 rounded-xl bg-indigo-100 hover:bg-indigo-200 border border-slate-900 text-slate-900 cursor-pointer"
                       >
                         <Edit className="w-3.5 h-3.5" />
                       </button>
@@ -524,7 +524,7 @@ export function CareerTab({
                   </h4>
 
                   {m.subtitle && (
-                    <p className="font-mono text-xs text-amber-700 font-bold">
+                    <p className="font-mono text-xs text-indigo-600 font-bold">
                       {m.subtitle}
                     </p>
                   )}

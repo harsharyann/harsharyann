@@ -10,11 +10,21 @@ import { useTheme } from "./ThemeProvider";
 import { buildPhotoFallbackChain, getPhotoFramingStyle } from "@/lib/photoFraming";
 import { resolveRoleTrack } from "@/lib/roleTrack";
 import { extractPhotoPalette, PhotoPalette, DEFAULT_PHOTO_PALETTE } from "@/lib/colorExtractor";
+import type { PortfolioData } from "@/data/portfolioData";
 
-export function MobileDoodleCover() {
-  const { data: portfolio, closeCover } = usePortfolio();
+export function MobileDoodleCover({
+  previewData,
+  previewDark,
+  isPreview = false,
+}: {
+  previewData?: PortfolioData;
+  previewDark?: boolean;
+  isPreview?: boolean;
+} = {}) {
+  const { data: contextPortfolio, closeCover } = usePortfolio();
+  const portfolio = previewData ?? contextPortfolio;
   const { theme } = useTheme();
-  const isDark = theme === "dark";
+  const isDark = previewDark !== undefined ? previewDark : theme === "dark";
 
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
   const [touchStartY, setTouchStartY] = useState<number | null>(null);
@@ -46,9 +56,11 @@ export function MobileDoodleCover() {
       return;
     }
     triggerRipple(e.clientX, e.clientY, e.currentTarget);
-    setTimeout(() => {
-      closeCover();
-    }, 220);
+    if (!isPreview) {
+      setTimeout(() => {
+        closeCover();
+      }, 220);
+    }
   };
 
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -75,9 +87,11 @@ export function MobileDoodleCover() {
 
     if (!hasMoved && diffX < 10 && diffY < 10) {
       triggerRipple(endX, endY, e.currentTarget);
-      setTimeout(() => {
-        closeCover();
-      }, 220);
+      if (!isPreview) {
+        setTimeout(() => {
+          closeCover();
+        }, 220);
+      }
     }
 
     setTouchStartX(null);
@@ -196,11 +210,17 @@ export function MobileDoodleCover() {
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
-      onWheel={(e) => {
-        e.preventDefault();
-        e.stopPropagation();
-      }}
-      className="relative w-full h-[100dvh] touch-none select-none bg-[#faf8f3] dark:bg-[#07080d] text-black dark:text-white flex flex-col justify-between overflow-hidden transition-colors duration-300"
+      onWheel={
+        isPreview
+          ? undefined
+          : (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+            }
+      }
+      className={`relative w-full ${
+        isPreview ? "h-full" : "h-[100dvh] touch-none"
+      } ${isPreview && isDark ? "dark" : ""} select-none bg-[#faf8f3] dark:bg-[#07080d] text-black dark:text-white flex flex-col justify-between overflow-hidden transition-colors duration-300`}
       aria-label="Harsh Aryan Comic Sketchbook Mobile Cover"
     >
       <style>{`
@@ -255,7 +275,7 @@ export function MobileDoodleCover() {
       ))}
 
       {/* ── 1. PORTRAIT PHOTO SECTION WITH COMIC DOODLE OVERLAYS ── */}
-      <div className="relative w-full h-[51vh] sm:h-[53vh] shrink-0 overflow-hidden z-10">
+      <div className={`relative w-full ${isPreview ? "h-[48%]" : "h-[51vh] sm:h-[53vh]"} shrink-0 overflow-hidden z-10`}>
         <motion.div
           className="relative w-full h-full"
           initial={{ scale: 1 }}
@@ -441,9 +461,11 @@ export function MobileDoodleCover() {
             onClick={(e) => {
               e.stopPropagation();
               triggerRipple(e.clientX, e.clientY, e.currentTarget);
-              setTimeout(() => {
-                closeCover();
-              }, 220);
+              if (!isPreview) {
+                setTimeout(() => {
+                  closeCover();
+                }, 220);
+              }
             }}
             className="relative w-full rounded-[24px] p-3.5 sm:p-4 border-[2.5px] flex flex-col gap-2.5 cursor-pointer select-none transition-all hover:scale-[1.01] active:scale-[0.99]"
             style={{
@@ -683,9 +705,11 @@ export function MobileDoodleCover() {
             onClick={(e) => {
               e.stopPropagation();
               triggerRipple(e.clientX, e.clientY, e.currentTarget);
-              setTimeout(() => {
-                closeCover();
-              }, 220);
+              if (!isPreview) {
+                setTimeout(() => {
+                  closeCover();
+                }, 220);
+              }
             }}
             className="group relative w-full px-4 py-2.5 rounded-full border-2 sm:border-3 border-black dark:border-white active:translate-y-0.5 flex items-center justify-between cursor-pointer select-none transition-all"
             style={{

@@ -436,7 +436,7 @@ export function ProjectsTab({ portfolio, setPortfolio, saveInstantly }: BaseTabP
                       <button
                         type="button"
                         onClick={() => openEditProjectModal(proj)}
-                        className="p-1.5 rounded-xl bg-amber-100 hover:bg-amber-300 border border-black text-black cursor-pointer"
+                        className="p-1.5 rounded-xl bg-indigo-100 hover:bg-indigo-200 border border-slate-900 text-slate-900 cursor-pointer"
                         title="Edit Project"
                       >
                         <Edit className="w-3.5 h-3.5" />
@@ -580,8 +580,8 @@ export function ProjectsTab({ portfolio, setPortfolio, saveInstantly }: BaseTabP
               {/* Color Theme Selector */}
               <div className="p-3.5 rounded-2xl bg-[#faf7f0] border-[1.5px] border-black/20 space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="text-stone-800 font-bold text-xs flex items-center gap-1.5">
-                    <Palette className="w-3.5 h-3.5 text-amber-500" />
+                  <label className="text-slate-800 font-bold text-xs flex items-center gap-1.5">
+                    <Palette className="w-3.5 h-3.5 text-indigo-600" />
                     <span>Project Card Color Theme:</span>
                   </label>
                   <span className="text-[10px] font-mono font-black uppercase px-2 py-0.5 rounded-full bg-white border border-black/25 text-stone-800">

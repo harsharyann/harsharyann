@@ -153,9 +153,9 @@ export function ContactTab({
 
           {/* ── SECTION 2: CONTACT SECTION HEADINGS & COPY ── */}
           <div className={`${INK_CARD_CLASS} space-y-4`}>
-            <div className="flex items-center gap-2 pb-3 border-b-2 border-black/10">
-              <FileText className="w-4 h-4 text-amber-600" />
-              <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-stone-900">
+            <div className="flex items-center gap-2 pb-3 border-b-2 border-slate-900/10">
+              <FileText className="w-4 h-4 text-indigo-600" />
+              <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-slate-900">
                 2. Section Headings &amp; Direct Dispatch Copy
               </h3>
             </div>
@@ -427,7 +427,7 @@ export function ContactTab({
         </div>
 
         {/* RIGHT: Live Station & Dispatch Preview (4 cols) */}
-        <div className="xl:col-span-4 xl:sticky xl:top-24 space-y-4">
+        <div className="xl:col-span-4 xl:sticky xl:top-6 space-y-4">
           <div className="rounded-3xl bg-[#18181b] border-2 border-black shadow-[6px_6px_0_#000] overflow-hidden text-white">
             <div className="px-4 py-2.5 bg-[#09090b] border-b border-white/10 flex items-center justify-between">
               <span className="font-mono text-[10px] font-bold text-stone-400">
@@ -473,7 +473,7 @@ export function ContactTab({
                   <span className="font-bold text-stone-800 truncate">
                     {portfolio.personal.email || "harsharyan@outlook.com"}
                   </span>
-                  <span className="px-2 py-0.5 rounded-full bg-amber-200 border border-black font-black text-[9px]">
+                  <span className="px-2 py-0.5 rounded-full bg-indigo-100 border border-slate-900 font-black text-[9px] text-indigo-900">
                     {portfolio.personal?.contactButtonText || "SEND DISPATCH"}
                   </span>
                 </div>

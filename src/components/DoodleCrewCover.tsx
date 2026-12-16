@@ -13,6 +13,7 @@ import { DailySpark } from "./DailySpark"
 import { buildPhotoFallbackChain, getPhotoFramingStyle } from "@/lib/photoFraming"
 import { extractPhotoPalette, PhotoPalette, DEFAULT_PHOTO_PALETTE } from "@/lib/colorExtractor"
 import { resolveRoleTrack } from "@/lib/roleTrack"
+import type { PortfolioData } from "@/data/portfolioData"
 
 /**
  * DoodleCrewCover — A high-energy sketchbook cover page for Harsh Aryan.
@@ -598,6 +599,11 @@ export interface DoodleCrewCoverProps {
   doodleCount?: number
   interactive?: boolean
   className?: string
+  previewData?: PortfolioData
+  previewDark?: boolean
+  isPreview?: boolean
+  previewDayIndex?: number | null
+  onTogglePreviewDark?: () => void
 }
 
 /**
@@ -714,11 +720,17 @@ export function DoodleCrewCover({
   doodleCount = 18,
   interactive = true,
   className,
+  previewData,
+  previewDark,
+  isPreview = false,
+  previewDayIndex = null,
+  onTogglePreviewDark,
 }: DoodleCrewCoverProps) {
   const uid = React.useId().replace(/[^a-zA-Z0-9_-]/g, "")
   const { theme } = useTheme()
-  const isDark = theme === "dark"
-  const { data: portfolio, closeCover } = usePortfolio()
+  const isDark = previewDark !== undefined ? previewDark : theme === "dark"
+  const { data: contextPortfolio, closeCover } = usePortfolio()
+  const portfolio = previewData ?? contextPortfolio
   const word = (portfolio?.personal?.desktopWordmark || portfolio?.personal?.name || wordmark).toUpperCase()
   const chars = React.useMemo(() => Array.from(word), [word])
 
@@ -760,12 +772,13 @@ export function DoodleCrewCover({
 
   const hasLeftRef = React.useRef(false);
   const triggerLeave = React.useCallback(() => {
+    if (isPreview) return;
     if (hasLeftRef.current) return;
     hasLeftRef.current = true;
     closeCover();
     const el = document.getElementById("about");
     if (el) el.scrollIntoView({ behavior: "smooth" });
-  }, [closeCover])
+  }, [closeCover, isPreview])
 
   // Clean native scroll: no event hijacking or wheel trapping; cover stays open until user enters
 
@@ -1183,17 +1196,32 @@ export function DoodleCrewCover({
     </g>
   )
 
+  const scopedCoverCss = React.useMemo(() => {
+    if (!isPreview) return COVER_CSS;
+    return (
+      COVER_CSS.replace(/html\.dark/g, ".dcf-preview-dark").replace(
+        /html:not\(\.dark\)/g,
+        ".dcf-preview-light"
+      ) +
+      "\n.dcf-root.dcf-preview-mode { min-height: 100%; height: 100%; overflow: hidden; }\n.dcf-root.dcf-preview-mode .dcf-main-canvas { max-height: none; height: 100%; overflow: visible; padding-top: 48px; }\n"
+    );
+  }, [isPreview]);
+
   return (
     <div
       ref={rootRef}
-      className={`dcf-root ${isLeaving ? "is-leaving" : ""} ${className || ""}`}
+      className={`dcf-root ${
+        isPreview
+          ? `${isDark ? "dark dcf-preview-dark" : "dcf-preview-light"} dcf-preview-mode`
+          : ""
+      } ${isLeaving ? "is-leaving" : ""} ${className || ""}`}
       data-play={play || reduced ? "1" : "0"}
       data-interactive={interactive ? "1" : "0"}
       onPointerMove={onPointerMove}
       onPointerDown={onPointerMove}
       onPointerLeave={onPointerLeave}
     >
-      <style>{COVER_CSS}</style>
+      <style>{scopedCoverCss}</style>
 
       {/* ── BACKGROUND LAYER: Rich Sketchbook Paper & Cyber Blueprint Canvas ── */}
       <CoverBackgroundLayer isDark={isDark} />
@@ -1206,7 +1234,21 @@ export function DoodleCrewCover({
           {/* Right: Candy Social Links */}
           <div className="dcf-top-actions">
             <div className="dcf-theme-wrap mr-1">
-              <ThemeToggle />
+              {isPreview ? (
+                <button
+                  type="button"
+                  onClick={onTogglePreviewDark}
+                  className={`inline-flex h-8 w-[76px] items-center justify-center rounded-full border-2 font-mono text-[9px] font-black tracking-wider ${
+                    isDark
+                      ? "border-white/80 bg-[#0c0d14] text-cyan-300 shadow-[2.5px_2.5px_0_#fff]"
+                      : "border-black bg-amber-300 text-stone-950 shadow-[2.5px_2.5px_0_#000]"
+                  }`}
+                >
+                  {isDark ? "☾ DARK" : "☀ LIGHT"}
+                </button>
+              ) : (
+                <ThemeToggle />
+              )}
             </div>
             <div className="dcf-social-group">
               <a
@@ -1413,6 +1455,7 @@ export function DoodleCrewCover({
                 href="#projects"
                 onClick={(e) => {
                   e.preventDefault();
+                  if (isPreview) return;
                   closeCover();
                   setTimeout(() => {
                     document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' });
@@ -1429,6 +1472,7 @@ export function DoodleCrewCover({
                 href="#about"
                 onClick={(e) => {
                   e.preventDefault();
+                  if (isPreview) return;
                   closeCover();
                   setTimeout(() => {
                     document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' });
@@ -1444,6 +1488,7 @@ export function DoodleCrewCover({
                 href="#contact"
                 onClick={(e) => {
                   e.preventDefault();
+                  if (isPreview) return;
                   closeCover();
                   setTimeout(() => {
                     document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
@@ -1458,7 +1503,12 @@ export function DoodleCrewCover({
 
             {/* Daily Spark Quote Box */}
             <div className="w-full max-w-xl pt-0.5">
-              <DailySpark isDark={isDark} />
+              <DailySpark
+                isDark={isDark}
+                previewData={previewData}
+                previewDayIndex={previewDayIndex}
+                isPreview={isPreview}
+              />
             </div>
 
             {/* ── ENTER PORTFOLIO HERO CTA (Unified Neo-Brutalist Sketchbook Card) ── */}

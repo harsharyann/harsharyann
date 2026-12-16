@@ -86,7 +86,7 @@ export default function Home() {
         <Scroll3DSection
           id="about"
           chapterNumber="01"
-          chapterName="The Architect and Mind"
+          chapterName="The Mind Behind the Architecture"
           accentColor="#f59e0b"
         >
           <AboutSection id="about-content" />

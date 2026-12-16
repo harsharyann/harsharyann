@@ -428,7 +428,7 @@ export const portfolioData: PortfolioData = {
     aboutRoleTag: "",
     aboutHighlightedWords: "Harsh Aryan, IIT Madras, Artificial Intelligence, Data Science, Machine Learning",
     aboutHighlightColor: "#f59e0b",
-    aboutZoneBadge: "✦ THE ARCHITECT & MIND",
+    aboutZoneBadge: "✦ THE MIND BEHIND THE ARCHITECTURE",
     aboutHeading: "Behind the Terminal",
     aboutSubtitle: "Curious mind blending machine learning fundamentals with expressive software architecture. Here is who I am, how I build, and where I am headed.",
     projectsHeading: "Projects and Builds",

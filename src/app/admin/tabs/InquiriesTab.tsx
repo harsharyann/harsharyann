@@ -203,8 +203,8 @@ export function InquiriesTab(_props: BaseTabProps) {
 
       {/* ── MESSAGES LIST ── */}
       {isLoadingMessages ? (
-        <div className="p-12 text-center rounded-2xl bg-[#fffdf8] border-2 border-black font-mono text-xs text-stone-600 flex items-center justify-center gap-2">
-          <RefreshCw className="w-4 h-4 animate-spin text-amber-500" />
+        <div className="p-12 text-center rounded-2xl bg-white border-2 border-slate-900 font-mono text-xs text-slate-600 flex items-center justify-center gap-2">
+          <RefreshCw className="w-4 h-4 animate-spin text-indigo-600" />
           <span>Fetching latest dispatch messages...</span>
         </div>
       ) : filteredMessages.length === 0 ? (
@@ -239,7 +239,7 @@ export function InquiriesTab(_props: BaseTabProps) {
                     <span>{msg.email}</span>
                   </a>
                   {msg.category && (
-                    <span className="font-mono text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-200 text-black border border-black">
+                    <span className="font-mono text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-900 border border-slate-900">
                       {msg.category}
                     </span>
                   )}

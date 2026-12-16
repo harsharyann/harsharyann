@@ -256,10 +256,10 @@ export function SkillsTab({
                         setEditingSkillCatIdx(cIdx);
                       }
                     }}
-                    className={`px-3 py-1 rounded-full font-mono text-[11px] font-black cursor-pointer flex items-center gap-1 border-2 border-black shadow-[2px_2px_0_#000] transition-all ${
+                    className={`px-3 py-1 rounded-full font-mono text-[11px] font-black cursor-pointer flex items-center gap-1 border-2 border-slate-900 shadow-[2px_2px_0_#0f172a] transition-all ${
                       isEditingThisCat
-                        ? "bg-emerald-300 text-black hover:bg-emerald-400"
-                        : "bg-amber-300 text-black hover:bg-amber-400"
+                        ? "bg-emerald-400 text-slate-900 hover:bg-emerald-500"
+                        : "bg-indigo-600 text-white hover:bg-indigo-700"
                     }`}
                   >
                     {isEditingThisCat ? (
@@ -281,8 +281,8 @@ export function SkillsTab({
                     disabled={cIdx === 0}
                     className={`p-1.5 rounded-xl border-2 bg-white cursor-pointer ${
                       cIdx === 0
-                        ? "border-stone-200 text-stone-300 cursor-not-allowed"
-                        : "border-black text-black hover:bg-amber-100 shadow-[1.5px_1.5px_0_#000]"
+                        ? "border-slate-200 text-slate-300 cursor-not-allowed"
+                        : "border-slate-900 text-slate-900 hover:bg-indigo-100 shadow-[1.5px_1.5px_0_#0f172a]"
                     }`}
                     title="Move Category Up"
                   >
@@ -294,8 +294,8 @@ export function SkillsTab({
                     disabled={cIdx === (portfolio.skills?.length || 1) - 1}
                     className={`p-1.5 rounded-xl border-2 bg-white cursor-pointer ${
                       cIdx === (portfolio.skills?.length || 1) - 1
-                        ? "border-stone-200 text-stone-300 cursor-not-allowed"
-                        : "border-black text-black hover:bg-amber-100 shadow-[1.5px_1.5px_0_#000]"
+                        ? "border-slate-200 text-slate-300 cursor-not-allowed"
+                        : "border-slate-900 text-slate-900 hover:bg-indigo-100 shadow-[1.5px_1.5px_0_#0f172a]"
                     }`}
                     title="Move Category Down"
                   >
@@ -366,8 +366,8 @@ export function SkillsTab({
                             }}
                             className={`px-2 py-1 rounded-full border font-mono text-[10px] font-bold cursor-pointer ${
                               active
-                                ? "bg-amber-300 text-black border-black font-black"
-                                : "bg-white text-stone-700 border-black/25"
+                                ? "bg-indigo-600 text-white border-slate-900 font-black"
+                                : "bg-white text-slate-700 border-slate-300"
                             }`}
                           >
                             {ic.emoji} {ic.label}
@@ -424,7 +424,7 @@ export function SkillsTab({
                   <button
                     type="button"
                     onClick={() => handleAddItemToCategory(cIdx)}
-                    className="px-3.5 py-2 rounded-full bg-black text-white hover:bg-stone-800 font-mono text-xs font-black whitespace-nowrap border-2 border-black shadow-[2px_2px_0_#f59e0b] cursor-pointer"
+                    className="px-3.5 py-2 rounded-full bg-indigo-600 text-white hover:bg-indigo-700 font-mono text-xs font-black whitespace-nowrap border-2 border-slate-900 shadow-[2px_2px_0_#0f172a] cursor-pointer"
                   >
                     + Add Tool
                   </button>

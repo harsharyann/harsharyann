@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useSyncExternalStore } from "react"
 import { usePortfolio } from "@/context/PortfolioContext"
-import { resolveDailyThoughtColor } from "@/data/portfolioData"
+import { resolveDailyThoughtColor, type PortfolioData } from "@/data/portfolioData"
 
 export interface SparkQuote {
   dayIndex: number // 0 = Sun, 1 = Mon, ..., 6 = Sat
@@ -212,8 +212,19 @@ const getReducedMotionSnapshot = () => {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches
 }
 
-export function DailySpark({ isDark = false }: { isDark?: boolean }) {
-  const { data: portfolio } = usePortfolio()
+export function DailySpark({
+  isDark = false,
+  previewData,
+  previewDayIndex,
+  isPreview = false,
+}: {
+  isDark?: boolean
+  previewData?: PortfolioData
+  previewDayIndex?: number | null
+  isPreview?: boolean
+}) {
+  const { data: contextPortfolio } = usePortfolio()
+  const portfolio = previewData ?? contextPortfolio
   const personal = portfolio?.personal
 
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false)
@@ -230,11 +241,16 @@ export function DailySpark({ isDark = false }: { isDark?: boolean }) {
     setCurrentWeekday(new Date().getDay())
   }, [])
 
-  const todaySpark = WEEKLY_SPARKS[currentWeekday] || WEEKLY_SPARKS[1]
+  const effectiveWeekday =
+    previewDayIndex !== undefined && previewDayIndex !== null
+      ? previewDayIndex
+      : currentWeekday
+
+  const todaySpark = WEEKLY_SPARKS[effectiveWeekday] || WEEKLY_SPARKS[1]
 
   // Check if thoughts list is present in portfolio
   const thoughtsList = portfolio?.dailyThoughts || []
-  const todayCustom = thoughtsList.find((t) => t.dayIndex === currentWeekday)
+  const todayCustom = thoughtsList.find((t) => t.dayIndex === effectiveWeekday)
 
   const activeQuote = todayCustom?.quote || personal?.coverDailyThoughtQuote?.trim() || todaySpark.quote
   const activePersona = todayCustom?.persona || personal?.coverDailyThoughtAuthor?.trim() || todaySpark.persona
@@ -243,19 +259,17 @@ export function DailySpark({ isDark = false }: { isDark?: boolean }) {
 
   // Unified active color: Follows the exact color of the active persona (The Thinker / The Creator / etc.)
   const activeColor = resolveDailyThoughtColor(
-    currentWeekday,
+    effectiveWeekday,
     todayCustom?.personaColor || personal?.coverPersonaColor
   )
 
-  const displayText = !mounted
-    ? activeQuote
-    : reducedMotion
+  const displayText = isPreview || !mounted || reducedMotion
     ? activeQuote
     : (typedText || activeQuote)
 
-  // Smooth typewriter animation effect for today's thought
+  // Smooth typewriter animation effect for today's thought (disabled in live admin preview for instant typing)
   useEffect(() => {
-    if (!mounted || reducedMotion) return
+    if (isPreview || !mounted || reducedMotion) return
 
     const fullText = activeQuote
     let idx = 0
@@ -278,7 +292,7 @@ export function DailySpark({ isDark = false }: { isDark?: boolean }) {
       clearTimeout(startTimer)
       clearInterval(timer)
     }
-  }, [mounted, currentWeekday, activeQuote, reducedMotion])
+  }, [isPreview, mounted, effectiveWeekday, activeQuote, reducedMotion])
 
   // Copy quote to clipboard + confetti celebration
   const handleCopyQuote = useCallback(async () => {
@@ -307,12 +321,26 @@ export function DailySpark({ isDark = false }: { isDark?: boolean }) {
     }
   }, [activeQuote, activeSignature, activePersona, todaySpark.dayName, activeColor, reducedMotion])
 
+  const scopedCss = React.useMemo(
+    () =>
+      isPreview
+        ? SPARK_CSS.replace(/html\.dark/g, ".daily-spark-preview-dark")
+        : SPARK_CSS,
+    [isPreview]
+  )
+
   return (
     <section
-      className="daily-spark-wrapper"
+      className={`daily-spark-wrapper ${
+        isPreview
+          ? isDark
+            ? "daily-spark-preview-dark"
+            : "daily-spark-preview-light"
+          : ""
+      }`}
       aria-label="The Daily Spark — Today's Developer Thought & Live Chennai Coordinates"
     >
-      <style>{SPARK_CSS}</style>
+      <style>{scopedCss}</style>
 
       <div
         className="daily-spark-card liquid-bento-card"

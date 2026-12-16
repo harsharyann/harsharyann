@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useRef } from "react";
-import Image from "next/image";
 import {
   Phone,
   Image as ImageIcon,
@@ -17,15 +16,17 @@ import {
   BaseTabProps,
   PhotoFramingControls,
   ColorPickerField,
+  LiveCoverViewport,
   INK_CARD_CLASS,
   INK_INPUT_CLASS,
   INK_BUTTON_PRIMARY,
   INK_BUTTON_SECONDARY,
 } from "../shared";
 import { formatGoogleDriveImageUrl } from "@/lib/googleDrive";
-import { buildPhotoFallbackChain, getPhotoFramingStyle } from "@/lib/photoFraming";
+import { buildPhotoFallbackChain } from "@/lib/photoFraming";
 import { extractPhotoPalette } from "@/lib/colorExtractor";
 import { compressImageFile } from "@/lib/imageCompressor";
+import { MobileDoodleCover } from "@/components/MobileDoodleCover";
 
 export function MobileCoverStudioTab({
   portfolio,
@@ -35,7 +36,6 @@ export function MobileCoverStudioTab({
   const [isSamplingPalette, setIsSamplingPalette] = useState(false);
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
   const [previewDark, setPreviewDark] = useState(false);
-  const [previewPhotoIdx, setPreviewPhotoIdx] = useState(0);
   const mobileFileInputRef = useRef<HTMLInputElement>(null);
 
   const mobilePhotoCandidates = React.useMemo(
@@ -47,13 +47,8 @@ export function MobileCoverStudioTab({
     [portfolio.personal.mobilePhotoUrl, portfolio.personal.coverPhotoUrl]
   );
 
-  React.useEffect(() => {
-    setPreviewPhotoIdx(0);
-  }, [mobilePhotoCandidates]);
-
   const mobilePhotoFormatted =
-    mobilePhotoCandidates[previewPhotoIdx] ||
-    mobilePhotoCandidates[mobilePhotoCandidates.length - 1] ||
+    mobilePhotoCandidates[0] ||
     formatGoogleDriveImageUrl(portfolio.personal.mobilePhotoUrl || portfolio.personal.coverPhotoUrl);
 
   const handleAutoMatchPhotoColors = async () => {
@@ -328,9 +323,9 @@ export function MobileCoverStudioTab({
       </div>
 
       {/* ── SPLIT-PANE EDITOR + LIVE PHONE SIMULATOR ── */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* LEFT: Mobile Controls (7 cols) */}
-        <div className="xl:col-span-7 space-y-6">
+        <div className="lg:col-span-7 space-y-6">
           {/* 1. Mobile Portrait Photo & Framing */}
           <div className={`${INK_CARD_CLASS} space-y-4`}>
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-black/10">
@@ -344,9 +339,9 @@ export function MobileCoverStudioTab({
                 type="button"
                 onClick={handleAutoMatchPhotoColors}
                 disabled={isSamplingPalette}
-                className="px-3 py-1.5 rounded-xl bg-black text-white hover:bg-stone-800 font-mono text-[10px] font-black uppercase flex items-center gap-1.5 cursor-pointer border-2 border-black shadow-[2px_2px_0_#f59e0b] disabled:opacity-50"
+                className="px-3 py-1.5 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 font-mono text-[10px] font-black uppercase flex items-center gap-1.5 cursor-pointer border-2 border-indigo-950 shadow-[2px_2px_0_#312e81] disabled:opacity-50"
               >
-                <Wand2 className="w-3.5 h-3.5 text-amber-300" />
+                <Wand2 className="w-3.5 h-3.5 text-cyan-200" />
                 <span>{isSamplingPalette ? "Sampling..." : "Auto-Match Colors From Photo"}</span>
               </button>
             </div>
@@ -466,7 +461,7 @@ export function MobileCoverStudioTab({
             </div>
 
             {/* Top Ribbon */}
-            <div className="p-3.5 rounded-2xl bg-[#faf7f0] border-[1.5px] border-black/25 space-y-3">
+            <div className="p-3.5 rounded-2xl bg-slate-50 border-[1.5px] border-slate-300 space-y-3">
               <span className="block font-mono text-xs font-black uppercase text-stone-900">
                 Top Ribbon (Left Marquee):
               </span>
@@ -514,7 +509,7 @@ export function MobileCoverStudioTab({
             </div>
 
             {/* Bottom Ribbon */}
-            <div className="p-3.5 rounded-2xl bg-[#faf7f0] border-[1.5px] border-black/25 space-y-3">
+            <div className="p-3.5 rounded-2xl bg-slate-50 border-[1.5px] border-slate-300 space-y-3">
               <span className="block font-mono text-xs font-black uppercase text-stone-900">
                 Bottom Ribbon (Right Marquee):
               </span>
@@ -594,9 +589,9 @@ export function MobileCoverStudioTab({
                 <button
                   type="button"
                   onClick={() => applyPreset("sunset")}
-                  className="p-2.5 rounded-xl border-2 border-black bg-amber-200 hover:bg-amber-300 font-mono text-xs font-black text-amber-950 cursor-pointer shadow-[2px_2px_0_#000] active:translate-y-0.5"
+                  className="p-2.5 rounded-xl border-2 border-slate-900 bg-rose-100 hover:bg-rose-200 font-mono text-xs font-black text-rose-950 cursor-pointer shadow-[2px_2px_0_#0f172a] active:translate-y-0.5"
                 >
-                  🌅 Sunset Amber
+                  🌇 Sunset Rose
                 </button>
                 <button
                   type="button"
@@ -609,7 +604,7 @@ export function MobileCoverStudioTab({
             </div>
 
             {/* A. Hero Name & Card Surface */}
-            <div className="p-4 rounded-2xl bg-amber-50/70 border-[1.5px] border-black/25 space-y-3">
+            <div className="p-4 rounded-2xl bg-slate-50 border-[1.5px] border-slate-300 space-y-3">
               <span className="block font-mono text-xs font-black uppercase text-stone-900">
                 A. Dossier Card Name &amp; Surface Colors
               </span>
@@ -676,7 +671,7 @@ export function MobileCoverStudioTab({
             </div>
 
             {/* B. Japanese Washi Tape */}
-            <div className="p-4 rounded-2xl bg-[#faf7f0] border-[1.5px] border-black/25 space-y-3">
+            <div className="p-4 rounded-2xl bg-slate-50 border-[1.5px] border-slate-300 space-y-3">
               <span className="block font-mono text-xs font-black uppercase text-stone-900">
                 B. Signature Washi Tape
               </span>
@@ -715,7 +710,7 @@ export function MobileCoverStudioTab({
             </div>
 
             {/* C. Header Row Badges & Mandate Pill Studio */}
-            <div className="p-4 rounded-2xl bg-[#faf7f0] border-[1.5px] border-black/25 space-y-4">
+            <div className="p-4 rounded-2xl bg-slate-50 border-[1.5px] border-slate-300 space-y-4">
               <div className="flex items-center justify-between">
                 <span className="font-mono text-xs font-black uppercase text-stone-900">
                   C. Header Badges &amp; Mandate Pill Studio
@@ -887,7 +882,7 @@ export function MobileCoverStudioTab({
             </div>
 
             {/* D. Role & Workplace Capsules */}
-            <div className="p-4 rounded-2xl bg-[#faf7f0] border-[1.5px] border-black/25 space-y-3">
+            <div className="p-4 rounded-2xl bg-slate-50 border-[1.5px] border-slate-300 space-y-3">
               <span className="block font-mono text-xs font-black uppercase text-stone-900">
                 D. Role &amp; Workplace Capsules
               </span>
@@ -972,7 +967,7 @@ export function MobileCoverStudioTab({
             </div>
 
             {/* E. Social Buttons & Curved Note */}
-            <div className="p-4 rounded-2xl bg-[#faf7f0] border-[1.5px] border-black/25 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="p-4 rounded-2xl bg-slate-50 border-[1.5px] border-slate-300 grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block font-mono text-[10px] font-bold uppercase text-stone-600 mb-1">
                   Social Button Style
@@ -1020,7 +1015,7 @@ export function MobileCoverStudioTab({
               </h3>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-[#faf7f0] border-[1.5px] border-black/25 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="p-3.5 rounded-2xl bg-slate-50 border-[1.5px] border-slate-300 grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className="block font-mono text-[10px] font-bold uppercase text-stone-600 mb-1">
                   Floating Badge Text
@@ -1059,7 +1054,7 @@ export function MobileCoverStudioTab({
               />
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-[#faf7f0] border-[1.5px] border-black/25 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="p-3.5 rounded-2xl bg-slate-50 border-[1.5px] border-slate-300 grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className="block font-mono text-[10px] font-bold uppercase text-stone-600 mb-1">
                   CTA Button Label
@@ -1100,14 +1095,14 @@ export function MobileCoverStudioTab({
           </div>
         </div>
 
-        {/* RIGHT: Live Mobile Simulator (5 cols) */}
-        <div className="xl:col-span-5 xl:sticky xl:top-24 space-y-4">
-          <div className="p-4 rounded-2xl bg-[#18181b] border-2 border-black shadow-[6px_6px_0_#000] text-white">
+        {/* RIGHT: 1:1 Real Live Mobile Cover Preview (5 cols) */}
+        <div className="lg:col-span-5 lg:sticky lg:top-4 space-y-4">
+          <div className="p-4 rounded-3xl bg-[#18181b] border-2 border-slate-900 shadow-[6px_6px_0_#0f172a] text-white">
             <div className="flex items-center justify-between pb-3 border-b border-white/10">
               <div className="flex items-center gap-2">
                 <Phone className="w-4 h-4 text-rose-400" />
                 <span className="font-mono text-xs font-black uppercase tracking-wider">
-                  Live Mobile Simulator
+                  Live 1:1 Mobile Cover
                 </span>
               </div>
               <button
@@ -1117,7 +1112,7 @@ export function MobileCoverStudioTab({
               >
                 {previewDark ? (
                   <>
-                    <Sun className="w-3 h-3 text-amber-300" />
+                    <Sun className="w-3 h-3 text-cyan-300" />
                     <span>Light</span>
                   </>
                 ) : (
@@ -1129,204 +1124,21 @@ export function MobileCoverStudioTab({
               </button>
             </div>
 
-            <div
-              className={`mt-4 mx-auto w-full max-w-[320px] rounded-[36px] border-[5px] border-black overflow-hidden shadow-2xl relative transition-colors ${
-                previewDark ? "bg-[#07080d] text-white" : "bg-[#faf8f3] text-stone-900"
-              }`}
-            >
-              <div className="absolute top-2 inset-x-0 mx-auto w-24 h-4 rounded-full bg-black z-40" />
-
-              {/* Photo Stage */}
-              <div className="relative w-full h-[215px] overflow-hidden bg-stone-200">
-                {mobilePhotoFormatted && (
-                  <Image
-                    key={mobilePhotoFormatted}
-                    src={mobilePhotoFormatted}
-                    alt="Mobile Cover Preview"
-                    fill
-                    unoptimized
-                    style={getPhotoFramingStyle(
-                      portfolio.personal.mobilePhotoZoom ?? portfolio.personal.coverPhotoZoom,
-                      portfolio.personal.mobilePhotoPositionX ?? portfolio.personal.coverPhotoPositionX,
-                      portfolio.personal.mobilePhotoPositionY ?? portfolio.personal.coverPhotoPositionY
-                    )}
-                    onError={() => {
-                      setPreviewPhotoIdx((idx) =>
-                        idx + 1 < mobilePhotoCandidates.length ? idx + 1 : idx
-                      );
-                    }}
-                  />
-                )}
-                <div
-                  className={`absolute bottom-0 inset-x-0 h-16 bg-gradient-to-t ${
-                    previewDark ? "from-[#07080d]" : "from-[#faf8f3]"
-                  } to-transparent`}
+            <div className="mt-4 mx-auto w-full max-w-[320px] rounded-[36px] border-[5px] border-black overflow-hidden shadow-2xl relative bg-[#faf8f3]">
+              {/* Dynamic Island Notch */}
+              <div className="absolute top-2 inset-x-0 mx-auto w-24 h-4 rounded-full bg-black z-40 pointer-events-none" />
+              <LiveCoverViewport virtualWidth={390} virtualHeight={780}>
+                <MobileDoodleCover
+                  isPreview
+                  previewData={portfolio}
+                  previewDark={previewDark}
                 />
-              </div>
-
-              {/* Ticker Ribbons */}
-              <div className="relative w-full -mt-4 z-20 flex flex-col items-center overflow-hidden">
-                <div
-                  className="w-[110%] py-0.5 border-y border-black font-mono text-[7px] font-black uppercase tracking-widest px-2 whitespace-nowrap"
-                  style={{
-                    transform: "rotate(-2deg)",
-                    backgroundColor: portfolio.personal.mobileScrollColor1 || "#f472b6",
-                    color: portfolio.personal.mobileScrollTextColor1 || "#000000",
-                  }}
-                >
-                  {portfolio.personal.mobileScrollText1 || "TEACHING MACHINES TO LEARN ✦"}
-                </div>
-                <div
-                  className="w-[110%] py-0.5 -mt-1 border-y border-black font-mono text-[6.5px] font-black uppercase tracking-widest px-2 whitespace-nowrap"
-                  style={{
-                    transform: "rotate(1.8deg)",
-                    backgroundColor: portfolio.personal.mobileScrollColor2 || "#22d3ee",
-                    color: portfolio.personal.mobileScrollTextColor2 || "#000000",
-                  }}
-                >
-                  {portfolio.personal.mobileScrollText2 || "FULL-STACK AI ✦ DEEP LEARNING ✦"}
-                </div>
-              </div>
-
-              {/* Bento Card */}
-              <div className="p-3">
-                <div
-                  className="rounded-[18px] p-2.5 border-2 flex flex-col gap-2 relative"
-                  style={{
-                    backgroundColor: portfolio.personal.mobileCardBg || "#ffffff",
-                    borderColor: portfolio.personal.mobileCardBorder || "#000000",
-                    boxShadow: `3px 3px 0 ${portfolio.personal.mobileCardShadowColor || "#000000"}`,
-                  }}
-                >
-                  {portfolio.personal.mobileWashiTapeStyle !== "none" && (
-                    <div
-                      className="w-16 h-2.5 mx-auto -mt-4 mb-0 rounded-xs border border-dashed border-black/30"
-                      style={{
-                        backgroundColor: portfolio.personal.mobileWashiTapeColor || "#facc15",
-                      }}
-                    />
-                  )}
-
-                  <div className="flex items-center justify-between text-[8px] font-mono font-bold">
-                    <span
-                      className="px-1.5 py-0.5 rounded-full border border-black text-[7.5px] font-black uppercase tracking-wider shadow-[1px_1px_0_#000]"
-                      style={{
-                        backgroundColor: portfolio.personal.mobileNowBadgeBg || "#f43f5e",
-                        color: portfolio.personal.mobileNowBadgeTextColor || "#ffffff",
-                      }}
-                    >
-                      {portfolio.personal.mobileNowBadgeText || "NOW"}
-                    </span>
-
-                    {portfolio.personal.showMobileCenterTrackPill !== false && (
-                      <span
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[7.5px] font-black uppercase tracking-wider"
-                        style={{
-                          backgroundColor: portfolio.personal.mobileCenterTrackBg || "#e0f2fe",
-                          borderColor: portfolio.personal.mobileCenterTrackBorder || "#0284c7",
-                          color: portfolio.personal.mobileCenterTrackTextColor || "#0369a1",
-                          boxShadow: `1.5px 1.5px 0 ${
-                            portfolio.personal.mobileCenterTrackShadowColor || "#000000"
-                          }`,
-                        }}
-                      >
-                        {(portfolio.personal.mobileCenterTrackIcon ?? "✦") && (
-                          <span className="text-[8px]">
-                            {portfolio.personal.mobileCenterTrackIcon ?? "✦"}
-                          </span>
-                        )}
-                        <span>
-                          {portfolio.personal.mobileCenterTrackText || "INTERNSHIP · ACTIVE"}
-                        </span>
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="text-center font-['Space_Grotesk'] font-black text-sm uppercase tracking-tight py-0.5">
-                    <span style={{ color: portfolio.personal.mobileNameColor || "#000000" }}>
-                      {portfolio.personal.mobileCardName || portfolio.personal.name || "HARSH ARYAN"}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-center gap-1 flex-wrap">
-                    <span
-                      className="px-2 py-0.5 rounded-full border font-mono text-[8px] font-black"
-                      style={{
-                        backgroundColor: portfolio.personal.mobileRolePillBg || "#fef08a",
-                        borderColor: portfolio.personal.mobileRolePillBorder || "#8b5cf6",
-                        color: portfolio.personal.mobileRolePillTextColor || "#6d28d9",
-                      }}
-                    >
-                      {portfolio.personal.mobileRolePillText || "Data Science Intern"}
-                    </span>
-                    <span
-                      className="px-2 py-0.5 rounded-full border font-mono text-[8px] font-black"
-                      style={{
-                        backgroundColor: portfolio.personal.mobileWorkplacePillBg || "#bae6fd",
-                        borderColor: portfolio.personal.mobileWorkplacePillBorder || "#8b5cf6",
-                        color: portfolio.personal.mobileWorkplacePillTextColor || "#0369a1",
-                      }}
-                    >
-                      {portfolio.personal.mobileWorkplacePillText || "@ IIT Madras"}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between pt-1 border-t border-dashed border-stone-300">
-                    <div className="flex items-center gap-1">
-                      <span className="w-5 h-5 rounded-full bg-stone-100 border border-black flex items-center justify-center text-[8px] text-black">
-                        gh
-                      </span>
-                      <span className="w-5 h-5 rounded-full bg-sky-100 border border-black flex items-center justify-center text-[8px] text-black">
-                        in
-                      </span>
-                      <span className="w-5 h-5 rounded-full bg-rose-100 border border-black flex items-center justify-center text-[8px] text-black">
-                        @
-                      </span>
-                    </div>
-                    <span
-                      className="font-mono text-[7px] font-black uppercase"
-                      style={
-                        portfolio.personal.mobileConnectNoteColor
-                          ? { color: portfolio.personal.mobileConnectNoteColor }
-                          : undefined
-                      }
-                    >
-                      {portfolio.personal.mobileConnectNote || "LET'S CONNECT"}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="mt-2.5 flex flex-col items-center">
-                  <div className="w-full flex justify-end pr-2 -mb-1.5 z-10">
-                    <span
-                      className="px-1.5 py-0.5 rounded-full border border-black font-mono text-[7px] font-black"
-                      style={{
-                        backgroundColor: portfolio.personal.mobileClickHereBadgeBg || "#86efac",
-                        color: portfolio.personal.mobileClickHereBadgeTextColor || "#000000",
-                      }}
-                    >
-                      {portfolio.personal.mobileClickHereBadgeText || "CLICK HERE ↓"}
-                    </span>
-                  </div>
-                  <div
-                    className="w-full py-1.5 px-3 rounded-full border-2 border-black flex items-center justify-between font-mono text-[9px] font-black uppercase"
-                    style={{
-                      backgroundColor: portfolio.personal.mobileCtaButtonBg || "#4f46e5",
-                      color: portfolio.personal.mobileCtaButtonTextColor || "#ffffff",
-                      boxShadow: `2.5px 2.5px 0 ${
-                        portfolio.personal.mobileCtaButtonShadowColor || "#f43f5e"
-                      }`,
-                    }}
-                  >
-                    <span>✦ {portfolio.personal.mobileCtaButtonText || "EXPLORE PORTFOLIO"}</span>
-                    <span className="w-4 h-4 rounded-full bg-white text-black text-[9px] flex items-center justify-center">
-                      →
-                    </span>
-                  </div>
-                </div>
-              </div>
+              </LiveCoverViewport>
             </div>
           </div>
+          <p className="font-mono text-[10.5px] text-slate-500 text-center">
+            Exact live mirror of your mobile phone cover — edits reflect immediately.
+          </p>
         </div>
       </div>
     </div>

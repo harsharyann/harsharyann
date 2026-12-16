@@ -436,7 +436,7 @@ export function CertificatesTab({
                       <button
                         type="button"
                         onClick={() => openEditCertModal(cert)}
-                        className="p-1.5 rounded-xl bg-amber-100 hover:bg-amber-300 border border-black text-black cursor-pointer"
+                        className="p-1.5 rounded-xl bg-indigo-100 hover:bg-indigo-200 border border-slate-900 text-slate-900 cursor-pointer"
                         title="Edit Certificate"
                       >
                         <Edit className="w-3.5 h-3.5" />
@@ -520,8 +520,8 @@ export function CertificatesTab({
       <div className={`${INK_CARD_CLASS} space-y-4`}>
         <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b-2 border-black/10">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-amber-500" />
-            <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-stone-900">
+            <Sparkles className="w-5 h-5 text-emerald-600" />
+            <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-slate-900">
               Laurels, Research Papers &amp; Books ({portfolio.laurelItems?.length || 0})
             </h3>
           </div>
@@ -574,8 +574,8 @@ export function CertificatesTab({
                   onClick={() => setLaurelAdminFilter(f.id as "all" | "award" | "paper" | "book")}
                   className={`px-3 py-1 rounded-full font-mono text-[10.5px] font-bold transition-all cursor-pointer ${
                     laurelAdminFilter === f.id
-                      ? "bg-amber-300 text-black border border-black font-black"
-                      : "text-stone-600 hover:text-black"
+                      ? "bg-emerald-500 text-white border border-slate-900 font-black"
+                      : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
                   {f.label}
@@ -605,7 +605,7 @@ export function CertificatesTab({
                   >
                     <div className="space-y-2">
                       <div className="flex items-center justify-between pb-2 border-b border-black/10">
-                        <span className="font-mono text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border border-black bg-amber-200 text-black">
+                        <span className="font-mono text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border border-slate-900 bg-emerald-200 text-slate-900">
                           {item.type === "award" ? "🏆 Award" : item.type === "paper" ? "📄 Paper" : "📚 Book"}
                         </span>
 
@@ -613,15 +613,15 @@ export function CertificatesTab({
                           <button
                             type="button"
                             onClick={() => handleToggleLaurelVisibility(item.id)}
-                            className="p-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 border border-black text-stone-800 cursor-pointer"
+                            className="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-900 text-slate-800 cursor-pointer"
                             title={isVis ? "Click to Hide" : "Click to Show"}
                           >
-                            {isVis ? <Eye className="w-3.5 h-3.5 text-emerald-600" /> : <EyeOff className="w-3.5 h-3.5 text-stone-400" />}
+                            {isVis ? <Eye className="w-3.5 h-3.5 text-emerald-600" /> : <EyeOff className="w-3.5 h-3.5 text-slate-400" />}
                           </button>
                           <button
                             type="button"
                             onClick={() => openEditLaurelModal(item)}
-                            className="p-1.5 rounded-xl bg-amber-100 hover:bg-amber-300 border border-black text-black cursor-pointer"
+                            className="p-1.5 rounded-xl bg-indigo-100 hover:bg-indigo-200 border border-slate-900 text-slate-900 cursor-pointer"
                           >
                             <Edit className="w-3.5 h-3.5" />
                           </button>
@@ -659,7 +659,7 @@ export function CertificatesTab({
                           href={item.link}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-amber-700 hover:underline flex items-center gap-1 font-bold text-[11px]"
+                          className="text-emerald-700 hover:underline flex items-center gap-1 font-bold text-[11px]"
                         >
                           <span>View Publication / Award</span>
                           <ExternalLink className="w-3 h-3" />
