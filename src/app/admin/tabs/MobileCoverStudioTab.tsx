@@ -357,7 +357,7 @@ export function MobileCoverStudioTab({
                 type="button"
                 onClick={handleAutoMatchPhotoColors}
                 disabled={isSamplingPalette}
-                className="px-3 py-1.5 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 font-mono text-[10px] font-black uppercase flex items-center gap-1.5 cursor-pointer border-2 border-indigo-950 shadow-[2px_2px_0_#312e81] disabled:opacity-50"
+                className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 text-white hover:brightness-110 font-mono text-[10px] font-black uppercase flex items-center gap-1.5 cursor-pointer border border-white/25 shadow-[0_6px_16px_-3px_rgba(79,70,229,0.45)] transition-all hover:-translate-y-0.5 disabled:opacity-50"
               >
                 <Wand2 className="w-3.5 h-3.5 text-cyan-200" />
                 <span>{isSamplingPalette ? "Sampling..." : "Auto-Match Colors From Photo"}</span>
@@ -365,7 +365,7 @@ export function MobileCoverStudioTab({
             </div>
 
             {/* Top HUD Status Bar */}
-            <div className="p-3.5 rounded-2xl bg-slate-50 border-[1.5px] border-slate-300 space-y-2.5">
+            <div className="p-3.5 rounded-2xl bg-white/65 dark:bg-white/[0.04] backdrop-blur-md border border-slate-900/12 dark:border-white/15 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-mono text-xs font-black uppercase text-stone-900">
                   Top Floating HUD Pill (With Light/Dark Toggle)

@@ -85,84 +85,84 @@ interface SidebarTheme {
 
 const SIDEBAR_ITEM_THEMES: Record<AdminTab, SidebarTheme> = {
   "desktop-cover": {
-    activeBtn: "text-white border-white/40",
-    activeGrad: "from-indigo-600 via-indigo-500 to-violet-600 shadow-[0_8px_22px_-4px_rgba(79,70,229,0.55)]",
-    inactiveBtn: "bg-white/45 dark:bg-white/[0.04] backdrop-blur-md text-slate-800 dark:text-slate-100 border-white/80 dark:border-white/10 hover:bg-white/80 dark:hover:bg-indigo-500/15 hover:border-indigo-300/70 dark:hover:border-indigo-400/40",
-    iconBoxActive: "bg-white/95 text-indigo-600 border-white/60 shadow-xs",
-    iconBoxInactive: "bg-indigo-500/12 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 border-indigo-300/50 dark:border-indigo-400/30",
-    badgeInactive: "bg-indigo-500/10 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-200 border-indigo-300/50 dark:border-indigo-400/30",
+    activeBtn: "text-indigo-950 dark:text-white border-indigo-300/80 dark:border-indigo-400/40",
+    activeGrad: "from-indigo-100/95 via-sky-50/90 to-indigo-100/95 dark:from-indigo-500/30 dark:to-sky-500/25 shadow-[0_8px_20px_-6px_rgba(99,102,241,0.28)] border border-indigo-300/75 dark:border-indigo-400/40",
+    inactiveBtn: "bg-white/50 dark:bg-white/[0.04] backdrop-blur-md text-slate-700 dark:text-slate-100 border-white/85 dark:border-white/10 hover:bg-white/85 dark:hover:bg-indigo-500/15 hover:border-indigo-200/80 dark:hover:border-indigo-400/40",
+    iconBoxActive: "bg-indigo-500 text-white border-indigo-400 shadow-xs",
+    iconBoxInactive: "bg-indigo-100/80 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 border-indigo-200/70 dark:border-indigo-400/30",
+    badgeInactive: "bg-indigo-50/90 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-200 border-indigo-200/70 dark:border-indigo-400/30",
     dotBg: "bg-indigo-500",
   },
   "mobile-cover": {
-    activeBtn: "text-white border-white/40",
-    activeGrad: "from-rose-500 via-pink-500 to-rose-600 shadow-[0_8px_22px_-4px_rgba(244,63,94,0.55)]",
-    inactiveBtn: "bg-white/45 dark:bg-white/[0.04] backdrop-blur-md text-slate-800 dark:text-slate-100 border-white/80 dark:border-white/10 hover:bg-white/80 dark:hover:bg-rose-500/15 hover:border-rose-300/70 dark:hover:border-rose-400/40",
-    iconBoxActive: "bg-white/95 text-rose-600 border-white/60 shadow-xs",
-    iconBoxInactive: "bg-rose-500/12 dark:bg-rose-500/20 text-rose-600 dark:text-rose-300 border-rose-300/50 dark:border-rose-400/30",
-    badgeInactive: "bg-rose-500/10 dark:bg-rose-500/20 text-rose-700 dark:text-rose-200 border-rose-300/50 dark:border-rose-400/30",
+    activeBtn: "text-rose-950 dark:text-white border-rose-300/80 dark:border-rose-400/40",
+    activeGrad: "from-rose-100/95 via-pink-50/90 to-rose-100/95 dark:from-rose-500/30 dark:to-pink-500/25 shadow-[0_8px_20px_-6px_rgba(244,63,94,0.25)] border border-rose-300/75 dark:border-rose-400/40",
+    inactiveBtn: "bg-white/50 dark:bg-white/[0.04] backdrop-blur-md text-slate-700 dark:text-slate-100 border-white/85 dark:border-white/10 hover:bg-white/85 dark:hover:bg-rose-500/15 hover:border-rose-200/80 dark:hover:border-rose-400/40",
+    iconBoxActive: "bg-rose-500 text-white border-rose-400 shadow-xs",
+    iconBoxInactive: "bg-rose-100/80 dark:bg-rose-500/20 text-rose-600 dark:text-rose-300 border-rose-200/70 dark:border-rose-400/30",
+    badgeInactive: "bg-rose-50/90 dark:bg-rose-500/20 text-rose-700 dark:text-rose-200 border-rose-200/70 dark:border-rose-400/30",
     dotBg: "bg-rose-500",
   },
   about: {
-    activeBtn: "text-white border-white/40",
-    activeGrad: "from-violet-600 via-purple-600 to-indigo-600 shadow-[0_8px_22px_-4px_rgba(124,58,237,0.55)]",
-    inactiveBtn: "bg-white/45 dark:bg-white/[0.04] backdrop-blur-md text-slate-800 dark:text-slate-100 border-white/80 dark:border-white/10 hover:bg-white/80 dark:hover:bg-violet-500/15 hover:border-violet-300/70 dark:hover:border-violet-400/40",
-    iconBoxActive: "bg-white/95 text-violet-600 border-white/60 shadow-xs",
-    iconBoxInactive: "bg-violet-500/12 dark:bg-violet-500/20 text-violet-600 dark:text-violet-300 border-violet-300/50 dark:border-violet-400/30",
-    badgeInactive: "bg-violet-500/10 dark:bg-violet-500/20 text-violet-700 dark:text-violet-200 border-violet-300/50 dark:border-violet-400/30",
+    activeBtn: "text-violet-950 dark:text-white border-violet-300/80 dark:border-violet-400/40",
+    activeGrad: "from-violet-100/95 via-purple-50/90 to-violet-100/95 dark:from-violet-500/30 dark:to-purple-500/25 shadow-[0_8px_20px_-6px_rgba(139,92,246,0.25)] border border-violet-300/75 dark:border-violet-400/40",
+    inactiveBtn: "bg-white/50 dark:bg-white/[0.04] backdrop-blur-md text-slate-700 dark:text-slate-100 border-white/85 dark:border-white/10 hover:bg-white/85 dark:hover:bg-violet-500/15 hover:border-violet-200/80 dark:hover:border-violet-400/40",
+    iconBoxActive: "bg-violet-500 text-white border-violet-400 shadow-xs",
+    iconBoxInactive: "bg-violet-100/80 dark:bg-violet-500/20 text-violet-600 dark:text-violet-300 border-violet-200/70 dark:border-violet-400/30",
+    badgeInactive: "bg-violet-50/90 dark:bg-violet-500/20 text-violet-700 dark:text-violet-200 border-violet-200/70 dark:border-violet-400/30",
     dotBg: "bg-violet-500",
   },
   career: {
-    activeBtn: "text-white border-white/40",
-    activeGrad: "from-sky-500 via-cyan-500 to-blue-600 shadow-[0_8px_22px_-4px_rgba(14,165,233,0.5)]",
-    inactiveBtn: "bg-white/45 dark:bg-white/[0.04] backdrop-blur-md text-slate-800 dark:text-slate-100 border-white/80 dark:border-white/10 hover:bg-white/80 dark:hover:bg-sky-500/15 hover:border-sky-300/70 dark:hover:border-sky-400/40",
-    iconBoxActive: "bg-white/95 text-sky-600 border-white/60 shadow-xs",
-    iconBoxInactive: "bg-sky-500/12 dark:bg-sky-500/20 text-sky-600 dark:text-sky-300 border-sky-300/50 dark:border-sky-400/30",
-    badgeInactive: "bg-sky-500/10 dark:bg-sky-500/20 text-sky-700 dark:text-sky-200 border-sky-300/50 dark:border-sky-400/30",
+    activeBtn: "text-sky-950 dark:text-white border-sky-300/80 dark:border-sky-400/40",
+    activeGrad: "from-sky-100/95 via-cyan-50/90 to-sky-100/95 dark:from-sky-500/30 dark:to-cyan-500/25 shadow-[0_8px_20px_-6px_rgba(14,165,233,0.24)] border border-sky-300/75 dark:border-sky-400/40",
+    inactiveBtn: "bg-white/50 dark:bg-white/[0.04] backdrop-blur-md text-slate-700 dark:text-slate-100 border-white/85 dark:border-white/10 hover:bg-white/85 dark:hover:bg-sky-500/15 hover:border-sky-200/80 dark:hover:border-sky-400/40",
+    iconBoxActive: "bg-sky-500 text-white border-sky-400 shadow-xs",
+    iconBoxInactive: "bg-sky-100/80 dark:bg-sky-500/20 text-sky-600 dark:text-sky-300 border-sky-200/70 dark:border-sky-400/30",
+    badgeInactive: "bg-sky-50/90 dark:bg-sky-500/20 text-sky-700 dark:text-sky-200 border-sky-200/70 dark:border-sky-400/30",
     dotBg: "bg-sky-500",
   },
   projects: {
-    activeBtn: "text-white border-white/40",
-    activeGrad: "from-cyan-500 via-teal-500 to-sky-600 shadow-[0_8px_22px_-4px_rgba(6,182,212,0.5)]",
-    inactiveBtn: "bg-white/45 dark:bg-white/[0.04] backdrop-blur-md text-slate-800 dark:text-slate-100 border-white/80 dark:border-white/10 hover:bg-white/80 dark:hover:bg-cyan-500/15 hover:border-cyan-300/70 dark:hover:border-cyan-400/40",
-    iconBoxActive: "bg-white/95 text-cyan-600 border-white/60 shadow-xs",
-    iconBoxInactive: "bg-cyan-500/12 dark:bg-cyan-500/20 text-cyan-600 dark:text-cyan-300 border-cyan-300/50 dark:border-cyan-400/30",
-    badgeInactive: "bg-cyan-500/10 dark:bg-cyan-500/20 text-cyan-700 dark:text-cyan-200 border-cyan-300/50 dark:border-cyan-400/30",
+    activeBtn: "text-cyan-950 dark:text-white border-cyan-300/80 dark:border-cyan-400/40",
+    activeGrad: "from-cyan-100/95 via-teal-50/90 to-cyan-100/95 dark:from-cyan-500/30 dark:to-teal-500/25 shadow-[0_8px_20px_-6px_rgba(6,182,212,0.24)] border border-cyan-300/75 dark:border-cyan-400/40",
+    inactiveBtn: "bg-white/50 dark:bg-white/[0.04] backdrop-blur-md text-slate-700 dark:text-slate-100 border-white/85 dark:border-white/10 hover:bg-white/85 dark:hover:bg-cyan-500/15 hover:border-cyan-200/80 dark:hover:border-cyan-400/40",
+    iconBoxActive: "bg-cyan-500 text-white border-cyan-400 shadow-xs",
+    iconBoxInactive: "bg-cyan-100/80 dark:bg-cyan-500/20 text-cyan-600 dark:text-cyan-300 border-cyan-200/70 dark:border-cyan-400/30",
+    badgeInactive: "bg-cyan-50/90 dark:bg-cyan-500/20 text-cyan-700 dark:text-cyan-200 border-cyan-200/70 dark:border-cyan-400/30",
     dotBg: "bg-cyan-500",
   },
   certificates: {
-    activeBtn: "text-white border-white/40",
-    activeGrad: "from-emerald-500 via-teal-500 to-emerald-600 shadow-[0_8px_22px_-4px_rgba(16,185,129,0.5)]",
-    inactiveBtn: "bg-white/45 dark:bg-white/[0.04] backdrop-blur-md text-slate-800 dark:text-slate-100 border-white/80 dark:border-white/10 hover:bg-white/80 dark:hover:bg-emerald-500/15 hover:border-emerald-300/70 dark:hover:border-emerald-400/40",
-    iconBoxActive: "bg-white/95 text-emerald-600 border-white/60 shadow-xs",
-    iconBoxInactive: "bg-emerald-500/12 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border-emerald-300/50 dark:border-emerald-400/30",
-    badgeInactive: "bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-200 border-emerald-300/50 dark:border-emerald-400/30",
+    activeBtn: "text-emerald-950 dark:text-white border-emerald-300/80 dark:border-emerald-400/40",
+    activeGrad: "from-emerald-100/95 via-teal-50/90 to-emerald-100/95 dark:from-emerald-500/30 dark:to-teal-500/25 shadow-[0_8px_20px_-6px_rgba(16,185,129,0.24)] border border-emerald-300/75 dark:border-emerald-400/40",
+    inactiveBtn: "bg-white/50 dark:bg-white/[0.04] backdrop-blur-md text-slate-700 dark:text-slate-100 border-white/85 dark:border-white/10 hover:bg-white/85 dark:hover:bg-emerald-500/15 hover:border-emerald-200/80 dark:hover:border-emerald-400/40",
+    iconBoxActive: "bg-emerald-500 text-white border-emerald-400 shadow-xs",
+    iconBoxInactive: "bg-emerald-100/80 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border-emerald-200/70 dark:border-emerald-400/30",
+    badgeInactive: "bg-emerald-50/90 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-200 border-emerald-200/70 dark:border-emerald-400/30",
     dotBg: "bg-emerald-500",
   },
   skills: {
-    activeBtn: "text-white border-white/40",
-    activeGrad: "from-fuchsia-600 via-purple-600 to-pink-600 shadow-[0_8px_22px_-4px_rgba(192,38,211,0.5)]",
-    inactiveBtn: "bg-white/45 dark:bg-white/[0.04] backdrop-blur-md text-slate-800 dark:text-slate-100 border-white/80 dark:border-white/10 hover:bg-white/80 dark:hover:bg-fuchsia-500/15 hover:border-fuchsia-300/70 dark:hover:border-fuchsia-400/40",
-    iconBoxActive: "bg-white/95 text-fuchsia-600 border-white/60 shadow-xs",
-    iconBoxInactive: "bg-fuchsia-500/12 dark:bg-fuchsia-500/20 text-fuchsia-600 dark:text-fuchsia-300 border-fuchsia-300/50 dark:border-fuchsia-400/30",
-    badgeInactive: "bg-fuchsia-500/10 dark:bg-fuchsia-500/20 text-fuchsia-700 dark:text-fuchsia-200 border-fuchsia-300/50 dark:border-fuchsia-400/30",
-    dotBg: "bg-fuchsia-500",
+    activeBtn: "text-amber-950 dark:text-amber-100 border-amber-300/85 dark:border-amber-400/40",
+    activeGrad: "from-amber-100/95 via-yellow-50/90 to-amber-100/95 dark:from-amber-500/25 dark:to-yellow-500/20 shadow-[0_8px_20px_-6px_rgba(245,158,11,0.28)] border border-amber-300/85 dark:border-amber-400/40",
+    inactiveBtn: "bg-white/50 dark:bg-white/[0.04] backdrop-blur-md text-slate-700 dark:text-slate-100 border-white/85 dark:border-white/10 hover:bg-white/85 dark:hover:bg-amber-500/15 hover:border-amber-200/80 dark:hover:border-amber-400/40",
+    iconBoxActive: "bg-amber-400 text-amber-950 border-amber-300 shadow-xs",
+    iconBoxInactive: "bg-amber-100/80 dark:bg-amber-500/20 text-amber-600 dark:text-amber-300 border-amber-200/70 dark:border-amber-400/30",
+    badgeInactive: "bg-amber-50/90 dark:bg-amber-500/20 text-amber-700 dark:text-amber-200 border-amber-200/70 dark:border-amber-400/30",
+    dotBg: "bg-amber-500",
   },
   contact: {
-    activeBtn: "text-white border-white/40",
-    activeGrad: "from-pink-500 via-rose-500 to-fuchsia-600 shadow-[0_8px_22px_-4px_rgba(236,72,153,0.5)]",
-    inactiveBtn: "bg-white/45 dark:bg-white/[0.04] backdrop-blur-md text-slate-800 dark:text-slate-100 border-white/80 dark:border-white/10 hover:bg-white/80 dark:hover:bg-pink-500/15 hover:border-pink-300/70 dark:hover:border-pink-400/40",
-    iconBoxActive: "bg-white/95 text-pink-600 border-white/60 shadow-xs",
-    iconBoxInactive: "bg-pink-500/12 dark:bg-pink-500/20 text-pink-600 dark:text-pink-300 border-pink-300/50 dark:border-pink-400/30",
-    badgeInactive: "bg-pink-500/10 dark:bg-pink-500/20 text-pink-700 dark:text-pink-200 border-pink-300/50 dark:border-pink-400/30",
+    activeBtn: "text-pink-950 dark:text-white border-pink-300/80 dark:border-pink-400/40",
+    activeGrad: "from-pink-100/95 via-rose-50/90 to-pink-100/95 dark:from-pink-500/30 dark:to-rose-500/25 shadow-[0_8px_20px_-6px_rgba(236,72,153,0.24)] border border-pink-300/75 dark:border-pink-400/40",
+    inactiveBtn: "bg-white/50 dark:bg-white/[0.04] backdrop-blur-md text-slate-700 dark:text-slate-100 border-white/85 dark:border-white/10 hover:bg-white/85 dark:hover:bg-pink-500/15 hover:border-pink-200/80 dark:hover:border-pink-400/40",
+    iconBoxActive: "bg-pink-500 text-white border-pink-400 shadow-xs",
+    iconBoxInactive: "bg-pink-100/80 dark:bg-pink-500/20 text-pink-600 dark:text-pink-300 border-pink-200/70 dark:border-pink-400/30",
+    badgeInactive: "bg-pink-50/90 dark:bg-pink-500/20 text-pink-700 dark:text-pink-200 border-pink-200/70 dark:border-pink-400/30",
     dotBg: "bg-pink-500",
   },
   inquiries: {
-    activeBtn: "text-white border-white/40",
-    activeGrad: "from-teal-500 via-emerald-500 to-cyan-600 shadow-[0_8px_22px_-4px_rgba(20,184,166,0.5)]",
-    inactiveBtn: "bg-white/45 dark:bg-white/[0.04] backdrop-blur-md text-slate-800 dark:text-slate-100 border-white/80 dark:border-white/10 hover:bg-white/80 dark:hover:bg-teal-500/15 hover:border-teal-300/70 dark:hover:border-teal-400/40",
-    iconBoxActive: "bg-white/95 text-teal-600 border-white/60 shadow-xs",
-    iconBoxInactive: "bg-teal-500/12 dark:bg-teal-500/20 text-teal-600 dark:text-teal-300 border-teal-300/50 dark:border-teal-400/30",
-    badgeInactive: "bg-teal-500/10 dark:bg-teal-500/20 text-teal-700 dark:text-teal-200 border-teal-300/50 dark:border-teal-400/30",
+    activeBtn: "text-teal-950 dark:text-white border-teal-300/80 dark:border-teal-400/40",
+    activeGrad: "from-teal-100/95 via-emerald-50/90 to-teal-100/95 dark:from-teal-500/30 dark:to-emerald-500/25 shadow-[0_8px_20px_-6px_rgba(20,184,166,0.24)] border border-teal-300/75 dark:border-teal-400/40",
+    inactiveBtn: "bg-white/50 dark:bg-white/[0.04] backdrop-blur-md text-slate-700 dark:text-slate-100 border-white/85 dark:border-white/10 hover:bg-white/85 dark:hover:bg-teal-500/15 hover:border-teal-200/80 dark:hover:border-teal-400/40",
+    iconBoxActive: "bg-teal-500 text-white border-teal-400 shadow-xs",
+    iconBoxInactive: "bg-teal-100/80 dark:bg-teal-500/20 text-teal-600 dark:text-teal-300 border-teal-200/70 dark:border-teal-400/30",
+    badgeInactive: "bg-teal-50/90 dark:bg-teal-500/20 text-teal-700 dark:text-teal-200 border-teal-200/70 dark:border-teal-400/30",
     dotBg: "bg-teal-500",
   },
 };
@@ -862,17 +862,64 @@ export default function AdminPage() {
           isMobileMenuOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full md:translate-x-0"
         }`}
       >
-        {/* Subtle Glass Specular Top Gradient */}
+        {/* Subtle Light Pastel Glass Tint + Playful Yellow Sketch Doodles */}
         <div
-          className="absolute inset-0 bg-gradient-to-br from-white/50 via-transparent to-indigo-500/[0.04] dark:from-white/[0.06] dark:to-indigo-500/[0.06] pointer-events-none"
+          className="absolute inset-0 bg-gradient-to-br from-white/65 via-amber-50/25 to-sky-50/30 dark:from-white/[0.06] dark:via-amber-500/[0.03] dark:to-indigo-500/[0.05] pointer-events-none"
           aria-hidden="true"
         />
 
+        {/* Subtle Floating Warm Yellow Doodles Inside Sidebar Glass */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none z-0" aria-hidden="true">
+          {/* Top-right warm yellow dashed curve & star */}
+          <svg
+            viewBox="0 0 80 60"
+            fill="none"
+            className="absolute top-12 right-2 w-16 h-12 opacity-65 dark:opacity-45"
+          >
+            <path
+              d="M 10 42 C 24 22, 46 34, 62 12"
+              stroke="#f59e0b"
+              strokeWidth="2"
+              strokeDasharray="4 4"
+              strokeLinecap="round"
+            />
+            <path
+              d="M 65 8 L 67 13 L 72 15 L 67 17 L 65 22 L 63 17 L 58 15 L 63 13 Z"
+              fill="#facc15"
+              stroke="#d97706"
+              strokeWidth="1"
+            />
+          </svg>
+
+          {/* Mid-right yellow sparkle & squiggle */}
+          {!isSidebarCollapsed && (
+            <svg
+              viewBox="0 0 60 40"
+              fill="none"
+              className="absolute top-[46%] right-2 w-12 h-9 opacity-55 dark:opacity-40 animate-pulse"
+              style={{ animationDuration: "5s" }}
+            >
+              <path
+                d="M 6 20 Q 14 10, 22 20 T 38 20 T 52 16"
+                stroke="#f59e0b"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+              />
+              <circle cx="14" cy="30" r="2.2" fill="#facc15" />
+            </svg>
+          )}
+
+          {/* Bottom-left soft yellow doodle star */}
+          <span className="absolute bottom-36 left-4 text-amber-400/75 dark:text-amber-300/50 text-xs font-black select-none">
+            ✦
+          </span>
+        </div>
+
         {/* Header Brand + Collapse Button */}
-        <div className="relative z-10 p-3.5 border-b border-slate-900/10 dark:border-white/10 flex items-center justify-between gap-2 bg-white/40 dark:bg-white/[0.03] shrink-0">
-          {/* Sleek top Indigo-Violet-Cyan accent bar */}
+        <div className="relative z-10 p-3.5 border-b border-slate-900/8 dark:border-white/10 flex items-center justify-between gap-2 bg-white/45 dark:bg-white/[0.03] shrink-0">
+          {/* Sleek top Warm-Amber to Sky-Indigo pastel accent bar */}
           <div
-            className="absolute top-0 inset-x-4 h-[3px] rounded-b-full bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-400 pointer-events-none opacity-90"
+            className="absolute top-0 inset-x-4 h-[3px] rounded-b-full bg-gradient-to-r from-amber-400 via-sky-400 to-indigo-400 pointer-events-none opacity-85"
             aria-hidden="true"
           />
 
@@ -900,7 +947,7 @@ export default function AdminPage() {
           <button
             type="button"
             onClick={() => setIsSidebarCollapsed((prev) => !prev)}
-            className="hidden md:inline-flex p-1.5 rounded-xl bg-white/75 dark:bg-white/10 hover:bg-indigo-500/15 dark:hover:bg-white/20 border border-slate-900/12 dark:border-white/15 backdrop-blur-md text-slate-800 dark:text-white cursor-pointer shrink-0 transition-all hover:scale-105 active:scale-95 shadow-xs"
+            className="hidden md:inline-flex p-1.5 rounded-xl bg-white/75 dark:bg-white/10 hover:bg-amber-100/70 dark:hover:bg-white/20 border border-slate-900/10 dark:border-white/15 backdrop-blur-md text-slate-700 dark:text-white cursor-pointer shrink-0 transition-all hover:scale-105 active:scale-95 shadow-xs"
             title={isSidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
             aria-label={isSidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
           >
@@ -912,16 +959,16 @@ export default function AdminPage() {
           </button>
         </div>
 
-        {/* Grouped Animated Glassmorphic Navigation Links */}
-        <nav className="relative z-10 p-3 space-y-3.5 flex-1 overflow-y-auto [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-400/35 dark:[&::-webkit-scrollbar-thumb]:bg-white/15 [&::-webkit-scrollbar-track]:bg-transparent">
+        {/* Grouped Animated Pastel Glass Navigation Links */}
+        <nav className="relative z-10 px-3 py-2.5 space-y-3 flex-1 overflow-y-auto [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-400/30 dark:[&::-webkit-scrollbar-thumb]:bg-white/15 [&::-webkit-scrollbar-track]:bg-transparent">
           {navGroups.map((group) => (
-            <div key={group.groupLabel} className="space-y-1.5">
+            <div key={group.groupLabel} className="space-y-1">
               {!isSidebarCollapsed && (
                 <div className="px-2 pb-0.5 flex items-center gap-2">
                   <span className="font-mono text-[8.5px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
                     {group.groupLabel}
                   </span>
-                  <span className="flex-1 border-b border-dashed border-slate-300/60 dark:border-white/10" />
+                  <span className="flex-1 border-b border-dashed border-amber-300/60 dark:border-white/10" />
                 </div>
               )}
 
@@ -938,7 +985,7 @@ export default function AdminPage() {
                       setIsMobileMenuOpen(false);
                     }}
                     className={`relative w-full flex items-center ${
-                      isSidebarCollapsed ? "justify-center px-2 py-2" : "justify-between px-2.5 py-2"
+                      isSidebarCollapsed ? "justify-center px-2 py-1.5" : "justify-between px-2.5 py-1.5"
                     } rounded-2xl font-mono text-[11.5px] border transition-colors duration-200 cursor-pointer group ${
                       isActive
                         ? `${theme.activeBtn} font-black border-transparent`
@@ -970,7 +1017,7 @@ export default function AdminPage() {
                       <span
                         className={`relative z-10 text-[8.5px] px-2 py-0.5 rounded-full font-mono font-black uppercase shrink-0 border transition-colors ${
                           isActive
-                            ? "bg-white/95 text-slate-900 border-white shadow-xs"
+                            ? "bg-white/95 text-slate-900 border-slate-900/10 shadow-xs"
                             : theme.badgeInactive
                         }`}
                       >
@@ -986,14 +1033,18 @@ export default function AdminPage() {
 
         {/* Footer: Save All Edits + Sync + Live Website + Theme Switch + Admin User */}
         <div className="relative z-10 shrink-0">
-          <div className="p-3 border-t border-slate-900/10 dark:border-white/10 bg-white/45 dark:bg-white/[0.03] space-y-2">
+          <div className="p-3 border-t border-slate-900/8 dark:border-white/10 bg-white/50 dark:bg-white/[0.03] space-y-2">
             {isSidebarCollapsed ? (
               <div className="flex flex-col gap-1.5 items-center">
                 <button
                   type="button"
                   onClick={() => void saveInstantly(portfolio, "All edits saved!")}
                   disabled={isSaving}
-                  className="p-2.5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-105 border border-white/50 shadow-[0_6px_16px_-2px_rgba(16,185,129,0.5)] text-white cursor-pointer transition-transform hover:-translate-y-0.5 disabled:opacity-50"
+                  className={`p-2.5 rounded-full border shadow-sm cursor-pointer transition-transform hover:-translate-y-0.5 disabled:opacity-50 ${
+                    isDirty
+                      ? "bg-amber-200 text-amber-950 border-amber-400"
+                      : "bg-emerald-100 text-emerald-800 border-emerald-300"
+                  }`}
                   title="Save All Edits (Ctrl+S)"
                 >
                   <Save className="w-4 h-4" />
@@ -1007,7 +1058,7 @@ export default function AdminPage() {
                     setToastMessage("✦ Refreshed from cloud!");
                     setTimeout(() => setToastMessage(null), 2500);
                   }}
-                  className="p-2 rounded-xl bg-white/75 dark:bg-white/10 hover:bg-sky-500/15 border border-slate-900/10 dark:border-white/15 backdrop-blur-md text-slate-800 dark:text-sky-200 cursor-pointer transition-all"
+                  className="p-2 rounded-xl bg-white/75 dark:bg-white/10 hover:bg-sky-50 border border-slate-900/10 dark:border-white/15 backdrop-blur-md text-slate-700 dark:text-sky-200 cursor-pointer transition-all"
                   title="Sync from Cloud"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
@@ -1015,7 +1066,7 @@ export default function AdminPage() {
                 <Link
                   href="/"
                   target="_blank"
-                  className="p-2 rounded-xl bg-white/75 dark:bg-white/10 hover:bg-indigo-500/15 border border-slate-900/10 dark:border-white/15 backdrop-blur-md text-slate-800 dark:text-white cursor-pointer transition-all"
+                  className="p-2 rounded-xl bg-white/75 dark:bg-white/10 hover:bg-indigo-50 border border-slate-900/10 dark:border-white/15 backdrop-blur-md text-slate-700 dark:text-white cursor-pointer transition-all"
                   title="View Live Website"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -1027,10 +1078,10 @@ export default function AdminPage() {
                   type="button"
                   onClick={() => void saveInstantly(portfolio, "All edits saved!")}
                   disabled={isSaving}
-                  className={`w-full py-2.5 px-3.5 rounded-2xl border border-white/40 hover:-translate-y-0.5 active:translate-y-0 font-mono text-[11px] font-black uppercase tracking-wider flex items-center justify-between transition-all cursor-pointer disabled:opacity-50 ${
+                  className={`w-full py-2 px-3.5 rounded-2xl border hover:-translate-y-0.5 active:translate-y-0 font-mono text-[11px] font-black uppercase tracking-wider flex items-center justify-between transition-all cursor-pointer disabled:opacity-50 ${
                     isDirty
-                      ? "bg-gradient-to-r from-indigo-600 via-violet-600 to-cyan-500 text-white shadow-[0_10px_24px_-4px_rgba(79,70,229,0.55)]"
-                      : "bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-[0_10px_24px_-4px_rgba(16,185,129,0.5)]"
+                      ? "bg-gradient-to-r from-amber-200/95 via-yellow-100 to-amber-200/95 dark:from-amber-500/30 dark:to-yellow-500/25 text-amber-950 dark:text-amber-100 border-amber-400/80 shadow-[0_8px_20px_-6px_rgba(245,158,11,0.3)]"
+                      : "bg-gradient-to-r from-emerald-100/95 via-teal-50 to-emerald-100/95 dark:from-emerald-500/25 dark:to-teal-500/20 text-emerald-950 dark:text-emerald-100 border-emerald-300/80 shadow-[0_8px_20px_-6px_rgba(16,185,129,0.22)]"
                   }`}
                   title="Save All Edits (Ctrl+S / Cmd+S)"
                 >
@@ -1038,7 +1089,13 @@ export default function AdminPage() {
                     <Save className="w-3.5 h-3.5" />
                     <span>{isSaving ? "Saving..." : "Save All Edits"}</span>
                   </span>
-                  <span className="px-2 py-0.5 rounded-full bg-white/20 backdrop-blur-xs text-[9px] font-black">
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[9px] font-black ${
+                      isDirty
+                        ? "bg-amber-400/40 text-amber-950 dark:text-amber-100"
+                        : "bg-emerald-500/15 text-emerald-800 dark:text-emerald-200"
+                    }`}
+                  >
                     {isDirty ? "DRAFT" : "SYNCED"}
                   </span>
                 </button>
@@ -1053,20 +1110,20 @@ export default function AdminPage() {
                       setToastMessage("✦ Refreshed from cloud!");
                       setTimeout(() => setToastMessage(null), 2500);
                     }}
-                    className="flex-1 py-1.5 px-2.5 rounded-xl bg-white/70 dark:bg-white/10 hover:bg-sky-500/15 dark:hover:bg-sky-500/20 border border-slate-900/10 dark:border-white/15 backdrop-blur-md font-mono text-[10px] font-black text-slate-800 dark:text-sky-200 flex items-center justify-center gap-1 cursor-pointer transition-all hover:-translate-y-0.5 shadow-2xs"
+                    className="flex-1 py-1.5 px-2 rounded-xl bg-white/75 dark:bg-white/10 hover:bg-sky-50/90 dark:hover:bg-sky-500/20 border border-slate-900/10 dark:border-white/15 backdrop-blur-md font-mono text-[10px] font-black text-slate-700 dark:text-sky-200 flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer transition-all hover:-translate-y-0.5 shadow-2xs"
                     title="Pull latest saved data from cloud"
                   >
-                    <RefreshCw className="w-3 h-3 text-sky-600 dark:text-sky-300" />
+                    <RefreshCw className="w-3 h-3 text-sky-600 dark:text-sky-300 shrink-0" />
                     <span>Sync</span>
                   </button>
 
                   <Link
                     href="/"
                     target="_blank"
-                    className="flex-1 py-1.5 px-2.5 rounded-xl bg-white/70 dark:bg-white/10 hover:bg-indigo-500/15 dark:hover:bg-white/20 border border-slate-900/10 dark:border-white/15 backdrop-blur-md font-mono text-[10px] font-black text-slate-800 dark:text-white flex items-center justify-center gap-1 cursor-pointer transition-all hover:-translate-y-0.5 shadow-2xs"
+                    className="flex-1 py-1.5 px-2 rounded-xl bg-white/75 dark:bg-white/10 hover:bg-amber-50/90 dark:hover:bg-white/20 border border-slate-900/10 dark:border-white/15 backdrop-blur-md font-mono text-[10px] font-black text-slate-700 dark:text-white flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer transition-all hover:-translate-y-0.5 shadow-2xs"
                   >
                     <span>Live Site</span>
-                    <ExternalLink className="w-3 h-3 text-indigo-600 dark:text-cyan-300" />
+                    <ExternalLink className="w-3 h-3 text-indigo-500 dark:text-cyan-300 shrink-0" />
                   </Link>
 
                   <div className="scale-[0.82] origin-right shrink-0">

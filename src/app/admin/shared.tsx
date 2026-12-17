@@ -1,7 +1,7 @@
 "use client";
 
-import React from "react";
-import { Sliders, ZoomIn, Move, RotateCcw, Pipette } from "lucide-react";
+import React, { useRef, useState } from "react";
+import { Sliders, ZoomIn, Move, RotateCcw, Pipette, Crosshair } from "lucide-react";
 import { PortfolioData } from "@/data/portfolioData";
 
 export interface ContactMessage {
@@ -48,10 +48,10 @@ export const INK_SUBCARD_CLASS =
   "p-4 rounded-2xl bg-white/60 dark:bg-white/[0.04] backdrop-blur-md border-[1.5px] border-slate-900/12 dark:border-white/12 transition-all";
 
 export const INK_BUTTON_PRIMARY =
-  "px-4 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-mono text-xs font-black uppercase tracking-wider border-2 border-slate-900 dark:border-indigo-300 shadow-[3px_3px_0_#0f172a] dark:shadow-[3px_3px_0_#4f46e5] hover:-translate-y-0.5 active:translate-y-0 active:shadow-[1px_1px_0_#0f172a] transition-all cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50";
+  "px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-indigo-600 hover:brightness-110 text-white font-mono text-xs font-black uppercase tracking-wider border border-white/25 shadow-[0_8px_20px_-4px_rgba(79,70,229,0.45)] hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50";
 
 export const INK_BUTTON_SECONDARY =
-  "px-3.5 py-2 rounded-full bg-white/80 dark:bg-white/10 backdrop-blur-md hover:bg-white dark:hover:bg-white/15 text-slate-900 dark:text-white font-mono text-xs font-bold border-2 border-slate-900 dark:border-white/30 shadow-[2.5px_2.5px_0_#0f172a] dark:shadow-[2.5px_2.5px_0_#6366f1] hover:-translate-y-0.5 active:translate-y-0 active:shadow-[1px_1px_0_#0f172a] transition-all cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50";
+  "px-3.5 py-2.5 rounded-xl bg-white/80 dark:bg-white/[0.08] backdrop-blur-md hover:bg-white dark:hover:bg-white/15 text-slate-900 dark:text-white font-mono text-xs font-bold border border-slate-900/15 dark:border-white/20 shadow-[0_4px_14px_-4px_rgba(15,23,42,0.1)] hover:border-indigo-400/60 hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50";
 
 const QUICK_COLOR_SWATCHES = [
   "#6366f1",
@@ -150,6 +150,9 @@ export interface PhotoFramingControlsProps {
   onReset: () => void;
 }
 
+const RANGE_SLIDER_CLASS =
+  "w-full h-1.5 rounded-full appearance-none cursor-pointer focus:outline-none [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-indigo-600 [&::-webkit-slider-thumb]:shadow-[0_2px_8px_rgba(79,70,229,0.45)] [&::-webkit-slider-thumb]:transition-transform hover:[&::-webkit-slider-thumb]:scale-115 [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-indigo-600 [&::-moz-range-thumb]:shadow-[0_2px_8px_rgba(79,70,229,0.45)]";
+
 export function PhotoFramingControls({
   label = "Photo Framing & Focal Adjustments",
   zoom = 1,
@@ -162,190 +165,277 @@ export function PhotoFramingControls({
   const currentPosX = typeof positionX === "number" && !isNaN(positionX) ? positionX : 50;
   const currentPosY = typeof positionY === "number" && !isNaN(positionY) ? positionY : 20;
 
+  const padRef = useRef<HTMLDivElement>(null);
+  const [isDraggingPad, setIsDraggingPad] = useState(false);
+
+  const updateFromPointer = (clientX: number, clientY: number) => {
+    const el = padRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const pctX = Math.round(Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100)));
+    const pctY = Math.round(Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100)));
+    onChange({ positionX: pctX, positionY: pctY });
+  };
+
+  const zoomPct = Math.max(0, Math.min(100, ((currentZoom - 0.8) / (2.2 - 0.8)) * 100));
+
+  const presets = [
+    { id: "headshot", label: "Headshot Top", zoom: 1.05, x: 50, y: 10 },
+    { id: "torso", label: "Upper Torso", zoom: 1.0, x: 50, y: 25 },
+    { id: "center", label: "Centered", zoom: 1.0, x: 50, y: 50 },
+    { id: "zoom", label: "Portrait 1.25x", zoom: 1.25, x: 50, y: 15 },
+  ];
+
   return (
-    <div className="p-4 rounded-2xl bg-indigo-50/70 border-2 border-slate-900 shadow-[3px_3px_0_#0f172a] space-y-3.5 my-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-900/15">
-        <div className="flex items-center gap-2">
-          <Sliders className="w-4 h-4 text-indigo-600" />
-          <span className="font-mono text-xs font-black uppercase text-slate-900 tracking-wide">
+    <div className="rounded-2xl bg-gradient-to-br from-white/85 via-indigo-50/45 to-cyan-50/40 dark:from-white/[0.05] dark:via-indigo-950/25 dark:to-cyan-950/20 backdrop-blur-xl border border-slate-900/12 dark:border-white/15 p-4 space-y-3.5 my-2 shadow-[0_10px_28px_-8px_rgba(79,70,229,0.12)]">
+      {/* Header Strip: Title + Live Telemetry Pills + Reset */}
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-900/10 dark:border-white/10">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="w-7 h-7 rounded-xl bg-indigo-500/12 dark:bg-indigo-500/20 border border-indigo-500/25 flex items-center justify-center shrink-0">
+            <Sliders className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-300" />
+          </span>
+          <span className="font-mono text-[11px] font-black uppercase text-slate-900 dark:text-white tracking-wider truncate">
             {label}
           </span>
         </div>
-        <div className="flex items-center gap-1.5 font-mono text-[10px] text-white bg-slate-900 px-2.5 py-0.5 rounded-full font-bold">
-          <span>Zoom: {Math.round(currentZoom * 100)}%</span>
-          <span>•</span>
-          <span>X: {currentPosX}%</span>
-          <span>•</span>
-          <span>Y: {currentPosY}%</span>
+
+        <div className="flex items-center gap-1.5 font-mono text-[10px]">
+          <span className="px-2 py-0.5 rounded-lg bg-white/80 dark:bg-white/10 border border-slate-900/10 dark:border-white/15 font-black text-indigo-700 dark:text-cyan-300">
+            {Math.round(currentZoom * 100)}%
+          </span>
+          <span className="px-2 py-0.5 rounded-lg bg-white/80 dark:bg-white/10 border border-slate-900/10 dark:border-white/15 font-bold text-slate-700 dark:text-slate-200">
+            X {currentPosX}%
+          </span>
+          <span className="px-2 py-0.5 rounded-lg bg-white/80 dark:bg-white/10 border border-slate-900/10 dark:border-white/15 font-bold text-slate-700 dark:text-slate-200">
+            Y {currentPosY}%
+          </span>
+          <button
+            type="button"
+            onClick={onReset}
+            title="Reset Framing"
+            className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-slate-900/5 dark:bg-white/10 hover:bg-rose-500/15 hover:text-rose-600 dark:hover:text-rose-300 border border-slate-900/10 dark:border-white/15 font-bold text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+          >
+            <RotateCcw className="w-3 h-3" />
+            <span>Reset</span>
+          </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
-        {/* Zoom / Scale Control */}
-        <div className="p-2.5 rounded-xl bg-white border-[1.5px] border-slate-300 space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-[11px] font-bold text-slate-700 flex items-center gap-1">
-              <ZoomIn className="w-3.5 h-3.5 text-indigo-500" />
-              Scale / Zoom
+      {/* Main Inspector: Interactive 2D Focal Pad + 3 Sleek Horizontal Gradient Sliders */}
+      <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-stretch">
+        {/* Interactive 2D Focal Point Pad */}
+        <div className="sm:col-span-4 flex flex-col gap-1.5">
+          <div
+            ref={padRef}
+            onPointerDown={(e) => {
+              e.currentTarget.setPointerCapture(e.pointerId);
+              setIsDraggingPad(true);
+              updateFromPointer(e.clientX, e.clientY);
+            }}
+            onPointerMove={(e) => {
+              if (!isDraggingPad) return;
+              updateFromPointer(e.clientX, e.clientY);
+            }}
+            onPointerUp={(e) => {
+              if (isDraggingPad) {
+                e.currentTarget.releasePointerCapture(e.pointerId);
+                setIsDraggingPad(false);
+              }
+            }}
+            onPointerCancel={() => setIsDraggingPad(false)}
+            className="relative flex-1 min-h-[146px] rounded-2xl bg-white/80 dark:bg-[#090d16]/75 border border-slate-900/12 dark:border-white/15 overflow-hidden cursor-crosshair select-none touch-none shadow-inner group"
+            title="Click or drag to position focal point"
+          >
+            {/* Architectural Rule-of-Thirds & Crosshair Lines */}
+            <div className="absolute inset-0 pointer-events-none opacity-45" style={{ backgroundImage: "radial-gradient(rgba(99,102,241,0.28) 1px, transparent 1px)", backgroundSize: "14px 14px" }} />
+            <div
+              className="absolute inset-y-0 w-px bg-indigo-500/25 pointer-events-none transition-all duration-75"
+              style={{ left: `${currentPosX}%` }}
+            />
+            <div
+              className="absolute inset-x-0 h-px bg-cyan-500/30 pointer-events-none transition-all duration-75"
+              style={{ top: `${currentPosY}%` }}
+            />
+
+            {/* Draggable Glowing Target Puck */}
+            <div
+              className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none transition-transform duration-75"
+              style={{ left: `${currentPosX}%`, top: `${currentPosY}%` }}
+            >
+              <span className="absolute -inset-2.5 rounded-full bg-indigo-500/20 animate-pulse" />
+              <span className="relative flex items-center justify-center w-5 h-5 rounded-full bg-gradient-to-br from-indigo-600 to-cyan-500 text-white border-2 border-white shadow-[0_3px_10px_rgba(79,70,229,0.55)]">
+                <Crosshair className="w-2.5 h-2.5" />
+              </span>
+            </div>
+
+            <span className="absolute bottom-1.5 inset-x-0 text-center font-mono text-[8.5px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 pointer-events-none">
+              Drag XY Focal Point
             </span>
-            <span className="font-mono text-[10.5px] font-black text-indigo-600">
-              {currentZoom.toFixed(2)}x
-            </span>
-          </div>
-          <input
-            type="range"
-            min="0.8"
-            max="2.2"
-            step="0.05"
-            value={currentZoom}
-            onChange={(e) => onChange({ zoom: parseFloat(e.target.value) })}
-            className="w-full accent-indigo-600 cursor-pointer"
-          />
-          <div className="flex items-center justify-between gap-1 pt-0.5">
-            {[0.9, 1.0, 1.2, 1.4].map((z) => (
-              <button
-                key={z}
-                type="button"
-                onClick={() => onChange({ zoom: z })}
-                className={`flex-1 py-1 px-1 rounded-lg text-[9.5px] font-mono font-bold border transition-all cursor-pointer ${
-                  Math.abs(currentZoom - z) < 0.03
-                    ? "bg-indigo-600 text-white border-slate-900"
-                    : "bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-700"
-                }`}
-              >
-                {z}x
-              </button>
-            ))}
           </div>
         </div>
 
-        {/* Vertical Position (Y-Axis) */}
-        <div className="p-2.5 rounded-xl bg-white border-[1.5px] border-slate-300 space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-[11px] font-bold text-slate-700 flex items-center gap-1">
-              <Move className="w-3.5 h-3.5 text-indigo-500" />
-              Vertical Pan (Y)
-            </span>
-            <span className="font-mono text-[10.5px] font-black text-indigo-600">
-              {currentPosY}% {currentPosY <= 20 ? "(Top)" : currentPosY >= 70 ? "(Bottom)" : "(Mid)"}
-            </span>
+        {/* Sleek Stacked Slider Controls */}
+        <div className="sm:col-span-8 flex flex-col justify-between gap-2.5">
+          {/* Scale / Zoom */}
+          <div className="p-2.5 rounded-xl bg-white/75 dark:bg-white/[0.05] border border-slate-900/10 dark:border-white/12 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[10.5px] font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 whitespace-nowrap">
+                <ZoomIn className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
+                <span>Scale / Zoom</span>
+              </span>
+              <div className="flex items-center gap-1">
+                {[0.9, 1.0, 1.2, 1.4].map((z) => {
+                  const active = Math.abs(currentZoom - z) < 0.03;
+                  return (
+                    <button
+                      key={z}
+                      type="button"
+                      onClick={() => onChange({ zoom: z })}
+                      className={`px-2 py-0.5 rounded-md font-mono text-[9.5px] font-black transition-all cursor-pointer ${
+                        active
+                          ? "bg-indigo-600 text-white shadow-xs"
+                          : "bg-slate-900/5 dark:bg-white/10 text-slate-600 dark:text-slate-300 hover:bg-indigo-500/15"
+                      }`}
+                    >
+                      {z}x
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            <input
+              type="range"
+              min="0.8"
+              max="2.2"
+              step="0.05"
+              value={currentZoom}
+              onChange={(e) => onChange({ zoom: parseFloat(e.target.value) })}
+              className={RANGE_SLIDER_CLASS}
+              style={{
+                background: `linear-gradient(to right, #6366f1 0%, #06b6d4 ${zoomPct}%, rgba(148, 163, 184, 0.25) ${zoomPct}%)`,
+              }}
+            />
           </div>
-          <input
-            type="range"
-            min="0"
-            max="100"
-            step="1"
-            value={currentPosY}
-            onChange={(e) => onChange({ positionY: parseInt(e.target.value, 10) })}
-            className="w-full accent-indigo-600 cursor-pointer"
-          />
-          <div className="flex items-center justify-between gap-1 pt-0.5">
-            {[
-              { label: "Top", val: 10 },
-              { label: "Upper", val: 25 },
-              { label: "Mid", val: 50 },
-            ].map((p) => (
-              <button
-                key={p.val}
-                type="button"
-                onClick={() => onChange({ positionY: p.val })}
-                className={`flex-1 py-1 px-1 rounded-lg text-[9px] font-mono font-bold border transition-all cursor-pointer ${
-                  Math.abs(currentPosY - p.val) <= 5
-                    ? "bg-indigo-600 text-white border-slate-900"
-                    : "bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-700"
-                }`}
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
-        </div>
 
-        {/* Horizontal Position (X-Axis) */}
-        <div className="p-2.5 rounded-xl bg-white border-[1.5px] border-slate-300 space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-[11px] font-bold text-slate-700 flex items-center gap-1">
-              <Move className="w-3.5 h-3.5 text-indigo-500" />
-              Horizontal Pan (X)
-            </span>
-            <span className="font-mono text-[10.5px] font-black text-indigo-600">
-              {currentPosX}% {currentPosX <= 30 ? "(Left)" : currentPosX >= 70 ? "(Right)" : "(Center)"}
-            </span>
+          {/* Vertical Pan (Y) */}
+          <div className="p-2.5 rounded-xl bg-white/75 dark:bg-white/[0.05] border border-slate-900/10 dark:border-white/12 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[10.5px] font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 whitespace-nowrap">
+                <Move className="w-3.5 h-3.5 text-cyan-500 shrink-0" />
+                <span>Vertical Pan (Y)</span>
+              </span>
+              <div className="flex items-center gap-1">
+                {[
+                  { label: "Top", val: 10 },
+                  { label: "Upper", val: 25 },
+                  { label: "Mid", val: 50 },
+                  { label: "Low", val: 80 },
+                ].map((p) => {
+                  const active = Math.abs(currentPosY - p.val) <= 5;
+                  return (
+                    <button
+                      key={p.val}
+                      type="button"
+                      onClick={() => onChange({ positionY: p.val })}
+                      className={`px-2 py-0.5 rounded-md font-mono text-[9.5px] font-black transition-all cursor-pointer ${
+                        active
+                          ? "bg-indigo-600 text-white shadow-xs"
+                          : "bg-slate-900/5 dark:bg-white/10 text-slate-600 dark:text-slate-300 hover:bg-indigo-500/15"
+                      }`}
+                    >
+                      {p.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            <input
+              type="range"
+              min="0"
+              max="100"
+              step="1"
+              value={currentPosY}
+              onChange={(e) => onChange({ positionY: parseInt(e.target.value, 10) })}
+              className={RANGE_SLIDER_CLASS}
+              style={{
+                background: `linear-gradient(to right, #6366f1 0%, #06b6d4 ${currentPosY}%, rgba(148, 163, 184, 0.25) ${currentPosY}%)`,
+              }}
+            />
           </div>
-          <input
-            type="range"
-            min="0"
-            max="100"
-            step="1"
-            value={currentPosX}
-            onChange={(e) => onChange({ positionX: parseInt(e.target.value, 10) })}
-            className="w-full accent-indigo-600 cursor-pointer"
-          />
-          <div className="flex items-center justify-between gap-1 pt-0.5">
-            {[
-              { label: "Left", val: 30 },
-              { label: "Center", val: 50 },
-              { label: "Right", val: 70 },
-            ].map((p) => (
-              <button
-                key={p.val}
-                type="button"
-                onClick={() => onChange({ positionX: p.val })}
-                className={`flex-1 py-1 px-1 rounded-lg text-[9px] font-mono font-bold border transition-all cursor-pointer ${
-                  Math.abs(currentPosX - p.val) <= 5
-                    ? "bg-indigo-600 text-white border-slate-900"
-                    : "bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-700"
-                }`}
-              >
-                {p.label}
-              </button>
-            ))}
+
+          {/* Horizontal Pan (X) */}
+          <div className="p-2.5 rounded-xl bg-white/75 dark:bg-white/[0.05] border border-slate-900/10 dark:border-white/12 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[10.5px] font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 whitespace-nowrap">
+                <Move className="w-3.5 h-3.5 text-violet-500 shrink-0" />
+                <span>Horizontal Pan (X)</span>
+              </span>
+              <div className="flex items-center gap-1">
+                {[
+                  { label: "Left", val: 25 },
+                  { label: "Center", val: 50 },
+                  { label: "Right", val: 75 },
+                ].map((p) => {
+                  const active = Math.abs(currentPosX - p.val) <= 6;
+                  return (
+                    <button
+                      key={p.val}
+                      type="button"
+                      onClick={() => onChange({ positionX: p.val })}
+                      className={`px-2 py-0.5 rounded-md font-mono text-[9.5px] font-black transition-all cursor-pointer ${
+                        active
+                          ? "bg-indigo-600 text-white shadow-xs"
+                          : "bg-slate-900/5 dark:bg-white/10 text-slate-600 dark:text-slate-300 hover:bg-indigo-500/15"
+                      }`}
+                    >
+                      {p.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            <input
+              type="range"
+              min="0"
+              max="100"
+              step="1"
+              value={currentPosX}
+              onChange={(e) => onChange({ positionX: parseInt(e.target.value, 10) })}
+              className={RANGE_SLIDER_CLASS}
+              style={{
+                background: `linear-gradient(to right, #6366f1 0%, #06b6d4 ${currentPosX}%, rgba(148, 163, 184, 0.25) ${currentPosX}%)`,
+              }}
+            />
           </div>
         </div>
       </div>
 
-      {/* Quick Framing Presets & Reset */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-900/10">
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="font-mono text-[10px] font-bold text-slate-500 uppercase">Presets:</span>
-          <button
-            type="button"
-            onClick={() => onChange({ zoom: 1.05, positionX: 50, positionY: 10 })}
-            className="px-2.5 py-1 rounded-full bg-white border border-slate-300 hover:border-slate-900 font-mono text-[10px] font-bold text-slate-900 transition-all cursor-pointer"
-          >
-            👤 Headshot Top
-          </button>
-          <button
-            type="button"
-            onClick={() => onChange({ zoom: 1.0, positionX: 50, positionY: 25 })}
-            className="px-2.5 py-1 rounded-full bg-white border border-slate-300 hover:border-slate-900 font-mono text-[10px] font-bold text-slate-900 transition-all cursor-pointer"
-          >
-            👔 Upper Torso
-          </button>
-          <button
-            type="button"
-            onClick={() => onChange({ zoom: 1.0, positionX: 50, positionY: 50 })}
-            className="px-2.5 py-1 rounded-full bg-white border border-slate-300 hover:border-slate-900 font-mono text-[10px] font-bold text-slate-900 transition-all cursor-pointer"
-          >
-            🎯 Centered
-          </button>
-          <button
-            type="button"
-            onClick={() => onChange({ zoom: 1.25, positionX: 50, positionY: 15 })}
-            className="px-2.5 py-1 rounded-full bg-white border border-slate-300 hover:border-slate-900 font-mono text-[10px] font-bold text-slate-900 transition-all cursor-pointer"
-          >
-            🔍 Portrait Zoom (1.25x)
-          </button>
-        </div>
-
-        <button
-          type="button"
-          onClick={onReset}
-          className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-slate-200 border border-slate-300 font-mono text-[10px] font-bold text-slate-800 transition-all cursor-pointer"
-        >
-          <RotateCcw className="w-3 h-3 text-slate-600" />
-          <span>Reset Framing</span>
-        </button>
+      {/* Single-Row Quick Presets */}
+      <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-900/10 dark:border-white/10">
+        <span className="font-mono text-[9.5px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 mr-1">
+          Presets
+        </span>
+        {presets.map((preset) => {
+          const isMatched =
+            Math.abs(currentZoom - preset.zoom) < 0.04 &&
+            Math.abs(currentPosX - preset.x) <= 4 &&
+            Math.abs(currentPosY - preset.y) <= 4;
+          return (
+            <button
+              key={preset.id}
+              type="button"
+              onClick={() => onChange({ zoom: preset.zoom, positionX: preset.x, positionY: preset.y })}
+              className={`px-3 py-1 rounded-full font-mono text-[10px] font-bold border transition-all cursor-pointer ${
+                isMatched
+                  ? "bg-gradient-to-r from-indigo-600 to-cyan-600 text-white border-transparent shadow-xs"
+                  : "bg-white/75 dark:bg-white/[0.06] border-slate-900/12 dark:border-white/15 text-slate-700 dark:text-slate-200 hover:border-indigo-400 hover:-translate-y-0.5"
+              }`}
+            >
+              {preset.label}
+            </button>
+          );
+        })}
       </div>
     </div>
   );
