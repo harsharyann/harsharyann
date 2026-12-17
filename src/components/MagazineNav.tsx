@@ -401,21 +401,6 @@ export function MagazineNav() {
           </div>
         )}
 
-        {/* ── SINGLE-CLICK SOCIUS ADMIN BUTTON (DESKTOP) ── */}
-        <Link
-          href="/admin"
-          className="group relative inline-flex items-center gap-1.5 font-mono text-xs font-black uppercase px-3.5 py-2.5 rounded-full border-2 border-black dark:border-white bg-white/95 dark:bg-stone-900/95 text-stone-900 dark:text-stone-100 hover:bg-amber-300 dark:hover:bg-amber-400 hover:text-black dark:hover:text-black shadow-[3.5px_3.5px_0_#000] dark:shadow-[3.5px_3.5px_0_#fff] transition-all duration-200 select-none cursor-pointer hover:-translate-y-0.5 active:translate-y-0.5"
-          title="Open Socius Admin Console (Single Click)"
-          aria-label="Socius Admin Console"
-        >
-          <img
-            src="/icon.svg"
-            alt="Socius"
-            className="w-3.5 h-3.5 object-contain rounded-xs group-hover:scale-110 transition-transform"
-          />
-          <span className="tracking-wide">Socius</span>
-        </Link>
-
         {/* ── THE MENU BUTTON ── */}
         <button
           type="button"
