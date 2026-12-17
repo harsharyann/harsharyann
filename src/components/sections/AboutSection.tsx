@@ -1356,14 +1356,9 @@ export function AboutSection({ id = "about" }: { id?: string }) {
           {/* Sleek Section Header */}
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b-2 border-black/15 dark:border-white/10">
             <div className="space-y-1.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="px-3 py-1 rounded-full bg-indigo-600 text-white border-2 border-black dark:border-indigo-400 font-mono text-[10.5px] font-black uppercase tracking-widest shadow-[2.5px_2.5px_0_#000] dark:shadow-[2.5px_2.5px_0_#818cf8]">
-                  ✦ Career Dossier
-                </span>
-                <span className="font-mono text-[11px] font-bold text-stone-500 dark:text-stone-400 uppercase tracking-wider">
-                  {experiencesList.length} {experiencesList.length === 1 ? "Role" : "Roles"} Logged
-                </span>
-              </div>
+              <span className="inline-block font-mono text-[11px] font-bold text-stone-500 dark:text-stone-400 uppercase tracking-wider">
+                {experiencesList.length} {experiencesList.length === 1 ? "Role" : "Roles"} Logged
+              </span>
               <h3 className="font-hero-heading text-2xl sm:text-4xl font-black uppercase tracking-tight text-black dark:text-white leading-none">
                 {personal?.experienceTitle || "WORK & LEADERSHIP"}
               </h3>
