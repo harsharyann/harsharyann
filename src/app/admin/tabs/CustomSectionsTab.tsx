@@ -1,0 +1,664 @@
+"use client";
+
+import React, { useState } from "react";
+import {
+  Plus,
+  Edit,
+  Trash2,
+  Eye,
+  EyeOff,
+  ArrowUp,
+  ArrowDown,
+  Layers,
+  Sparkles,
+  ExternalLink,
+  X,
+} from "lucide-react";
+import {
+  BaseTabProps,
+  INK_CARD_CLASS,
+  INK_INPUT_CLASS,
+  INK_BUTTON_PRIMARY,
+  INK_BUTTON_SECONDARY,
+} from "../shared";
+import type { CustomSection, CustomSectionItem } from "@/data/portfolioData";
+
+const SECTION_ACCENTS = [
+  { id: "indigo", label: "Indigo", hex: "#6366f1" },
+  { id: "emerald", label: "Emerald", hex: "#10b981" },
+  { id: "amber", label: "Warm Gold", hex: "#f59e0b" },
+  { id: "cyan", label: "Cyan", hex: "#06b6d4" },
+  { id: "violet", label: "Violet", hex: "#8b5cf6" },
+  { id: "rose", label: "Rose", hex: "#f43f5e" },
+];
+
+export function CustomSectionsTab({
+  portfolio,
+  setPortfolio,
+  saveInstantly,
+}: BaseTabProps) {
+  const sections = portfolio.customSections || [];
+
+  // Section Modal State
+  const [isSectionModalOpen, setIsSectionModalOpen] = useState(false);
+  const [editingSectionId, setEditingSectionId] = useState<string | null>(null);
+  const [sectionForm, setSectionForm] = useState<CustomSection>({
+    id: "",
+    chapterTitle: "",
+    badgeTag: "",
+    subtitle: "",
+    accentColor: "indigo",
+    layout: "cards",
+    isVisible: true,
+    items: [],
+  });
+
+  // Item Modal State
+  const [itemTargetSectionId, setItemTargetSectionId] = useState<string | null>(null);
+  const [editingItemId, setEditingItemId] = useState<string | null>(null);
+  const [itemForm, setItemForm] = useState<CustomSectionItem>({
+    id: "",
+    title: "",
+    subtitle: "",
+    date: "",
+    badge: "",
+    description: "",
+    tags: [],
+    link: "",
+    linkLabel: "",
+    isVisible: true,
+  });
+  const [tagsInput, setTagsInput] = useState("");
+
+  // ── Section Handlers ──
+  const openNewSectionModal = () => {
+    setEditingSectionId(null);
+    setSectionForm({
+      id: `sec-${Date.now()}`,
+      chapterTitle: "",
+      badgeTag: "CUSTOM",
+      subtitle: "",
+      accentColor: "indigo",
+      layout: "cards",
+      isVisible: true,
+      items: [],
+    });
+    setIsSectionModalOpen(true);
+  };
+
+  const openEditSectionModal = (sec: CustomSection) => {
+    setEditingSectionId(sec.id);
+    setSectionForm({ ...sec });
+    setIsSectionModalOpen(true);
+  };
+
+  const handleSaveSection = () => {
+    if (!sectionForm.chapterTitle.trim()) {
+      alert("Section title is required.");
+      return;
+    }
+
+    const updatedSections = editingSectionId
+      ? sections.map((s) => (s.id === editingSectionId ? { ...sectionForm, items: s.items } : s))
+      : [...sections, sectionForm];
+
+    const updated = { ...portfolio, customSections: updatedSections };
+    setPortfolio(updated);
+    setIsSectionModalOpen(false);
+    void saveInstantly(
+      updated,
+      editingSectionId ? "Custom section updated!" : "New custom section published!"
+    );
+  };
+
+  const handleDeleteSection = (id: string) => {
+    if (!confirm("Delete this custom section and all its entries?")) return;
+    const updated = {
+      ...portfolio,
+      customSections: sections.filter((s) => s.id !== id),
+    };
+    setPortfolio(updated);
+    void saveInstantly(updated, "Custom section deleted.");
+  };
+
+  const handleToggleSectionVisibility = (id: string) => {
+    const updated = {
+      ...portfolio,
+      customSections: sections.map((s) =>
+        s.id === id ? { ...s, isVisible: s.isVisible === false ? true : false } : s
+      ),
+    };
+    setPortfolio(updated);
+    void saveInstantly(updated, "Section visibility updated.");
+  };
+
+  const handleMoveSection = (idx: number, dir: -1 | 1) => {
+    const targetIdx = idx + dir;
+    if (targetIdx < 0 || targetIdx >= sections.length) return;
+    const copy = [...sections];
+    const [moved] = copy.splice(idx, 1);
+    copy.splice(targetIdx, 0, moved);
+    const updated = { ...portfolio, customSections: copy };
+    setPortfolio(updated);
+    void saveInstantly(updated, "Section order updated.");
+  };
+
+  // ── Item Handlers ──
+  const openNewItemModal = (sectionId: string) => {
+    setItemTargetSectionId(sectionId);
+    setEditingItemId(null);
+    setItemForm({
+      id: `item-${Date.now()}`,
+      title: "",
+      subtitle: "",
+      date: new Date().getFullYear().toString(),
+      badge: "",
+      description: "",
+      tags: [],
+      link: "",
+      linkLabel: "Explore",
+      isVisible: true,
+    });
+    setTagsInput("");
+    setIsSectionModalOpen(false);
+  };
+
+  const openEditItemModal = (sectionId: string, item: CustomSectionItem) => {
+    setItemTargetSectionId(sectionId);
+    setEditingItemId(item.id);
+    setItemForm({ ...item });
+    setTagsInput((item.tags || []).join(", "));
+  };
+
+  const handleSaveItem = () => {
+    if (!itemTargetSectionId || !itemForm.title.trim()) {
+      alert("Entry title is required.");
+      return;
+    }
+
+    const parsedTags = tagsInput
+      .split(",")
+      .map((t) => t.trim())
+      .filter(Boolean);
+
+    const finalItem: CustomSectionItem = { ...itemForm, tags: parsedTags };
+
+    const updatedSections = sections.map((s) => {
+      if (s.id !== itemTargetSectionId) return s;
+      const items = s.items || [];
+      const nextItems = editingItemId
+        ? items.map((it) => (it.id === editingItemId ? finalItem : it))
+        : [...items, finalItem];
+      return { ...s, items: nextItems };
+    });
+
+    const updated = { ...portfolio, customSections: updatedSections };
+    setPortfolio(updated);
+    setItemTargetSectionId(null);
+    void saveInstantly(updated, editingItemId ? "Entry updated!" : "New entry added!");
+  };
+
+  const handleDeleteItem = (sectionId: string, itemId: string) => {
+    if (!confirm("Delete this entry?")) return;
+    const updatedSections = sections.map((s) =>
+      s.id === sectionId
+        ? { ...s, items: (s.items || []).filter((it) => it.id !== itemId) }
+        : s
+    );
+    const updated = { ...portfolio, customSections: updatedSections };
+    setPortfolio(updated);
+    void saveInstantly(updated, "Entry deleted.");
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* ── ACTION BAR ── */}
+      <div className={`${INK_CARD_CLASS} flex flex-wrap items-center justify-between gap-3`}>
+        <div className="flex items-center gap-2.5">
+          <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-amber-100 border border-amber-300 text-amber-800">
+            <Layers className="w-4 h-4" />
+          </span>
+          <div>
+            <span className="block font-mono text-xs font-black uppercase text-slate-900">
+              Custom Portfolio Chapters ({sections.length})
+            </span>
+            <span className="block font-mono text-[10.5px] text-stone-500">
+              Visible sections automatically render live on your main portfolio page &amp; nav menu.
+            </span>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={openNewSectionModal}
+          className={INK_BUTTON_PRIMARY}
+        >
+          <Plus className="w-4 h-4 stroke-[3]" />
+          <span>New Custom Section</span>
+        </button>
+      </div>
+
+      {/* ── CUSTOM SECTIONS LIST ── */}
+      {sections.length === 0 ? (
+        <div className={`${INK_CARD_CLASS} p-10 text-center border-dashed font-mono space-y-3`}>
+          <Sparkles className="w-7 h-7 mx-auto text-indigo-500" />
+          <p className="text-sm font-black text-slate-900">No custom sections created yet</p>
+          <p className="text-xs text-stone-500 max-w-md mx-auto">
+            Create custom portfolio chapters like Open Source, Research Notes, Hackathons, or Speaking — they sync live onto your homepage!
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-5">
+          {sections.map((sec, sIdx) => {
+            const items = sec.items || [];
+            const isHidden = sec.isVisible === false;
+
+            return (
+              <div
+                key={sec.id}
+                className={`${INK_CARD_CLASS} space-y-4 ${isHidden ? "opacity-70" : ""}`}
+              >
+                {/* Section Header Bar */}
+                <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-slate-900/10">
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {sec.badgeTag && (
+                        <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 font-mono text-[10px] font-black uppercase text-indigo-800">
+                          {sec.badgeTag}
+                        </span>
+                      )}
+                      <span className="px-2 py-0.5 rounded-md bg-slate-100 font-mono text-[10px] font-bold text-slate-700 uppercase">
+                        {sec.layout === "timeline" ? "Timeline Layout" : "Cards Grid"}
+                      </span>
+                      <span className="font-mono text-[10.5px] font-bold text-stone-500">
+                        {items.length} {items.length === 1 ? "Entry" : "Entries"}
+                      </span>
+                    </div>
+                    <h3 className="font-['Space_Grotesk'] text-lg font-black uppercase text-slate-900">
+                      {sec.chapterTitle}
+                    </h3>
+                    {sec.subtitle && (
+                      <p className="font-mono text-xs text-stone-600">{sec.subtitle}</p>
+                    )}
+                  </div>
+
+                  {/* Section Controls */}
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => openNewItemModal(sec.id)}
+                      className={INK_BUTTON_PRIMARY}
+                    >
+                      <Plus className="w-3.5 h-3.5 stroke-[3]" />
+                      <span>Add Entry</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleToggleSectionVisibility(sec.id)}
+                      className={`p-2 rounded-xl border cursor-pointer ${
+                        isHidden
+                          ? "bg-stone-200 border-stone-300 text-stone-700"
+                          : "bg-emerald-100 border-emerald-300 text-emerald-800"
+                      }`}
+                      title={isHidden ? "Show on Main Site" : "Hide from Main Site"}
+                    >
+                      {isHidden ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleMoveSection(sIdx, -1)}
+                      disabled={sIdx === 0}
+                      className="p-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
+                      title="Move Up"
+                    >
+                      <ArrowUp className="w-3.5 h-3.5" />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleMoveSection(sIdx, 1)}
+                      disabled={sIdx === sections.length - 1}
+                      className="p-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
+                      title="Move Down"
+                    >
+                      <ArrowDown className="w-3.5 h-3.5" />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => openEditSectionModal(sec)}
+                      className="p-2 rounded-xl bg-indigo-100 hover:bg-indigo-200 border border-indigo-300 text-indigo-900 cursor-pointer"
+                      title="Edit Section"
+                    >
+                      <Edit className="w-3.5 h-3.5" />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteSection(sec.id)}
+                      className="p-2 rounded-xl bg-rose-100 hover:bg-rose-200 border border-rose-300 text-rose-900 cursor-pointer"
+                      title="Delete Section"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Entries inside Section */}
+                {items.length === 0 ? (
+                  <div className="p-6 text-center rounded-2xl bg-slate-50/80 border border-dashed border-slate-300 font-mono text-xs text-stone-500">
+                    No entries in this section yet — click &ldquo;Add Entry&rdquo; above.
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                    {items.map((item) => (
+                      <div
+                        key={item.id}
+                        className="p-4 rounded-2xl bg-white/80 border border-slate-900/12 flex flex-col justify-between gap-3"
+                      >
+                        <div className="space-y-1.5">
+                          <div className="flex items-start justify-between gap-2">
+                            <span className="font-mono text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200">
+                              {item.badge || "Entry"}
+                            </span>
+                            <div className="flex items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() => openEditItemModal(sec.id, item)}
+                                className="p-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 cursor-pointer"
+                                title="Edit Entry"
+                              >
+                                <Edit className="w-3 h-3" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteItem(sec.id, item.id)}
+                                className="p-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 cursor-pointer"
+                                title="Delete Entry"
+                              >
+                                <Trash2 className="w-3 h-3" />
+                              </button>
+                            </div>
+                          </div>
+
+                          <h4 className="font-['Space_Grotesk'] text-sm font-black uppercase text-slate-900">
+                            {item.title}
+                          </h4>
+                          {item.subtitle && (
+                            <p className="font-mono text-[11px] font-bold text-stone-600">
+                              {item.subtitle}
+                            </p>
+                          )}
+                          {item.description && (
+                            <p className="font-mono text-[10.5px] text-stone-500 line-clamp-2">
+                              {item.description}
+                            </p>
+                          )}
+                        </div>
+
+                        {item.link && (
+                          <a
+                            href={item.link.startsWith("http") ? item.link : `https://${item.link}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-indigo-600 hover:underline"
+                          >
+                            <span>{item.linkLabel || "Open Link"}</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* ── SECTION CREATE/EDIT MODAL ── */}
+      {isSectionModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+          <div className="relative w-full max-w-lg bg-[#fffdf8] rounded-3xl border-2 border-black shadow-[8px_8px_0_#000] p-6 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b-2 border-black/10">
+              <h3 className="font-['Space_Grotesk'] text-lg font-black uppercase text-stone-900">
+                {editingSectionId ? "Edit Custom Section" : "New Custom Section"}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setIsSectionModalOpen(false)}
+                className="w-8 h-8 rounded-full bg-rose-100 hover:bg-rose-300 border border-black flex items-center justify-center text-black cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-3 font-mono text-xs">
+              <div>
+                <label className="block font-bold text-stone-800 mb-1">Chapter Title *:</label>
+                <input
+                  type="text"
+                  value={sectionForm.chapterTitle}
+                  onChange={(e) => setSectionForm({ ...sectionForm, chapterTitle: e.target.value })}
+                  placeholder="e.g. Open Source & Community"
+                  className={INK_INPUT_CLASS}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-stone-800 mb-1">Badge Tag:</label>
+                  <input
+                    type="text"
+                    value={sectionForm.badgeTag || ""}
+                    onChange={(e) => setSectionForm({ ...sectionForm, badgeTag: e.target.value })}
+                    placeholder="OPEN SOURCE"
+                    className={INK_INPUT_CLASS}
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-stone-800 mb-1">Layout Style:</label>
+                  <select
+                    value={sectionForm.layout || "cards"}
+                    onChange={(e) =>
+                      setSectionForm({
+                        ...sectionForm,
+                        layout: e.target.value as "cards" | "timeline",
+                      })
+                    }
+                    className={INK_INPUT_CLASS}
+                  >
+                    <option value="cards">Bento Cards Grid</option>
+                    <option value="timeline">Timeline Track</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-bold text-stone-800 mb-1">Narrative Subtitle:</label>
+                <textarea
+                  rows={2}
+                  value={sectionForm.subtitle || ""}
+                  onChange={(e) => setSectionForm({ ...sectionForm, subtitle: e.target.value })}
+                  placeholder="Brief description shown under the section heading on your site"
+                  className={INK_INPUT_CLASS}
+                />
+              </div>
+
+              <div>
+                <label className="block font-bold text-stone-800 mb-1">Accent Colorway:</label>
+                <div className="flex flex-wrap gap-1.5">
+                  {SECTION_ACCENTS.map((col) => (
+                    <button
+                      key={col.id}
+                      type="button"
+                      onClick={() => setSectionForm({ ...sectionForm, accentColor: col.id })}
+                      className={`px-2.5 py-1 rounded-full border font-mono text-[10px] font-bold flex items-center gap-1.5 cursor-pointer ${
+                        (sectionForm.accentColor || "indigo") === col.id
+                          ? "bg-slate-900 text-white border-slate-900"
+                          : "bg-white text-stone-800 border-black/20"
+                      }`}
+                    >
+                      <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: col.hex }} />
+                      <span>{col.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-3 pt-3 border-t-2 border-black/10">
+              <button
+                type="button"
+                onClick={() => setIsSectionModalOpen(false)}
+                className={INK_BUTTON_SECONDARY}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleSaveSection}
+                className={INK_BUTTON_PRIMARY}
+              >
+                Save Section
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── ENTRY CREATE/EDIT MODAL ── */}
+      {itemTargetSectionId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+          <div className="relative w-full max-w-lg bg-[#fffdf8] rounded-3xl border-2 border-black shadow-[8px_8px_0_#000] p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b-2 border-black/10">
+              <h3 className="font-['Space_Grotesk'] text-lg font-black uppercase text-stone-900">
+                {editingItemId ? "Edit Section Entry" : "Add Section Entry"}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setItemTargetSectionId(null)}
+                className="w-8 h-8 rounded-full bg-rose-100 hover:bg-rose-300 border border-black flex items-center justify-center text-black cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-3 font-mono text-xs">
+              <div>
+                <label className="block font-bold text-stone-800 mb-1">Entry Title *:</label>
+                <input
+                  type="text"
+                  value={itemForm.title}
+                  onChange={(e) => setItemForm({ ...itemForm, title: e.target.value })}
+                  placeholder="e.g. FastML Feature Store PR"
+                  className={INK_INPUT_CLASS}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-stone-800 mb-1">Subtitle / Org:</label>
+                  <input
+                    type="text"
+                    value={itemForm.subtitle || ""}
+                    onChange={(e) => setItemForm({ ...itemForm, subtitle: e.target.value })}
+                    placeholder="e.g. Core Contributor"
+                    className={INK_INPUT_CLASS}
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-stone-800 mb-1">Date / Period:</label>
+                  <input
+                    type="text"
+                    value={itemForm.date || ""}
+                    onChange={(e) => setItemForm({ ...itemForm, date: e.target.value })}
+                    placeholder="2025"
+                    className={INK_INPUT_CLASS}
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-stone-800 mb-1">Badge Pill:</label>
+                  <input
+                    type="text"
+                    value={itemForm.badge || ""}
+                    onChange={(e) => setItemForm({ ...itemForm, badge: e.target.value })}
+                    placeholder="e.g. Merged / Keynote"
+                    className={INK_INPUT_CLASS}
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-stone-800 mb-1">Tags (comma-separated):</label>
+                  <input
+                    type="text"
+                    value={tagsInput}
+                    onChange={(e) => setTagsInput(e.target.value)}
+                    placeholder="Python, Rust, Open Source"
+                    className={INK_INPUT_CLASS}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-bold text-stone-800 mb-1">Description:</label>
+                <textarea
+                  rows={3}
+                  value={itemForm.description || ""}
+                  onChange={(e) => setItemForm({ ...itemForm, description: e.target.value })}
+                  placeholder="Summary or key impact of this entry"
+                  className={INK_INPUT_CLASS}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-stone-800 mb-1">Link URL (Optional):</label>
+                  <input
+                    type="text"
+                    value={itemForm.link || ""}
+                    onChange={(e) => setItemForm({ ...itemForm, link: e.target.value })}
+                    placeholder="https://..."
+                    className={INK_INPUT_CLASS}
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-stone-800 mb-1">Button Label:</label>
+                  <input
+                    type="text"
+                    value={itemForm.linkLabel || ""}
+                    onChange={(e) => setItemForm({ ...itemForm, linkLabel: e.target.value })}
+                    placeholder="Explore"
+                    className={INK_INPUT_CLASS}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-3 pt-3 border-t-2 border-black/10">
+              <button
+                type="button"
+                onClick={() => setItemTargetSectionId(null)}
+                className={INK_BUTTON_SECONDARY}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleSaveItem}
+                className={INK_BUTTON_PRIMARY}
+              >
+                Save Entry
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

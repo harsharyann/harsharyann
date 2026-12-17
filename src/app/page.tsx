@@ -8,12 +8,14 @@ import { Scroll3DSection } from "@/components/Scroll3DSection";
 import { AboutSection } from "@/components/sections/AboutSection";
 import { ProjectsSection } from "@/components/sections/ProjectsSection";
 import { CertificatesSection } from "@/components/sections/CertificatesSection";
+import { CustomSectionsRenderer, resolveCustomSectionHex } from "@/components/sections/CustomSectionsRenderer";
 import { ContactSection } from "@/components/sections/ContactSection";
 import { SiteFooter } from "@/components/SiteFooter";
 import { usePortfolio } from "@/context/PortfolioContext";
 
 export default function Home() {
-  const { isCoverOpen, closeCover } = usePortfolio();
+  const { isCoverOpen, closeCover, data } = usePortfolio();
+  const visibleCustomSections = (data?.customSections || []).filter((s) => s.isVisible !== false);
 
   // Lock document scroll completely while the Cover Portal is active so scrolling CANNOT reach About
   useEffect(() => {
@@ -112,10 +114,23 @@ export default function Home() {
           <CertificatesSection id="certificates-content" />
         </Scroll3DSection>
 
-        {/* ── 04. CHAPTER 04: CONTACT & DISPATCH (3D Scroll Perspective) ── */}
+        {/* ── DYNAMIC CUSTOM PORTFOLIO SECTIONS ── */}
+        {visibleCustomSections.map((sec, idx) => (
+          <Scroll3DSection
+            key={sec.id}
+            id={`custom-${sec.id}`}
+            chapterNumber={String(4 + idx).padStart(2, "0")}
+            chapterName={sec.chapterTitle}
+            accentColor={resolveCustomSectionHex(sec.accentColor)}
+          >
+            <CustomSectionsRenderer section={sec} />
+          </Scroll3DSection>
+        ))}
+
+        {/* ── CONTACT & DISPATCH (3D Scroll Perspective) ── */}
         <Scroll3DSection
           id="contact"
-          chapterNumber="04"
+          chapterNumber={String(4 + visibleCustomSections.length).padStart(2, "0")}
           chapterName="Direct Communications and Dispatch"
           accentColor="#f43f5e"
         >

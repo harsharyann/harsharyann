@@ -369,7 +369,7 @@ export function CertificatesSection({ id = "certificates" }: { id?: string }) {
                   {portfolio?.personal?.laurelsTitle || "LAURELS"}
                 </span>
                 <span className="font-mono text-xs font-bold text-stone-500 dark:text-stone-400">
-                  [HONORS &amp; ACCOLADES]
+                  {portfolio?.personal?.laurelsBadgeText || "[HONORS & ACCOLADES]"}
                 </span>
               </div>
               <p className="text-xs font-mono text-stone-600 dark:text-stone-400">

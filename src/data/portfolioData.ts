@@ -78,6 +78,30 @@ export interface DailyThought {
   personaColor?: string;
 }
 
+export interface CustomSectionItem {
+  id: string;
+  title: string;
+  subtitle?: string;
+  date?: string;
+  badge?: string;
+  description?: string;
+  tags?: string[];
+  link?: string;
+  linkLabel?: string;
+  isVisible?: boolean;
+}
+
+export interface CustomSection {
+  id: string;
+  chapterTitle: string;
+  badgeTag?: string;
+  subtitle?: string;
+  accentColor?: "indigo" | "emerald" | "amber" | "rose" | "cyan" | "violet" | string;
+  layout?: "cards" | "timeline";
+  isVisible?: boolean;
+  items: CustomSectionItem[];
+}
+
 export const DEFAULT_DAY_PERSONA_COLORS: Record<number, string> = {
   0: "#8b5cf6", // Sunday (Purple • The Philosopher)
   1: "#a855f7", // Monday (Violet • The Dreamer)
@@ -218,6 +242,7 @@ export interface PortfolioData {
     showExperienceSection?: boolean;
     showLaurelsSection?: boolean;
     laurelsTitle?: string;
+    laurelsBadgeText?: string;
     laurelsSubtitle?: string;
     aboutPhotoTag?: string;
     aboutCurrentWork?: string;
@@ -353,6 +378,7 @@ export interface PortfolioData {
   certificateCategories?: string[];
   certificates: Certificate[];
   laurelItems?: LaurelItem[];
+  customSections?: CustomSection[];
   dailyThoughts?: DailyThought[];
 }
 
@@ -620,5 +646,6 @@ export const portfolioData: PortfolioData = {
     },
   ],
   laurelItems: [],
+  customSections: [],
   dailyThoughts: DEFAULT_DAILY_THOUGHTS,
 };

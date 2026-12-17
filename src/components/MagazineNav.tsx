@@ -141,7 +141,11 @@ export function MagazineNav() {
           return;
         }
 
-        const sectionIds = ["contact", "certificates", "projects", "about"];
+        const customIds = (portfolio?.customSections || [])
+          .filter((s) => s.isVisible !== false)
+          .map((s) => `custom-${s.id}`)
+          .reverse();
+        const sectionIds = ["contact", ...customIds, "certificates", "projects", "about"];
         const midTop = window.innerHeight * 0.45;
         const midBottom = window.innerHeight * 0.15;
         for (const id of sectionIds) {
@@ -171,7 +175,7 @@ export function MagazineNav() {
     window.addEventListener("scroll", handleScroll, { passive: true });
     handleScroll();
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [portfolio?.customSections]);
 
   // Hidden on admin route
   if (pathname === "/admin") {
@@ -215,11 +219,27 @@ export function MagazineNav() {
         <Award className={`w-4 h-4 transition-transform group-hover:scale-110 ${active ? "stroke-[2.5]" : "stroke-2"}`} />
       ),
     },
+    ...(portfolio?.customSections || [])
+      .filter((s) => s.isVisible !== false)
+      .map((sec, idx): NavSection => ({
+        name: sec.chapterTitle,
+        id: `custom-${sec.id}`,
+        path: `/#custom-${sec.id}`,
+        chapter: String(4 + idx).padStart(2, "0"),
+        badge: sec.badgeTag || "Custom",
+        shortLabel: sec.chapterTitle,
+        accentHex: "#6366f1",
+        icon: (active) => (
+          <Sparkles className={`w-4 h-4 transition-transform group-hover:scale-110 ${active ? "stroke-[2.5]" : "stroke-2"}`} />
+        ),
+      })),
     {
       name: "Contact",
       id: "contact",
       path: "/#contact",
-      chapter: "04",
+      chapter: String(
+        4 + (portfolio?.customSections || []).filter((s) => s.isVisible !== false).length
+      ).padStart(2, "0"),
       badge: "Dispatch",
       shortLabel: "Contact",
       accentHex: "#f43f5e",

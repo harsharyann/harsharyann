@@ -86,7 +86,7 @@ export function CertificatesTab({
   const [certSkillInput, setCertSkillInput] = useState("");
 
   // Laurels Filter & Modal State
-  const [laurelAdminFilter, setLaurelAdminFilter] = useState<"all" | "award" | "paper" | "book">("all");
+  const [laurelAdminFilter, setLaurelAdminFilter] = useState<string>("all");
   const [isLaurelModalOpen, setIsLaurelModalOpen] = useState(false);
   const [editingLaurelId, setEditingLaurelId] = useState<string | null>(null);
   const [laurelForm, setLaurelForm] = useState<LaurelItem>({
@@ -498,7 +498,7 @@ export function CertificatesTab({
           <div className="flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-emerald-600" />
             <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-slate-900">
-              Laurels, Research Papers &amp; Books ({portfolio.laurelItems?.length || 0})
+              {portfolio.personal?.laurelsTitle || "LAURELS"}, Research &amp; Custom Honors ({portfolio.laurelItems?.length || 0})
             </h3>
           </div>
 
@@ -536,28 +536,97 @@ export function CertificatesTab({
               )}
             </button>
 
-            {/* Filter Pills */}
-            <div className="flex items-center gap-1 p-1 rounded-full bg-[#faf7f0] border-2 border-black">
-              {[
-                { id: "all", label: "All" },
-                { id: "award", label: "Awards 🏆" },
-                { id: "paper", label: "Papers 📄" },
-                { id: "book", label: "Books 📚" },
-              ].map((f) => (
-                <button
-                  key={f.id}
-                  type="button"
-                  onClick={() => setLaurelAdminFilter(f.id as "all" | "award" | "paper" | "book")}
-                  className={`px-3 py-1 rounded-full font-mono text-[10.5px] font-bold transition-all cursor-pointer ${
-                    laurelAdminFilter === f.id
-                      ? "bg-emerald-500 text-white border border-slate-900 font-black"
-                      : "text-slate-600 hover:text-slate-900"
-                  }`}
-                >
-                  {f.label}
-                </button>
-              ))}
+            {/* Dynamic Filter Pills */}
+            <div className="flex flex-wrap items-center gap-1 p-1 rounded-full bg-[#faf7f0] border-2 border-black">
+              {(() => {
+                const baseFilters = [
+                  { id: "all", label: "All" },
+                  { id: "award", label: "Awards 🏆" },
+                  { id: "paper", label: "Papers 📄" },
+                  { id: "book", label: "Books 📚" },
+                ];
+                const extraTypes = Array.from(
+                  new Set(
+                    (portfolio.laurelItems || [])
+                      .map((i) => (i.type || "").toLowerCase().trim())
+                      .filter((t) => t && !["award", "paper", "book"].includes(t))
+                  )
+                ).map((t) => ({ id: t, label: t.charAt(0).toUpperCase() + t.slice(1) }));
+
+                return [...baseFilters, ...extraTypes].map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setLaurelAdminFilter(f.id)}
+                    className={`px-3 py-1 rounded-full font-mono text-[10.5px] font-bold transition-all cursor-pointer ${
+                      laurelAdminFilter === f.id
+                        ? "bg-emerald-500 text-white border border-slate-900 font-black"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ));
+              })()}
             </div>
+          </div>
+        </div>
+
+        {/* Editable Laurels Heading, Tag & Subheading */}
+        <div className="p-3.5 rounded-2xl bg-white/65 dark:bg-white/[0.04] border border-slate-900/12 dark:border-white/15 grid grid-cols-1 md:grid-cols-12 gap-3">
+          <div className="md:col-span-4">
+            <label className="block font-mono text-[10.5px] font-bold text-stone-700 mb-1">
+              Laurels Heading (Live Site):
+            </label>
+            <input
+              type="text"
+              value={portfolio.personal?.laurelsTitle ?? "LAURELS"}
+              onChange={(e) =>
+                setPortfolio((prev) => ({
+                  ...prev,
+                  personal: { ...prev.personal, laurelsTitle: e.target.value },
+                }))
+              }
+              placeholder="LAURELS"
+              className={INK_INPUT_CLASS}
+            />
+          </div>
+          <div className="md:col-span-3">
+            <label className="block font-mono text-[10.5px] font-bold text-stone-700 mb-1">
+              Bracket Tag:
+            </label>
+            <input
+              type="text"
+              value={portfolio.personal?.laurelsBadgeText ?? "[HONORS & ACCOLADES]"}
+              onChange={(e) =>
+                setPortfolio((prev) => ({
+                  ...prev,
+                  personal: { ...prev.personal, laurelsBadgeText: e.target.value },
+                }))
+              }
+              placeholder="[HONORS & ACCOLADES]"
+              className={INK_INPUT_CLASS}
+            />
+          </div>
+          <div className="md:col-span-5">
+            <label className="block font-mono text-[10.5px] font-bold text-stone-700 mb-1">
+              Laurels Subheading (Live Site):
+            </label>
+            <input
+              type="text"
+              value={
+                portfolio.personal?.laurelsSubtitle ??
+                "Academic accolades, hackathon triumphs, research publications & technical literature."
+              }
+              onChange={(e) =>
+                setPortfolio((prev) => ({
+                  ...prev,
+                  personal: { ...prev.personal, laurelsSubtitle: e.target.value },
+                }))
+              }
+              placeholder="Academic accolades, hackathon triumphs..."
+              className={INK_INPUT_CLASS}
+            />
           </div>
         </div>
 
@@ -821,21 +890,45 @@ export function CertificatesTab({
             <div className="space-y-3 font-mono text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-stone-800 font-bold mb-1">Type:</label>
+                  <label className="block text-stone-800 font-bold mb-1">Type / Category:</label>
                   <select
-                    value={laurelForm.type}
-                    onChange={(e) =>
+                    value={
+                      ["award", "paper", "book", "hackathon", "patent", "fellowship", "talk", "article"].includes(
+                        (laurelForm.type || "").toLowerCase().trim()
+                      )
+                        ? (laurelForm.type || "").toLowerCase().trim()
+                        : "__custom__"
+                    }
+                    onChange={(e) => {
+                      const val = e.target.value;
                       setLaurelForm({
                         ...laurelForm,
-                        type: e.target.value as LaurelItem["type"],
-                      })
-                    }
+                        type: val === "__custom__" ? "" : val,
+                      });
+                    }}
                     className={INK_INPUT_CLASS}
                   >
                     <option value="award">🏆 Award / Distinction</option>
                     <option value="paper">📄 Research Paper</option>
                     <option value="book">📚 Published Book / Chapter</option>
+                    <option value="hackathon">🚀 Hackathon Win</option>
+                    <option value="patent">💡 Patent &amp; IP</option>
+                    <option value="fellowship">🎖️ Fellowship / Grant</option>
+                    <option value="talk">🎙️ Keynote / Talk</option>
+                    <option value="article">📰 Article / Press</option>
+                    <option value="__custom__">✦ Custom Type...</option>
                   </select>
+                  {!["award", "paper", "book", "hackathon", "patent", "fellowship", "talk", "article"].includes(
+                    (laurelForm.type || "").toLowerCase().trim()
+                  ) && (
+                    <input
+                      type="text"
+                      value={laurelForm.type}
+                      onChange={(e) => setLaurelForm({ ...laurelForm, type: e.target.value })}
+                      placeholder="Custom category (e.g. Grant)"
+                      className={`${INK_INPUT_CLASS} mt-1.5`}
+                    />
+                  )}
                 </div>
 
                 <div>

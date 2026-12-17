@@ -31,6 +31,7 @@ import { CareerTab } from "./tabs/CareerTab";
 import { ProjectsTab } from "./tabs/ProjectsTab";
 import { CertificatesTab } from "./tabs/CertificatesTab";
 import { SkillsTab } from "./tabs/SkillsTab";
+import { CustomSectionsTab } from "./tabs/CustomSectionsTab";
 import { ContactTab } from "./tabs/ContactTab";
 
 export type AdminTab =
@@ -41,6 +42,7 @@ export type AdminTab =
   | "projects"
   | "certificates"
   | "skills"
+  | "custom-sections"
   | "contact"
   | "inquiries";
 
@@ -147,6 +149,15 @@ const SIDEBAR_ITEM_THEMES: Record<AdminTab, SidebarTheme> = {
     badgeInactive: "bg-amber-50/90 dark:bg-amber-500/20 text-amber-700 dark:text-amber-200 border-amber-200/70 dark:border-amber-400/30",
     dotBg: "bg-amber-500",
   },
+  "custom-sections": {
+    activeBtn: "text-orange-950 dark:text-amber-100 border-orange-300/85 dark:border-orange-400/40",
+    activeGrad: "from-yellow-100/95 via-amber-50/90 to-orange-100/95 dark:from-orange-500/25 dark:to-amber-500/20 shadow-[0_8px_20px_-6px_rgba(249,115,22,0.25)] border border-amber-300/85 dark:border-amber-400/40",
+    inactiveBtn: "bg-white/50 dark:bg-white/[0.04] backdrop-blur-md text-slate-700 dark:text-slate-100 border-white/85 dark:border-white/10 hover:bg-white/85 dark:hover:bg-amber-500/15 hover:border-amber-200/80 dark:hover:border-amber-400/40",
+    iconBoxActive: "bg-amber-500 text-white border-amber-400 shadow-xs",
+    iconBoxInactive: "bg-yellow-100/80 dark:bg-amber-500/20 text-amber-600 dark:text-amber-300 border-amber-200/70 dark:border-amber-400/30",
+    badgeInactive: "bg-yellow-50/90 dark:bg-amber-500/20 text-amber-700 dark:text-amber-200 border-amber-200/70 dark:border-amber-400/30",
+    dotBg: "bg-amber-500",
+  },
   contact: {
     activeBtn: "text-pink-950 dark:text-white border-pink-300/80 dark:border-pink-400/40",
     activeGrad: "from-pink-100/95 via-rose-50/90 to-pink-100/95 dark:from-pink-500/30 dark:to-rose-500/25 shadow-[0_8px_20px_-6px_rgba(236,72,153,0.24)] border border-pink-300/75 dark:border-pink-400/40",
@@ -227,6 +238,15 @@ function SidebarStationIcon({ tab }: { tab: AdminTab }) {
           <polygon points="12 2 21 7 12 12 3 7 12 2" fill="currentColor" fillOpacity="0.16" />
           <polyline points="3 12 12 17 21 12" />
           <polyline points="3 17 12 22 21 17" />
+        </svg>
+      );
+    case "custom-sections":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" className={cls} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="3" y="3" width="8" height="8" rx="2" fill="currentColor" fillOpacity="0.16" />
+          <rect x="13" y="3" width="8" height="8" rx="2" />
+          <rect x="3" y="13" width="8" height="8" rx="2" />
+          <path d="M17 14v6M14 17h6" strokeWidth="2.2" />
         </svg>
       );
     case "contact":
@@ -755,6 +775,13 @@ export default function AdminPage() {
           badge: `${(portfolio.skills || []).length} Stacks`,
           accentBg: "bg-fuchsia-600 text-white",
         },
+        {
+          id: "custom-sections",
+          label: "Custom Sections",
+          shortLabel: "Custom",
+          badge: `${(portfolio.customSections || []).length} Custom`,
+          accentBg: "bg-amber-500 text-white",
+        },
       ],
     },
     {
@@ -1237,6 +1264,14 @@ export default function AdminPage() {
 
               {activeTab === "skills" && (
                 <SkillsTab
+                  portfolio={portfolio}
+                  setPortfolio={setPortfolio}
+                  saveInstantly={saveInstantly}
+                />
+              )}
+
+              {activeTab === "custom-sections" && (
+                <CustomSectionsTab
                   portfolio={portfolio}
                   setPortfolio={setPortfolio}
                   saveInstantly={saveInstantly}
