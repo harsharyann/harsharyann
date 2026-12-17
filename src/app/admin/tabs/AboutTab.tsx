@@ -104,37 +104,6 @@ export function AboutTab({
 
   return (
     <div className="space-y-6">
-      {/* ── STATION HEADER ── */}
-      <div className={`${INK_CARD_CLASS} flex flex-col sm:flex-row sm:items-center justify-between gap-4`}>
-        <div>
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-violet-100 border-2 border-slate-900 shadow-[2px_2px_0_#0f172a]">
-              <User className="w-4 h-4 text-violet-700" />
-            </span>
-            <div>
-              <span className="block font-mono text-[10px] font-black uppercase tracking-widest text-violet-600">
-                Chapter 01 • Live Split-Pane Editor
-              </span>
-              <h2 className="font-['Space_Grotesk'] text-xl sm:text-2xl font-black uppercase text-slate-900 tracking-tight leading-none">
-                Identity, Bio &amp; Architectural Plaque
-              </h2>
-            </div>
-          </div>
-          <p className="font-mono text-xs text-stone-600 mt-2">
-            Configure your About portrait mount, highlighted narrative bio, and academic credential plaque with real-time preview.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => saveInstantly(portfolio, "About section changes saved!")}
-          className={INK_BUTTON_PRIMARY}
-        >
-          <Check className="w-4 h-4" />
-          <span>Save About</span>
-        </button>
-      </div>
-
       {/* ── SPLIT-PANE EDITOR + LIVE ABOUT PLAQUE PREVIEW ── */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* LEFT: Controls (7 cols) */}
@@ -273,23 +242,6 @@ export function AboutTab({
                   <span>{isUploadingPhoto ? "Compressing..." : "Select File"}</span>
                 </button>
               </div>
-            </div>
-
-            <div>
-              <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-                Photo Tag Sticker (Chin Label):
-              </label>
-              <input
-                type="text"
-                value={portfolio.personal.aboutPhotoTag ?? "✦ TA @ IIT MADRAS"}
-                onChange={(e) =>
-                  setPortfolio((prev) => ({
-                    ...prev,
-                    personal: { ...prev.personal, aboutPhotoTag: e.target.value },
-                  }))
-                }
-                className={INK_INPUT_CLASS}
-              />
             </div>
 
             <PhotoFramingControls
@@ -480,11 +432,8 @@ export function AboutTab({
                     </div>
                   )}
                 </div>
-                <div className="pt-2 flex items-center justify-between font-mono text-[10px] font-bold">
+                <div className="pt-2 flex items-center justify-center font-mono text-[10px] font-bold">
                   <span>{portfolio.personal.name || "Harsh Aryan"}</span>
-                  <span className="px-2 py-0.5 rounded bg-indigo-100 text-indigo-900 border border-indigo-400 text-[9px] font-black">
-                    {portfolio.personal.aboutPhotoTag || "✦ TA @ IIT MADRAS"}
-                  </span>
                 </div>
               </div>
 

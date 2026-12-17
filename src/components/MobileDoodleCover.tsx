@@ -101,8 +101,6 @@ export function MobileDoodleCover({
     setHasMoved(false);
   };
 
-  const showPhotoMode = portfolio?.personal?.showMobilePhoto !== false;
-
   // Resolve mobile photo source (Dedicated Phone Cover Photo with fallback)
   const photoCandidates = React.useMemo(
     () =>
@@ -122,14 +120,14 @@ export function MobileDoodleCover({
   const [photoPalette, setPhotoPalette] = useState<PhotoPalette>(DEFAULT_PHOTO_PALETTE);
 
   useEffect(() => {
-    if (showPhotoMode && displayPhotoSrc) {
+    if (displayPhotoSrc) {
       extractPhotoPalette(displayPhotoSrc)
         .then((pal) => {
           if (pal) setPhotoPalette(pal);
         })
         .catch(() => {});
     }
-  }, [showPhotoMode, displayPhotoSrc]);
+  }, [displayPhotoSrc]);
 
   const nameString = portfolio?.personal?.name || "HARSH ARYAN";
 
@@ -211,94 +209,67 @@ export function MobileDoodleCover({
         }
       `}</style>
 
-      {/* ── DUAL-MODE VISUAL BACKGROUND: FULL-BLEED PHOTO OR NO-PHOTO AURORA MESH ── */}
-      {showPhotoMode ? (
-        <>
-          <div className="absolute inset-0 w-full h-full overflow-hidden z-0 pointer-events-none">
-            <motion.div
-              className="relative w-full h-full"
-              initial={{ scale: 1 }}
-              animate={{
-                scale: [1, 1.03, 1],
-              }}
-              transition={{
-                duration: 18,
-                repeat: Infinity,
-                repeatType: "reverse",
-                ease: "easeInOut",
-              }}
-              style={{ transform: "translateZ(0)" }}
-            >
-              <Image
-                key={displayPhotoSrc}
-                src={displayPhotoSrc}
-                alt={portfolio?.personal?.name || "Harsh Aryan"}
-                fill
-                priority
-                unoptimized
-                sizes="100vw"
-                className="transition-transform duration-300 select-none"
-                style={getPhotoFramingStyle(
-                  portfolio?.personal?.mobilePhotoZoom ?? portfolio?.personal?.coverPhotoZoom,
-                  portfolio?.personal?.mobilePhotoPositionX ?? portfolio?.personal?.coverPhotoPositionX,
-                  portfolio?.personal?.mobilePhotoPositionY ?? portfolio?.personal?.coverPhotoPositionY
-                )}
-                onError={() => {
-                  setPhotoIdx((idx) => (idx + 1 < photoCandidates.length ? idx + 1 : idx));
-                }}
-              />
-            </motion.div>
-          </div>
-
-          {/* Subtle Graph Paper Texture & Top HUD Vignette */}
-          <div className="absolute inset-0 mobile-cover-grid opacity-30 pointer-events-none z-[5]" />
-          <div
-            className="absolute top-0 inset-x-0 h-24 bg-gradient-to-b from-black/35 via-black/10 to-transparent pointer-events-none z-[8]"
-            aria-hidden="true"
-          />
-
-          {/* Smooth Progressive Bottom Frosted Blur & Adaptive Scrim (~30% Bottom Zone) */}
-          <div
-            className="absolute bottom-0 inset-x-0 h-[37%] pointer-events-none z-10 backdrop-blur-md"
-            style={{
-              WebkitMaskImage: "linear-gradient(to top, black 55%, rgba(0, 0, 0, 0.72) 78%, transparent 100%)",
-              maskImage: "linear-gradient(to top, black 55%, rgba(0, 0, 0, 0.72) 78%, transparent 100%)",
+      {/* ── FULL-PAGE PORTRAIT BACKGROUND HERO ── */}
+      <div className="absolute inset-0 w-full h-full overflow-hidden z-0 pointer-events-none">
+        <motion.div
+          className="relative w-full h-full"
+          initial={{ scale: 1 }}
+          animate={{
+            scale: [1, 1.03, 1],
+          }}
+          transition={{
+            duration: 18,
+            repeat: Infinity,
+            repeatType: "reverse",
+            ease: "easeInOut",
+          }}
+          style={{ transform: "translateZ(0)" }}
+        >
+          <Image
+            key={displayPhotoSrc}
+            src={displayPhotoSrc}
+            alt={portfolio?.personal?.name || "Harsh Aryan"}
+            fill
+            priority
+            unoptimized
+            sizes="100vw"
+            className="transition-transform duration-300 select-none"
+            style={getPhotoFramingStyle(
+              portfolio?.personal?.mobilePhotoZoom ?? portfolio?.personal?.coverPhotoZoom,
+              portfolio?.personal?.mobilePhotoPositionX ?? portfolio?.personal?.coverPhotoPositionX,
+              portfolio?.personal?.mobilePhotoPositionY ?? portfolio?.personal?.coverPhotoPositionY
+            )}
+            onError={() => {
+              setPhotoIdx((idx) => (idx + 1 < photoCandidates.length ? idx + 1 : idx));
             }}
-            aria-hidden="true"
           />
-          <div
-            className="absolute bottom-0 inset-x-0 h-[30%] pointer-events-none z-10 backdrop-blur-xl bg-gradient-to-t from-[#faf8f3]/92 via-[#faf8f3]/68 to-transparent dark:from-[#07080d]/94 dark:via-[#07080d]/70 dark:to-transparent"
-            style={{
-              WebkitMaskImage: "linear-gradient(to top, black 62%, rgba(0, 0, 0, 0.8) 84%, transparent 100%)",
-              maskImage: "linear-gradient(to top, black 62%, rgba(0, 0, 0, 0.8) 84%, transparent 100%)",
-            }}
-            aria-hidden="true"
-          />
-        </>
-      ) : (
-        <>
-          {/* Mode B: No-Photo Liquid-Glass Aurora Orbs + Crisp Notebook Grid */}
-          <div className="absolute inset-0 mobile-cover-grid opacity-75 pointer-events-none z-0" />
-          <motion.div
-            animate={{ x: [0, 24, -12, 0], y: [0, -18, 12, 0], scale: [1, 1.08, 0.96, 1] }}
-            transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute -top-16 -left-16 w-72 h-72 rounded-full bg-indigo-500/25 dark:bg-indigo-600/30 blur-3xl pointer-events-none z-[1]"
-            aria-hidden="true"
-          />
-          <motion.div
-            animate={{ x: [0, -20, 14, 0], y: [0, 20, -10, 0], scale: [1, 0.94, 1.08, 1] }}
-            transition={{ duration: 16, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute top-[20%] -right-20 w-72 h-72 rounded-full bg-cyan-400/25 dark:bg-cyan-500/22 blur-3xl pointer-events-none z-[1]"
-            aria-hidden="true"
-          />
-          <motion.div
-            animate={{ scale: [1, 1.12, 1] }}
-            transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute bottom-[28%] left-1/4 w-60 h-60 rounded-full bg-violet-500/18 dark:bg-fuchsia-500/16 blur-3xl pointer-events-none z-[1]"
-            aria-hidden="true"
-          />
-        </>
-      )}
+        </motion.div>
+      </div>
+
+      {/* ── SUBTLE GRAPH PAPER TEXTURE & TOP HUD VIGNETTE ── */}
+      <div className="absolute inset-0 mobile-cover-grid opacity-30 pointer-events-none z-[5]" />
+      <div
+        className="absolute top-0 inset-x-0 h-24 bg-gradient-to-b from-black/35 via-black/10 to-transparent pointer-events-none z-[8]"
+        aria-hidden="true"
+      />
+
+      {/* ── SMOOTH PROGRESSIVE BOTTOM FROSTED BLUR & ADAPTIVE SCRIM (~28-30% Bottom Zone) ── */}
+      <div
+        className="absolute bottom-0 inset-x-0 h-[37%] pointer-events-none z-10 backdrop-blur-md"
+        style={{
+          WebkitMaskImage: "linear-gradient(to top, black 55%, rgba(0, 0, 0, 0.72) 78%, transparent 100%)",
+          maskImage: "linear-gradient(to top, black 55%, rgba(0, 0, 0, 0.72) 78%, transparent 100%)",
+        }}
+        aria-hidden="true"
+      />
+      <div
+        className="absolute bottom-0 inset-x-0 h-[30%] pointer-events-none z-10 backdrop-blur-xl bg-gradient-to-t from-[#faf8f3]/92 via-[#faf8f3]/68 to-transparent dark:from-[#07080d]/94 dark:via-[#07080d]/70 dark:to-transparent"
+        style={{
+          WebkitMaskImage: "linear-gradient(to top, black 62%, rgba(0, 0, 0, 0.8) 84%, transparent 100%)",
+          maskImage: "linear-gradient(to top, black 62%, rgba(0, 0, 0, 0.8) 84%, transparent 100%)",
+        }}
+        aria-hidden="true"
+      />
 
       {/* ── EXPANDING GOLDEN SPARKLE TAP RIPPLE EFFECT ── */}
       {ripples.map((r) => (
@@ -410,88 +381,8 @@ export function MobileDoodleCover({
         <span className="absolute top-[46%] left-14 pointer-events-none z-20 text-[#a855f7] font-black text-xs">×</span>
 
         {/* Architectural Camera Brackets */}
-        <div
-          className={`absolute bottom-3 left-3 w-3 h-3 border-b-2 border-l-2 pointer-events-none z-20 ${
-            showPhotoMode ? "border-white/75" : "border-slate-900/35 dark:border-white/45"
-          }`}
-        />
-        <div
-          className={`absolute bottom-3 right-3 w-3 h-3 border-b-2 border-r-2 pointer-events-none z-20 ${
-            showPhotoMode ? "border-white/75" : "border-slate-900/35 dark:border-white/45"
-          }`}
-        />
-
-        {/* Mode B Centered Kinetic Editorial Showcase (when Cover Photo is OFF) */}
-        {!showPhotoMode && (
-          <div className="relative z-20 h-full w-full px-5 pt-12 pb-6 flex flex-col items-center justify-center text-center gap-3.5">
-            {/* Floating HA Medallion + Edition Stamp */}
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45 }}
-              className="flex flex-col items-center gap-2.5"
-            >
-              <motion.div
-                animate={{ y: [0, -4, 0] }}
-                transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
-                className="w-16 h-16 rounded-2xl p-1.5 bg-white/80 dark:bg-white/10 backdrop-blur-xl border border-black/15 dark:border-white/25 shadow-[0_12px_30px_rgba(99,102,241,0.28)] flex items-center justify-center"
-              >
-                <img src="/icon.svg" alt="HA" className="w-12 h-12 object-contain" />
-              </motion.div>
-
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/75 dark:bg-white/10 backdrop-blur-md border border-slate-900/20 dark:border-white/20 font-mono text-[9.5px] font-black uppercase tracking-[0.2em] text-indigo-700 dark:text-cyan-300 shadow-xs">
-                <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 dark:bg-cyan-400 animate-pulse" />
-                <span>{portfolio?.personal?.mobileEditorialBadgeText || "EDITION // 2026"}</span>
-              </span>
-            </motion.div>
-
-            {/* Kinetic Statement Typography */}
-            <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.08 }}
-              className="space-y-2 max-w-[320px]"
-            >
-              <h1 className="font-hero-heading text-[clamp(1.65rem,7.2vw,2.35rem)] font-black uppercase tracking-tight leading-[0.98] text-slate-950 dark:text-white">
-                {portfolio?.personal?.mobileEditorialHeadline ||
-                  portfolio?.personal?.mobileTagline ||
-                  "TEACHING MACHINES TO LEARN"}
-              </h1>
-              <p className="font-mono text-[11px] font-bold leading-relaxed text-slate-600 dark:text-slate-300 px-2">
-                {portfolio?.personal?.headline ||
-                  "Building intelligent ML models, scientific systems & modern web software."}
-              </p>
-            </motion.div>
-
-            {/* Orbiting Domain Micro-Pills */}
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.16 }}
-              className="flex flex-wrap items-center justify-center gap-2 pt-1"
-            >
-              {(portfolio?.personal?.mobileFocusChips || "AI & ML, IIT Madras, Scientific Systems")
-                .split(",")
-                .map((chip) => chip.trim())
-                .filter(Boolean)
-                .slice(0, 3)
-                .map((chip, idx) => (
-                  <span
-                    key={chip}
-                    className={`px-3 py-1 rounded-full font-mono text-[10px] font-black uppercase tracking-wider border backdrop-blur-md shadow-xs ${
-                      idx === 0
-                        ? "bg-indigo-600 text-white border-indigo-700"
-                        : idx === 1
-                        ? "bg-white/85 dark:bg-white/10 text-slate-900 dark:text-white border-slate-900/20 dark:border-white/25"
-                        : "bg-cyan-500/15 dark:bg-cyan-400/15 text-cyan-800 dark:text-cyan-300 border-cyan-500/35"
-                    }`}
-                  >
-                    ✦ {chip}
-                  </span>
-                ))}
-            </motion.div>
-          </div>
-        )}
+        <div className="absolute bottom-3 left-3 w-3 h-3 border-b-2 border-l-2 border-white/75 pointer-events-none z-20" />
+        <div className="absolute bottom-3 right-3 w-3 h-3 border-b-2 border-r-2 border-white/75 pointer-events-none z-20" />
       </div>
 
       {/* ── 2. BENTO DOSSIER CARD WITH EMBEDDED NAME ── */}

@@ -199,71 +199,46 @@ export function CareerTab({
 
   return (
     <div className="space-y-6">
-      {/* ── TOP SECTION HEADING & CONTROLS ── */}
+      {/* ── COMPACT SWITCHER & SECTION TITLES ── */}
       <div className={`${INK_CARD_CLASS} space-y-4`}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-sky-300 border-2 border-black shadow-[2.5px_2.5px_0_#000]">
-              <Briefcase className="w-4 h-4 text-black" />
-            </span>
-            <div>
-              <span className="block font-mono text-[10px] font-black uppercase tracking-widest text-sky-700">
-                Trajectory &amp; Benchmarks
-              </span>
-              <h2 className="font-['Space_Grotesk'] text-xl sm:text-2xl font-black uppercase text-stone-900 leading-none">
-                Career &amp; Development Hub
-              </h2>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            {/* 3-Segment Switcher */}
-            <div className="inline-flex p-1 rounded-full bg-[#faf7f0] border-2 border-black shadow-[2px_2px_0_#000]">
-              <button
-                type="button"
-                onClick={() => setCareerSubView("experience")}
-                className={`px-3 py-1.5 rounded-full font-mono text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                  careerSubView === "experience"
-                    ? "bg-sky-300 text-black border border-black font-black shadow-2xs"
-                    : "text-stone-600 hover:text-black"
-                }`}
-              >
-                <Briefcase className="w-3.5 h-3.5" />
-                <span>Experiences</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setCareerSubView("trajectory")}
-                className={`px-3 py-1.5 rounded-full font-mono text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                  careerSubView === "trajectory"
-                    ? "bg-indigo-600 text-white border border-slate-900 font-black shadow-2xs"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                <MilestoneIcon className="w-3.5 h-3.5" />
-                <span>Roadmap</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setCareerSubView("benchmarks")}
-                className={`px-3 py-1.5 rounded-full font-mono text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                  careerSubView === "benchmarks"
-                    ? "bg-emerald-300 text-black border border-black font-black shadow-2xs"
-                    : "text-stone-600 hover:text-black"
-                }`}
-              >
-                <BarChart3 className="w-3.5 h-3.5" />
-                <span>Benchmarks</span>
-              </button>
-            </div>
-
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          {/* 3-Segment Switcher */}
+          <div className="inline-flex p-1 rounded-full bg-[#faf7f0] border-2 border-black shadow-[2px_2px_0_#000]">
             <button
               type="button"
-              onClick={() => void saveInstantly(portfolio, "Career headings & benchmarks saved!")}
-              className={INK_BUTTON_PRIMARY}
+              onClick={() => setCareerSubView("experience")}
+              className={`px-3 py-1.5 rounded-full font-mono text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                careerSubView === "experience"
+                  ? "bg-sky-300 text-black border border-black font-black shadow-2xs"
+                  : "text-stone-600 hover:text-black"
+              }`}
             >
-              <Check className="w-3.5 h-3.5" />
-              <span>Save Career</span>
+              <Briefcase className="w-3.5 h-3.5" />
+              <span>Experiences</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setCareerSubView("trajectory")}
+              className={`px-3 py-1.5 rounded-full font-mono text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                careerSubView === "trajectory"
+                  ? "bg-indigo-600 text-white border border-slate-900 font-black shadow-2xs"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              <MilestoneIcon className="w-3.5 h-3.5" />
+              <span>Roadmap</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setCareerSubView("benchmarks")}
+              className={`px-3 py-1.5 rounded-full font-mono text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                careerSubView === "benchmarks"
+                  ? "bg-emerald-300 text-black border border-black font-black shadow-2xs"
+                  : "text-stone-600 hover:text-black"
+              }`}
+            >
+              <BarChart3 className="w-3.5 h-3.5" />
+              <span>Benchmarks</span>
             </button>
           </div>
         </div>

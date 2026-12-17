@@ -163,47 +163,31 @@ export function ProjectsTab({ portfolio, setPortfolio, saveInstantly }: BaseTabP
 
   return (
     <div className="space-y-6">
-      {/* ── 1. HEADER + ADD PROJECT CTA ── */}
+      {/* ── ACTIONS + HEADINGS TOGGLE ── */}
       <div className={`${INK_CARD_CLASS} space-y-4`}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-indigo-300 border-2 border-black shadow-[2.5px_2.5px_0_#000]">
-              <FolderCode className="w-4 h-4 text-black" />
-            </span>
-            <div>
-              <span className="block font-mono text-[10px] font-black uppercase tracking-widest text-indigo-700">
-                Chapter 02 • {(portfolio.projects || []).length} Builds
-              </span>
-              <h2 className="font-['Space_Grotesk'] text-xl sm:text-2xl font-black uppercase text-stone-900 leading-none">
-                Projects Lab &amp; Showcase
-              </h2>
-            </div>
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              if (editingTitle) {
+                void saveInstantly(portfolio, "Projects section headings saved!");
+              }
+              setEditingTitle(!editingTitle);
+            }}
+            className={INK_BUTTON_SECONDARY}
+          >
+            {editingTitle ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Edit className="w-3.5 h-3.5" />}
+            <span>{editingTitle ? "Save Headings" : "Edit Headings"}</span>
+          </button>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                if (editingTitle) {
-                  void saveInstantly(portfolio, "Projects section headings saved!");
-                }
-                setEditingTitle(!editingTitle);
-              }}
-              className={INK_BUTTON_SECONDARY}
-            >
-              {editingTitle ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Edit className="w-3.5 h-3.5" />}
-              <span>{editingTitle ? "Save Headings" : "Edit Headings"}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={openNewProjectModal}
-              className={INK_BUTTON_PRIMARY}
-            >
-              <Plus className="w-4 h-4 stroke-[3]" />
-              <span>Add Project</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={openNewProjectModal}
+            className={INK_BUTTON_PRIMARY}
+          >
+            <Plus className="w-4 h-4 stroke-[3]" />
+            <span>Add Project</span>
+          </button>
         </div>
 
         {editingTitle ? (

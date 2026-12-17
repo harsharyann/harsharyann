@@ -100,54 +100,30 @@ export function SkillsTab({
 
   return (
     <div className="space-y-6">
-      {/* ── TOP SECTION HEADING & CONTROLS ── */}
+      {/* ── ADD STACK & SECTION TITLES ── */}
       <div className={`${INK_CARD_CLASS} space-y-4`}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-violet-300 border-2 border-black shadow-[2.5px_2.5px_0_#000]">
-              <Code2 className="w-4 h-4 text-black" />
-            </span>
-            <div>
-              <span className="block font-mono text-[10px] font-black uppercase tracking-widest text-violet-700">
-                Capabilities • {portfolio.skills?.length || 0} Stacks
-              </span>
-              <h2 className="font-['Space_Grotesk'] text-xl sm:text-2xl font-black uppercase text-stone-900 leading-none">
-                Technical Arsenal &amp; Capabilities
-              </h2>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <input
-              type="text"
-              value={newCatNameInput}
-              onChange={(e) => setNewCatNameInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  handleAddCategory();
-                }
-              }}
-              placeholder="New Category Name..."
-              className="px-3.5 py-2 text-xs rounded-full border-2 border-black font-mono focus:outline-none bg-[#faf7f0] focus:bg-white w-48 sm:w-56 shadow-[2px_2px_0_#000]"
-            />
-            <button
-              type="button"
-              onClick={handleAddCategory}
-              className={INK_BUTTON_SECONDARY}
-            >
-              <Plus className="w-3.5 h-3.5 stroke-[3]" />
-              <span>Add Stack</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => void saveInstantly(portfolio, "Technical Arsenal & headings saved!")}
-              className={INK_BUTTON_PRIMARY}
-            >
-              <Check className="w-3.5 h-3.5" />
-              <span>Save Arsenal</span>
-            </button>
-          </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            type="text"
+            value={newCatNameInput}
+            onChange={(e) => setNewCatNameInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                handleAddCategory();
+              }
+            }}
+            placeholder="New Category Name..."
+            className="px-3.5 py-2 text-xs rounded-full border-2 border-black font-mono focus:outline-none bg-[#faf7f0] focus:bg-white w-48 sm:w-56 shadow-[2px_2px_0_#000]"
+          />
+          <button
+            type="button"
+            onClick={handleAddCategory}
+            className={INK_BUTTON_SECONDARY}
+          >
+            <Plus className="w-3.5 h-3.5 stroke-[3]" />
+            <span>Add Stack</span>
+          </button>
         </div>
 
         {/* Embedded Section Titles Editor */}

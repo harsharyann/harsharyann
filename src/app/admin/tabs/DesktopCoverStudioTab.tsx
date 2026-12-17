@@ -74,37 +74,6 @@ export function DesktopCoverStudioTab({
 
   return (
     <div className="space-y-6">
-      {/* ── STATION HEADER ── */}
-      <div className={`${INK_CARD_CLASS} flex flex-col sm:flex-row sm:items-center justify-between gap-4`}>
-        <div>
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-indigo-100 border-2 border-slate-900 shadow-[2px_2px_0_#0f172a]">
-              <Monitor className="w-4 h-4 text-indigo-700" />
-            </span>
-            <div>
-              <span className="block font-mono text-[10px] font-black uppercase tracking-widest text-indigo-600">
-                Desktop &amp; Laptop Cover (md+ Breakpoint)
-              </span>
-              <h2 className="font-['Space_Grotesk'] text-xl sm:text-2xl font-black uppercase text-slate-900 tracking-tight leading-none">
-                Desktop &amp; Laptop Stage Studio
-              </h2>
-            </div>
-          </div>
-          <p className="font-mono text-xs text-slate-600 mt-2">
-            Dedicated editor for the widescreen interactive sketchbook hero, desktop portrait plaque, and Daily Spark card. Changes here do not touch your mobile phone cover.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => saveInstantly(portfolio, "Desktop cover settings saved!")}
-          className={INK_BUTTON_PRIMARY}
-        >
-          <Check className="w-4 h-4" />
-          <span>Save Desktop Cover</span>
-        </button>
-      </div>
-
       {/* ── SPLIT-PANE EDITOR + LIVE DESKTOP SIMULATOR ── */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* LEFT: Desktop Controls (7 cols) */}

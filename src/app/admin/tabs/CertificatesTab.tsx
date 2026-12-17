@@ -260,49 +260,25 @@ export function CertificatesTab({
 
   return (
     <div className="space-y-6">
-      {/* ── TOP SECTION HEADING & CONTROLS ── */}
+      {/* ── ACTIONS & SECTION TITLES ── */}
       <div className={`${INK_CARD_CLASS} space-y-4`}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-emerald-300 border-2 border-black shadow-[2.5px_2.5px_0_#000]">
-              <Award className="w-4 h-4 text-black" />
-            </span>
-            <div>
-              <span className="block font-mono text-[10px] font-black uppercase tracking-widest text-emerald-700">
-                Chapter 03 • Credentials &amp; Laurels
-              </span>
-              <h2 className="font-['Space_Grotesk'] text-xl sm:text-2xl font-black uppercase text-stone-900 leading-none">
-                Certificates &amp; Honors Hub
-              </h2>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={openNewCertModal}
-              className={INK_BUTTON_PRIMARY}
-            >
-              <Plus className="w-4 h-4 stroke-[3]" />
-              <span>Add Certificate</span>
-            </button>
-            <button
-              type="button"
-              onClick={openNewLaurelModal}
-              className={INK_BUTTON_SECONDARY}
-            >
-              <Plus className="w-4 h-4 stroke-[3]" />
-              <span>Add Laurel</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => void saveInstantly(portfolio, "Certificates headings saved!")}
-              className="px-4 py-2 rounded-full bg-emerald-300 hover:bg-emerald-400 text-black font-mono text-xs font-black uppercase border-2 border-black shadow-[2.5px_2.5px_0_#000] cursor-pointer inline-flex items-center gap-1.5"
-            >
-              <Check className="w-3.5 h-3.5" />
-              <span>Save Headings</span>
-            </button>
-          </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={openNewCertModal}
+            className={INK_BUTTON_PRIMARY}
+          >
+            <Plus className="w-4 h-4 stroke-[3]" />
+            <span>Add Certificate</span>
+          </button>
+          <button
+            type="button"
+            onClick={openNewLaurelModal}
+            className={INK_BUTTON_SECONDARY}
+          >
+            <Plus className="w-4 h-4 stroke-[3]" />
+            <span>Add Laurel</span>
+          </button>
         </div>
 
         {/* Embedded Section Titles Editor */}

@@ -49,32 +49,6 @@ export function ContactTab({
 
   return (
     <div className="space-y-6">
-      {/* ── TOP SECTION HEADER & CONTROLS ── */}
-      <div className={`${INK_CARD_CLASS} flex flex-col sm:flex-row sm:items-center justify-between gap-4`}>
-        <div className="flex items-center gap-2.5">
-          <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-pink-300 border-2 border-black shadow-[2.5px_2.5px_0_#000]">
-            <Send className="w-4 h-4 text-black" />
-          </span>
-          <div>
-            <span className="block font-mono text-[10px] font-black uppercase tracking-widest text-pink-700">
-              Chapter 04 • Coordinates &amp; Links
-            </span>
-            <h2 className="font-['Space_Grotesk'] text-xl sm:text-2xl font-black uppercase text-stone-900 leading-none">
-              Dispatch &amp; Coordinates Station
-            </h2>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => void saveInstantly(portfolio, "Contact coordinates & setup saved!")}
-          className={INK_BUTTON_PRIMARY}
-        >
-          <Check className="w-4 h-4" />
-          <span>Save Station</span>
-        </button>
-      </div>
-
       {/* ── SPLIT PANE: CONTROLS + LIVE STATION PREVIEW ── */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* LEFT: Editors (8 cols) */}

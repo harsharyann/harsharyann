@@ -125,27 +125,18 @@ export function InquiriesTab(_props: BaseTabProps) {
 
   return (
     <div className="space-y-6">
-      {/* ── TOP BAR & ACTIONS ── */}
-      <div className={`${INK_CARD_CLASS} flex flex-col md:flex-row md:items-center justify-between gap-4`}>
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-teal-300 border-2 border-black shadow-[2px_2px_0_#000]">
-              <Inbox className="w-4 h-4 text-black" />
-            </span>
-            <div>
-              <span className="block font-mono text-[10px] font-black uppercase tracking-widest text-teal-700">
-                Communications • Authenticated Mailbox
-              </span>
-              <h2 className="font-['Space_Grotesk'] text-xl sm:text-2xl font-black uppercase text-stone-900 tracking-tight leading-none">
-                Inquiries &amp; Dispatch Mailbox
-              </h2>
-            </div>
-          </div>
-          <p className="font-mono text-xs text-stone-600 mt-2">
-            Messages submitted via your direct contact portal ({messages.length} total).
-          </p>
+      {/* ── FILTER & SEARCH BAR ── */}
+      <div className="p-4 rounded-2xl bg-[#fffdf8] border-2 border-black shadow-[3px_3px_0_#000] flex flex-wrap items-center justify-between gap-3">
+        <div className="relative flex-1 min-w-[200px] max-w-md">
+          <Search className="absolute left-3 top-2.5 w-4 h-4 text-stone-400" />
+          <input
+            type="text"
+            value={inquiriesSearchQuery}
+            onChange={(e) => setInquiriesSearchQuery(e.target.value)}
+            placeholder="Search by name, email, keyword..."
+            className={`${INK_INPUT_CLASS} pl-9`}
+          />
         </div>
-
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -167,20 +158,6 @@ export function InquiriesTab(_props: BaseTabProps) {
               <span>Clear All</span>
             </button>
           )}
-        </div>
-      </div>
-
-      {/* ── FILTER & SEARCH BAR ── */}
-      <div className="p-4 rounded-2xl bg-[#fffdf8] border-2 border-black shadow-[3px_3px_0_#000] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3 top-2.5 w-4 h-4 text-stone-400" />
-          <input
-            type="text"
-            value={inquiriesSearchQuery}
-            onChange={(e) => setInquiriesSearchQuery(e.target.value)}
-            placeholder="Search by name, email, keyword..."
-            className={`${INK_INPUT_CLASS} pl-9`}
-          />
         </div>
 
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">

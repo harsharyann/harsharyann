@@ -175,9 +175,6 @@ export interface PortfolioData {
     mobilePhotoZoom?: number;
     mobilePhotoPositionX?: number;
     mobilePhotoPositionY?: number;
-    showMobilePhoto?: boolean;
-    mobileEditorialBadgeText?: string;
-    mobileEditorialHeadline?: string;
     desktopWordmark?: string;
     desktopRole?: string;
     desktopHeadline?: string;
@@ -495,9 +492,6 @@ export const portfolioData: PortfolioData = {
     footerSubtitle: "Teaching machines to learn • Scientific software",
     footerTagline: "crafting with code & mathematics",
     footerEasterEggText: "socius",
-    showMobilePhoto: true,
-    mobileEditorialBadgeText: "EDITION // 2026",
-    mobileEditorialHeadline: "TEACHING MACHINES TO LEARN",
   },
 
   socialLinks: {
