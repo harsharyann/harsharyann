@@ -27,7 +27,6 @@ import { InquiriesTab } from "./tabs/InquiriesTab";
 import { DesktopCoverStudioTab } from "./tabs/DesktopCoverStudioTab";
 import { MobileCoverStudioTab } from "./tabs/MobileCoverStudioTab";
 import { AboutTab } from "./tabs/AboutTab";
-import { CareerTab } from "./tabs/CareerTab";
 import { ProjectsTab } from "./tabs/ProjectsTab";
 import { CertificatesTab } from "./tabs/CertificatesTab";
 import { SkillsTab } from "./tabs/SkillsTab";
@@ -38,7 +37,6 @@ export type AdminTab =
   | "desktop-cover"
   | "mobile-cover"
   | "about"
-  | "career"
   | "projects"
   | "certificates"
   | "skills"
@@ -112,15 +110,6 @@ const SIDEBAR_ITEM_THEMES: Record<AdminTab, SidebarTheme> = {
     iconBoxInactive: "bg-violet-100/80 dark:bg-violet-500/20 text-violet-600 dark:text-violet-300 border-violet-200/70 dark:border-violet-400/30",
     badgeInactive: "bg-violet-50/90 dark:bg-violet-500/20 text-violet-700 dark:text-violet-200 border-violet-200/70 dark:border-violet-400/30",
     dotBg: "bg-violet-500",
-  },
-  career: {
-    activeBtn: "text-sky-950 dark:text-white border-sky-300/80 dark:border-sky-400/40",
-    activeGrad: "from-sky-100/95 via-cyan-50/90 to-sky-100/95 dark:from-sky-500/30 dark:to-cyan-500/25 shadow-[0_8px_20px_-6px_rgba(14,165,233,0.24)] border border-sky-300/75 dark:border-sky-400/40",
-    inactiveBtn: "bg-white/50 dark:bg-white/[0.04] backdrop-blur-md text-slate-700 dark:text-slate-100 border-white/85 dark:border-white/10 hover:bg-white/85 dark:hover:bg-sky-500/15 hover:border-sky-200/80 dark:hover:border-sky-400/40",
-    iconBoxActive: "bg-sky-500 text-white border-sky-400 shadow-xs",
-    iconBoxInactive: "bg-sky-100/80 dark:bg-sky-500/20 text-sky-600 dark:text-sky-300 border-sky-200/70 dark:border-sky-400/30",
-    badgeInactive: "bg-sky-50/90 dark:bg-sky-500/20 text-sky-700 dark:text-sky-200 border-sky-200/70 dark:border-sky-400/30",
-    dotBg: "bg-sky-500",
   },
   projects: {
     activeBtn: "text-cyan-950 dark:text-white border-cyan-300/80 dark:border-cyan-400/40",
@@ -206,15 +195,6 @@ function SidebarStationIcon({ tab }: { tab: AdminTab }) {
           <circle cx="9.5" cy="10.5" r="2.2" fill="currentColor" />
           <path d="M6.5 16.5c.8-1.8 2-2.5 3-2.5s2.2.7 3 2.5" />
           <path d="M14.5 10h3.5M14.5 13.5h3.5" strokeWidth="1.8" />
-        </svg>
-      );
-    case "career":
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={cls} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="3" y="7" width="18" height="13" rx="3" fill="currentColor" fillOpacity="0.14" />
-          <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-          <path d="M3 12.5h18" strokeWidth="1.7" />
-          <circle cx="12" cy="12.5" r="1.4" fill="currentColor" />
         </svg>
       );
     case "projects":
@@ -748,13 +728,6 @@ export default function AdminPage() {
           accentBg: "bg-violet-600 text-white",
         },
         {
-          id: "career",
-          label: "Career & Roadmap",
-          shortLabel: "Career",
-          badge: `${(portfolio.experiences || []).length} Roles`,
-          accentBg: "bg-sky-600 text-white",
-        },
-        {
           id: "projects",
           label: "Projects Lab",
           shortLabel: "Projects",
@@ -1232,14 +1205,6 @@ export default function AdminPage() {
 
               {activeTab === "about" && (
                 <AboutTab
-                  portfolio={portfolio}
-                  setPortfolio={setPortfolio}
-                  saveInstantly={saveInstantly}
-                />
-              )}
-
-              {activeTab === "career" && (
-                <CareerTab
                   portfolio={portfolio}
                   setPortfolio={setPortfolio}
                   saveInstantly={saveInstantly}

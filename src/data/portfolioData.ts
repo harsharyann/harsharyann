@@ -596,55 +596,12 @@ export const portfolioData: PortfolioData = {
     },
   ],
 
-  experiences: [
-    {
-      id: "exp-1",
-      role: "Teaching Assistant",
-      company: "Indian Institute of Technology Madras (IIT Madras)",
-      companyUrl: "https://www.iitm.ac.in",
-      location: "Chennai, India",
-      period: "2024 – Present",
-      type: "Academic & Mentorship",
-      isCurrent: true,
-      description: "Guiding undergraduate student cohorts in fundamental computer science, Python programming, and algorithmic problem-solving methodologies.",
-      highlights: [
-        "Mentoring 150+ students through hands-on computational labs and code reviews.",
-        "Assisting course instructors in designing rigorous algorithm and data structure problem sets.",
-        "Hosting interactive problem-solving clinics bridging mathematical theory with Python code."
-      ],
-      skillsUsed: ["Python", "Algorithms", "Data Structures", "Computational Thinking", "Mentorship"]
-    }
-  ],
+  experiences: [],
 
   certificateCategories: [],
 
   certificates: [],
-  milestones: [
-    {
-      phaseNumber: "01",
-      period: "Foundations",
-      title: "Algorithmic Intuition & Logic",
-      subtitle: "Python, C & Core Problem Solving",
-      description:
-        "Cultivating a deep focus on core data structures, algorithms, and mathematical logic through hundreds of practice problems.",
-    },
-    {
-      phaseNumber: "02",
-      period: "Data & Math",
-      title: "Exploratory Modeling & Linear Algebra",
-      subtitle: "Vectorized Computations & Analytics",
-      description:
-        "Diving into statistical data pipelines, hypothesis tests, PCA dimensionality reductions, and building reproducible notebooks.",
-    },
-    {
-      phaseNumber: "03",
-      period: "Frontiers",
-      title: "Modern AI Systems & Interactive Tools",
-      subtitle: "Full-Stack AI Prototypes & Deployment",
-      description:
-        "Architecting clean Next.js interfaces powered by Python backend microservices, real-time embeddings, and automated workflows.",
-    },
-  ],
+  milestones: [],
   laurelItems: [],
   customSections: [],
   dailyThoughts: DEFAULT_DAILY_THOUGHTS,
