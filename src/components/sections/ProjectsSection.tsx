@@ -19,52 +19,70 @@ import { GithubIcon } from "@/components/SocialIcons"
 import { CircularProjectsCarousel } from "@/components/CircularProjectsCarousel"
 
 /**
- * Handcrafted Doodle #1 — The Alchemist's Lab Flask 🧪
+ * Handcrafted Doodle #1 — Hand-Drawn Computer with Floating Doodles 💻
  */
-function LabFlaskDoodle({ className = "", isPhone = false }: { className?: string; isPhone?: boolean }) {
+function ComputerDoodle({ className = "", isPhone = false }: { className?: string; isPhone?: boolean }) {
   if (isPhone) {
     return (
       <div className={`relative inline-flex items-center align-middle ${className}`} aria-hidden="true">
         <svg
-          viewBox="0 0 100 110"
-          className="w-8 h-9 drop-shadow-[1.5px_1.5px_0_rgba(0,0,0,0.15)] filter overflow-visible"
+          viewBox="0 0 110 95"
+          className="w-9 h-8 drop-shadow-[1.5px_1.5px_0_rgba(0,0,0,0.15)] filter overflow-visible"
           fill="none"
           stroke="currentColor"
           strokeWidth="2.4"
           strokeLinecap="round"
           strokeLinejoin="round"
         >
-          {/* Floating math / code bubbles */}
-          <circle cx="50" cy="12" r="3" fill="#f59e0b" stroke="none" />
-          <circle cx="34" cy="22" r="2.2" fill="#10b981" stroke="none" />
-          <circle cx="68" cy="18" r="3.5" fill="#8b5cf6" stroke="none" />
+          {/* Floating Sparkle & Code Doodles */}
+          <path d="M 20 14 L 22 9 L 24 14 L 29 16 L 24 18 L 22 23 L 20 18 L 15 16 Z" fill="#a855f7" stroke="none" />
+          <circle cx="92" cy="14" r="3" fill="#06b6d4" stroke="none" />
+          <path d="M 55 8 L 52 14 L 56 14 L 53 20" stroke="#f59e0b" strokeWidth="2.2" />
 
-          {/* Flask Neck & Lip */}
-          <rect x="42" y="32" width="16" height="5" rx="1.5" fill="#ffffff" stroke="#000000" className="dark:fill-stone-800 dark:stroke-white" />
-          <path d="M 45 37 L 45 52" stroke="#000000" className="dark:stroke-white" strokeWidth="2.4" />
-          <path d="M 55 37 L 55 52" stroke="#000000" className="dark:stroke-white" strokeWidth="2.4" />
-
-          {/* Conical Flask Body */}
-          <path
-            d="M 45 52 L 20 94 C 18 97 21 102 26 102 L 74 102 C 79 102 82 97 80 94 L 55 52 Z"
-            fill="#faf5ff"
+          {/* Monitor Screen Frame */}
+          <rect
+            x="18"
+            y="24"
+            width="74"
+            height="48"
+            rx="6"
+            fill="#ffffff"
             stroke="#000000"
-            className="dark:fill-purple-950/30 dark:stroke-white"
+            className="dark:fill-stone-900 dark:stroke-white"
             strokeWidth="2.6"
           />
-
-          {/* Liquid level with wavy surface */}
-          <path
-            d="M 28 82 Q 40 76 50 82 Q 60 88 72 82 L 77 98 C 76 100 74 101 71 101 L 29 101 C 26 101 24 100 23 98 Z"
-            fill="#c084fc"
-            stroke="#7e22ce"
-            className="dark:fill-purple-500/60 dark:stroke-purple-300"
-            strokeWidth="2"
+          {/* Inner Screen Display */}
+          <rect
+            x="24"
+            y="30"
+            width="62"
+            height="36"
+            rx="3"
+            fill="#eef2ff"
+            stroke="#4f46e5"
+            className="dark:fill-indigo-950/70 dark:stroke-indigo-400"
+            strokeWidth="1.8"
           />
+          {/* Crisp Code Lines & Terminal Brackets on Screen */}
+          <path d="M 33 43 L 29 47 L 33 51" stroke="#4f46e5" className="dark:stroke-cyan-300" strokeWidth="2.2" />
+          <path d="M 41 43 L 45 47 L 41 51" stroke="#4f46e5" className="dark:stroke-cyan-300" strokeWidth="2.2" />
+          <line x1="39" y1="42" x2="35" y2="52" stroke="#ec4899" strokeWidth="2" />
+          <line x1="52" y1="42" x2="74" y2="42" stroke="#6366f1" strokeWidth="2.4" />
+          <line x1="52" y1="50" x2="68" y2="50" stroke="#10b981" strokeWidth="2.4" />
 
-          {/* Bubbles in liquid */}
-          <circle cx="38" cy="91" r="1.8" fill="#ffffff" stroke="none" />
-          <circle cx="58" cy="88" r="2.2" fill="#ffffff" stroke="none" />
+          {/* Stand & Keyboard Base */}
+          <path d="M 47 72 L 45 81 M 63 72 L 65 81" stroke="#000000" className="dark:stroke-white" strokeWidth="2.4" />
+          <rect
+            x="28"
+            y="81"
+            width="54"
+            height="7"
+            rx="3.5"
+            fill="#c7d2fe"
+            stroke="#000000"
+            className="dark:fill-indigo-800 dark:stroke-white"
+            strokeWidth="2.2"
+          />
         </svg>
       </div>
     );
@@ -73,59 +91,102 @@ function LabFlaskDoodle({ className = "", isPhone = false }: { className?: strin
   return (
     <div className={`relative inline-flex items-center ${className}`} aria-hidden="true">
       <svg
-        viewBox="0 0 100 110"
-        className="w-16 h-20 sm:w-20 sm:h-24 drop-shadow-[2px_2px_0_rgba(0,0,0,0.15)] filter overflow-visible"
+        viewBox="0 0 120 105"
+        className="w-20 h-20 sm:w-24 sm:h-24 drop-shadow-[2.5px_2.5px_0_rgba(0,0,0,0.16)] filter overflow-visible animate-doodle-float"
         fill="none"
         stroke="currentColor"
         strokeWidth="2.4"
         strokeLinecap="round"
         strokeLinejoin="round"
       >
-        {/* Floating math / code bubbles */}
-        <circle cx="50" cy="12" r="3.5" fill="#f59e0b" stroke="none" />
-        <circle cx="34" cy="22" r="2.5" fill="#10b981" stroke="none" />
-        <circle cx="68" cy="18" r="4.5" fill="#8b5cf6" stroke="none" />
-        <path d="M 46 26 L 50 30 M 50 26 L 46 30" stroke="#06b6d4" strokeWidth="2" />
-
-        {/* Flask Neck & Lip */}
-        <rect x="42" y="32" width="16" height="5" rx="1.5" fill="#ffffff" stroke="#000000" className="dark:fill-stone-800 dark:stroke-white" />
-        <path d="M 45 37 L 45 52" stroke="#000000" className="dark:stroke-white" strokeWidth="2.4" />
-        <path d="M 55 37 L 55 52" stroke="#000000" className="dark:stroke-white" strokeWidth="2.4" />
-
-        {/* Conical Flask Body */}
+        {/* Floating Sketchbook Doodles around the Computer */}
         <path
-          d="M 45 52 L 20 94 C 18 97 21 102 26 102 L 74 102 C 79 102 82 97 80 94 L 55 52 Z"
-          fill="#faf5ff"
+          d="M 16 18 L 18 11 L 20 18 L 27 20 L 20 22 L 18 29 L 16 22 L 9 20 Z"
+          fill="#8b5cf6"
+          stroke="none"
+        />
+        <path
+          d="M 60 6 L 55 15 L 61 15 L 57 24"
+          stroke="#f59e0b"
+          strokeWidth="2.4"
+        />
+        <circle cx="96" cy="14" r="3.8" fill="#06b6d4" stroke="#000000" className="dark:stroke-white" strokeWidth="1.5" />
+        <path
+          d="M 103 30 Q 108 26 113 30"
+          stroke="#ec4899"
+          strokeWidth="2.4"
+        />
+        <circle cx="11" cy="48" r="2.6" fill="#10b981" stroke="none" />
+
+        {/* Outer Monitor Frame */}
+        <rect
+          x="18"
+          y="26"
+          width="84"
+          height="54"
+          rx="8"
+          fill="#ffffff"
           stroke="#000000"
-          className="dark:fill-purple-950/30 dark:stroke-white"
-          strokeWidth="2.6"
+          className="dark:fill-stone-900 dark:stroke-white"
+          strokeWidth="2.8"
         />
 
-        {/* Liquid level with wavy surface */}
-        <path
-          d="M 28 82 Q 40 76 50 82 Q 60 88 72 82 L 77 98 C 76 100 74 101 71 101 L 29 101 C 26 101 24 100 23 98 Z"
-          fill="#c084fc"
-          stroke="#7e22ce"
-          className="dark:fill-purple-500/60 dark:stroke-purple-300"
+        {/* Top Browser / Window Dots on Bezel */}
+        <circle cx="27" cy="33" r="1.8" fill="#f43f5e" stroke="none" />
+        <circle cx="33" cy="33" r="1.8" fill="#6366f1" stroke="none" />
+        <circle cx="39" cy="33" r="1.8" fill="#10b981" stroke="none" />
+
+        {/* Screen Surface */}
+        <rect
+          x="24"
+          y="38"
+          width="72"
+          height="36"
+          rx="4"
+          fill="#eef2ff"
+          stroke="#4f46e5"
+          className="dark:fill-indigo-950/75 dark:stroke-indigo-400"
           strokeWidth="2"
         />
 
-        {/* Bubbles in liquid */}
-        <circle cx="38" cy="91" r="2" fill="#ffffff" stroke="none" />
-        <circle cx="58" cy="88" r="2.8" fill="#ffffff" stroke="none" />
-        <circle cx="48" cy="94" r="1.5" fill="#ffffff" stroke="none" />
+        {/* Code Symbols & Animated-feel Lines */}
+        <path d="M 35 49 L 30 55 L 35 61" stroke="#4f46e5" className="dark:stroke-cyan-300" strokeWidth="2.3" />
+        <path d="M 46 49 L 51 55 L 46 61" stroke="#4f46e5" className="dark:stroke-cyan-300" strokeWidth="2.3" />
+        <line x1="43" y1="48" x2="38" y2="62" stroke="#ec4899" strokeWidth="2.2" />
 
-        {/* Reflection shine line */}
-        <path d="M 28 88 L 32 68" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" opacity="0.8" />
+        <line x1="58" y1="48" x2="86" y2="48" stroke="#6366f1" strokeWidth="2.5" />
+        <line x1="58" y1="55" x2="80" y2="55" stroke="#10b981" strokeWidth="2.5" />
+        <line x1="58" y1="62" x2="73" y2="62" stroke="#a855f7" strokeWidth="2.5" />
+
+        {/* Screen Corner Gloss */}
+        <path d="M 28 69 L 31 43" stroke="#ffffff" strokeWidth="1.8" opacity="0.65" />
+
+        {/* Monitor Stand & Base Keyboard Desk */}
+        <path d="M 52 80 L 49 90 M 68 80 L 71 90" stroke="#000000" className="dark:stroke-white" strokeWidth="2.6" />
+        <rect
+          x="29"
+          y="90"
+          width="62"
+          height="8"
+          rx="4"
+          fill="#c7d2fe"
+          stroke="#000000"
+          className="dark:fill-indigo-800 dark:stroke-white"
+          strokeWidth="2.4"
+        />
+        {/* Tiny keyboard key ticks */}
+        <line x1="40" y1="94" x2="50" y2="94" stroke="#312e81" className="dark:stroke-indigo-200" strokeWidth="1.6" />
+        <line x1="55" y1="94" x2="67" y2="94" stroke="#312e81" className="dark:stroke-indigo-200" strokeWidth="1.6" />
+        <line x1="72" y1="94" x2="80" y2="94" stroke="#312e81" className="dark:stroke-indigo-200" strokeWidth="1.6" />
       </svg>
 
       <div
-        className="hidden sm:block ml-2 px-3 py-1.5 bg-purple-100 dark:bg-stone-800 border-2 border-black dark:border-white rounded-xl shadow-[3px_3px_0_#000] dark:shadow-[3px_3px_0_#fff] text-xs font-bold rotate-[2deg] animate-doodle-float-reverse transition-all duration-300 hover:rotate-0 hover:scale-105 hover:shadow-[4px_4px_0_#000] dark:hover:shadow-[4px_4px_0_#fff] cursor-default group/sticker"
+        className="hidden sm:block ml-2 px-3 py-1.5 bg-indigo-100 dark:bg-stone-800 border-2 border-black dark:border-white rounded-xl shadow-[3px_3px_0_#000] dark:shadow-[3px_3px_0_#fff] text-xs font-bold rotate-[2deg] animate-doodle-float-reverse transition-all duration-300 hover:rotate-0 hover:scale-105 hover:shadow-[4px_4px_0_#000] dark:hover:shadow-[4px_4px_0_#fff] cursor-default group/sticker"
         style={{ fontFamily: "'Patrick Hand', cursive" }}
       >
-        <span className="text-purple-950 dark:text-purple-200 text-sm inline-flex items-center gap-1.5">
-          <span>algorithms in the lab</span>
-          <span className="inline-block transition-transform duration-300 group-hover/sticker:scale-125 group-hover/sticker:rotate-12 animate-spark-glow">🧪</span>
+        <span className="text-indigo-950 dark:text-indigo-200 text-sm inline-flex items-center gap-1.5">
+          <span>algorithms in code</span>
+          <span className="inline-block transition-transform duration-300 group-hover/sticker:scale-125 group-hover/sticker:rotate-12 animate-spark-glow">💻</span>
         </span>
       </div>
     </div>
@@ -487,9 +548,9 @@ export function ProjectsSection({ id = "projects" }: { id?: string }) {
           <div className="space-y-2 max-w-2xl">
             <h2 className="text-3xl sm:text-5xl font-black uppercase tracking-tight text-black dark:text-white font-hero-heading inline-flex items-center gap-2 sm:gap-3 flex-wrap">
               <span>{portfolio.personal.projectsHeading || "Projects and Builds"}</span>
-              {/* On phone: Cute lab flask doodle placed directly next to 'BUILDS' */}
+              {/* On phone: Cute computer doodle placed directly next to 'BUILDS' */}
               <span className="inline-flex lg:hidden shrink-0 -mt-1 sm:-mt-2">
-                <LabFlaskDoodle isPhone />
+                <ComputerDoodle isPhone />
               </span>
             </h2>
 
@@ -512,9 +573,9 @@ export function ProjectsSection({ id = "projects" }: { id?: string }) {
             </p>
           </div>
 
-          {/* On laptop & desktop: keep the right-hand Lab Flask Doodle with speech bubble */}
+          {/* On laptop & desktop: keep the right-hand Computer Doodle with speech bubble */}
           <div className="hidden lg:block self-start lg:self-end">
-            <LabFlaskDoodle />
+            <ComputerDoodle />
           </div>
         </div>
 

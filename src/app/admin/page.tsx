@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import {
   LogOut,
   RefreshCw,
@@ -14,10 +15,12 @@ import {
   Clock,
   PanelLeftClose,
   PanelLeftOpen,
-  ShieldCheck,
+  Mail,
 } from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { PortfolioData } from "@/data/portfolioData";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { GithubIcon, LinkedinIcon } from "@/components/SocialIcons";
 
 // Modular Tabs
 import { InquiriesTab } from "./tabs/InquiriesTab";
@@ -81,75 +84,75 @@ interface SidebarTheme {
 
 const SIDEBAR_ITEM_THEMES: Record<AdminTab, SidebarTheme> = {
   "desktop-cover": {
-    activeBtn: "bg-indigo-600 text-white border-slate-900 shadow-[3px_3px_0_#0f172a]",
-    inactiveBtn: "bg-indigo-50/70 text-slate-900 border-indigo-200 hover:border-slate-900 hover:bg-indigo-100/80 hover:shadow-[2.5px_2.5px_0_#0f172a]",
+    activeBtn: "bg-indigo-600 text-white border-slate-900 dark:border-indigo-300 shadow-[3px_3px_0_#0f172a] dark:shadow-[3px_3px_0_#4f46e5]",
+    inactiveBtn: "bg-white/60 dark:bg-white/[0.04] backdrop-blur-md text-slate-900 dark:text-slate-100 border-indigo-200/80 dark:border-white/12 hover:border-slate-900 dark:hover:border-indigo-400/60 hover:bg-indigo-50/80 dark:hover:bg-indigo-500/15 hover:shadow-[2.5px_2.5px_0_#0f172a]",
     iconBoxActive: "bg-white text-indigo-600 border-slate-900",
-    iconBoxInactive: "bg-indigo-100 text-indigo-700 border-indigo-300",
-    badgeInactive: "bg-indigo-100 text-indigo-900 border-indigo-300",
+    iconBoxInactive: "bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border-indigo-300 dark:border-indigo-400/30",
+    badgeInactive: "bg-indigo-100 dark:bg-indigo-500/20 text-indigo-900 dark:text-indigo-200 border-indigo-300 dark:border-indigo-400/30",
     dotBg: "bg-indigo-500",
   },
   "mobile-cover": {
-    activeBtn: "bg-rose-500 text-white border-slate-900 shadow-[3px_3px_0_#0f172a]",
-    inactiveBtn: "bg-rose-50/70 text-slate-900 border-rose-200 hover:border-slate-900 hover:bg-rose-100/80 hover:shadow-[2.5px_2.5px_0_#0f172a]",
+    activeBtn: "bg-rose-500 text-white border-slate-900 dark:border-rose-300 shadow-[3px_3px_0_#0f172a] dark:shadow-[3px_3px_0_#e11d48]",
+    inactiveBtn: "bg-white/60 dark:bg-white/[0.04] backdrop-blur-md text-slate-900 dark:text-slate-100 border-rose-200/80 dark:border-white/12 hover:border-slate-900 dark:hover:border-rose-400/60 hover:bg-rose-50/80 dark:hover:bg-rose-500/15 hover:shadow-[2.5px_2.5px_0_#0f172a]",
     iconBoxActive: "bg-white text-rose-600 border-slate-900",
-    iconBoxInactive: "bg-rose-100 text-rose-700 border-rose-300",
-    badgeInactive: "bg-rose-100 text-rose-900 border-rose-300",
+    iconBoxInactive: "bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 border-rose-300 dark:border-rose-400/30",
+    badgeInactive: "bg-rose-100 dark:bg-rose-500/20 text-rose-900 dark:text-rose-200 border-rose-300 dark:border-rose-400/30",
     dotBg: "bg-rose-500",
   },
   about: {
-    activeBtn: "bg-violet-600 text-white border-slate-900 shadow-[3px_3px_0_#0f172a]",
-    inactiveBtn: "bg-violet-50/70 text-slate-900 border-violet-200 hover:border-slate-900 hover:bg-violet-100/80 hover:shadow-[2.5px_2.5px_0_#0f172a]",
+    activeBtn: "bg-violet-600 text-white border-slate-900 dark:border-violet-300 shadow-[3px_3px_0_#0f172a] dark:shadow-[3px_3px_0_#7c3aed]",
+    inactiveBtn: "bg-white/60 dark:bg-white/[0.04] backdrop-blur-md text-slate-900 dark:text-slate-100 border-violet-200/80 dark:border-white/12 hover:border-slate-900 dark:hover:border-violet-400/60 hover:bg-violet-50/80 dark:hover:bg-violet-500/15 hover:shadow-[2.5px_2.5px_0_#0f172a]",
     iconBoxActive: "bg-white text-violet-600 border-slate-900",
-    iconBoxInactive: "bg-violet-100 text-violet-700 border-violet-300",
-    badgeInactive: "bg-violet-100 text-violet-900 border-violet-300",
+    iconBoxInactive: "bg-violet-100 dark:bg-violet-500/20 text-violet-700 dark:text-violet-300 border-violet-300 dark:border-violet-400/30",
+    badgeInactive: "bg-violet-100 dark:bg-violet-500/20 text-violet-900 dark:text-violet-200 border-violet-300 dark:border-violet-400/30",
     dotBg: "bg-violet-500",
   },
   career: {
-    activeBtn: "bg-sky-600 text-white border-slate-900 shadow-[3px_3px_0_#0f172a]",
-    inactiveBtn: "bg-sky-50/70 text-slate-900 border-sky-200 hover:border-slate-900 hover:bg-sky-100/80 hover:shadow-[2.5px_2.5px_0_#0f172a]",
+    activeBtn: "bg-sky-600 text-white border-slate-900 dark:border-sky-300 shadow-[3px_3px_0_#0f172a] dark:shadow-[3px_3px_0_#0284c7]",
+    inactiveBtn: "bg-white/60 dark:bg-white/[0.04] backdrop-blur-md text-slate-900 dark:text-slate-100 border-sky-200/80 dark:border-white/12 hover:border-slate-900 dark:hover:border-sky-400/60 hover:bg-sky-50/80 dark:hover:bg-sky-500/15 hover:shadow-[2.5px_2.5px_0_#0f172a]",
     iconBoxActive: "bg-white text-sky-600 border-slate-900",
-    iconBoxInactive: "bg-sky-100 text-sky-700 border-sky-300",
-    badgeInactive: "bg-sky-100 text-sky-900 border-sky-300",
+    iconBoxInactive: "bg-sky-100 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300 border-sky-300 dark:border-sky-400/30",
+    badgeInactive: "bg-sky-100 dark:bg-sky-500/20 text-sky-900 dark:text-sky-200 border-sky-300 dark:border-sky-400/30",
     dotBg: "bg-sky-500",
   },
   projects: {
-    activeBtn: "bg-cyan-600 text-white border-slate-900 shadow-[3px_3px_0_#0f172a]",
-    inactiveBtn: "bg-cyan-50/70 text-slate-900 border-cyan-200 hover:border-slate-900 hover:bg-cyan-100/80 hover:shadow-[2.5px_2.5px_0_#0f172a]",
+    activeBtn: "bg-cyan-600 text-white border-slate-900 dark:border-cyan-300 shadow-[3px_3px_0_#0f172a] dark:shadow-[3px_3px_0_#0891b2]",
+    inactiveBtn: "bg-white/60 dark:bg-white/[0.04] backdrop-blur-md text-slate-900 dark:text-slate-100 border-cyan-200/80 dark:border-white/12 hover:border-slate-900 dark:hover:border-cyan-400/60 hover:bg-cyan-50/80 dark:hover:bg-cyan-500/15 hover:shadow-[2.5px_2.5px_0_#0f172a]",
     iconBoxActive: "bg-white text-cyan-600 border-slate-900",
-    iconBoxInactive: "bg-cyan-100 text-cyan-700 border-cyan-300",
-    badgeInactive: "bg-cyan-100 text-cyan-900 border-cyan-300",
+    iconBoxInactive: "bg-cyan-100 dark:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border-cyan-300 dark:border-cyan-400/30",
+    badgeInactive: "bg-cyan-100 dark:bg-cyan-500/20 text-cyan-900 dark:text-cyan-200 border-cyan-300 dark:border-cyan-400/30",
     dotBg: "bg-cyan-500",
   },
   certificates: {
-    activeBtn: "bg-emerald-600 text-white border-slate-900 shadow-[3px_3px_0_#0f172a]",
-    inactiveBtn: "bg-emerald-50/70 text-slate-900 border-emerald-200 hover:border-slate-900 hover:bg-emerald-100/80 hover:shadow-[2.5px_2.5px_0_#0f172a]",
+    activeBtn: "bg-emerald-600 text-white border-slate-900 dark:border-emerald-300 shadow-[3px_3px_0_#0f172a] dark:shadow-[3px_3px_0_#059669]",
+    inactiveBtn: "bg-white/60 dark:bg-white/[0.04] backdrop-blur-md text-slate-900 dark:text-slate-100 border-emerald-200/80 dark:border-white/12 hover:border-slate-900 dark:hover:border-emerald-400/60 hover:bg-emerald-50/80 dark:hover:bg-emerald-500/15 hover:shadow-[2.5px_2.5px_0_#0f172a]",
     iconBoxActive: "bg-white text-emerald-600 border-slate-900",
-    iconBoxInactive: "bg-emerald-100 text-emerald-700 border-emerald-300",
-    badgeInactive: "bg-emerald-100 text-emerald-900 border-emerald-300",
+    iconBoxInactive: "bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-400/30",
+    badgeInactive: "bg-emerald-100 dark:bg-emerald-500/20 text-emerald-900 dark:text-emerald-200 border-emerald-300 dark:border-emerald-400/30",
     dotBg: "bg-emerald-500",
   },
   skills: {
-    activeBtn: "bg-fuchsia-600 text-white border-slate-900 shadow-[3px_3px_0_#0f172a]",
-    inactiveBtn: "bg-fuchsia-50/70 text-slate-900 border-fuchsia-200 hover:border-slate-900 hover:bg-fuchsia-100/80 hover:shadow-[2.5px_2.5px_0_#0f172a]",
+    activeBtn: "bg-fuchsia-600 text-white border-slate-900 dark:border-fuchsia-300 shadow-[3px_3px_0_#0f172a] dark:shadow-[3px_3px_0_#c026d3]",
+    inactiveBtn: "bg-white/60 dark:bg-white/[0.04] backdrop-blur-md text-slate-900 dark:text-slate-100 border-fuchsia-200/80 dark:border-white/12 hover:border-slate-900 dark:hover:border-fuchsia-400/60 hover:bg-fuchsia-50/80 dark:hover:bg-fuchsia-500/15 hover:shadow-[2.5px_2.5px_0_#0f172a]",
     iconBoxActive: "bg-white text-fuchsia-600 border-slate-900",
-    iconBoxInactive: "bg-fuchsia-100 text-fuchsia-700 border-fuchsia-300",
-    badgeInactive: "bg-fuchsia-100 text-fuchsia-900 border-fuchsia-300",
+    iconBoxInactive: "bg-fuchsia-100 dark:bg-fuchsia-500/20 text-fuchsia-700 dark:text-fuchsia-300 border-fuchsia-300 dark:border-fuchsia-400/30",
+    badgeInactive: "bg-fuchsia-100 dark:bg-fuchsia-500/20 text-fuchsia-900 dark:text-fuchsia-200 border-fuchsia-300 dark:border-fuchsia-400/30",
     dotBg: "bg-fuchsia-500",
   },
   contact: {
-    activeBtn: "bg-pink-600 text-white border-slate-900 shadow-[3px_3px_0_#0f172a]",
-    inactiveBtn: "bg-pink-50/70 text-slate-900 border-pink-200 hover:border-slate-900 hover:bg-pink-100/80 hover:shadow-[2.5px_2.5px_0_#0f172a]",
+    activeBtn: "bg-pink-600 text-white border-slate-900 dark:border-pink-300 shadow-[3px_3px_0_#0f172a] dark:shadow-[3px_3px_0_#db2777]",
+    inactiveBtn: "bg-white/60 dark:bg-white/[0.04] backdrop-blur-md text-slate-900 dark:text-slate-100 border-pink-200/80 dark:border-white/12 hover:border-slate-900 dark:hover:border-pink-400/60 hover:bg-pink-50/80 dark:hover:bg-pink-500/15 hover:shadow-[2.5px_2.5px_0_#0f172a]",
     iconBoxActive: "bg-white text-pink-600 border-slate-900",
-    iconBoxInactive: "bg-pink-100 text-pink-700 border-pink-300",
-    badgeInactive: "bg-pink-100 text-pink-900 border-pink-300",
+    iconBoxInactive: "bg-pink-100 dark:bg-pink-500/20 text-pink-700 dark:text-pink-300 border-pink-300 dark:border-pink-400/30",
+    badgeInactive: "bg-pink-100 dark:bg-pink-500/20 text-pink-900 dark:text-pink-200 border-pink-300 dark:border-pink-400/30",
     dotBg: "bg-pink-500",
   },
   inquiries: {
-    activeBtn: "bg-teal-600 text-white border-slate-900 shadow-[3px_3px_0_#0f172a]",
-    inactiveBtn: "bg-teal-50/70 text-slate-900 border-teal-200 hover:border-slate-900 hover:bg-teal-100/80 hover:shadow-[2.5px_2.5px_0_#0f172a]",
+    activeBtn: "bg-teal-600 text-white border-slate-900 dark:border-teal-300 shadow-[3px_3px_0_#0f172a] dark:shadow-[3px_3px_0_#0d9488]",
+    inactiveBtn: "bg-white/60 dark:bg-white/[0.04] backdrop-blur-md text-slate-900 dark:text-slate-100 border-teal-200/80 dark:border-white/12 hover:border-slate-900 dark:hover:border-teal-400/60 hover:bg-teal-50/80 dark:hover:bg-teal-500/15 hover:shadow-[2.5px_2.5px_0_#0f172a]",
     iconBoxActive: "bg-white text-teal-600 border-slate-900",
-    iconBoxInactive: "bg-teal-100 text-teal-700 border-teal-300",
-    badgeInactive: "bg-teal-100 text-teal-900 border-teal-300",
+    iconBoxInactive: "bg-teal-100 dark:bg-teal-500/20 text-teal-700 dark:text-teal-300 border-teal-300 dark:border-teal-400/30",
+    badgeInactive: "bg-teal-100 dark:bg-teal-500/20 text-teal-900 dark:text-teal-200 border-teal-300 dark:border-teal-400/30",
     dotBg: "bg-teal-500",
   },
 };
@@ -522,13 +525,13 @@ export default function AdminPage() {
   }, [isAuthenticated, saveInstantly]);
 
   // ═══════════════════════════════════════════════════════════════════
-  // ── AUTH CHECK / LOGIN VIEW (CRISP MODERN STUDIO) ──
+  // ── AUTH CHECK / LOGIN VIEW (MAIN SITE PAPER/CYBER + LIQUID GLASS) ──
   // ═══════════════════════════════════════════════════════════════════
   if (isAuthenticated === null) {
     return (
-      <div className="min-h-screen bg-[#f4f6fb] flex items-center justify-center p-4">
-        <div className="flex items-center gap-3 font-mono text-sm font-black text-slate-900 bg-white p-6 rounded-2xl border-2 border-slate-900 shadow-[5px_5px_0_#0f172a]">
-          <RefreshCw className="w-5 h-5 animate-spin text-indigo-600" />
+      <div className="min-h-screen bg-transparent flex items-center justify-center p-4">
+        <div className="admin-liquid-card liquid-bento-card flex items-center gap-3 font-mono text-sm font-black text-slate-900 dark:text-white px-6 py-5 rounded-3xl">
+          <RefreshCw className="w-5 h-5 animate-spin text-indigo-600 dark:text-cyan-300" />
           <span>Verifying Socius Session...</span>
         </div>
       </div>
@@ -536,73 +539,147 @@ export default function AdminPage() {
   }
 
   if (!isAuthenticated) {
+    const githubUrl = portfolio.socialLinks?.github || "https://github.com/harsharyann";
+    const linkedinUrl = portfolio.socialLinks?.linkedin || "https://linkedin.com/in/harsharyann";
+    const emailHref = portfolio.personal?.email
+      ? portfolio.personal.email.startsWith("mailto:")
+        ? portfolio.personal.email
+        : `mailto:${portfolio.personal.email}`
+      : "mailto:harsharyan@outlook.com";
+
     return (
-      <div
-        className="min-h-screen bg-[#f4f6fb] flex flex-col items-center justify-center p-4 sm:p-6 text-slate-900 font-sans selection:bg-indigo-600 selection:text-white relative overflow-hidden"
-        style={{
-          backgroundImage: "radial-gradient(rgba(15,23,42,0.12) 1.1px, transparent 1.1px)",
-          backgroundSize: "18px 18px",
-        }}
-      >
-        <div className="relative w-full max-w-md">
-          <div className="w-full p-7 sm:p-8 rounded-3xl bg-white border-2 border-slate-900 shadow-[8px_8px_0_#0f172a] space-y-6 relative z-20">
-            <div className="flex items-center justify-between border-b-2 border-slate-900/10 pb-3">
-              <span className="font-mono text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full bg-indigo-100 border border-slate-900 text-indigo-950">
-                Socius CMS • v3
-              </span>
-              <span className="font-mono text-[10px] font-bold text-emerald-700 flex items-center gap-1">
-                <ShieldCheck className="w-3.5 h-3.5" />
-                <span>OAuth Verified</span>
-              </span>
-            </div>
+      <div className="min-h-screen bg-transparent flex flex-col items-center justify-center p-4 sm:p-6 text-slate-900 dark:text-white font-sans selection:bg-indigo-600 selection:text-white relative overflow-hidden">
+        {/* Top Navigation & Theme Toggle Bar */}
+        <motion.div
+          initial={{ opacity: 0, y: -12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+          className="fixed top-4 inset-x-4 sm:top-6 sm:inset-x-8 z-30 flex items-center justify-between pointer-events-none"
+        >
+          <Link
+            href="/"
+            className="pointer-events-auto inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/80 dark:bg-white/10 backdrop-blur-xl border-2 border-slate-900 dark:border-white/30 shadow-[2.5px_2.5px_0_#0f172a] dark:shadow-[2.5px_2.5px_0_#6366f1] font-mono text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white hover:-translate-y-0.5 transition-all"
+          >
+            <span>← Portfolio</span>
+          </Link>
+          <div className="pointer-events-auto">
+            <ThemeToggle />
+          </div>
+        </motion.div>
 
-            {inactivityNotice && (
-              <div className="p-3.5 rounded-xl bg-indigo-50 border-2 border-slate-900 text-slate-900 font-mono text-xs flex items-center gap-2 shadow-[2px_2px_0_#0f172a]">
-                <Clock className="w-4 h-4 shrink-0 text-indigo-600" />
-                <span>{inactivityNotice}</span>
-              </div>
-            )}
+        {/* Soft Animated Liquid Aurora Aura Behind Card */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.92, y: 24 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ type: "spring", stiffness: 260, damping: 24 }}
+          className="relative w-full max-w-[400px]"
+        >
+          <motion.div
+            animate={{ scale: [1, 1.05, 1], opacity: [0.7, 0.95, 0.7] }}
+            transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut" }}
+            className="absolute -inset-6 rounded-[44px] bg-gradient-to-br from-indigo-500/25 via-cyan-400/20 to-violet-500/20 blur-2xl pointer-events-none"
+            aria-hidden="true"
+          />
 
-            {authError && (
-              <div className="p-3.5 rounded-xl bg-rose-100 border-2 border-slate-900 text-rose-900 font-mono text-xs flex items-center gap-2 shadow-[2px_2px_0_#0f172a]">
-                <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
-                <span>{authError}</span>
-              </div>
-            )}
+          <div className="admin-liquid-card liquid-bento-card w-full rounded-[32px] relative z-20">
+            <div
+              className="h-1.5 w-full bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-400"
+              aria-hidden="true"
+            />
 
-            <div className="flex flex-col items-center text-center space-y-2 pt-1">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 border-2 border-slate-900 shadow-[3px_3px_0_#0f172a] flex items-center justify-center mb-1 text-white">
-                <span className="font-['Space_Grotesk'] text-2xl font-black">HA</span>
-              </div>
-              <h1 className="font-['Space_Grotesk'] text-2xl font-black uppercase tracking-tight text-slate-900">
-                Socius Admin Console
-              </h1>
-              <p className="font-mono text-xs text-slate-600">
-                Sign in with your authorized Google account to edit desktop, mobile, and portfolio chapters.
-              </p>
-            </div>
-
-            <div className="py-2 flex flex-col items-center">
-              {isLoggingIn ? (
-                <div className="w-full py-3.5 px-4 rounded-xl bg-indigo-100 border-2 border-slate-900 text-slate-900 font-mono text-xs flex items-center justify-center gap-2 shadow-[2px_2px_0_#0f172a]">
-                  <RefreshCw className="w-4 h-4 animate-spin text-indigo-600" />
-                  <span className="font-black">Verifying Google Session...</span>
+            <div className="p-7 sm:p-9 space-y-6 relative">
+              {inactivityNotice && (
+                <div className="p-3 rounded-2xl bg-indigo-500/10 backdrop-blur-md border border-indigo-500/30 text-slate-900 dark:text-indigo-100 font-mono text-xs flex items-center gap-2">
+                  <Clock className="w-4 h-4 shrink-0 text-indigo-600 dark:text-indigo-300" />
+                  <span>{inactivityNotice}</span>
                 </div>
-              ) : (
-                <div ref={googleBtnRef} className="w-full flex justify-center min-h-[44px]" />
               )}
-            </div>
 
-            <div className="pt-4 border-t-2 border-slate-900/10 text-center">
-              <Link
-                href="/"
-                className="font-mono text-xs font-bold text-slate-600 hover:text-indigo-600 transition-colors inline-flex items-center gap-1.5"
+              {authError && (
+                <div className="p-3 rounded-2xl bg-rose-500/10 backdrop-blur-md border border-rose-500/40 text-rose-900 dark:text-rose-200 font-mono text-xs flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" />
+                  <span>{authError}</span>
+                </div>
+              )}
+
+              {/* Animated Floating Monogram */}
+              <div className="flex flex-col items-center justify-center pt-1">
+                <motion.div
+                  animate={{ y: [0, -6, 0] }}
+                  transition={{ duration: 3.6, repeat: Infinity, ease: "easeInOut" }}
+                  className="relative"
+                >
+                  <motion.div
+                    animate={{ rotate: 360 }}
+                    transition={{ duration: 14, repeat: Infinity, ease: "linear" }}
+                    className="absolute -inset-2 rounded-[26px] border-2 border-dashed border-indigo-400/50 dark:border-cyan-400/40 pointer-events-none"
+                  />
+                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-cyan-500 border-2 border-slate-900 dark:border-white/40 shadow-[4px_4px_0_#0f172a] dark:shadow-[0_12px_28px_rgba(99,102,241,0.5)] flex items-center justify-center text-white relative z-10">
+                    <span className="font-['Space_Grotesk'] text-2xl font-black tracking-tight">HA</span>
+                  </div>
+                </motion.div>
+              </div>
+
+              {/* Clean Frosted Google Login Dock */}
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.14, duration: 0.4 }}
+                className="p-3.5 rounded-2xl bg-white/75 dark:bg-white/[0.06] backdrop-blur-md border border-slate-900/12 dark:border-white/15 shadow-inner flex flex-col items-center"
               >
-                <span>← Return to Live Portfolio</span>
-              </Link>
+                {isLoggingIn ? (
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.96 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    className="w-full py-3 px-4 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-slate-900 dark:text-white font-mono text-xs flex items-center justify-center gap-2"
+                  >
+                    <RefreshCw className="w-4 h-4 animate-spin text-indigo-600 dark:text-cyan-300" />
+                    <span className="font-black">Signing in...</span>
+                  </motion.div>
+                ) : (
+                  <div ref={googleBtnRef} className="w-full flex justify-center min-h-[44px]" />
+                )}
+              </motion.div>
+
+              {/* Social Media Handles */}
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.22, duration: 0.4 }}
+                className="pt-4 border-t border-dashed border-slate-900/15 dark:border-white/15 flex items-center justify-center gap-3"
+              >
+                <a
+                  href={githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="GitHub Profile"
+                  title="GitHub"
+                  className="w-10 h-10 rounded-xl bg-white/80 dark:bg-white/10 backdrop-blur-md border-2 border-slate-900 dark:border-white/25 shadow-[2.5px_2.5px_0_#0f172a] dark:shadow-[2.5px_2.5px_0_#6366f1] flex items-center justify-center text-slate-900 dark:text-white hover:-translate-y-1 hover:bg-indigo-100 dark:hover:bg-indigo-500/25 transition-all"
+                >
+                  <GithubIcon className="w-4 h-4" />
+                </a>
+                <a
+                  href={linkedinUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="LinkedIn Profile"
+                  title="LinkedIn"
+                  className="w-10 h-10 rounded-xl bg-sky-100/85 dark:bg-sky-500/15 backdrop-blur-md border-2 border-slate-900 dark:border-sky-400/40 shadow-[2.5px_2.5px_0_#0f172a] dark:shadow-[2.5px_2.5px_0_#0ea5e9] flex items-center justify-center text-sky-700 dark:text-sky-300 hover:-translate-y-1 hover:bg-sky-200 dark:hover:bg-sky-500/30 transition-all"
+                >
+                  <LinkedinIcon className="w-4 h-4" />
+                </a>
+                <a
+                  href={emailHref}
+                  aria-label="Email"
+                  title="Email"
+                  className="w-10 h-10 rounded-xl bg-rose-100/85 dark:bg-rose-500/15 backdrop-blur-md border-2 border-slate-900 dark:border-rose-400/40 shadow-[2.5px_2.5px_0_#0f172a] dark:shadow-[2.5px_2.5px_0_#f43f5e] flex items-center justify-center text-rose-600 dark:text-rose-300 hover:-translate-y-1 hover:bg-rose-200 dark:hover:bg-rose-500/30 transition-all"
+                >
+                  <Mail className="w-4 h-4" />
+                </a>
+              </motion.div>
             </div>
           </div>
-        </div>
+        </motion.div>
       </div>
     );
   }
@@ -697,13 +774,7 @@ export default function AdminPage() {
   const currentTabMeta = flatTabs.find((t) => t.id === activeTab) || flatTabs[0];
 
   return (
-    <div
-      className="min-h-screen bg-[#f4f6fb] text-slate-900 selection:bg-indigo-600 selection:text-white font-sans flex flex-col md:flex-row relative"
-      style={{
-        backgroundImage: "radial-gradient(rgba(15,23,42,0.08) 1px, transparent 1px)",
-        backgroundSize: "20px 20px",
-      }}
-    >
+    <div className="admin-studio-shell min-h-screen bg-transparent text-slate-900 dark:text-slate-100 selection:bg-indigo-600 selection:text-white font-sans flex flex-col md:flex-row relative">
       {/* ── FLOATING STATUS TOASTS ── */}
       {isSaving && !toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-indigo-600 text-white font-mono text-xs font-black uppercase tracking-wider shadow-[4px_4px_0_#0f172a] border-2 border-slate-900">
@@ -727,35 +798,40 @@ export default function AdminPage() {
       )}
 
       {/* ── MOBILE TOP HEADER (Mobile Drawer Trigger Only) ── */}
-      <div className="md:hidden sticky top-0 z-40 flex items-center justify-between px-4 py-3 bg-white border-b-2 border-slate-900">
+      <div className="md:hidden sticky top-0 z-40 flex items-center justify-between px-4 py-3 bg-white/80 dark:bg-[#0b0e17]/85 backdrop-blur-xl border-b-2 border-slate-900 dark:border-white/15">
         <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="p-2 rounded-xl bg-slate-100 border-2 border-slate-900 text-slate-900 cursor-pointer shadow-[2px_2px_0_#0f172a]"
+            className="p-2 rounded-xl bg-white/75 dark:bg-white/10 border-2 border-slate-900 dark:border-white/25 text-slate-900 dark:text-white cursor-pointer shadow-[2px_2px_0_#0f172a]"
             aria-label="Toggle navigation menu"
           >
             {isMobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
           <div>
-            <span className="font-['Space_Grotesk'] text-sm font-black uppercase tracking-tight text-slate-900 block leading-none">
+            <span className="font-['Space_Grotesk'] text-sm font-black uppercase tracking-tight text-slate-900 dark:text-white block leading-none">
               Socius Studio
             </span>
-            <span className="font-mono text-[9px] font-bold text-slate-500 uppercase">
+            <span className="font-mono text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase">
               {currentTabMeta.label}
             </span>
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => void saveInstantly(portfolio, "All edits saved!")}
-          disabled={isSaving}
-          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-mono text-xs font-black uppercase border-2 border-slate-900 shadow-[2.5px_2.5px_0_#0f172a] cursor-pointer"
-        >
-          <Save className="w-3.5 h-3.5" />
-          <span>{isSaving ? "..." : "Save All"}</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <div className="scale-90 origin-right">
+            <ThemeToggle />
+          </div>
+          <button
+            type="button"
+            onClick={() => void saveInstantly(portfolio, "All edits saved!")}
+            disabled={isSaving}
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-mono text-xs font-black uppercase border-2 border-slate-900 dark:border-indigo-300 shadow-[2.5px_2.5px_0_#0f172a] cursor-pointer"
+          >
+            <Save className="w-3.5 h-3.5" />
+            <span>{isSaving ? "..." : "Save"}</span>
+          </button>
+        </div>
       </div>
 
       {/* Mobile Menu Backdrop */}
@@ -767,18 +843,18 @@ export default function AdminPage() {
       )}
 
       {/* ═══════════════════════════════════════════════════════════════════ */}
-      {/* ── COLLAPSIBLE MODERN COLORFUL SIDEBAR (ALL SAVE & NAV IN SIDEBAR) ── */}
+      {/* ── COLLAPSIBLE LIQUID GLASS SIDEBAR (ALL SAVE & NAV IN SIDEBAR) ── */}
       {/* ═══════════════════════════════════════════════════════════════════ */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 bg-white text-slate-900 border-r-2 border-slate-900 flex flex-col justify-between transition-all duration-200 ease-in-out md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 bg-white/75 dark:bg-[#0b0e17]/82 backdrop-blur-2xl saturate-150 text-slate-900 dark:text-slate-100 border-r-2 border-slate-900 dark:border-white/15 flex flex-col justify-between transition-all duration-200 ease-in-out md:translate-x-0 shadow-[4px_0_24px_rgba(15,23,42,0.06)] dark:shadow-[4px_0_30px_rgba(0,0,0,0.6)] ${
           isSidebarCollapsed ? "md:w-[84px]" : "md:w-72"
         } w-72 ${
           isMobileMenuOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full md:translate-x-0"
         }`}
       >
         {/* Header Brand + Collapse Button */}
-        <div className="relative p-4 border-b-2 border-slate-900 flex items-center justify-between gap-2 bg-slate-50 shrink-0">
-          {/* Sleek top Indigo-Violet accent bar */}
+        <div className="relative p-4 border-b-2 border-slate-900/15 dark:border-white/15 flex items-center justify-between gap-2 bg-white/50 dark:bg-white/[0.03] shrink-0">
+          {/* Sleek top Indigo-Violet-Cyan accent bar */}
           <div
             className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-500 pointer-events-none"
             aria-hidden="true"
@@ -789,15 +865,15 @@ export default function AdminPage() {
             className="flex items-center gap-2.5 group cursor-pointer min-w-0"
             title="Return to Live Portfolio"
           >
-            <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white border-2 border-slate-900 shadow-[2.5px_2.5px_0_#0f172a] group-hover:-translate-y-0.5 transition-transform shrink-0 font-['Space_Grotesk'] font-black text-sm">
+            <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white border-2 border-slate-900 dark:border-white/40 shadow-[2.5px_2.5px_0_#0f172a] group-hover:-translate-y-0.5 transition-transform shrink-0 font-['Space_Grotesk'] font-black text-sm">
               HA
             </div>
             {!isSidebarCollapsed && (
               <div className="flex flex-col min-w-0">
-                <span className="font-['Space_Grotesk'] text-sm font-black tracking-tight text-slate-900 truncate leading-none">
+                <span className="font-['Space_Grotesk'] text-sm font-black tracking-tight text-slate-900 dark:text-white truncate leading-none">
                   SOCIUS STUDIO
                 </span>
-                <span className="font-mono text-[9px] text-emerald-700 flex items-center gap-1 mt-1 font-black tracking-wider uppercase">
+                <span className="font-mono text-[9px] text-emerald-700 dark:text-emerald-400 flex items-center gap-1 mt-1 font-black tracking-wider uppercase">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                   <span>{isDirty ? "DRAFT UNSAVED" : "LIVE SYNCED"}</span>
                 </span>
@@ -808,7 +884,7 @@ export default function AdminPage() {
           <button
             type="button"
             onClick={() => setIsSidebarCollapsed((prev) => !prev)}
-            className="hidden md:inline-flex p-1.5 rounded-xl bg-white hover:bg-indigo-100 border-2 border-slate-900 shadow-[2px_2px_0_#0f172a] text-slate-900 cursor-pointer shrink-0 transition-all hover:-translate-y-0.5 active:translate-y-0"
+            className="hidden md:inline-flex p-1.5 rounded-xl bg-white/80 dark:bg-white/10 hover:bg-indigo-100 dark:hover:bg-white/20 border-2 border-slate-900 dark:border-white/25 shadow-[2px_2px_0_#0f172a] text-slate-900 dark:text-white cursor-pointer shrink-0 transition-all hover:-translate-y-0.5 active:translate-y-0"
             title={isSidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
             aria-label={isSidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
           >
@@ -884,16 +960,16 @@ export default function AdminPage() {
           ))}
         </nav>
 
-        {/* Footer: Save All Edits + Sync + Live Website + Admin User */}
+        {/* Footer: Save All Edits + Sync + Live Website + Theme Switch + Admin User */}
         <div className="shrink-0">
-          <div className="p-3 border-t-2 border-slate-900/15 bg-slate-50 space-y-2">
+          <div className="p-3 border-t-2 border-slate-900/15 dark:border-white/15 bg-white/45 dark:bg-white/[0.03] space-y-2">
             {isSidebarCollapsed ? (
               <div className="flex flex-col gap-1.5 items-center">
                 <button
                   type="button"
                   onClick={() => void saveInstantly(portfolio, "All edits saved!")}
                   disabled={isSaving}
-                  className="p-2.5 rounded-full bg-indigo-600 hover:bg-indigo-700 border-2 border-slate-900 shadow-[2px_2px_0_#0f172a] text-white cursor-pointer transition-transform hover:-translate-y-0.5 disabled:opacity-50"
+                  className="p-2.5 rounded-full bg-indigo-600 hover:bg-indigo-700 border-2 border-slate-900 dark:border-indigo-300 shadow-[2px_2px_0_#0f172a] text-white cursor-pointer transition-transform hover:-translate-y-0.5 disabled:opacity-50"
                   title="Save All Edits (Ctrl+S)"
                 >
                   <Save className="w-4 h-4" />
@@ -907,7 +983,7 @@ export default function AdminPage() {
                     setToastMessage("✦ Refreshed from cloud!");
                     setTimeout(() => setToastMessage(null), 2500);
                   }}
-                  className="p-2 rounded-xl bg-sky-100 hover:bg-sky-200 border-[1.5px] border-slate-900 shadow-[1.5px_1.5px_0_#0f172a] text-slate-900 cursor-pointer"
+                  className="p-2 rounded-xl bg-sky-100/80 dark:bg-sky-950/60 hover:bg-sky-200 border-[1.5px] border-slate-900 dark:border-sky-400/50 shadow-[1.5px_1.5px_0_#0f172a] text-slate-900 dark:text-sky-200 cursor-pointer"
                   title="Sync from Cloud"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
@@ -915,7 +991,7 @@ export default function AdminPage() {
                 <Link
                   href="/"
                   target="_blank"
-                  className="p-2 rounded-xl bg-white hover:bg-indigo-100 border-[1.5px] border-slate-900 shadow-[1.5px_1.5px_0_#0f172a] text-slate-900 cursor-pointer"
+                  className="p-2 rounded-xl bg-white/80 dark:bg-white/10 hover:bg-indigo-100 border-[1.5px] border-slate-900 dark:border-white/25 shadow-[1.5px_1.5px_0_#0f172a] text-slate-900 dark:text-white cursor-pointer"
                   title="View Live Website"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -927,7 +1003,7 @@ export default function AdminPage() {
                   type="button"
                   onClick={() => void saveInstantly(portfolio, "All edits saved!")}
                   disabled={isSaving}
-                  className={`w-full py-2.5 px-3.5 rounded-full border-2 border-slate-900 shadow-[3px_3px_0_#0f172a] hover:-translate-y-0.5 active:translate-y-0 font-mono text-xs font-black uppercase tracking-wider flex items-center justify-between transition-all cursor-pointer disabled:opacity-50 ${
+                  className={`w-full py-2.5 px-3.5 rounded-full border-2 border-slate-900 dark:border-white/30 shadow-[3px_3px_0_#0f172a] dark:shadow-[3px_3px_0_#6366f1] hover:-translate-y-0.5 active:translate-y-0 font-mono text-xs font-black uppercase tracking-wider flex items-center justify-between transition-all cursor-pointer disabled:opacity-50 ${
                     isDirty
                       ? "bg-indigo-600 hover:bg-indigo-700 text-white"
                       : "bg-emerald-500 hover:bg-emerald-600 text-white"
@@ -953,38 +1029,42 @@ export default function AdminPage() {
                       setToastMessage("✦ Refreshed from cloud!");
                       setTimeout(() => setToastMessage(null), 2500);
                     }}
-                    className="flex-1 py-1.5 px-2.5 rounded-full bg-sky-100 hover:bg-sky-200 border-[1.5px] border-slate-900 shadow-[1.5px_1.5px_0_#0f172a] font-mono text-[10px] font-black text-slate-900 flex items-center justify-center gap-1 cursor-pointer transition-all hover:-translate-y-0.5"
+                    className="flex-1 py-1.5 px-2.5 rounded-full bg-sky-100/80 dark:bg-sky-950/60 hover:bg-sky-200 dark:hover:bg-sky-900/70 border-[1.5px] border-slate-900 dark:border-sky-400/50 shadow-[1.5px_1.5px_0_#0f172a] font-mono text-[10px] font-black text-slate-900 dark:text-sky-200 flex items-center justify-center gap-1 cursor-pointer transition-all hover:-translate-y-0.5"
                     title="Pull latest saved data from cloud"
                   >
-                    <RefreshCw className="w-3 h-3 text-sky-700" />
+                    <RefreshCw className="w-3 h-3 text-sky-700 dark:text-sky-300" />
                     <span>Sync</span>
                   </button>
 
                   <Link
                     href="/"
                     target="_blank"
-                    className="flex-1 py-1.5 px-2.5 rounded-full bg-white hover:bg-indigo-100 border-[1.5px] border-slate-900 shadow-[1.5px_1.5px_0_#0f172a] font-mono text-[10px] font-black text-slate-900 flex items-center justify-center gap-1 cursor-pointer transition-all hover:-translate-y-0.5"
+                    className="flex-1 py-1.5 px-2.5 rounded-full bg-white/80 dark:bg-white/10 hover:bg-indigo-100 dark:hover:bg-white/20 border-[1.5px] border-slate-900 dark:border-white/25 shadow-[1.5px_1.5px_0_#0f172a] font-mono text-[10px] font-black text-slate-900 dark:text-white flex items-center justify-center gap-1 cursor-pointer transition-all hover:-translate-y-0.5"
                   >
                     <span>Live Site</span>
-                    <ExternalLink className="w-3 h-3 text-indigo-700" />
+                    <ExternalLink className="w-3 h-3 text-indigo-700 dark:text-cyan-300" />
                   </Link>
+
+                  <div className="scale-[0.82] origin-right shrink-0">
+                    <ThemeToggle />
+                  </div>
                 </div>
               </>
             )}
           </div>
 
           {/* Footer User / Logout */}
-          <div className="p-3 border-t-2 border-slate-900 bg-white flex items-center justify-between gap-2">
+          <div className="p-3 border-t-2 border-slate-900/15 dark:border-white/15 bg-white/55 dark:bg-white/[0.04] flex items-center justify-between gap-2">
             {!isSidebarCollapsed && (
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-full bg-indigo-600 border-2 border-slate-900 shadow-[1.5px_1.5px_0_#0f172a] flex items-center justify-center font-['Space_Grotesk'] text-xs font-black text-white shrink-0">
+                <div className="w-8 h-8 rounded-full bg-indigo-600 border-2 border-slate-900 dark:border-white/40 shadow-[1.5px_1.5px_0_#0f172a] flex items-center justify-center font-['Space_Grotesk'] text-xs font-black text-white shrink-0">
                   HA
                 </div>
                 <div className="min-w-0">
-                  <span className="block font-mono text-xs font-black text-slate-900 truncate leading-tight">
+                  <span className="block font-mono text-xs font-black text-slate-900 dark:text-white truncate leading-tight">
                     {authUser?.name || portfolio.personal?.name || "Harsh Aryan"}
                   </span>
-                  <span className="flex items-center gap-1 font-mono text-[9.5px] font-bold text-emerald-700 truncate">
+                  <span className="flex items-center gap-1 font-mono text-[9.5px] font-bold text-emerald-700 dark:text-emerald-400 truncate">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
                     <span className="truncate">{authUser?.email || "Super Admin"}</span>
                   </span>
@@ -995,7 +1075,7 @@ export default function AdminPage() {
             <button
               type="button"
               onClick={() => void handleLogout()}
-              className={`p-2 rounded-xl bg-rose-100 hover:bg-rose-300 border-[1.5px] border-slate-900 shadow-[1.5px_1.5px_0_#0f172a] text-slate-900 transition-all hover:-translate-y-0.5 cursor-pointer ${
+              className={`p-2 rounded-xl bg-rose-100/90 dark:bg-rose-950/60 hover:bg-rose-300 dark:hover:bg-rose-900 border-[1.5px] border-slate-900 dark:border-rose-400/50 shadow-[1.5px_1.5px_0_#0f172a] text-slate-900 dark:text-rose-200 transition-all hover:-translate-y-0.5 cursor-pointer ${
                 isSidebarCollapsed ? "mx-auto" : ""
               }`}
               title="Log Out"

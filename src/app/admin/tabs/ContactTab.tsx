@@ -76,19 +76,19 @@ export function ContactTab({
       </div>
 
       {/* ── SPLIT PANE: CONTROLS + LIVE STATION PREVIEW ── */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* LEFT: Editors (8 cols) */}
-        <div className="xl:col-span-8 space-y-6">
+        <div className="lg:col-span-8 space-y-6">
           {/* ── SECTION 1: LIVE COORDINATES & STATION CLOCK ── */}
           <div className={`${INK_CARD_CLASS} space-y-4`}>
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-black/10">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-slate-900/10">
               <div className="flex items-center gap-2">
                 <Radio className="w-4 h-4 text-emerald-500 animate-pulse" />
-                <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-stone-900">
-                  1. Live Radar Coordinates &amp; Active Station
+                <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-slate-900">
+                  1. Current Coordinates &amp; Active Station Card
                 </h3>
               </div>
-              <div className="flex items-center gap-2 font-mono text-xs bg-emerald-100 text-emerald-900 px-3 py-1 rounded-full border-[1.5px] border-black font-black shadow-[1.5px_1.5px_0_#000]">
+              <div className="flex items-center gap-2 font-mono text-xs bg-emerald-100 text-emerald-900 px-3 py-1 rounded-full border-[1.5px] border-slate-900 font-black shadow-[1.5px_1.5px_0_#0f172a]">
                 <Clock className="w-3.5 h-3.5 text-emerald-700" />
                 <span>{currentTime || "12:00:00 PM"}</span>
               </div>
@@ -97,20 +97,138 @@ export function ContactTab({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-                  Station Location / City:
+                  Card Title:
                 </label>
                 <input
                   type="text"
-                  value={portfolio.personal.location ?? ""}
+                  value={portfolio.personal.contactCoordinatesTitle ?? "CURRENT COORDINATES"}
                   onChange={(e) =>
                     setPortfolio((prev) => ({
                       ...prev,
-                      personal: { ...prev.personal, location: e.target.value },
+                      personal: { ...prev.personal, contactCoordinatesTitle: e.target.value },
+                    }))
+                  }
+                  placeholder="CURRENT COORDINATES"
+                  className={INK_INPUT_CLASS}
+                />
+              </div>
+
+              <div>
+                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
+                  Live Status Badge:
+                </label>
+                <input
+                  type="text"
+                  value={portfolio.personal.currentStationBadge ?? "LIVE STATION"}
+                  onChange={(e) =>
+                    setPortfolio((prev) => ({
+                      ...prev,
+                      personal: { ...prev.personal, currentStationBadge: e.target.value },
+                    }))
+                  }
+                  placeholder="LIVE STATION"
+                  className={INK_INPUT_CLASS}
+                />
+              </div>
+
+              <div>
+                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
+                  Station Location:
+                </label>
+                <input
+                  type="text"
+                  value={
+                    portfolio.personal.location ??
+                    [portfolio.personal.currentCity, portfolio.personal.currentCountry]
+                      .filter(Boolean)
+                      .join(", ") ??
+                    "Chennai, India"
+                  }
+                  onChange={(e) =>
+                    setPortfolio((prev) => ({
+                      ...prev,
+                      personal: {
+                        ...prev.personal,
+                        location: e.target.value,
+                        currentCity: e.target.value,
+                      },
                     }))
                   }
                   placeholder="Chennai, India"
                   className={INK_INPUT_CLASS}
                 />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
+                  Station / Role Title:
+                </label>
+                <input
+                  type="text"
+                  value={
+                    portfolio.personal.contactStationRole !== undefined
+                      ? portfolio.personal.contactStationRole
+                      : (portfolio.personal.aboutCurrentWork ?? portfolio.personal.role ?? "")
+                  }
+                  onChange={(e) =>
+                    setPortfolio((prev) => ({
+                      ...prev,
+                      personal: { ...prev.personal, contactStationRole: e.target.value },
+                    }))
+                  }
+                  placeholder="AI & ML Researcher"
+                  className={INK_INPUT_CLASS}
+                />
+              </div>
+
+              <div>
+                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
+                  Organization / Workplace (@ Tag):
+                </label>
+                <input
+                  type="text"
+                  value={
+                    portfolio.personal.contactStationOrg !== undefined
+                      ? portfolio.personal.contactStationOrg
+                      : (portfolio.personal.aboutWorkPlace ?? "")
+                  }
+                  onChange={(e) =>
+                    setPortfolio((prev) => ({
+                      ...prev,
+                      personal: { ...prev.personal, contactStationOrg: e.target.value },
+                    }))
+                  }
+                  placeholder="IIT Madras"
+                  className={INK_INPUT_CLASS}
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
+                  Clock IANA Timezone:
+                </label>
+                <select
+                  value={portfolio.personal.currentTimezoneIana || "Asia/Kolkata"}
+                  onChange={(e) =>
+                    setPortfolio((prev) => ({
+                      ...prev,
+                      personal: { ...prev.personal, currentTimezoneIana: e.target.value },
+                    }))
+                  }
+                  className={INK_INPUT_CLASS}
+                >
+                  <option value="Asia/Kolkata">Asia/Kolkata (IST)</option>
+                  <option value="UTC">UTC (Universal)</option>
+                  <option value="America/New_York">America/New_York (ET)</option>
+                  <option value="America/Los_Angeles">America/Los_Angeles (PT)</option>
+                  <option value="Europe/London">Europe/London (GMT/BST)</option>
+                  <option value="Asia/Singapore">Asia/Singapore (SGT)</option>
+                  <option value="Asia/Tokyo">Asia/Tokyo (JST)</option>
+                </select>
               </div>
 
               <div>
@@ -133,7 +251,7 @@ export function ContactTab({
 
               <div>
                 <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-                  Live Radar Status Note:
+                  Live Status Note:
                 </label>
                 <input
                   type="text"
@@ -427,8 +545,8 @@ export function ContactTab({
         </div>
 
         {/* RIGHT: Live Station & Dispatch Preview (4 cols) */}
-        <div className="xl:col-span-4 xl:sticky xl:top-6 space-y-4">
-          <div className="rounded-3xl bg-[#18181b] border-2 border-black shadow-[6px_6px_0_#000] overflow-hidden text-white">
+        <div className="lg:col-span-4 lg:sticky lg:top-4 space-y-4">
+          <div className="rounded-3xl bg-[#18181b] border-2 border-slate-900 shadow-[6px_6px_0_#0f172a] overflow-hidden text-white">
             <div className="px-4 py-2.5 bg-[#09090b] border-b border-white/10 flex items-center justify-between">
               <span className="font-mono text-[10px] font-bold text-stone-400">
                 Chapter 04 — Live Station Preview
@@ -439,48 +557,72 @@ export function ContactTab({
               </span>
             </div>
 
-            <div className="p-5 bg-[#faf8f3] text-stone-900 space-y-4">
+            <div className="p-4 bg-[#faf8f3] text-stone-900 space-y-3.5">
               <div className="space-y-1">
                 <span className="inline-block px-2.5 py-0.5 rounded-full bg-rose-200 border border-black font-mono text-[9px] font-black uppercase">
                   ✦ Direct Dispatch
                 </span>
-                <h4 className="font-['Space_Grotesk'] text-xl font-black uppercase">
+                <h4 className="font-['Space_Grotesk'] text-lg font-black uppercase">
                   {portfolio.personal?.contactTitle || "Send a Dispatch"}
                 </h4>
-                <p className="font-mono text-[10.5px] text-stone-600 line-clamp-2">
+                <p className="font-mono text-[10px] text-stone-600 line-clamp-2">
                   {portfolio.personal?.contactSubtitle || "Drop your inquiry directly into my terminal."}
                 </p>
               </div>
 
-              {/* Coordinates Card */}
-              <div className="p-3.5 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0_#000] space-y-2 font-mono text-xs">
-                <div className="flex items-center justify-between">
-                  <span className="text-[9.5px] font-black uppercase text-stone-500">
-                    Current Coordinates
-                  </span>
-                  <span className="text-[9.5px] font-black text-emerald-700">
-                    {currentTime}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1.5 font-bold text-stone-900">
-                  <MapPin className="w-3.5 h-3.5 text-rose-500 shrink-0" />
-                  <span>{portfolio.personal.location || "Chennai, India"}</span>
-                </div>
-                <div className="text-[10px] text-stone-600">
-                  {portfolio.personal.currentStatusNote || "Active & Open for Opportunities"}
-                </div>
-                <div className="pt-2 border-t border-dashed border-stone-300 flex items-center justify-between text-[10px]">
-                  <span className="font-bold text-stone-800 truncate">
-                    {portfolio.personal.email || "harsharyan@outlook.com"}
-                  </span>
-                  <span className="px-2 py-0.5 rounded-full bg-indigo-100 border border-slate-900 font-black text-[9px] text-indigo-900">
-                    {portfolio.personal?.contactButtonText || "SEND DISPATCH"}
-                  </span>
+              {/* Mirrored Redesigned Current Coordinates Card */}
+              <div className="rounded-2xl bg-white border-2 border-slate-900 shadow-[3px_3px_0_#0f172a] overflow-hidden font-mono text-xs">
+                <div className="h-1 w-full bg-gradient-to-r from-indigo-500 via-cyan-500 to-emerald-500" />
+                <div className="p-3 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2 pb-2 border-b border-dashed border-stone-200">
+                    <span className="text-[9.5px] font-black uppercase text-slate-900 flex items-center gap-1 truncate">
+                      <MapPin className="w-3 h-3 text-indigo-600 shrink-0" />
+                      <span className="truncate">
+                        {portfolio.personal?.contactCoordinatesTitle || "CURRENT COORDINATES"}
+                      </span>
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-600 text-emerald-800 text-[8.5px] font-black shrink-0">
+                      ● {portfolio.personal?.currentStationBadge || "LIVE STATION"}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="p-2 rounded-xl bg-slate-50 border border-stone-200">
+                      <span className="block text-[8px] font-black uppercase text-stone-400">Location</span>
+                      <span className="text-[10px] font-black text-slate-900 truncate block">
+                        {portfolio.personal.location || portfolio.personal.currentCity || "Chennai, India"}
+                      </span>
+                    </div>
+                    <div className="p-2 rounded-xl bg-indigo-50 border border-indigo-200">
+                      <span className="block text-[8px] font-black uppercase text-indigo-500">Station / Role</span>
+                      <span className="text-[10px] font-black text-indigo-950 truncate block">
+                        {(portfolio.personal.contactStationRole !== undefined
+                          ? portfolio.personal.contactStationRole
+                          : portfolio.personal.aboutCurrentWork || portfolio.personal.role || "AI Scientist")}
+                        {(portfolio.personal.contactStationOrg !== undefined
+                          ? portfolio.personal.contactStationOrg
+                          : portfolio.personal.aboutWorkPlace)
+                          ? ` @${portfolio.personal.contactStationOrg !== undefined ? portfolio.personal.contactStationOrg : portfolio.personal.aboutWorkPlace}`
+                          : ""}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="p-2 rounded-xl bg-slate-900 text-white flex items-center justify-between text-[10px]">
+                    <span className="text-cyan-300 font-black">{currentTime || "12:00:00 PM"}</span>
+                    <span className="text-slate-400 text-[8.5px] truncate max-w-[120px]">
+                      {portfolio.personal.currentTimezone || "IST"}
+                    </span>
+                  </div>
+
+                  <div className="text-[9.5px] text-slate-600 font-bold truncate pt-0.5">
+                    {portfolio.personal.currentStatusNote || "Active & Open for Opportunities"}
+                  </div>
                 </div>
               </div>
 
               {/* Footer Mini Preview */}
-              <div className="p-3 rounded-2xl bg-stone-900 text-white border-2 border-black space-y-0.5 text-center">
+              <div className="p-3 rounded-2xl bg-slate-900 text-white border-2 border-slate-900 space-y-0.5 text-center">
                 <div className="font-['Space_Grotesk'] text-sm font-black uppercase tracking-tight">
                   {portfolio.personal.footerBrandName || portfolio.personal.name || "HARSH ARYAN"}
                 </div>

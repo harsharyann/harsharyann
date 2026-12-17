@@ -39,19 +39,19 @@ export const SKILL_ICON_PRESETS = [
 ];
 
 export const INK_INPUT_CLASS =
-  "w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border-[1.5px] border-slate-300 font-mono text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-indigo-600 focus:shadow-[2.5px_2.5px_0_#4f46e5] focus:outline-none transition-all";
+  "w-full px-3.5 py-2.5 rounded-xl bg-white/75 dark:bg-white/[0.06] backdrop-blur-md border-[1.5px] border-slate-900/20 dark:border-white/15 font-mono text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-900/80 focus:border-indigo-600 dark:focus:border-indigo-400 focus:shadow-[2.5px_2.5px_0_#4f46e5] focus:outline-none transition-all";
 
 export const INK_CARD_CLASS =
-  "p-5 sm:p-6 rounded-3xl bg-white border-2 border-slate-900 shadow-[5px_5px_0_#0f172a] transition-all";
+  "admin-liquid-card liquid-bento-card p-5 sm:p-6 rounded-3xl transition-all";
 
 export const INK_SUBCARD_CLASS =
-  "p-4 rounded-2xl bg-slate-50/90 border-[1.5px] border-slate-200 transition-all";
+  "p-4 rounded-2xl bg-white/60 dark:bg-white/[0.04] backdrop-blur-md border-[1.5px] border-slate-900/12 dark:border-white/12 transition-all";
 
 export const INK_BUTTON_PRIMARY =
-  "px-4 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-mono text-xs font-black uppercase tracking-wider border-2 border-slate-900 shadow-[3px_3px_0_#0f172a] hover:-translate-y-0.5 active:translate-y-0 active:shadow-[1px_1px_0_#0f172a] transition-all cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50";
+  "px-4 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-mono text-xs font-black uppercase tracking-wider border-2 border-slate-900 dark:border-indigo-300 shadow-[3px_3px_0_#0f172a] dark:shadow-[3px_3px_0_#4f46e5] hover:-translate-y-0.5 active:translate-y-0 active:shadow-[1px_1px_0_#0f172a] transition-all cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50";
 
 export const INK_BUTTON_SECONDARY =
-  "px-3.5 py-2 rounded-full bg-white hover:bg-slate-100 text-slate-900 font-mono text-xs font-bold border-2 border-slate-900 shadow-[2.5px_2.5px_0_#0f172a] hover:-translate-y-0.5 active:translate-y-0 active:shadow-[1px_1px_0_#0f172a] transition-all cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50";
+  "px-3.5 py-2 rounded-full bg-white/80 dark:bg-white/10 backdrop-blur-md hover:bg-white dark:hover:bg-white/15 text-slate-900 dark:text-white font-mono text-xs font-bold border-2 border-slate-900 dark:border-white/30 shadow-[2.5px_2.5px_0_#0f172a] dark:shadow-[2.5px_2.5px_0_#6366f1] hover:-translate-y-0.5 active:translate-y-0 active:shadow-[1px_1px_0_#0f172a] transition-all cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50";
 
 const QUICK_COLOR_SWATCHES = [
   "#6366f1",
@@ -115,7 +115,7 @@ export function ColorPickerField({
         </div>
       </div>
 
-      <div className="flex items-center gap-2 p-1 rounded-xl bg-slate-50 border-[1.5px] border-slate-300 focus-within:border-indigo-600 focus-within:bg-white transition-all">
+      <div className="flex items-center gap-2 p-1 rounded-xl bg-white/75 dark:bg-white/[0.06] backdrop-blur-md border-[1.5px] border-slate-900/20 dark:border-white/15 focus-within:border-indigo-600 focus-within:bg-white dark:focus-within:bg-slate-900 transition-all">
         <label
           className="relative w-7 h-7 rounded-lg border-2 border-slate-900 shadow-[1.5px_1.5px_0_#0f172a] cursor-pointer shrink-0 overflow-hidden flex items-center justify-center"
           style={{ backgroundColor: pickerHex }}

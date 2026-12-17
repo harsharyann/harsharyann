@@ -610,6 +610,97 @@ html.dark ::-webkit-scrollbar-thumb {
   animation: badge-radar 2s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
+/* ── Admin Panel Liquid Glass Surface (Matches Main Site Paper & Cyber Theme) ── */
+.admin-liquid-card {
+  position: relative;
+  border-radius: 26px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.78) 0%, rgba(250, 248, 243, 0.64) 100%);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  border: 2px solid #0f172a;
+  box-shadow:
+    5px 5px 0 #0f172a,
+    0 20px 40px -16px rgba(15, 23, 42, 0.12),
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.92);
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+}
+
+.admin-liquid-card::before,
+.admin-liquid-card::after {
+  z-index: 0 !important;
+}
+
+.admin-liquid-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .admin-studio-shell .admin-liquid-card:hover {
+    transform: none !important;
+    box-shadow:
+      5px 5px 0 #0f172a,
+      0 24px 48px -14px rgba(79, 70, 229, 0.14),
+      inset 0 1.5px 2px rgba(255, 255, 255, 0.95);
+  }
+}
+
+html.dark .admin-liquid-card {
+  background: linear-gradient(145deg, rgba(18, 21, 34, 0.78) 0%, rgba(10, 12, 20, 0.86) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    0 22px 46px -14px rgba(0, 0, 0, 0.75),
+    0 0 0 1px rgba(129, 140, 248, 0.18),
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.14);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html.dark .admin-studio-shell .admin-liquid-card:hover {
+    box-shadow:
+      0 26px 52px -14px rgba(0, 0, 0, 0.85),
+      0 0 26px rgba(99, 102, 241, 0.2),
+      0 0 0 1px rgba(129, 140, 248, 0.35),
+      inset 0 1.5px 2px rgba(255, 255, 255, 0.2);
+  }
+}
+
+/* Dark Mode adaptive text & translucent wells inside existing Admin tab forms */
+html.dark .admin-studio-shell .text-slate-900,
+html.dark .admin-studio-shell .text-stone-900,
+html.dark .admin-studio-shell .text-slate-800,
+html.dark .admin-studio-shell .text-stone-800 {
+  color: #f1f5f9 !important;
+}
+
+html.dark .admin-studio-shell .text-slate-700,
+html.dark .admin-studio-shell .text-stone-700,
+html.dark .admin-studio-shell .text-slate-600,
+html.dark .admin-studio-shell .text-stone-600 {
+  color: #cbd5e1 !important;
+}
+
+html.dark .admin-studio-shell .text-slate-500,
+html.dark .admin-studio-shell .text-stone-500 {
+  color: #94a3b8 !important;
+}
+
+html.dark .admin-studio-shell .bg-slate-50,
+html.dark .admin-studio-shell .bg-slate-50\/90,
+html.dark .admin-studio-shell .bg-\[\#faf7f0\],
+html.dark .admin-studio-shell .bg-\[\#fdf8ed\],
+html.dark .admin-studio-shell .bg-white {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+html.dark .admin-studio-shell .border-slate-300,
+html.dark .admin-studio-shell .border-slate-200,
+html.dark .admin-studio-shell .border-black\/10,
+html.dark .admin-studio-shell .border-black\/20,
+html.dark .admin-studio-shell .border-slate-900\/10 {
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-doodle-float,
   .animate-doodle-float-reverse,

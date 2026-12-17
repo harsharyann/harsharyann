@@ -279,10 +279,11 @@ export function ContactSection({ id = "contact" }: { id?: string }) {
   }, [personal?.currentTimezoneIana]);
 
   const emailToUse = personal?.email || portfolioData.personal.email
-  const locationToUse = personal?.location || portfolioData.personal.location
+  const locationToUse = personal?.location?.trim()
 
-  // Clean formatted location (e.g. "Chennai, India" without redundant country duplication)
+  // Prefer the editable single Location string from Admin Station & Coordinates, falling back cleanly
   const formattedLocation = React.useMemo(() => {
+    if (locationToUse) return locationToUse;
     const city = personal?.currentCity?.trim();
     const country = personal?.currentCountry?.trim();
 
@@ -294,8 +295,17 @@ export function ContactSection({ id = "contact" }: { id?: string }) {
     }
     if (city) return city;
     if (country) return country;
-    return locationToUse || "Chennai, India";
-  }, [personal?.currentCity, personal?.currentCountry, locationToUse]);
+    return "Chennai, India";
+  }, [locationToUse, personal?.currentCity, personal?.currentCountry]);
+
+  const stationRole =
+    personal?.contactStationRole !== undefined
+      ? personal.contactStationRole.trim()
+      : (personal?.aboutCurrentWork || personal?.role || "").trim();
+  const stationOrg =
+    personal?.contactStationOrg !== undefined
+      ? personal.contactStationOrg.trim()
+      : (personal?.aboutWorkPlace || "").trim();
 
   const handleCopy = () => {
     navigator.clipboard.writeText(emailToUse)
@@ -515,85 +525,97 @@ export function ContactSection({ id = "contact" }: { id?: string }) {
             </div>
           </div>
 
-          {/* Classic Live Coordinates & Current Dispatch Card */}
-          <div className="p-5 sm:p-6 rounded-[28px] liquid-bento-card space-y-4 border-2 border-black dark:border-white shadow-[4px_4px_0_#06b6d4] dark:shadow-[4px_4px_0_#38bdf8] bg-white/95 dark:bg-stone-900/95 backdrop-blur-xl relative overflow-hidden">
-            {/* Header with live station indicator */}
-            <div className="flex items-center justify-between pb-3 border-b-2 border-dashed border-stone-200 dark:border-stone-800">
-              <span className="font-mono text-xs font-black uppercase text-cyan-900 dark:text-cyan-300 flex items-center gap-1.5">
-                <MapPin className="w-4 h-4 text-cyan-600" />
-                <span>{personal?.contactCoordinatesTitle || "CURRENT COORDINATES"}</span>
-              </span>
-              <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 font-mono text-[10px] font-black uppercase tracking-wider border-2 border-emerald-600 dark:border-emerald-500 shadow-[2px_2px_0_#059669] transition-transform hover:-translate-y-0.5">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500 shadow-xs" />
-                </span>
-                <span>{personal?.currentStationBadge || "LIVE STATION"}</span>
-              </span>
-            </div>
+          {/* Redesigned Live Coordinates & Active Station Telemetry Card */}
+          <div className="relative overflow-hidden rounded-[26px] border-2 border-slate-900 dark:border-white/75 bg-white/95 dark:bg-[#0e1118]/95 backdrop-blur-xl shadow-[5px_5px_0_#0f172a] dark:shadow-[5px_5px_0_#6366f1]">
+            {/* Sleek Gradient Top Stripe */}
+            <div
+              className="h-1.5 w-full bg-gradient-to-r from-indigo-500 via-cyan-500 to-emerald-500"
+              aria-hidden="true"
+            />
 
-            {/* Field Grid: Classic Telegram / Dispatch Details */}
-            <div className="space-y-3 font-mono text-xs">
-              {/* Location */}
-              <div className="flex items-start gap-2">
-                <span className="text-[10px] font-black uppercase tracking-wider text-stone-400 dark:text-stone-500 shrink-0 w-24">
-                  LOCATION:
-                </span>
-                <span className="font-bold text-stone-900 dark:text-stone-100">
-                  {formattedLocation}
+            <div className="p-5 sm:p-6 space-y-4">
+              {/* Header Row */}
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-dashed border-stone-300 dark:border-stone-800">
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-950/70 border-[1.5px] border-slate-900 dark:border-indigo-400/50 text-indigo-600 dark:text-indigo-300">
+                    <MapPin className="w-4 h-4" />
+                  </span>
+                  <span className="font-mono text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white">
+                    {personal?.contactCoordinatesTitle || "CURRENT COORDINATES"}
+                  </span>
+                </div>
+
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 font-mono text-[10px] font-black uppercase tracking-wider border-[1.5px] border-emerald-600 dark:border-emerald-500 shadow-[2px_2px_0_#059669]">
+                  <span className="relative flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                  </span>
+                  <span>{personal?.currentStationBadge || "LIVE STATION"}</span>
                 </span>
               </div>
 
-              {/* Current Role / Workplace */}
-              <div className="flex items-start gap-2">
-                <span className="text-[10px] font-black uppercase tracking-wider text-stone-400 dark:text-stone-500 shrink-0 w-24">
-                  STATION / JOB:
-                </span>
-                <span className="font-black text-amber-700 dark:text-amber-400 inline-flex items-center gap-1.5 flex-wrap">
-                  {personal?.aboutCurrentWork || personal?.role ? (
-                    <>
-                      <span>{personal?.aboutCurrentWork || personal?.role}</span>
-                      {personal?.aboutWorkPlace && (
-                        <span className="px-1.5 py-0.5 rounded-md bg-amber-200/80 dark:bg-amber-900/60 border border-amber-950/20 dark:border-amber-400/30 text-amber-950 dark:text-amber-200 text-[10.5px] font-mono font-bold">
-                          @{personal.aboutWorkPlace}
-                        </span>
-                      )}
-                    </>
-                  ) : (
-                    <span>{personal?.currentWork || "Teaching Assistant @ IIT Madras"}</span>
-                  )}
-                </span>
-              </div>
-
-              {/* Real-time Ticking Clock (Day, Date, Month, Time, Timezone) */}
-              <div className="flex items-start gap-2">
-                <span className="text-[10px] font-black uppercase tracking-wider text-stone-400 dark:text-stone-500 shrink-0 w-24">
-                  LOCAL TIME:
-                </span>
-                <div className="space-y-0.5">
-                  <div className="font-black text-stone-900 dark:text-stone-100 flex items-center gap-2">
-                    <Clock className="w-3.5 h-3.5 text-cyan-500 animate-spin" style={{ animationDuration: "12s" }} />
-                    <span className="text-cyan-700 dark:text-cyan-300 font-bold tracking-wider">
-                      {liveTime.time || "22:15:00"}
-                    </span>
-                    <span className="text-[10px] text-stone-500 font-normal">
-                      {personal?.currentTimezone || "UTC+5:30 (IST)"}
-                    </span>
+              {/* 2-Column Telemetry Tiles: Location + Active Station */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono">
+                <div className="p-3 rounded-2xl bg-slate-50 dark:bg-stone-900/70 border border-stone-200 dark:border-stone-800 space-y-1">
+                  <span className="block text-[9.5px] font-black uppercase tracking-wider text-stone-400 dark:text-stone-500">
+                    Location
+                  </span>
+                  <div className="text-xs font-black text-slate-900 dark:text-white flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />
+                    <span className="truncate">{formattedLocation}</span>
                   </div>
-                  <div className="text-[11px] text-stone-500 dark:text-stone-400 flex items-center gap-1.5">
-                    <Calendar className="w-3 h-3 text-stone-400" />
-                    <span>{liveTime.day ? `${liveTime.day}, ` : ""}{liveTime.date || "01 Nov 2026"}</span>
+                </div>
+
+                <div className="p-3 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/80 dark:border-indigo-900/60 space-y-1">
+                  <span className="block text-[9.5px] font-black uppercase tracking-wider text-indigo-500 dark:text-indigo-400">
+                    Station / Role
+                  </span>
+                  <div className="text-xs font-black text-indigo-950 dark:text-indigo-100 flex items-center gap-1.5 flex-wrap">
+                    {stationRole ? (
+                      <>
+                        <span>{stationRole}</span>
+                        {stationOrg && (
+                          <span className="px-2 py-0.5 rounded-full bg-white dark:bg-indigo-900/60 border border-indigo-300 dark:border-indigo-500/50 text-indigo-700 dark:text-indigo-200 text-[10px] font-black">
+                            @{stationOrg}
+                          </span>
+                        )}
+                      </>
+                    ) : (
+                      <span>{personal?.currentWork || "Teaching Assistant @ IIT Madras"}</span>
+                    )}
                   </div>
                 </div>
               </div>
 
-              {/* Status Note / Availability */}
-              <div className="flex items-start gap-2 pt-1 border-t border-dashed border-stone-200 dark:border-stone-800">
-                <span className="text-[10px] font-black uppercase tracking-wider text-stone-400 dark:text-stone-500 shrink-0 w-24">
-                  STATUS NOTE:
+              {/* Live Digital Clock & Date Module */}
+              <div className="p-3.5 rounded-2xl bg-slate-900 dark:bg-black/60 text-white border border-slate-800 flex flex-wrap items-center justify-between gap-2 font-mono">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center shrink-0">
+                    <Clock className="w-4 h-4 text-cyan-300 animate-spin" style={{ animationDuration: "16s" }} />
+                  </div>
+                  <div>
+                    <div className="text-base font-black tracking-wider text-cyan-300 leading-none">
+                      {liveTime.time || "12:00:00 PM"}
+                    </div>
+                    <div className="text-[10px] text-slate-400 mt-1">
+                      {personal?.currentTimezone || "Asia/Kolkata (UTC+5:30 IST)"}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="text-right font-mono text-[11px] text-slate-300 flex items-center gap-1.5 bg-white/5 px-2.5 py-1 rounded-xl border border-white/10">
+                  <Calendar className="w-3 h-3 text-indigo-300 shrink-0" />
+                  <span>{liveTime.day ? `${liveTime.day}, ` : ""}{liveTime.date || "Dec 17, 2026"}</span>
+                </div>
+              </div>
+
+              {/* Status Note Strip */}
+              <div className="flex items-center justify-between gap-2 pt-2 border-t border-dashed border-stone-200 dark:border-stone-800 font-mono text-xs">
+                <span className="text-[10px] font-black uppercase tracking-wider text-stone-400 dark:text-stone-500 shrink-0">
+                  Status:
                 </span>
-                <span className="text-stone-600 dark:text-stone-400 italic">
-                  &ldquo;{personal?.currentStatusNote || "Open for Opportunities & Collaborations"}&rdquo;
+                <span className="text-slate-700 dark:text-slate-300 font-bold text-right truncate">
+                  {personal?.currentStatusNote || "Open for Opportunities & Collaborations"}
                 </span>
               </div>
             </div>

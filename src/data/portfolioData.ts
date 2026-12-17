@@ -296,6 +296,8 @@ export interface PortfolioData {
     contactEmailLabel?: string;
     contactCoordinatesTitle?: string;
     currentStationBadge?: string;
+    contactStationRole?: string;
+    contactStationOrg?: string;
     contactStampText?: string;
     contactStampCode?: string;
     projectsNavIcon?: "foldercode" | "code" | "folder" | "terminal" | "layers";
