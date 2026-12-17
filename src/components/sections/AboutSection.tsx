@@ -4,6 +4,7 @@ import React from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { usePortfolio } from "@/context/PortfolioContext"
+import { motion, AnimatePresence } from "framer-motion"
 import { buildPhotoFallbackChain, getPhotoFramingStyle } from "@/lib/photoFraming"
 import { resolveRoleTrack } from "@/lib/roleTrack"
 import {
@@ -21,6 +22,13 @@ import {
   Cpu,
   BookOpen,
   Globe,
+  Briefcase,
+  Calendar,
+  ChevronDown,
+  ArrowUpRight,
+  CheckCircle2,
+  ArrowRight,
+  ChevronsDownUp,
 } from "lucide-react"
 
 /**
@@ -693,7 +701,7 @@ export function getSkillGroupTheme(group: { color?: string } | undefined, idx: n
 
 export function AboutSection({ id = "about" }: { id?: string }) {
   const { data: portfolio } = usePortfolio()
-  const { personal, skills, quickStats } = portfolio
+  const { personal, skills, quickStats, experiences } = portfolio
 
   const aboutPhotoCandidates = React.useMemo(
     () => buildPhotoFallbackChain(personal?.aboutPhotoUrl, personal?.coverPhotoUrl),
@@ -705,6 +713,77 @@ export function AboutSection({ id = "about" }: { id?: string }) {
   }, [aboutPhotoCandidates])
   const aboutPhotoSrc =
     aboutPhotoCandidates[aboutPhotoIdx] || aboutPhotoCandidates[aboutPhotoCandidates.length - 1]
+
+  // ── Option B: Interactive Career Timeline / Journey State (About Sub-Section) ──
+  const [journeyFilter, setJourneyFilter] = React.useState<"all" | "active" | "completed">("all")
+  const [expandedStopIds, setExpandedStopIds] = React.useState<Record<string, boolean>>({})
+  const [expandAllStops, setExpandAllStops] = React.useState<boolean>(false)
+
+  const isCurrentRoleItem = React.useCallback((exp: { isCurrent?: boolean; period?: string }) => {
+    if (exp.isCurrent === true) return true
+    if (exp.isCurrent === false) return false
+    return Boolean(exp.period && /present|current|now|active/i.test(exp.period))
+  }, [])
+
+  const parseStartYear = (period?: string) => {
+    if (!period) return 9999
+    const matches = period.match(/\b(20\d{2})\b/g)
+    return matches && matches.length > 0 ? Math.min(...matches.map(Number)) : 9999
+  }
+
+  const parseEndYear = (period?: string) => {
+    if (!period) return 9999
+    const matches = period.match(/\b(20\d{2})\b/g)
+    return matches && matches.length > 0 ? Math.max(...matches.map(Number)) : 9999
+  }
+
+  const orderedJourneyStops = React.useMemo(() => {
+    const raw = experiences || []
+    return [...raw].sort((a, b) => {
+      const aCurr = isCurrentRoleItem(a)
+      const bCurr = isCurrentRoleItem(b)
+      if (aCurr !== bCurr) return aCurr ? 1 : -1
+      const startDiff = parseStartYear(a.period) - parseStartYear(b.period)
+      if (startDiff !== 0) return startDiff
+      return parseEndYear(a.period) - parseEndYear(b.period)
+    })
+  }, [experiences, isCurrentRoleItem])
+
+  const filteredJourneyStops = React.useMemo(() => {
+    if (journeyFilter === "active") return orderedJourneyStops.filter(isCurrentRoleItem)
+    if (journeyFilter === "completed") return orderedJourneyStops.filter((e) => !isCurrentRoleItem(e))
+    return orderedJourneyStops
+  }, [orderedJourneyStops, journeyFilter, isCurrentRoleItem])
+
+  // Auto-open the latest/active milestone on first load so visitors immediately see one rich story card
+  React.useEffect(() => {
+    if (filteredJourneyStops.length === 0) return
+    const latestStop = filteredJourneyStops[filteredJourneyStops.length - 1]
+    const defaultId = latestStop.id || `stop-${filteredJourneyStops.length - 1}`
+    setExpandedStopIds((prev) => {
+      const hasAnyOpen = filteredJourneyStops.some(
+        (stop, idx) => prev[stop.id || `stop-${idx}`]
+      )
+      return hasAnyOpen ? prev : { [defaultId]: true }
+    })
+  }, [filteredJourneyStops])
+
+  const toggleJourneyStop = (stopId: string) => {
+    setExpandAllStops(false)
+    setExpandedStopIds((prev) => ({ ...prev, [stopId]: !prev[stopId] }))
+  }
+
+  const openSpecificJourneyStop = (idx: number) => {
+    if (filteredJourneyStops.length === 0) return
+    const target = filteredJourneyStops[idx]
+    if (!target) return
+    const targetId = target.id || `stop-${idx}`
+    setExpandAllStops(false)
+    setExpandedStopIds({ [targetId]: true })
+  }
+
+  const activeRolesCount = orderedJourneyStops.filter(isCurrentRoleItem).length
+  const completedRolesCount = orderedJourneyStops.length - activeRolesCount
 
   return (
     <section id={id} className="py-12 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-6xl xl:max-w-7xl mx-auto space-y-12 sm:space-y-16 scroll-mt-14">
@@ -1120,6 +1199,420 @@ export function AboutSection({ id = "about" }: { id?: string }) {
         </div>
         )}
       </div>
+
+      {/* ── CAREER JOURNEY SUB-SECTION (Interactive Chronological Story Track: Pehle -> Phir -> Abhi) ── */}
+      {personal?.showExperienceSection !== false && (
+        <div className="space-y-6 pt-4">
+          {/* Sub-section Header */}
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-3 border-b-2 border-black/15 dark:border-white/10">
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="sketch-stamp bg-sky-600 text-white font-black">
+                  CAREER JOURNEY
+                </span>
+                <span className="font-mono text-xs font-black uppercase text-stone-400 dark:text-stone-500">
+                  // PEHLE → PHIR → ABHI
+                </span>
+              </div>
+              <h3 className="font-hero-heading text-2xl sm:text-3xl font-black uppercase tracking-tight text-black dark:text-white leading-none pt-1">
+                {personal?.experienceTitle || "WORK & JOURNEY"}
+              </h3>
+              <p className="text-xs sm:text-sm font-mono text-stone-600 dark:text-stone-400 max-w-2xl">
+                {personal?.experienceSubtitle ||
+                  "Interactive chronological story track — click any milestone node to expand responsibilities, outcomes, and tech stack."}
+              </p>
+            </div>
+
+            {/* Interactive Controls: Filter Pills + Expand All Toggle */}
+            {orderedJourneyStops.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="inline-flex p-1 rounded-2xl bg-white/95 dark:bg-[#0e1118]/95 border-2 border-black dark:border-white/75 shadow-[3px_3px_0_#000] dark:shadow-[3px_3px_0_#6366f1] gap-1 font-mono text-[11px] font-black uppercase">
+                  <button
+                    type="button"
+                    onClick={() => setJourneyFilter("all")}
+                    className={`px-3 py-1 rounded-xl transition-colors cursor-pointer ${
+                      journeyFilter === "all"
+                        ? "bg-sky-500 text-white"
+                        : "text-stone-600 dark:text-stone-400 hover:text-black dark:hover:text-white"
+                    }`}
+                  >
+                    All ({orderedJourneyStops.length})
+                  </button>
+                  {activeRolesCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setJourneyFilter("active")}
+                      className={`px-3 py-1 rounded-xl transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
+                        journeyFilter === "active"
+                          ? "bg-emerald-400 text-slate-950"
+                          : "text-stone-600 dark:text-stone-400 hover:text-emerald-600"
+                      }`}
+                    >
+                      <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
+                      <span>Active ({activeRolesCount})</span>
+                    </button>
+                  )}
+                  {completedRolesCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setJourneyFilter("completed")}
+                      className={`px-3 py-1 rounded-xl transition-colors cursor-pointer ${
+                        journeyFilter === "completed"
+                          ? "bg-black text-white dark:bg-white dark:text-black"
+                          : "text-stone-600 dark:text-stone-400 hover:text-black dark:hover:text-white"
+                      }`}
+                    >
+                      Past ({completedRolesCount})
+                    </button>
+                  )}
+                </div>
+
+                {filteredJourneyStops.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => setExpandAllStops((prev) => !prev)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/90 dark:bg-stone-900 border-2 border-black/80 dark:border-white/50 shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_#6366f1] font-mono text-[10.5px] font-black uppercase tracking-wider text-stone-800 dark:text-stone-200 hover:-translate-y-0.5 transition-all cursor-pointer"
+                  >
+                    <ChevronsDownUp className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400" />
+                    <span>{expandAllStops ? "Focus View" : "Expand All"}</span>
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Interactive Timeline Story Track */}
+          {orderedJourneyStops.length === 0 ? (
+            <div className="p-8 rounded-3xl bg-white/75 dark:bg-stone-900/50 border-2 border-dashed border-stone-300 dark:border-stone-700 text-center space-y-2 font-mono">
+              <Briefcase className="w-6 h-6 mx-auto text-sky-500 opacity-80" />
+              <p className="text-xs font-bold text-stone-700 dark:text-stone-300">
+                Career journey timeline is ready for your stops.
+              </p>
+              <p className="text-[11px] text-stone-500 dark:text-stone-400">
+                Add internships, freelance builds, or roles from Admin → Work &amp; Journey.
+              </p>
+            </div>
+          ) : filteredJourneyStops.length === 0 ? (
+            <div className="p-6 rounded-2xl bg-white/80 dark:bg-stone-900/60 border border-dashed border-stone-300 dark:border-stone-700 text-center font-mono text-xs text-stone-500 space-y-2">
+              <p>No roles matched this filter.</p>
+              <button
+                type="button"
+                onClick={() => setJourneyFilter("all")}
+                className="px-3.5 py-1 rounded-full bg-sky-500 text-white font-bold uppercase text-[11px] cursor-pointer"
+              >
+                Show All Stops
+              </button>
+            </div>
+          ) : (
+            <div className="relative pl-7 sm:pl-10 ml-2 sm:ml-3 space-y-4">
+              {/* Gradient Story Rail */}
+              <div
+                className="absolute left-0 top-5 bottom-5 w-[3px] rounded-full bg-gradient-to-b from-sky-500 via-indigo-500 to-emerald-500/70"
+                aria-hidden="true"
+              />
+
+              {filteredJourneyStops.map((exp, idx) => {
+                const stopId = exp.id || `stop-${idx}`
+                const isOpen = expandAllStops || Boolean(expandedStopIds[stopId])
+                const isCurr = isCurrentRoleItem(exp)
+                const stageBadge = isCurr
+                  ? "LIVE NOW"
+                  : idx === 0
+                    ? "01 · ORIGIN"
+                    : `STEP ${String(idx + 1).padStart(2, "0")}`
+
+                const desc = (exp.description || "").trim()
+                const bullets = desc
+                  ? desc
+                      .split(/(?:[✦•\n]+)/)
+                      .map((s) => s.trim().replace(/^[-*•✦]\s*/, ""))
+                      .filter(Boolean)
+                  : []
+
+                return (
+                  <div key={stopId} className="relative">
+                    {/* Interactive Timeline Node Beacon */}
+                    <button
+                      type="button"
+                      onClick={() => toggleJourneyStop(stopId)}
+                      aria-label={`Toggle ${exp.role} details`}
+                      className={`absolute -left-7 sm:-left-10 -translate-x-1/2 top-5 w-7 h-7 rounded-full border-2 flex items-center justify-center font-mono text-[10px] font-black transition-all cursor-pointer z-10 ${
+                        isCurr
+                          ? "bg-emerald-400 text-slate-950 border-black dark:border-white shadow-[0_0_14px_rgba(16,185,129,0.65)] scale-105"
+                          : isOpen
+                            ? "bg-sky-500 text-white border-black dark:border-white shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_#6366f1]"
+                            : "bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-200 border-black/80 dark:border-white/70 hover:scale-110"
+                      }`}
+                    >
+                      {isCurr ? (
+                        <span className="w-2 h-2 rounded-full bg-slate-950 animate-pulse" />
+                      ) : (
+                        <span>{String(idx + 1).padStart(2, "0")}</span>
+                      )}
+                    </button>
+
+                    {/* Clickable Timeline Node Card */}
+                    <div
+                      className={`rounded-3xl border-2 transition-all duration-200 overflow-hidden backdrop-blur-xl ${
+                        isCurr
+                          ? "border-emerald-700 dark:border-emerald-400/80 bg-white/95 dark:bg-[#0e1415]/95 shadow-[5px_5px_0_#059669] dark:shadow-[5px_5px_0_#10b981]"
+                          : isOpen
+                            ? "border-black dark:border-white/80 bg-white/95 dark:bg-[#0f1118]/95 shadow-[5px_5px_0_#000] dark:shadow-[5px_5px_0_#6366f1]"
+                            : "border-black/75 dark:border-white/30 bg-white/85 dark:bg-[#0f1118]/80 shadow-[3px_3px_0_#000] dark:shadow-[3px_3px_0_#334155] hover:shadow-[4px_4px_0_#000] dark:hover:border-white/60"
+                      }`}
+                    >
+                      {/* Accordion Summary Trigger */}
+                      <button
+                        type="button"
+                        onClick={() => toggleJourneyStop(stopId)}
+                        aria-expanded={isOpen}
+                        className="w-full text-left p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-colors"
+                      >
+                        <div className="space-y-1.5 min-w-0">
+                          <div className="flex flex-wrap items-center gap-2 font-mono">
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[9.5px] font-black uppercase tracking-wider border ${
+                                isCurr
+                                  ? "bg-emerald-400 text-slate-950 border-black"
+                                  : "bg-sky-100 dark:bg-sky-950/60 text-sky-800 dark:text-cyan-300 border-sky-400/50"
+                              }`}
+                            >
+                              {stageBadge}
+                            </span>
+
+                            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-stone-500 dark:text-stone-400">
+                              <Calendar className="w-3 h-3 text-sky-500" />
+                              {exp.period}
+                            </span>
+
+                            {exp.type && (
+                              <span className="px-2 py-0.5 rounded-md bg-stone-100 dark:bg-stone-800 text-[10px] font-bold text-stone-600 dark:text-stone-300">
+                                {exp.type}
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+                            <h4 className="font-['Space_Grotesk'] text-base sm:text-xl font-black uppercase tracking-tight text-black dark:text-white">
+                              {exp.role}
+                            </h4>
+                            <span className="font-mono text-xs sm:text-sm font-black text-indigo-600 dark:text-cyan-300">
+                              @{exp.company}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
+                          {!isOpen && exp.skillsUsed && exp.skillsUsed.length > 0 && (
+                            <div className="hidden md:flex items-center gap-1.5">
+                              {exp.skillsUsed.slice(0, 3).map((sk) => (
+                                <span
+                                  key={sk}
+                                  className="px-2 py-0.5 rounded-full bg-stone-100 dark:bg-stone-800/90 border border-black/15 dark:border-white/15 font-mono text-[10px] font-bold text-stone-700 dark:text-stone-300"
+                                >
+                                  {sk}
+                                </span>
+                              ))}
+                              {exp.skillsUsed.length > 3 && (
+                                <span className="font-mono text-[10px] font-bold text-stone-400">
+                                  +{exp.skillsUsed.length - 3}
+                                </span>
+                              )}
+                            </div>
+                          )}
+
+                          <span
+                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border font-mono text-[10px] font-black uppercase transition-colors ${
+                              isOpen
+                                ? "bg-black text-white border-black dark:bg-white dark:text-black dark:border-white"
+                                : "bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200 border-black/20 dark:border-white/20"
+                            }`}
+                          >
+                            <span>{isOpen ? "Hide" : "Story"}</span>
+                            <ChevronDown
+                              className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                                isOpen ? "rotate-180" : ""
+                              }`}
+                            />
+                          </span>
+                        </div>
+                      </button>
+
+                      {/* Smooth Accordion Expanded Story Body */}
+                      <AnimatePresence initial={false}>
+                        {isOpen && (
+                          <motion.div
+                            key="stop-body"
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: "auto", opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.25, ease: "easeOut" }}
+                            className="overflow-hidden"
+                          >
+                            <div className="px-4 sm:px-5 pb-5 pt-3 border-t border-dashed border-stone-300 dark:border-stone-700/80 space-y-4">
+                              {/* Meta row: Location & Company Link */}
+                              <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-stone-600 dark:text-stone-400">
+                                <div className="flex flex-wrap items-center gap-3">
+                                  {exp.location && (
+                                    <span className="inline-flex items-center gap-1 font-bold">
+                                      <MapPin className="w-3.5 h-3.5 text-rose-500" />
+                                      <span>{exp.location}</span>
+                                    </span>
+                                  )}
+                                  <span className="inline-flex items-center gap-1">
+                                    <Briefcase className="w-3.5 h-3.5 text-indigo-500" />
+                                    <span>{exp.type || "Role"}</span>
+                                  </span>
+                                </div>
+
+                                {exp.companyUrl && (
+                                  <Link
+                                    href={
+                                      exp.companyUrl.startsWith("http")
+                                        ? exp.companyUrl
+                                        : `https://${exp.companyUrl}`
+                                    }
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-300 dark:border-indigo-500/50 text-indigo-700 dark:text-indigo-200 text-[10.5px] font-black hover:bg-indigo-100 dark:hover:bg-indigo-900/70 transition-colors"
+                                  >
+                                    <span>Visit @{exp.company}</span>
+                                    <ArrowUpRight className="w-3 h-3" />
+                                  </Link>
+                                )}
+                              </div>
+
+                              {/* Content Columns */}
+                              <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+                                <div
+                                  className={`${
+                                    exp.highlights && exp.highlights.length > 0
+                                      ? "lg:col-span-7"
+                                      : "lg:col-span-12"
+                                  } p-4 rounded-2xl bg-[#faf8f3] dark:bg-stone-900/70 border border-stone-200 dark:border-stone-800 space-y-2`}
+                                >
+                                  <span className="block font-mono text-[10px] font-black uppercase tracking-wider text-sky-700 dark:text-cyan-400">
+                                    What I Built &amp; Contributed
+                                  </span>
+                                  {bullets.length > 1 ? (
+                                    <ul className="space-y-1.5">
+                                      {bullets.map((item, bIdx) => (
+                                        <li
+                                          key={bIdx}
+                                          className="flex items-start gap-2 text-xs sm:text-[13px] text-stone-800 dark:text-stone-200 leading-relaxed"
+                                        >
+                                          <span className="shrink-0 mt-1 text-sky-600 dark:text-cyan-400 font-black text-[10px]">
+                                            ▸
+                                          </span>
+                                          <span>{item}</span>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  ) : desc ? (
+                                    <p className="text-xs sm:text-[13px] text-stone-800 dark:text-stone-200 leading-relaxed">
+                                      {desc}
+                                    </p>
+                                  ) : (
+                                    <p className="text-xs text-stone-400 italic font-mono">
+                                      Details coming soon.
+                                    </p>
+                                  )}
+                                </div>
+
+                                {exp.highlights && exp.highlights.length > 0 && (
+                                  <div className="lg:col-span-5 p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-200 dark:border-emerald-900/50 space-y-2">
+                                    <span className="block font-mono text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                                      Key Impact
+                                    </span>
+                                    <ul className="space-y-1.5">
+                                      {exp.highlights.map((h, hIdx) => (
+                                        <li
+                                          key={hIdx}
+                                          className="flex items-start gap-2 text-xs sm:text-[13px] text-stone-800 dark:text-stone-200 leading-relaxed"
+                                        >
+                                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                                          <span>{h}</span>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                )}
+                              </div>
+
+                              {/* Tech Stack + Story Step Jump Footer */}
+                              <div className="flex flex-wrap items-center justify-between gap-3 pt-1 font-mono">
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  {exp.skillsUsed?.map((skill) => (
+                                    <span
+                                      key={skill}
+                                      className="px-2.5 py-0.5 rounded-full bg-white dark:bg-stone-900 border border-black/20 dark:border-white/20 text-[10.5px] font-bold text-stone-800 dark:text-stone-200"
+                                    >
+                                      {skill}
+                                    </span>
+                                  ))}
+                                </div>
+
+                                {!expandAllStops && filteredJourneyStops.length > 1 && (
+                                  <div className="flex items-center gap-2 ml-auto">
+                                    {idx > 0 && (
+                                      <button
+                                        type="button"
+                                        onClick={() => openSpecificJourneyStop(idx - 1)}
+                                        className="px-2.5 py-1 rounded-full bg-stone-100 dark:bg-stone-800 border border-black/20 dark:border-white/20 text-[10px] font-black uppercase text-stone-700 dark:text-stone-200 hover:bg-stone-200 dark:hover:bg-stone-700 cursor-pointer"
+                                      >
+                                        ← Earlier
+                                      </button>
+                                    )}
+                                    {idx < filteredJourneyStops.length - 1 && (
+                                      <button
+                                        type="button"
+                                        onClick={() => openSpecificJourneyStop(idx + 1)}
+                                        className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-sky-500 text-white border border-black text-[10px] font-black uppercase shadow-[2px_2px_0_#000] hover:bg-sky-600 cursor-pointer"
+                                      >
+                                        <span>Next Stop</span>
+                                        <ArrowRight className="w-3 h-3" />
+                                      </button>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  </div>
+                )
+              })}
+
+              {/* Future / Open Horizon Trailing Node */}
+              <div className="relative pt-1">
+                <div
+                  className="absolute -left-7 sm:-left-10 -translate-x-1/2 top-4 w-5 h-5 rounded-full border-2 border-dashed border-sky-500 bg-white dark:bg-[#0d1017] flex items-center justify-center"
+                  aria-hidden="true"
+                >
+                  <span className="w-2 h-2 rounded-full bg-sky-500 animate-ping" />
+                </div>
+                <div className="px-4 py-3 rounded-2xl border-2 border-dashed border-sky-400/60 dark:border-cyan-500/40 bg-sky-50/50 dark:bg-cyan-950/20 flex flex-wrap items-center justify-between gap-2 font-mono">
+                  <div className="flex items-center gap-2">
+                    <Sparkles className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400" />
+                    <span className="text-[11px] font-black uppercase tracking-wider text-sky-900 dark:text-cyan-200">
+                      Next Chapter: {personal?.availability || "Open for Summer 2026 Internships & Collabs"}
+                    </span>
+                  </div>
+                  <Link
+                    href="#contact"
+                    className="inline-flex items-center gap-1 text-[10.5px] font-black uppercase text-indigo-600 dark:text-cyan-300 hover:underline"
+                  >
+                    <span>Collaborate</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
     </section>
   )
 }
