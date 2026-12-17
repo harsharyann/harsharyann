@@ -101,6 +101,8 @@ export function MobileDoodleCover({
     setHasMoved(false);
   };
 
+  const showPhotoMode = portfolio?.personal?.showMobilePhoto !== false;
+
   // Resolve mobile photo source (Dedicated Phone Cover Photo with fallback)
   const photoCandidates = React.useMemo(
     () =>
@@ -120,14 +122,14 @@ export function MobileDoodleCover({
   const [photoPalette, setPhotoPalette] = useState<PhotoPalette>(DEFAULT_PHOTO_PALETTE);
 
   useEffect(() => {
-    if (displayPhotoSrc) {
+    if (showPhotoMode && displayPhotoSrc) {
       extractPhotoPalette(displayPhotoSrc)
         .then((pal) => {
           if (pal) setPhotoPalette(pal);
         })
         .catch(() => {});
     }
-  }, [displayPhotoSrc]);
+  }, [showPhotoMode, displayPhotoSrc]);
 
   const nameString = portfolio?.personal?.name || "HARSH ARYAN";
 
@@ -159,24 +161,6 @@ export function MobileDoodleCover({
   // Auto-derived Photo Colors or Custom Admin Overrides
   const autoPhotoColors = portfolio?.personal?.mobileCoverAutoPhotoColors !== false;
 
-  const scrollColor1 =
-    portfolio?.personal?.mobileScrollColor1 ||
-    (autoPhotoColors && photoPalette?.dominant) ||
-    "#f59e0b";
-
-  const scrollColor2 =
-    portfolio?.personal?.mobileScrollColor2 ||
-    (autoPhotoColors && (photoPalette?.secondary || "#000000")) ||
-    "#000000";
-
-  const scrollTextColor1 =
-    portfolio?.personal?.mobileScrollTextColor1 || "#000000";
-
-  const scrollTextColor2 =
-    portfolio?.personal?.mobileScrollTextColor2 ||
-    (autoPhotoColors && (photoPalette?.accent || "#fde047")) ||
-    "#fde047";
-
   const ctaButtonBg =
     portfolio?.personal?.mobileCtaButtonBg || "#000000";
 
@@ -195,16 +179,6 @@ export function MobileDoodleCover({
 
   const clickHereBadgeTextColor =
     portfolio?.personal?.mobileClickHereBadgeTextColor || "#000000";
-
-  // Editable scrolling ribbon banners (from Admin panel)
-  const scrollText1 =
-    portfolio?.personal?.mobileScrollText1 ||
-    portfolio?.personal?.mobileTagline ||
-    "TEACHING MACHINES TO LEARN ✦ BUILDING SCIENTIFIC SOFTWARE";
-
-  const scrollText2 =
-    portfolio?.personal?.mobileScrollText2 ||
-    "FULL-STACK AI ✦ DEEP LEARNING ✦ DATA SYSTEMS ✦ CREATIVE COMPUTING";
 
   return (
     <section
@@ -235,28 +209,96 @@ export function MobileDoodleCover({
           background-image: linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
                             linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
         }
-        @keyframes mobile-marquee-left {
-          0% { transform: translateX(0); }
-          100% { transform: translateX(-50%); }
-        }
-        @keyframes mobile-marquee-right {
-          0% { transform: translateX(-50%); }
-          100% { transform: translateX(0); }
-        }
-        .marquee-track-left {
-          display: flex;
-          width: max-content;
-          animation: mobile-marquee-left 24s linear infinite;
-        }
-        .marquee-track-right {
-          display: flex;
-          width: max-content;
-          animation: mobile-marquee-right 26s linear infinite;
-        }
       `}</style>
 
-      {/* ── GRAPH NOTEBOOK PAPER GRID BACKGROUND ── */}
-      <div className="absolute inset-0 mobile-cover-grid pointer-events-none z-0" />
+      {/* ── DUAL-MODE VISUAL BACKGROUND: FULL-BLEED PHOTO OR NO-PHOTO AURORA MESH ── */}
+      {showPhotoMode ? (
+        <>
+          <div className="absolute inset-0 w-full h-full overflow-hidden z-0 pointer-events-none">
+            <motion.div
+              className="relative w-full h-full"
+              initial={{ scale: 1 }}
+              animate={{
+                scale: [1, 1.03, 1],
+              }}
+              transition={{
+                duration: 18,
+                repeat: Infinity,
+                repeatType: "reverse",
+                ease: "easeInOut",
+              }}
+              style={{ transform: "translateZ(0)" }}
+            >
+              <Image
+                key={displayPhotoSrc}
+                src={displayPhotoSrc}
+                alt={portfolio?.personal?.name || "Harsh Aryan"}
+                fill
+                priority
+                unoptimized
+                sizes="100vw"
+                className="transition-transform duration-300 select-none"
+                style={getPhotoFramingStyle(
+                  portfolio?.personal?.mobilePhotoZoom ?? portfolio?.personal?.coverPhotoZoom,
+                  portfolio?.personal?.mobilePhotoPositionX ?? portfolio?.personal?.coverPhotoPositionX,
+                  portfolio?.personal?.mobilePhotoPositionY ?? portfolio?.personal?.coverPhotoPositionY
+                )}
+                onError={() => {
+                  setPhotoIdx((idx) => (idx + 1 < photoCandidates.length ? idx + 1 : idx));
+                }}
+              />
+            </motion.div>
+          </div>
+
+          {/* Subtle Graph Paper Texture & Top HUD Vignette */}
+          <div className="absolute inset-0 mobile-cover-grid opacity-30 pointer-events-none z-[5]" />
+          <div
+            className="absolute top-0 inset-x-0 h-24 bg-gradient-to-b from-black/35 via-black/10 to-transparent pointer-events-none z-[8]"
+            aria-hidden="true"
+          />
+
+          {/* Smooth Progressive Bottom Frosted Blur & Adaptive Scrim (~30% Bottom Zone) */}
+          <div
+            className="absolute bottom-0 inset-x-0 h-[37%] pointer-events-none z-10 backdrop-blur-md"
+            style={{
+              WebkitMaskImage: "linear-gradient(to top, black 55%, rgba(0, 0, 0, 0.72) 78%, transparent 100%)",
+              maskImage: "linear-gradient(to top, black 55%, rgba(0, 0, 0, 0.72) 78%, transparent 100%)",
+            }}
+            aria-hidden="true"
+          />
+          <div
+            className="absolute bottom-0 inset-x-0 h-[30%] pointer-events-none z-10 backdrop-blur-xl bg-gradient-to-t from-[#faf8f3]/92 via-[#faf8f3]/68 to-transparent dark:from-[#07080d]/94 dark:via-[#07080d]/70 dark:to-transparent"
+            style={{
+              WebkitMaskImage: "linear-gradient(to top, black 62%, rgba(0, 0, 0, 0.8) 84%, transparent 100%)",
+              maskImage: "linear-gradient(to top, black 62%, rgba(0, 0, 0, 0.8) 84%, transparent 100%)",
+            }}
+            aria-hidden="true"
+          />
+        </>
+      ) : (
+        <>
+          {/* Mode B: No-Photo Liquid-Glass Aurora Orbs + Crisp Notebook Grid */}
+          <div className="absolute inset-0 mobile-cover-grid opacity-75 pointer-events-none z-0" />
+          <motion.div
+            animate={{ x: [0, 24, -12, 0], y: [0, -18, 12, 0], scale: [1, 1.08, 0.96, 1] }}
+            transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
+            className="absolute -top-16 -left-16 w-72 h-72 rounded-full bg-indigo-500/25 dark:bg-indigo-600/30 blur-3xl pointer-events-none z-[1]"
+            aria-hidden="true"
+          />
+          <motion.div
+            animate={{ x: [0, -20, 14, 0], y: [0, 20, -10, 0], scale: [1, 0.94, 1.08, 1] }}
+            transition={{ duration: 16, repeat: Infinity, ease: "easeInOut" }}
+            className="absolute top-[20%] -right-20 w-72 h-72 rounded-full bg-cyan-400/25 dark:bg-cyan-500/22 blur-3xl pointer-events-none z-[1]"
+            aria-hidden="true"
+          />
+          <motion.div
+            animate={{ scale: [1, 1.12, 1] }}
+            transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
+            className="absolute bottom-[28%] left-1/4 w-60 h-60 rounded-full bg-violet-500/18 dark:bg-fuchsia-500/16 blur-3xl pointer-events-none z-[1]"
+            aria-hidden="true"
+          />
+        </>
+      )}
 
       {/* ── EXPANDING GOLDEN SPARKLE TAP RIPPLE EFFECT ── */}
       {ripples.map((r) => (
@@ -276,12 +318,8 @@ export function MobileDoodleCover({
         />
       ))}
 
-      {/* ── 1. PORTRAIT PHOTO SECTION WITH TOP HUD & COMIC DOODLE OVERLAYS ── */}
-      <div
-        className={`relative w-full ${
-          isPreview ? "h-[39%]" : "h-[39dvh] min-h-[195px] max-h-[320px]"
-        } shrink-0 overflow-hidden z-10`}
-      >
+      {/* ── 1. UPPER PORTRAIT VIEWPORT (~70% CLEAR AREA WITH TOP HUD & DOODLES) ── */}
+      <div className="relative w-full flex-1 overflow-hidden z-20 pointer-events-none">
         {/* Top Safe-Area Floating HUD Bar */}
         {portfolio?.personal?.showMobileTopHud !== false && (
           <div
@@ -317,44 +355,10 @@ export function MobileDoodleCover({
           </div>
         )}
 
-        <motion.div
-          className="relative w-full h-full"
-          initial={{ scale: 1 }}
-          animate={{
-            scale: [1, 1.03, 1],
-          }}
-          transition={{
-            duration: 18,
-            repeat: Infinity,
-            repeatType: "reverse",
-            ease: "easeInOut",
-          }}
-          style={{ transform: "translateZ(0)" }}
-        >
-          <Image
-            key={displayPhotoSrc}
-            src={displayPhotoSrc}
-            alt={portfolio?.personal?.name || "Harsh Aryan"}
-            fill
-            priority
-            unoptimized
-            sizes="100vw"
-            className="transition-transform duration-300 select-none"
-            style={getPhotoFramingStyle(
-              portfolio?.personal?.mobilePhotoZoom ?? portfolio?.personal?.coverPhotoZoom,
-              portfolio?.personal?.mobilePhotoPositionX ?? portfolio?.personal?.coverPhotoPositionX,
-              portfolio?.personal?.mobilePhotoPositionY ?? portfolio?.personal?.coverPhotoPositionY
-            )}
-            onError={() => {
-              setPhotoIdx((idx) => (idx + 1 < photoCandidates.length ? idx + 1 : idx));
-            }}
-          />
-        </motion.div>
-
-        {/* ── PLAYFUL COMIC DOODLE OVERLAYS (Matches Uploaded Spec 1:1) ── */}
+        {/* ── PLAYFUL COMIC DOODLE OVERLAYS ── */}
 
         {/* Top-Left: Paper Airplane Doodle with Looping Dashed Flight Trail */}
-        <div className="absolute top-11 left-2.5 w-24 h-16 pointer-events-none z-20">
+        <div className="absolute top-12 left-2.5 w-24 h-16 pointer-events-none z-20">
           <svg viewBox="0 0 110 70" fill="none" className="w-full h-full">
             <path
               d="M 6 52 C 16 62, 38 60, 42 40 C 46 18, 20 18, 26 34 C 32 48, 62 44, 82 22"
@@ -374,21 +378,21 @@ export function MobileDoodleCover({
         </div>
 
         {/* Mid-Left: Tilted Pink Doodle Heart */}
-        <div className="absolute top-[32%] left-5 w-5 h-5 pointer-events-none z-20 rotate-[-12deg]">
+        <div className="absolute top-[42%] left-5 w-5 h-5 pointer-events-none z-20 rotate-[-12deg]">
           <svg viewBox="0 0 24 24" fill="#f472b6" stroke="#000000" strokeWidth="1.8" strokeLinejoin="round" className="w-full h-full drop-shadow-xs">
             <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
           </svg>
         </div>
 
         {/* Left Edge: Halftone Dotted Cluster */}
-        <div className="absolute top-[26%] left-2.5 pointer-events-none z-15 opacity-70 grid grid-cols-3 gap-1.5">
+        <div className="absolute top-[33%] left-2.5 pointer-events-none z-15 opacity-70 grid grid-cols-3 gap-1.5">
           {Array.from({ length: 15 }).map((_, i) => (
             <span key={i} className="w-1 h-1 rounded-full bg-cyan-600/70 dark:bg-cyan-400/70" />
           ))}
         </div>
 
         {/* Right Shoulder: Cyan Zigzag Wave Doodle */}
-        <div className="absolute top-[28%] right-5 w-12 h-6 pointer-events-none z-20">
+        <div className="absolute top-[36%] right-5 w-12 h-6 pointer-events-none z-20">
           <svg viewBox="0 0 46 18" fill="none" className="w-full h-full">
             <path
               d="M 3 9 L 9 3 L 16 11 L 23 3 L 30 11 L 37 3 L 43 9"
@@ -401,90 +405,103 @@ export function MobileDoodleCover({
         </div>
 
         {/* Scattered Colorful Mini Sparkles / Stars */}
-        <span className="absolute top-[37%] right-8 pointer-events-none z-20 text-[#f97316] font-bold text-sm">✦</span>
-        <span className="absolute top-[41%] right-14 pointer-events-none z-20 text-[#10b981] font-black text-xs">+</span>
-        <span className="absolute top-[35%] left-14 pointer-events-none z-20 text-[#a855f7] font-black text-xs">×</span>
+        <span className="absolute top-[48%] right-8 pointer-events-none z-20 text-[#f97316] font-bold text-sm">✦</span>
+        <span className="absolute top-[52%] right-14 pointer-events-none z-20 text-[#10b981] font-black text-xs">+</span>
+        <span className="absolute top-[46%] left-14 pointer-events-none z-20 text-[#a855f7] font-black text-xs">×</span>
 
-        {/* Architectural Camera Brackets (Matches Studio Aesthetic) */}
-        <div className="absolute bottom-7 left-3 w-3 h-3 border-b-2 border-l-2 border-white/70 pointer-events-none z-20" />
-        <div className="absolute bottom-7 right-3 w-3 h-3 border-b-2 border-r-2 border-white/70 pointer-events-none z-20" />
-
-        {/* ── SMOOTH FROSTED BLUR TRANSITION AT BOTTOM OF PHOTO (Blends into Theme Paper) ── */}
+        {/* Architectural Camera Brackets */}
         <div
-          className="absolute bottom-0 inset-x-0 h-32 pointer-events-none z-10 backdrop-blur-md"
-          style={{
-            WebkitMaskImage: "linear-gradient(to top, black 20%, transparent 100%)",
-            maskImage: "linear-gradient(to top, black 20%, transparent 100%)",
-          }}
+          className={`absolute bottom-3 left-3 w-3 h-3 border-b-2 border-l-2 pointer-events-none z-20 ${
+            showPhotoMode ? "border-white/75" : "border-slate-900/35 dark:border-white/45"
+          }`}
         />
         <div
-          className="absolute bottom-0 inset-x-0 h-20 pointer-events-none z-10 backdrop-blur-lg bg-gradient-to-t from-[#faf8f3] dark:from-[#07080d] via-[#faf8f3]/60 dark:via-[#07080d]/60 to-transparent"
-          style={{
-            WebkitMaskImage: "linear-gradient(to top, black 30%, transparent 100%)",
-            maskImage: "linear-gradient(to top, black 30%, transparent 100%)",
-          }}
+          className={`absolute bottom-3 right-3 w-3 h-3 border-b-2 border-r-2 pointer-events-none z-20 ${
+            showPhotoMode ? "border-white/75" : "border-slate-900/35 dark:border-white/45"
+          }`}
         />
+
+        {/* Mode B Centered Kinetic Editorial Showcase (when Cover Photo is OFF) */}
+        {!showPhotoMode && (
+          <div className="relative z-20 h-full w-full px-5 pt-12 pb-6 flex flex-col items-center justify-center text-center gap-3.5">
+            {/* Floating HA Medallion + Edition Stamp */}
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45 }}
+              className="flex flex-col items-center gap-2.5"
+            >
+              <motion.div
+                animate={{ y: [0, -4, 0] }}
+                transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
+                className="w-16 h-16 rounded-2xl p-1.5 bg-white/80 dark:bg-white/10 backdrop-blur-xl border border-black/15 dark:border-white/25 shadow-[0_12px_30px_rgba(99,102,241,0.28)] flex items-center justify-center"
+              >
+                <img src="/icon.svg" alt="HA" className="w-12 h-12 object-contain" />
+              </motion.div>
+
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/75 dark:bg-white/10 backdrop-blur-md border border-slate-900/20 dark:border-white/20 font-mono text-[9.5px] font-black uppercase tracking-[0.2em] text-indigo-700 dark:text-cyan-300 shadow-xs">
+                <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 dark:bg-cyan-400 animate-pulse" />
+                <span>{portfolio?.personal?.mobileEditorialBadgeText || "EDITION // 2026"}</span>
+              </span>
+            </motion.div>
+
+            {/* Kinetic Statement Typography */}
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.08 }}
+              className="space-y-2 max-w-[320px]"
+            >
+              <h1 className="font-hero-heading text-[clamp(1.65rem,7.2vw,2.35rem)] font-black uppercase tracking-tight leading-[0.98] text-slate-950 dark:text-white">
+                {portfolio?.personal?.mobileEditorialHeadline ||
+                  portfolio?.personal?.mobileTagline ||
+                  "TEACHING MACHINES TO LEARN"}
+              </h1>
+              <p className="font-mono text-[11px] font-bold leading-relaxed text-slate-600 dark:text-slate-300 px-2">
+                {portfolio?.personal?.headline ||
+                  "Building intelligent ML models, scientific systems & modern web software."}
+              </p>
+            </motion.div>
+
+            {/* Orbiting Domain Micro-Pills */}
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: 0.16 }}
+              className="flex flex-wrap items-center justify-center gap-2 pt-1"
+            >
+              {(portfolio?.personal?.mobileFocusChips || "AI & ML, IIT Madras, Scientific Systems")
+                .split(",")
+                .map((chip) => chip.trim())
+                .filter(Boolean)
+                .slice(0, 3)
+                .map((chip, idx) => (
+                  <span
+                    key={chip}
+                    className={`px-3 py-1 rounded-full font-mono text-[10px] font-black uppercase tracking-wider border backdrop-blur-md shadow-xs ${
+                      idx === 0
+                        ? "bg-indigo-600 text-white border-indigo-700"
+                        : idx === 1
+                        ? "bg-white/85 dark:bg-white/10 text-slate-900 dark:text-white border-slate-900/20 dark:border-white/25"
+                        : "bg-cyan-500/15 dark:bg-cyan-400/15 text-cyan-800 dark:text-cyan-300 border-cyan-500/35"
+                    }`}
+                  >
+                    ✦ {chip}
+                  </span>
+                ))}
+            </motion.div>
+          </div>
+        )}
       </div>
 
-      {/* ── 2. ANGLED TICKER BANNERS (Editable Scrolling Ribbons with Portfolio Palette) ── */}
-      <div className="relative w-full -mt-7 z-20 overflow-hidden pointer-events-none flex flex-col items-center">
-        {/* Top Ribbon */}
-        <div
-          className="w-[110%] py-1 border-y-2 border-black shadow-[2px_2px_0_#000] overflow-hidden"
-          style={{
-            transform: "rotate(-2.2deg)",
-            backgroundColor: scrollColor1,
-          }}
-        >
-          <div className="marquee-track-left">
-            <span
-              className="font-mono text-[9.5px] font-black uppercase tracking-widest px-3 whitespace-nowrap"
-              style={{ color: scrollTextColor1 }}
-            >
-              {scrollText1} ✦ {scrollText1} ✦{" "}
-            </span>
-            <span
-              className="font-mono text-[9.5px] font-black uppercase tracking-widest px-3 whitespace-nowrap"
-              style={{ color: scrollTextColor1 }}
-            >
-              {scrollText1} ✦ {scrollText1} ✦{" "}
-            </span>
-          </div>
-        </div>
-
-        {/* Bottom Ribbon */}
-        <div
-          className="w-[110%] py-0.5 -mt-1.5 border-y-2 border-black shadow-[2px_2px_0_#000] overflow-hidden"
-          style={{
-            transform: "rotate(1.8deg)",
-            backgroundColor: scrollColor2,
-          }}
-        >
-          <div className="marquee-track-right">
-            <span
-              className="font-mono text-[9px] font-black uppercase tracking-widest px-3 whitespace-nowrap"
-              style={{ color: scrollTextColor2 }}
-            >
-              {scrollText2} ✦ {scrollText2} ✦{" "}
-            </span>
-            <span
-              className="font-mono text-[9px] font-black uppercase tracking-widest px-3 whitespace-nowrap"
-              style={{ color: scrollTextColor2 }}
-            >
-              {scrollText2} ✦ {scrollText2} ✦{" "}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* ── 3. BENTO DOSSIER CARD WITH EMBEDDED NAME ── */}
-      <footer className="relative z-30 w-full px-4 pb-4 pt-1 flex-1 flex flex-col items-center justify-center text-center overflow-visible gap-2">
+      {/* ── 2. BENTO DOSSIER CARD WITH EMBEDDED NAME ── */}
+      <footer className="relative z-30 w-full px-3.5 pb-3.5 pt-1 shrink-0 flex flex-col items-center justify-end text-center overflow-visible gap-1.5">
         {/* ── BENTO ROLE CARD PINNED WITH JAPANESE WASHI TAPE ── */}
-        <div className="relative w-full max-w-[340px] my-auto">
+        <div className="relative w-full max-w-[340px]">
           {/* Signature Washi Tape (Realistic Semi-Transparent Striped / Solid Texture) */}
           {portfolio?.personal?.mobileWashiTapeStyle !== "none" && (
             <div
-              className="w-24 h-4.5 border border-dashed border-black/35 shadow-xs mx-auto -mb-2 z-20 relative rounded-[2px] pointer-events-none transition-all backdrop-blur-[1px]"
+              className="w-20 h-3.5 border border-dashed border-black/35 shadow-xs mx-auto -mb-1.5 z-20 relative rounded-[2px] pointer-events-none transition-all backdrop-blur-[1px]"
               style={{
                 transform: "rotate(-1.5deg)",
                 backgroundColor: portfolio?.personal?.mobileWashiTapeColor || "#facc15",
@@ -508,7 +525,11 @@ export function MobileDoodleCover({
               rawCardBg.toLowerCase() === "#ffffff" || rawCardBg.toLowerCase() === "#fffaf5";
             const useDarkAdaptive =
               isDark && portfolio?.personal?.mobileDarkAdaptiveCard !== false && isDefaultLightBg;
-            const resolvedBg = useDarkAdaptive ? "#11131a" : rawCardBg;
+            const resolvedBg = useDarkAdaptive
+              ? "rgba(17, 19, 26, 0.84)"
+              : isDefaultLightBg
+              ? "rgba(255, 255, 255, 0.86)"
+              : rawCardBg;
             const resolvedBorder =
               useDarkAdaptive && (!portfolio?.personal?.mobileCardBorder || portfolio.personal.mobileCardBorder === "#000000")
                 ? "#52525b"
@@ -537,11 +558,11 @@ export function MobileDoodleCover({
                     }, 220);
                   }
                 }}
-                className="relative w-full rounded-[22px] p-3 sm:p-3.5 border-[2.5px] flex flex-col gap-2 cursor-pointer select-none transition-all hover:scale-[1.01] active:scale-[0.99]"
+                className="relative w-full rounded-[20px] p-2.5 sm:p-3 border-[2px] backdrop-blur-xl flex flex-col gap-1.5 cursor-pointer select-none transition-all hover:scale-[1.01] active:scale-[0.99]"
                 style={{
                   backgroundColor: resolvedBg,
                   borderColor: resolvedBorder,
-                  boxShadow: `4.5px 4.5px 0 ${resolvedShadow}`,
+                  boxShadow: `4px 4px 0 ${resolvedShadow}`,
                   color: isDarkCard ? "#f4f4f5" : "#18181b",
                 }}
               >
@@ -549,7 +570,7 @@ export function MobileDoodleCover({
             <div className="flex items-center justify-between w-full">
               {/* NOW Pill Badge */}
               <span
-                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border-[1.5px] border-black font-mono text-[9px] font-black uppercase tracking-wider shadow-[1.5px_1.5px_0_#000]"
+                className="inline-flex items-center gap-1 px-2 py-[1px] rounded-full border-[1.5px] border-black font-mono text-[8.5px] font-black uppercase tracking-wider shadow-[1.5px_1.5px_0_#000]"
                 style={{
                   backgroundColor:
                     portfolio?.personal?.mobileNowBadgeBg || clickHereBadgeBg || "#f43f5e",
@@ -563,7 +584,7 @@ export function MobileDoodleCover({
               {/* Center Track / Mandate Pill Badge */}
               {portfolio?.personal?.showMobileCenterTrackPill !== false && (
                 <span
-                  className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border-[1.5px] font-mono text-[9px] sm:text-[9.5px] font-black uppercase tracking-wider transition-all select-none"
+                  className="inline-flex items-center gap-1 px-2 py-[1px] rounded-full border-[1.5px] font-mono text-[8.5px] font-black uppercase tracking-wider transition-all select-none"
                   style={{
                     backgroundColor:
                       portfolio?.personal?.mobileCenterTrackBg ||
@@ -593,12 +614,12 @@ export function MobileDoodleCover({
             </div>
 
             {/* Row 2: Profile Name & Compact Bio Subtitle inside Bento Card */}
-            <div className="w-full text-center space-y-1 select-none">
+            <div className="w-full text-center space-y-0.5 select-none">
               <motion.h2
                 initial={{ opacity: 0, scale: 0.98 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.3 }}
-                className="font-hero-heading text-[clamp(1.25rem,5.4vw,1.65rem)] font-black uppercase tracking-tight leading-none"
+                className="font-hero-heading text-[clamp(1.1rem,4.6vw,1.4rem)] font-black uppercase tracking-tight leading-none"
                 style={{
                   fontFamily: "'Amanojaku', 'Dela Gothic One', 'Syne', system-ui, sans-serif",
                   color: portfolio?.personal?.mobileNameColor || (isDarkCard ? "#ffffff" : "#000000"),
@@ -611,7 +632,7 @@ export function MobileDoodleCover({
               </motion.h2>
 
               {portfolio?.personal?.showMobileSubtitle !== false && (
-                <p className="font-mono text-[9.5px] leading-snug opacity-80 px-1 line-clamp-2">
+                <p className="font-mono text-[9px] leading-tight opacity-80 px-1 truncate">
                   {portfolio?.personal?.mobileSubtitle ||
                     portfolio?.personal?.headline ||
                     "Exploring Data Science, ML & Scientific Computing"}
@@ -620,10 +641,10 @@ export function MobileDoodleCover({
             </div>
 
             {/* Row 2: Role & Workplace Capsule Pills */}
-            <div className="flex items-center justify-center gap-2 flex-wrap w-full">
+            <div className="flex items-center justify-center gap-1.5 flex-wrap w-full">
               {/* Pill 1: Role Capsule */}
               <div
-                className="flex items-center gap-1 px-3 py-1 rounded-full font-mono text-[10.5px] font-black border-2 transition-transform hover:-translate-y-0.5 active:translate-y-0.5 select-none"
+                className="flex items-center gap-1 px-2.5 py-0.5 rounded-full font-mono text-[9.5px] font-black border-[1.5px] transition-transform hover:-translate-y-0.5 active:translate-y-0.5 select-none"
                 style={{
                   backgroundColor: portfolio?.personal?.mobileRolePillBg || "#fef08a",
                   borderColor: portfolio?.personal?.mobileRolePillBorder || "#8b5cf6",
@@ -643,7 +664,7 @@ export function MobileDoodleCover({
 
               {/* Pill 2: Workplace Capsule */}
               <div
-                className="flex items-center gap-1 px-3 py-1 rounded-full font-mono text-[10.5px] font-black border-2 transition-transform hover:-translate-y-0.5 active:translate-y-0.5 select-none"
+                className="flex items-center gap-1 px-2.5 py-0.5 rounded-full font-mono text-[9.5px] font-black border-[1.5px] transition-transform hover:-translate-y-0.5 active:translate-y-0.5 select-none"
                 style={{
                   backgroundColor: portfolio?.personal?.mobileWorkplacePillBg || "#bae6fd",
                   borderColor: portfolio?.personal?.mobileWorkplacePillBorder || "#8b5cf6",
@@ -678,7 +699,7 @@ export function MobileDoodleCover({
                   {chips.map((chip) => (
                     <span
                       key={chip}
-                      className={`px-2 py-0.5 rounded-md border font-mono text-[8.5px] font-bold tracking-tight ${
+                      className={`px-1.5 py-[1px] rounded border font-mono text-[8px] font-bold tracking-tight ${
                         isDarkCard
                           ? "border-white/25 bg-white/10 text-zinc-100"
                           : "border-black/15 bg-black/[0.04] text-stone-800"
@@ -693,11 +714,11 @@ export function MobileDoodleCover({
 
             {/* Row 3: Circular Social Connect Buttons + Doodle Curved Arrow */}
             <div
-              className={`flex items-center justify-between w-full pt-1.5 border-t border-dashed ${
+              className={`flex items-center justify-between w-full pt-1 border-t border-dashed ${
                 isDarkCard ? "border-white/20" : "border-stone-300"
               }`}
             >
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5">
                 {/* GitHub */}
                 <a
                   href={portfolio?.socialLinks?.github || "https://github.com/harsharyann"}
@@ -708,7 +729,7 @@ export function MobileDoodleCover({
                   onTouchEnd={(e) => e.stopPropagation()}
                   aria-label="GitHub Profile"
                   title="GitHub"
-                  className={`w-8 h-8 rounded-full border-2 border-black flex items-center justify-center transition-all cursor-pointer hover:-translate-y-0.5 hover:scale-105 active:scale-95 shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_#fff] ${
+                  className={`w-7 h-7 rounded-full border-[1.5px] border-black flex items-center justify-center transition-all cursor-pointer hover:-translate-y-0.5 hover:scale-105 active:scale-95 shadow-[1.5px_1.5px_0_#000] dark:shadow-[1.5px_1.5px_0_#fff] ${
                     portfolio?.personal?.mobileSocialButtonStyle === "dark"
                       ? "bg-stone-900 border-white text-white"
                       : portfolio?.personal?.mobileSocialButtonStyle === "white"
@@ -716,7 +737,7 @@ export function MobileDoodleCover({
                       : "bg-[#f1f5f9] dark:bg-stone-800 text-black dark:text-white hover:bg-indigo-100"
                   }`}
                 >
-                  <GithubIcon className="w-3.5 h-3.5" />
+                  <GithubIcon className="w-3 h-3" />
                 </a>
 
                 {/* LinkedIn */}
@@ -729,7 +750,7 @@ export function MobileDoodleCover({
                   onTouchEnd={(e) => e.stopPropagation()}
                   aria-label="LinkedIn Profile"
                   title="LinkedIn"
-                  className={`w-8 h-8 rounded-full border-2 border-black flex items-center justify-center transition-all cursor-pointer hover:-translate-y-0.5 hover:scale-105 active:scale-95 shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_#fff] ${
+                  className={`w-7 h-7 rounded-full border-[1.5px] border-black flex items-center justify-center transition-all cursor-pointer hover:-translate-y-0.5 hover:scale-105 active:scale-95 shadow-[1.5px_1.5px_0_#000] dark:shadow-[1.5px_1.5px_0_#fff] ${
                     portfolio?.personal?.mobileSocialButtonStyle === "dark"
                       ? "bg-stone-900 border-white text-sky-400"
                       : portfolio?.personal?.mobileSocialButtonStyle === "white"
@@ -737,7 +758,7 @@ export function MobileDoodleCover({
                       : "bg-[#e0f2fe] dark:bg-sky-950/70 text-[#0284c7] dark:text-sky-300 hover:bg-sky-200"
                   }`}
                 >
-                  <LinkedinIcon className="w-3.5 h-3.5" />
+                  <LinkedinIcon className="w-3 h-3" />
                 </a>
 
                 {/* Email */}
@@ -748,7 +769,7 @@ export function MobileDoodleCover({
                   onTouchEnd={(e) => e.stopPropagation()}
                   aria-label="Send Email"
                   title="Email"
-                  className={`w-8 h-8 rounded-full border-2 border-black flex items-center justify-center transition-all cursor-pointer hover:-translate-y-0.5 hover:scale-105 active:scale-95 shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_#fff] ${
+                  className={`w-7 h-7 rounded-full border-[1.5px] border-black flex items-center justify-center transition-all cursor-pointer hover:-translate-y-0.5 hover:scale-105 active:scale-95 shadow-[1.5px_1.5px_0_#000] dark:shadow-[1.5px_1.5px_0_#fff] ${
                     portfolio?.personal?.mobileSocialButtonStyle === "dark"
                       ? "bg-stone-900 border-white text-rose-400"
                       : portfolio?.personal?.mobileSocialButtonStyle === "white"
@@ -756,7 +777,7 @@ export function MobileDoodleCover({
                       : "bg-[#ffe4e6] dark:bg-rose-950/70 text-[#e11d48] dark:text-rose-300 hover:bg-rose-200"
                   }`}
                 >
-                  <Mail className="w-3.5 h-3.5" />
+                  <Mail className="w-3 h-3" />
                 </a>
               </div>
 
@@ -808,11 +829,11 @@ export function MobileDoodleCover({
         </div>
 
         {/* ── 4. CTA AREA: "CLICK HERE ↓" BADGE & EXPLORE PORTFOLIO BUTTON ── */}
-        <div className="w-full max-w-[340px] flex flex-col items-center mt-1">
+        <div className="w-full max-w-[340px] flex flex-col items-center mt-0.5">
           {/* Angled Signature Badge */}
-          <div className="w-full flex justify-end pr-3 -mb-2 z-20 pointer-events-none">
+          <div className="w-full flex justify-end pr-3 -mb-1.5 z-20 pointer-events-none">
             <span
-              className="px-2.5 py-0.5 rounded-full border-2 border-black font-mono text-[9px] font-black uppercase tracking-wider shadow-[2px_2px_0_#000] rotate-[-2.5deg] flex items-center gap-1"
+              className="px-2 py-[1px] rounded-full border-[1.5px] border-black font-mono text-[8.5px] font-black uppercase tracking-wider shadow-[1.5px_1.5px_0_#000] rotate-[-2.5deg] flex items-center gap-1"
               style={{
                 backgroundColor: clickHereBadgeBg,
                 color: clickHereBadgeTextColor,
@@ -834,19 +855,19 @@ export function MobileDoodleCover({
                 }, 220);
               }
             }}
-            className="group relative w-full px-4 py-2.5 rounded-full border-2 sm:border-3 border-black dark:border-white active:translate-y-0.5 flex items-center justify-between cursor-pointer select-none transition-all"
+            className="group relative w-full px-3.5 py-2 rounded-full border-2 border-black dark:border-white active:translate-y-0.5 flex items-center justify-between cursor-pointer select-none transition-all"
             style={{
               backgroundColor: ctaButtonBg,
               color: ctaButtonTextColor,
-              boxShadow: `4px 4px 0 ${ctaButtonShadowColor}`,
+              boxShadow: `3.5px 3.5px 0 ${ctaButtonShadowColor}`,
             }}
           >
             {/* Inner dashed stitched line */}
-            <div className="absolute inset-[3px] rounded-full border border-dashed border-white/40 dark:border-black/40 pointer-events-none" />
+            <div className="absolute inset-[2.5px] rounded-full border border-dashed border-white/40 dark:border-black/40 pointer-events-none" />
 
             {/* Button Text */}
             <span
-              className="font-mono text-xs font-black uppercase tracking-widest flex items-center gap-1.5 pl-2 z-10"
+              className="font-mono text-[11px] font-black uppercase tracking-widest flex items-center gap-1.5 pl-1.5 z-10"
               style={{ color: ctaButtonTextColor }}
             >
               <span style={{ color: ctaButtonShadowColor }}>✦</span>
@@ -855,7 +876,7 @@ export function MobileDoodleCover({
 
             {/* Right Arrow Circle */}
             <span
-              className="w-7 h-7 rounded-full border-1.5 border-black flex items-center justify-center font-black text-sm shadow-xs z-10 group-hover:translate-x-0.5 transition-transform"
+              className="w-6 h-6 rounded-full border-1.5 border-black flex items-center justify-center font-black text-xs shadow-xs z-10 group-hover:translate-x-0.5 transition-transform"
               style={{
                 backgroundColor: ctaButtonShadowColor,
                 color: "#000000",

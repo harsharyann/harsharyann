@@ -11,6 +11,8 @@ import {
   Check,
   Sun,
   Moon,
+  Type,
+  Trash2,
 } from "lucide-react";
 import {
   BaseTabProps,
@@ -37,7 +39,7 @@ export function MobileCoverStudioTab({
   const [isSamplingPalette, setIsSamplingPalette] = useState(false);
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
   const [previewDark, setPreviewDark] = useState(false);
-  const [activeGroup, setActiveGroup] = useState<"all" | "photo" | "ribbons" | "card" | "cta">("photo");
+  const [activeGroup, setActiveGroup] = useState<"all" | "photo" | "card" | "cta">("photo");
   const mobileFileInputRef = useRef<HTMLInputElement>(null);
 
   const mobilePhotoCandidates = React.useMemo(
@@ -62,10 +64,6 @@ export function MobileCoverStudioTab({
           ...portfolio,
           personal: {
             ...portfolio.personal,
-            mobileScrollColor1: pal.dominant,
-            mobileScrollTextColor1: "#000000",
-            mobileScrollColor2: pal.secondary || "#000000",
-            mobileScrollTextColor2: pal.accent || "#fde047",
             mobileCtaButtonBg: "#000000",
             mobileCtaButtonTextColor: "#ffffff",
             mobileCtaButtonShadowColor: pal.dominant,
@@ -106,6 +104,7 @@ export function MobileCoverStudioTab({
         personal: {
           ...portfolio.personal,
           mobilePhotoUrl: compressedDataUrl,
+          showMobilePhoto: true,
         },
       };
       setPortfolio(updated);
@@ -151,10 +150,6 @@ export function MobileCoverStudioTab({
         mobileCardBg: "#ffffff",
         mobileCardBorder: "#000000",
         mobileCardShadowColor: "#000000",
-        mobileScrollColor1: "#f472b6",
-        mobileScrollTextColor1: "#000000",
-        mobileScrollColor2: "#22d3ee",
-        mobileScrollTextColor2: "#000000",
         mobileCtaButtonBg: "#4f46e5",
         mobileCtaButtonTextColor: "#ffffff",
         mobileCtaButtonShadowColor: "#f43f5e",
@@ -191,10 +186,6 @@ export function MobileCoverStudioTab({
         mobileCardBorder: "#6366f1",
         mobileCardShadowColor: "#4f46e5",
         mobileNameColor: "#ffffff",
-        mobileScrollColor1: "#4f46e5",
-        mobileScrollTextColor1: "#ffffff",
-        mobileScrollColor2: "#06b6d4",
-        mobileScrollTextColor2: "#0f172a",
         mobileCtaButtonBg: "#4f46e5",
         mobileCtaButtonTextColor: "#ffffff",
         mobileCtaButtonShadowColor: "#22d3ee",
@@ -230,10 +221,6 @@ export function MobileCoverStudioTab({
         mobileCardBg: "#09090b",
         mobileCardBorder: "#22c55e",
         mobileCardShadowColor: "#22c55e",
-        mobileScrollColor1: "#22c55e",
-        mobileScrollTextColor1: "#000000",
-        mobileScrollColor2: "#000000",
-        mobileScrollTextColor2: "#4ade80",
         mobileCtaButtonBg: "#000000",
         mobileCtaButtonTextColor: "#4ade80",
         mobileCtaButtonShadowColor: "#22c55e",
@@ -269,10 +256,6 @@ export function MobileCoverStudioTab({
         mobileCardBg: "#fffaf5",
         mobileCardBorder: "#ea580c",
         mobileCardShadowColor: "#ea580c",
-        mobileScrollColor1: "#f97316",
-        mobileScrollTextColor1: "#ffffff",
-        mobileScrollColor2: "#fbbf24",
-        mobileScrollTextColor2: "#000000",
         mobileCtaButtonBg: "#ea580c",
         mobileCtaButtonTextColor: "#ffffff",
         mobileCtaButtonShadowColor: "#000000",
@@ -308,10 +291,6 @@ export function MobileCoverStudioTab({
         mobileCardBg: "#ffffff",
         mobileCardBorder: "#000000",
         mobileCardShadowColor: "#000000",
-        mobileScrollColor1: "#000000",
-        mobileScrollTextColor1: "#ffffff",
-        mobileScrollColor2: "#ffffff",
-        mobileScrollTextColor2: "#000000",
         mobileCtaButtonBg: "#000000",
         mobileCtaButtonTextColor: "#ffffff",
         mobileCtaButtonShadowColor: "#71717a",
@@ -354,7 +333,7 @@ export function MobileCoverStudioTab({
             </div>
           </div>
           <p className="font-mono text-xs text-stone-600 mt-2">
-            Dedicated editor for your portrait photo, crossed ticker ribbons, Bento Dossier card, Mandate pill, and Explore CTA button on phones. Completely independent from Desktop.
+            Dedicated editor for your full-page portrait photo, frosted bottom Bento Dossier card, Mandate pill, and Explore CTA button on phones. Completely independent from Desktop.
           </p>
         </div>
 
@@ -376,9 +355,8 @@ export function MobileCoverStudioTab({
           <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-white border-2 border-slate-900 shadow-[3px_3px_0_#0f172a]">
             {[
               { id: "photo", label: "1. Photo & HUD" },
-              { id: "ribbons", label: "2. Ribbons & Theme" },
-              { id: "card", label: "3. Card & Badges" },
-              { id: "cta", label: "4. Socials & CTA" },
+              { id: "card", label: "2. Card & Badges" },
+              { id: "cta", label: "3. Socials & CTA" },
               { id: "all", label: "All Sections" },
             ].map((grp) => {
               const isSelected = activeGroup === grp.id;
@@ -399,25 +377,79 @@ export function MobileCoverStudioTab({
             })}
           </div>
 
-          {/* 1. Top HUD & Mobile Portrait Photo & Framing */}
+          {/* 1. Top HUD & Dual-Mode Cover Visual (Photo or No-Photo Editorial) */}
           {(activeGroup === "all" || activeGroup === "photo") && (
           <div className={`${INK_CARD_CLASS} space-y-4`}>
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-black/10">
               <div className="flex items-center gap-2">
-                <ImageIcon className="w-4 h-4 text-rose-600" />
+                {portfolio.personal.showMobilePhoto !== false ? (
+                  <ImageIcon className="w-4 h-4 text-rose-600" />
+                ) : (
+                  <Type className="w-4 h-4 text-indigo-600" />
+                )}
                 <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-stone-900">
-                  1. Top HUD &amp; Mobile Portrait Photo
+                  1. Top HUD &amp; Cover Visual Mode
                 </h3>
               </div>
-              <button
-                type="button"
-                onClick={handleAutoMatchPhotoColors}
-                disabled={isSamplingPalette}
-                className="px-3 py-1.5 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 font-mono text-[10px] font-black uppercase flex items-center gap-1.5 cursor-pointer border-2 border-indigo-950 shadow-[2px_2px_0_#312e81] disabled:opacity-50"
-              >
-                <Wand2 className="w-3.5 h-3.5 text-cyan-200" />
-                <span>{isSamplingPalette ? "Sampling..." : "Auto-Match Colors From Photo"}</span>
-              </button>
+              {portfolio.personal.showMobilePhoto !== false && (
+                <button
+                  type="button"
+                  onClick={handleAutoMatchPhotoColors}
+                  disabled={isSamplingPalette}
+                  className="px-3 py-1.5 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 font-mono text-[10px] font-black uppercase flex items-center gap-1.5 cursor-pointer border-2 border-indigo-950 shadow-[2px_2px_0_#312e81] disabled:opacity-50"
+                >
+                  <Wand2 className="w-3.5 h-3.5 text-cyan-200" />
+                  <span>{isSamplingPalette ? "Sampling..." : "Auto-Match Colors From Photo"}</span>
+                </button>
+              )}
+            </div>
+
+            {/* Dual-Mode Toggle: With Photo (70/30 Blur) vs No-Photo Editorial */}
+            <div className="p-3 rounded-2xl bg-indigo-50/70 border-[1.5px] border-indigo-200 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-[11px] font-black uppercase text-indigo-950">
+                  Cover Background Style
+                </span>
+                <span className="font-mono text-[10px] font-bold text-indigo-700">
+                  {portfolio.personal.showMobilePhoto !== false ? "Photo Active" : "Editorial (No Photo)"}
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setPortfolio((prev) => ({
+                      ...prev,
+                      personal: { ...prev.personal, showMobilePhoto: true },
+                    }))
+                  }
+                  className={`px-3 py-2 rounded-xl font-mono text-[11px] font-black flex items-center justify-center gap-1.5 border-2 transition-all cursor-pointer ${
+                    portfolio.personal.showMobilePhoto !== false
+                      ? "bg-slate-900 text-white border-slate-900 shadow-[2.5px_2.5px_0_#4f46e5]"
+                      : "bg-white text-slate-700 border-slate-300 hover:border-slate-900"
+                  }`}
+                >
+                  <ImageIcon className="w-3.5 h-3.5" />
+                  <span>Full-Bleed Photo</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setPortfolio((prev) => ({
+                      ...prev,
+                      personal: { ...prev.personal, showMobilePhoto: false },
+                    }))
+                  }
+                  className={`px-3 py-2 rounded-xl font-mono text-[11px] font-black flex items-center justify-center gap-1.5 border-2 transition-all cursor-pointer ${
+                    portfolio.personal.showMobilePhoto === false
+                      ? "bg-indigo-600 text-white border-slate-900 shadow-[2.5px_2.5px_0_#0f172a]"
+                      : "bg-white text-slate-700 border-slate-300 hover:border-indigo-500"
+                  }`}
+                >
+                  <Type className="w-3.5 h-3.5" />
+                  <span>No Photo (Editorial)</span>
+                </button>
+              </div>
             </div>
 
             {/* Top HUD Status Bar */}
@@ -455,231 +487,177 @@ export function MobileCoverStudioTab({
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="block font-mono text-[11px] font-bold text-stone-700">
-                    Mobile Photo URL or Google Drive Link:
-                  </label>
-                  {(Boolean(portfolio.personal.mobilePhotoUrl) || Boolean(portfolio.personal.coverPhotoUrl)) && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setPortfolio((prev) => {
-                          const legacyFallback = prev.personal.coverPhotoUrl;
-                          return {
+            {portfolio.personal.showMobilePhoto !== false ? (
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="block font-mono text-[11px] font-bold text-stone-700">
+                        Mobile Photo URL or Google Drive Link:
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPortfolio((prev) => ({
                             ...prev,
                             personal: {
                               ...prev.personal,
                               mobilePhotoUrl: "",
-                              // Preserve shared legacy cover photo for Desktop if Desktop didn't have its own yet
-                              desktopPhotoUrl: prev.personal.desktopPhotoUrl || legacyFallback || "",
-                              coverPhotoUrl: "",
+                              showMobilePhoto: false,
                             },
-                          };
-                        })
+                          }))
+                        }
+                        className="inline-flex items-center gap-1 font-mono text-[10px] font-black text-rose-600 hover:underline cursor-pointer"
+                        title="Remove mobile photo and switch to No-Photo Editorial Cover"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                        <span>Remove Photo</span>
+                      </button>
+                    </div>
+                    <input
+                      type="text"
+                      value={
+                        (portfolio.personal.mobilePhotoUrl || "").startsWith("data:")
+                          ? ""
+                          : portfolio.personal.mobilePhotoUrl || ""
                       }
-                      className="font-mono text-[10px] font-bold text-rose-600 hover:underline cursor-pointer"
+                      onChange={(e) =>
+                        setPortfolio((prev) => ({
+                          ...prev,
+                          personal: {
+                            ...prev.personal,
+                            mobilePhotoUrl: e.target.value,
+                            showMobilePhoto: true,
+                          },
+                        }))
+                      }
+                      placeholder={
+                        (portfolio.personal.mobilePhotoUrl || "").startsWith("data:")
+                          ? "Uploaded photo active (paste URL to replace)"
+                          : "https://drive.google.com/file/d/..."
+                      }
+                      className={INK_INPUT_CLASS}
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
+                      Or Upload Mobile Photo Directly:
+                    </label>
+                    <input
+                      type="file"
+                      ref={mobileFileInputRef}
+                      accept="image/*"
+                      onChange={handleMobilePhotoUpload}
+                      className="hidden"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => mobileFileInputRef.current?.click()}
+                      disabled={isUploadingPhoto}
+                      className={`${INK_BUTTON_SECONDARY} w-full justify-center`}
                     >
-                      Clear Photo
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>{isUploadingPhoto ? "Compressing..." : "Select Mobile Photo"}</span>
                     </button>
-                  )}
+                  </div>
                 </div>
-                <input
-                  type="text"
-                  value={
-                    (portfolio.personal.mobilePhotoUrl || portfolio.personal.coverPhotoUrl || "").startsWith("data:")
-                      ? ""
-                      : portfolio.personal.mobilePhotoUrl || portfolio.personal.coverPhotoUrl || ""
-                  }
-                  onChange={(e) =>
+
+                <PhotoFramingControls
+                  label="Mobile Portrait Crop, Scale & Focal Offset"
+                  zoom={portfolio.personal.mobilePhotoZoom ?? portfolio.personal.coverPhotoZoom ?? 1}
+                  positionX={portfolio.personal.mobilePhotoPositionX ?? 50}
+                  positionY={portfolio.personal.mobilePhotoPositionY ?? 20}
+                  onChange={(updates) =>
                     setPortfolio((prev) => ({
                       ...prev,
-                      personal: { ...prev.personal, mobilePhotoUrl: e.target.value },
+                      personal: {
+                        ...prev.personal,
+                        ...(updates.zoom !== undefined && { mobilePhotoZoom: updates.zoom }),
+                        ...(updates.positionX !== undefined && {
+                          mobilePhotoPositionX: updates.positionX,
+                        }),
+                        ...(updates.positionY !== undefined && {
+                          mobilePhotoPositionY: updates.positionY,
+                        }),
+                      },
                     }))
                   }
-                  placeholder={
-                    (portfolio.personal.mobilePhotoUrl || portfolio.personal.coverPhotoUrl || "").startsWith("data:")
-                      ? "Uploaded photo active (paste URL to replace)"
-                      : "https://drive.google.com/file/d/..."
+                  onReset={() =>
+                    setPortfolio((prev) => ({
+                      ...prev,
+                      personal: {
+                        ...prev.personal,
+                        mobilePhotoZoom: 1,
+                        mobilePhotoPositionX: 50,
+                        mobilePhotoPositionY: 20,
+                      },
+                    }))
                   }
-                  className={INK_INPUT_CLASS}
                 />
+              </>
+            ) : (
+              <div className="p-4 rounded-2xl bg-slate-50 border-[1.5px] border-slate-300 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-xs font-black uppercase text-stone-900">
+                    No-Photo Editorial Hero Typography
+                  </span>
+                  <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 border border-indigo-300">
+                    Aurora + HA Monogram
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block font-mono text-[10px] font-bold uppercase text-stone-600 mb-1">
+                      Edition Stamp Pill
+                    </label>
+                    <input
+                      type="text"
+                      value={portfolio.personal.mobileEditorialBadgeText ?? "EDITION // 2026"}
+                      onChange={(e) =>
+                        setPortfolio((prev) => ({
+                          ...prev,
+                          personal: { ...prev.personal, mobileEditorialBadgeText: e.target.value },
+                        }))
+                      }
+                      placeholder="EDITION // 2026"
+                      className={INK_INPUT_CLASS}
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-mono text-[10px] font-bold uppercase text-stone-600 mb-1">
+                      Hero Display Statement
+                    </label>
+                    <input
+                      type="text"
+                      value={portfolio.personal.mobileEditorialHeadline ?? "TEACHING MACHINES TO LEARN"}
+                      onChange={(e) =>
+                        setPortfolio((prev) => ({
+                          ...prev,
+                          personal: { ...prev.personal, mobileEditorialHeadline: e.target.value },
+                        }))
+                      }
+                      placeholder="TEACHING MACHINES TO LEARN"
+                      className={INK_INPUT_CLASS}
+                    />
+                  </div>
+                </div>
+                <p className="font-mono text-[10px] text-slate-500">
+                  Tip: The 3 floating domain pills pull directly from your Focus Chips in Section 2, and the subtitle reflects your Headline.
+                </p>
               </div>
-
-              <div>
-                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-                  Or Upload Mobile Photo Directly:
-                </label>
-                <input
-                  type="file"
-                  ref={mobileFileInputRef}
-                  accept="image/*"
-                  onChange={handleMobilePhotoUpload}
-                  className="hidden"
-                />
-                <button
-                  type="button"
-                  onClick={() => mobileFileInputRef.current?.click()}
-                  disabled={isUploadingPhoto}
-                  className={`${INK_BUTTON_SECONDARY} w-full justify-center`}
-                >
-                  <Upload className="w-3.5 h-3.5" />
-                  <span>{isUploadingPhoto ? "Compressing..." : "Select Mobile Photo"}</span>
-                </button>
-              </div>
-            </div>
-
-            <PhotoFramingControls
-              label="Mobile Portrait Crop, Scale & Focal Offset"
-              zoom={portfolio.personal.mobilePhotoZoom ?? portfolio.personal.coverPhotoZoom ?? 1}
-              positionX={portfolio.personal.mobilePhotoPositionX ?? 50}
-              positionY={portfolio.personal.mobilePhotoPositionY ?? 20}
-              onChange={(updates) =>
-                setPortfolio((prev) => ({
-                  ...prev,
-                  personal: {
-                    ...prev.personal,
-                    ...(updates.zoom !== undefined && { mobilePhotoZoom: updates.zoom }),
-                    ...(updates.positionX !== undefined && {
-                      mobilePhotoPositionX: updates.positionX,
-                    }),
-                    ...(updates.positionY !== undefined && {
-                      mobilePhotoPositionY: updates.positionY,
-                    }),
-                  },
-                }))
-              }
-              onReset={() =>
-                setPortfolio((prev) => ({
-                  ...prev,
-                  personal: {
-                    ...prev.personal,
-                    mobilePhotoZoom: 1,
-                    mobilePhotoPositionX: 50,
-                    mobilePhotoPositionY: 20,
-                  },
-                }))
-              }
-            />
+            )}
           </div>
           )}
 
-          {/* 2. Crossed Ticker Ribbons & Presets */}
-          {(activeGroup === "all" || activeGroup === "ribbons") && (
-          <div className={`${INK_CARD_CLASS} space-y-4`}>
-            <div className="flex items-center justify-between pb-3 border-b-2 border-black/10">
-              <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-rose-600" />
-                <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-stone-900">
-                  2. Crossed Ticker Ribbons
-                </h3>
-              </div>
-              <span className="font-mono text-[10px] font-bold text-stone-600 bg-stone-100 px-2 py-0.5 rounded border border-black/20">
-                Dual Animated Marquees
-              </span>
-            </div>
-
-            {/* Top Ribbon */}
-            <div className="p-3.5 rounded-2xl bg-slate-50 border-[1.5px] border-slate-300 space-y-3">
-              <span className="block font-mono text-xs font-black uppercase text-stone-900">
-                Top Ribbon (Left Marquee):
-              </span>
-              <input
-                type="text"
-                value={
-                  portfolio.personal.mobileScrollText1 ??
-                  portfolio.personal.mobileTagline ??
-                  "TEACHING MACHINES TO LEARN ✦ BUILDING SCIENTIFIC SOFTWARE"
-                }
-                onChange={(e) =>
-                  setPortfolio((prev) => ({
-                    ...prev,
-                    personal: {
-                      ...prev.personal,
-                      mobileScrollText1: e.target.value,
-                    },
-                  }))
-                }
-                className={INK_INPUT_CLASS}
-              />
-              <div className="grid grid-cols-2 gap-3">
-                <ColorPickerField
-                  label="Background"
-                  value={portfolio.personal.mobileScrollColor1 || "#f472b6"}
-                  onChange={(val) =>
-                    setPortfolio((prev) => ({
-                      ...prev,
-                      personal: { ...prev.personal, mobileScrollColor1: val },
-                    }))
-                  }
-                />
-                <ColorPickerField
-                  label="Text Color"
-                  value={portfolio.personal.mobileScrollTextColor1 || "#000000"}
-                  onChange={(val) =>
-                    setPortfolio((prev) => ({
-                      ...prev,
-                      personal: { ...prev.personal, mobileScrollTextColor1: val },
-                    }))
-                  }
-                />
-              </div>
-            </div>
-
-            {/* Bottom Ribbon */}
-            <div className="p-3.5 rounded-2xl bg-slate-50 border-[1.5px] border-slate-300 space-y-3">
-              <span className="block font-mono text-xs font-black uppercase text-stone-900">
-                Bottom Ribbon (Right Marquee):
-              </span>
-              <input
-                type="text"
-                value={
-                  portfolio.personal.mobileScrollText2 ??
-                  "FULL-STACK AI ✦ DEEP LEARNING ✦ DATA SYSTEMS ✦ CREATIVE COMPUTING"
-                }
-                onChange={(e) =>
-                  setPortfolio((prev) => ({
-                    ...prev,
-                    personal: { ...prev.personal, mobileScrollText2: e.target.value },
-                  }))
-                }
-                className={INK_INPUT_CLASS}
-              />
-              <div className="grid grid-cols-2 gap-3">
-                <ColorPickerField
-                  label="Background"
-                  value={portfolio.personal.mobileScrollColor2 || "#22d3ee"}
-                  onChange={(val) =>
-                    setPortfolio((prev) => ({
-                      ...prev,
-                      personal: { ...prev.personal, mobileScrollColor2: val },
-                    }))
-                  }
-                />
-                <ColorPickerField
-                  label="Text Color"
-                  value={portfolio.personal.mobileScrollTextColor2 || "#000000"}
-                  onChange={(val) =>
-                    setPortfolio((prev) => ({
-                      ...prev,
-                      personal: { ...prev.personal, mobileScrollTextColor2: val },
-                    }))
-                  }
-                />
-              </div>
-            </div>
-          </div>
-          )}
-
-          {/* 3. Bento Dossier Card Studio */}
+          {/* 2. Bento Dossier Card Studio */}
           {(activeGroup === "all" || activeGroup === "card") && (
           <div className={`${INK_CARD_CLASS} space-y-5`}>
             <div className="flex items-center justify-between pb-3 border-b-2 border-black/10">
               <div className="flex items-center gap-2">
                 <Palette className="w-4 h-4 text-rose-600" />
                 <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-stone-900">
-                  3. Bento Dossier Card Studio
+                  2. Bento Dossier Card Studio
                 </h3>
               </div>
               <span className="font-mono text-[10px] font-black px-2 py-0.5 rounded bg-emerald-200 text-black border border-black">
@@ -1258,13 +1236,13 @@ export function MobileCoverStudioTab({
           </div>
           )}
 
-          {/* 4. Social Buttons, Note & Explore CTA */}
+          {/* 3. Social Buttons, Note & Explore CTA */}
           {(activeGroup === "all" || activeGroup === "cta") && (
           <div className={`${INK_CARD_CLASS} space-y-4`}>
             <div className="flex items-center gap-2 pb-3 border-b-2 border-black/10">
               <Sparkles className="w-4 h-4 text-rose-600" />
               <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-stone-900">
-                4. Social Connect &amp; &quot;Explore Portfolio&quot; CTA
+                3. Social Connect &amp; &quot;Explore Portfolio&quot; CTA
               </h3>
             </div>
 
