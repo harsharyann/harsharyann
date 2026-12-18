@@ -715,7 +715,6 @@ export function AboutSection({ id = "about" }: { id?: string }) {
     aboutPhotoCandidates[aboutPhotoIdx] || aboutPhotoCandidates[aboutPhotoCandidates.length - 1]
 
   // ── Work & Leadership: Hanging ID Pass Rack + Click-to-Inspect Details ──
-  const [journeyFilter, setJourneyFilter] = React.useState<"all" | "active" | "completed">("all")
   const [selectedBadgeStopId, setSelectedBadgeStopId] = React.useState<string>("")
   const detailsPanelRef = React.useRef<HTMLDivElement | null>(null)
   const passRackRef = React.useRef<HTMLDivElement | null>(null)
@@ -753,12 +752,6 @@ export function AboutSection({ id = "about" }: { id?: string }) {
       return parseStartYear(b.period) - parseStartYear(a.period)
     })
   }, [experiences, isCurrentRoleItem])
-
-  const filteredJourneyStops = React.useMemo(() => {
-    if (journeyFilter === "active") return orderedJourneyStops.filter(isCurrentRoleItem)
-    if (journeyFilter === "completed") return orderedJourneyStops.filter((e) => !isCurrentRoleItem(e))
-    return orderedJourneyStops
-  }, [orderedJourneyStops, journeyFilter, isCurrentRoleItem])
 
   const getCleanSkillChips = React.useCallback((skillsUsed?: string[]) => {
     if (!skillsUsed || skillsUsed.length === 0) return []
@@ -800,8 +793,8 @@ export function AboutSection({ id = "about" }: { id?: string }) {
   }, [])
 
   const openSpecificJourneyStop = (idx: number) => {
-    if (filteredJourneyStops.length === 0) return
-    const target = filteredJourneyStops[idx]
+    if (orderedJourneyStops.length === 0) return
+    const target = orderedJourneyStops[idx]
     if (!target) return
     const targetId = target.id || `stop-${idx}`
     selectWorkPass(targetId, true)
@@ -817,7 +810,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
       const centerX = rackRect.left + rackRect.width / 2
       let bestId = ""
       let bestDist = Infinity
-      filteredJourneyStops.forEach((exp, idx) => {
+      orderedJourneyStops.forEach((exp, idx) => {
         const sId = exp.id || `stop-${idx}`
         const el = passItemRefs.current[sId]
         if (!el) return
@@ -830,7 +823,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
       })
       if (bestId) setSelectedBadgeStopId(bestId)
     }, 110)
-  }, [filteredJourneyStops])
+  }, [orderedJourneyStops])
 
   React.useEffect(() => {
     return () => {
@@ -839,24 +832,21 @@ export function AboutSection({ id = "about" }: { id?: string }) {
   }, [])
 
   const activeBadgeIndex = React.useMemo(() => {
-    if (filteredJourneyStops.length === 0) return -1
+    if (orderedJourneyStops.length === 0) return -1
     if (selectedBadgeStopId) {
-      const foundIdx = filteredJourneyStops.findIndex(
+      const foundIdx = orderedJourneyStops.findIndex(
         (stop, idx) => (stop.id || `stop-${idx}`) === selectedBadgeStopId
       )
       if (foundIdx !== -1) return foundIdx
     }
     return 0
-  }, [filteredJourneyStops, selectedBadgeStopId])
+  }, [orderedJourneyStops, selectedBadgeStopId])
 
-  const activeBadgeExp = activeBadgeIndex >= 0 ? filteredJourneyStops[activeBadgeIndex] : null
+  const activeBadgeExp = activeBadgeIndex >= 0 ? orderedJourneyStops[activeBadgeIndex] : null
   const activeBadgeStopId = activeBadgeExp
     ? activeBadgeExp.id || `stop-${activeBadgeIndex}`
     : ""
   const isActiveBadgeCurr = activeBadgeExp ? isCurrentRoleItem(activeBadgeExp) : false
-
-  const activeRolesCount = orderedJourneyStops.filter(isCurrentRoleItem).length
-  const completedRolesCount = orderedJourneyStops.length - activeRolesCount
 
   return (
     <section id={id} className="py-12 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-6xl xl:max-w-7xl mx-auto space-y-12 sm:space-y-16 scroll-mt-14">
@@ -1277,7 +1267,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
       {personal?.showExperienceSection !== false && (
         <div className="space-y-10 pt-8">
           {/* Classic Editorial Header */}
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 pb-5 border-b border-black/10 dark:border-white/10">
+          <div className="pb-5 border-b border-black/10 dark:border-white/10">
             <div className="space-y-2">
               <div className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.22em] text-stone-500 dark:text-stone-400">
                 Experience &amp; Credentials
@@ -1290,53 +1280,9 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                   "Select any hanging pass to view role details, impact, and key tools."}
               </p>
             </div>
-
-            {/* Minimal Segmented Filter */}
-            {orderedJourneyStops.length > 0 && (
-              <div className="inline-flex self-start lg:self-auto p-1 rounded-full bg-black/[0.04] dark:bg-white/[0.05] border border-black/10 dark:border-white/10 gap-1 font-mono text-[11px] font-semibold">
-                <button
-                  type="button"
-                  onClick={() => setJourneyFilter("all")}
-                  className={`px-3.5 py-1 rounded-full transition-colors cursor-pointer ${
-                    journeyFilter === "all"
-                      ? "bg-black text-white dark:bg-white dark:text-black"
-                      : "text-stone-600 dark:text-stone-400 hover:text-black dark:hover:text-white"
-                  }`}
-                >
-                  All ({orderedJourneyStops.length})
-                </button>
-                {activeRolesCount > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setJourneyFilter("active")}
-                    className={`px-3.5 py-1 rounded-full transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
-                      journeyFilter === "active"
-                        ? "bg-black text-white dark:bg-white dark:text-black"
-                        : "text-stone-600 dark:text-stone-400 hover:text-black dark:hover:text-white"
-                    }`}
-                  >
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                    <span>Current ({activeRolesCount})</span>
-                  </button>
-                )}
-                {completedRolesCount > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setJourneyFilter("completed")}
-                    className={`px-3.5 py-1 rounded-full transition-colors cursor-pointer ${
-                      journeyFilter === "completed"
-                        ? "bg-black text-white dark:bg-white dark:text-black"
-                        : "text-stone-600 dark:text-stone-400 hover:text-black dark:hover:text-white"
-                    }`}
-                  >
-                    Past ({completedRolesCount})
-                  </button>
-                )}
-              </div>
-            )}
           </div>
 
-          {/* Empty / No Match States */}
+          {/* Empty State */}
           {orderedJourneyStops.length === 0 ? (
             <div className="p-10 rounded-2xl border border-dashed border-black/15 dark:border-white/15 text-center space-y-2 font-mono">
               <Briefcase className="w-5 h-5 mx-auto text-stone-400" />
@@ -1347,17 +1293,6 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                 Add roles from Admin → Work &amp; Journey.
               </p>
             </div>
-          ) : filteredJourneyStops.length === 0 ? (
-            <div className="p-8 rounded-2xl border border-dashed border-black/15 dark:border-white/15 text-center font-mono text-xs text-stone-500 space-y-3">
-              <p>No roles matched this filter.</p>
-              <button
-                type="button"
-                onClick={() => setJourneyFilter("all")}
-                className="px-4 py-1.5 rounded-full bg-black text-white dark:bg-white dark:text-black text-[11px] font-semibold cursor-pointer"
-              >
-                Show All
-              </button>
-            </div>
           ) : (
             <div className="space-y-8">
               {/* ── TOP: OPEN-AIR CLASSIC HANGING LANYARD PASSES (Horizontal Swipe on Mobile, Grid on Desktop) ── */}
@@ -1366,14 +1301,14 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                   ref={passRackRef}
                   onScroll={handlePassRackScroll}
                   className={`flex flex-nowrap overflow-x-auto snap-x snap-mandatory gap-4 px-4 -mx-4 pb-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden md:overflow-visible md:px-0 md:mx-0 md:pb-0 md:grid md:gap-6 items-start ${
-                    filteredJourneyStops.length === 1
+                    orderedJourneyStops.length === 1
                       ? "md:grid-cols-1 md:max-w-sm md:mx-auto"
-                      : filteredJourneyStops.length === 2
+                      : orderedJourneyStops.length === 2
                         ? "md:grid-cols-2 md:max-w-4xl md:mx-auto"
                         : "md:grid-cols-2 xl:grid-cols-3"
                   }`}
                 >
-                  {filteredJourneyStops.map((exp, idx) => {
+                  {orderedJourneyStops.map((exp, idx) => {
                     const stopId = exp.id || `stop-${idx}`
                     const isCurr = isCurrentRoleItem(exp)
                     const isSelected = stopId === activeBadgeStopId
@@ -1390,44 +1325,56 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                           passItemRefs.current[stopId] = el
                         }}
                         className={`relative flex flex-col items-center snap-center shrink-0 md:shrink md:w-auto md:max-w-none ${
-                          filteredJourneyStops.length === 1
+                          orderedJourneyStops.length === 1
                             ? "w-full max-w-[320px] mx-auto"
                             : "w-[82vw] max-w-[300px]"
                         }`}
                       >
-                      {/* Open-Air Hanging Lanyard Pass (No Boxes, No Floating Buttons) */}
+                      {/* Open-Air Hanging Lanyard Pass (Green for Present, Classic for Past) */}
                       <LanyardBadge
                         height="410px"
                         cardWidth={206}
                         strapLabel={exp.company.toUpperCase()}
                         strapText={`${(exp.type || "experience").toLowerCase()} · ${exp.period}`}
-                        strapColor={isCurr ? "#141312" : "#1c1e24"}
-                        inkColor={isCurr ? "#c9a96e" : "#a89f91"}
-                        cardColor="#f7f4ec"
+                        strapColor={isCurr ? "#064e3b" : "#1c1e24"}
+                        inkColor={isCurr ? "#6ee7b7" : "#a89f91"}
+                        cardColor={isCurr ? "#eefaf3" : "#f7f4ec"}
                         flipButton={false}
                         flipOnClick={isSelected}
                         onSelect={() => selectWorkPass(stopId, false)}
                         front={
-                          <div className="relative h-full w-full bg-[#f7f4ec] text-[#141312] flex flex-col justify-between p-4 pt-6 select-none">
+                          <div
+                            className={`relative h-full w-full flex flex-col justify-between p-4 pt-6 select-none ${
+                              isCurr
+                                ? "bg-[#eefaf3] text-[#052e16]"
+                                : "bg-[#f7f4ec] text-[#141312]"
+                            }`}
+                          >
                             {/* Subtle archival hairline inner frame */}
                             <div
                               aria-hidden="true"
-                              className="pointer-events-none absolute inset-2.5 rounded-[8px] border border-black/[0.08]"
+                              className={`pointer-events-none absolute inset-2.5 rounded-[8px] border ${
+                                isCurr ? "border-emerald-900/15" : "border-black/[0.08]"
+                              }`}
                             />
 
                             {/* Top subtle accent band */}
                             <div
                               className={`absolute top-0 inset-x-0 h-1.5 ${
-                                isCurr ? "bg-[#141312]" : "bg-[#b59a6c]/65"
+                                isCurr ? "bg-emerald-600" : "bg-[#b59a6c]/65"
                               }`}
                             />
 
                             {/* Top Meta Row */}
                             <div className="relative space-y-3.5 pt-1">
-                              <div className="flex items-center justify-between gap-2 font-mono text-[8px] uppercase tracking-[0.18em] text-stone-500">
-                                <span className="inline-flex items-center gap-1.5">
+                              <div
+                                className={`flex items-center justify-between gap-2 font-mono text-[8px] uppercase tracking-[0.18em] ${
+                                  isCurr ? "text-emerald-800" : "text-stone-500"
+                                }`}
+                              >
+                                <span className="inline-flex items-center gap-1.5 font-semibold">
                                   {isCurr && (
-                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                                   )}
                                   <span>{isCurr ? "Current" : "Archive"}</span>
                                 </span>
@@ -1436,7 +1383,11 @@ export function AboutSection({ id = "about" }: { id?: string }) {
 
                               {/* Wearer Portrait + Organization */}
                               <div className="flex items-center gap-2.5">
-                                <div className="relative w-9 h-9 rounded-full overflow-hidden border border-black/15 bg-stone-200 shrink-0">
+                                <div
+                                  className={`relative w-9 h-9 rounded-full overflow-hidden border bg-stone-200 shrink-0 ${
+                                    isCurr ? "border-emerald-700/35" : "border-black/15"
+                                  }`}
+                                >
                                   <Image
                                     src={aboutPhotoSrc}
                                     alt={personal?.name || "Harsh Aryan"}
@@ -1452,10 +1403,18 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                                   />
                                 </div>
                                 <div className="min-w-0">
-                                  <div className="font-mono text-[8.5px] font-semibold uppercase tracking-[0.14em] text-[#8c7144] truncate">
+                                  <div
+                                    className={`font-mono text-[8.5px] font-semibold uppercase tracking-[0.14em] truncate ${
+                                      isCurr ? "text-emerald-700" : "text-[#8c7144]"
+                                    }`}
+                                  >
                                     {exp.company}
                                   </div>
-                                  <div className="font-mono text-[8px] uppercase tracking-wider text-stone-500 truncate">
+                                  <div
+                                    className={`font-mono text-[8px] uppercase tracking-wider truncate ${
+                                      isCurr ? "text-emerald-900/65" : "text-stone-500"
+                                    }`}
+                                  >
                                     {exp.type || "Experience"}
                                   </div>
                                 </div>
@@ -1463,43 +1422,89 @@ export function AboutSection({ id = "about" }: { id?: string }) {
 
                               {/* Role Heading */}
                               <div className="space-y-2 pt-0.5">
-                                <div className="w-6 h-[1.5px] bg-[#b59a6c]" />
-                                <h4 className="font-['Space_Grotesk'] text-[18px] font-bold tracking-tight leading-[1.12] text-[#111318] line-clamp-2">
+                                <div
+                                  className={`w-6 h-[1.5px] ${
+                                    isCurr ? "bg-emerald-600" : "bg-[#b59a6c]"
+                                  }`}
+                                />
+                                <h4
+                                  className={`font-['Space_Grotesk'] text-[18px] font-bold tracking-tight leading-[1.12] line-clamp-2 ${
+                                    isCurr ? "text-emerald-950" : "text-[#111318]"
+                                  }`}
+                                >
                                   {exp.role}
                                 </h4>
-                                <p className="font-mono text-[8.5px] text-stone-500 tracking-wide">
+                                <p
+                                  className={`font-mono text-[8.5px] tracking-wide ${
+                                    isCurr ? "text-emerald-900/75" : "text-stone-500"
+                                  }`}
+                                >
                                   {[exp.period, exp.location].filter(Boolean).join("  ·  ")}
                                 </p>
                               </div>
                             </div>
 
                             {/* Classic Signature Footer */}
-                            <div className="relative pt-2.5 border-t border-black/10 flex items-end justify-between gap-2">
+                            <div
+                              className={`relative pt-2.5 border-t flex items-end justify-between gap-2 ${
+                                isCurr ? "border-emerald-900/15" : "border-black/10"
+                              }`}
+                            >
                               <div>
-                                <div className="font-signature text-lg leading-none text-[#141312]">
+                                <div
+                                  className={`font-signature text-lg leading-none ${
+                                    isCurr ? "text-emerald-950" : "text-[#141312]"
+                                  }`}
+                                >
                                   {personal?.name || "Harsh Aryan"}
                                 </div>
-                                <div className="font-mono text-[7px] uppercase tracking-[0.18em] text-stone-400 mt-1">
+                                <div
+                                  className={`font-mono text-[7px] uppercase tracking-[0.18em] mt-1 ${
+                                    isCurr ? "text-emerald-800/70" : "text-stone-400"
+                                  }`}
+                                >
                                   {isSelected ? "Tap to flip" : "Tap to select"}
                                 </div>
                               </div>
-                              <span className="font-editorial-italic text-xs text-[#8c7144]">
+                              <span
+                                className={`font-editorial-italic text-xs ${
+                                  isCurr ? "text-emerald-700" : "text-[#8c7144]"
+                                }`}
+                              >
                                 {String(idx + 1).padStart(2, "0")}
                               </span>
                             </div>
                           </div>
                         }
                         back={
-                          <div className="relative h-full w-full bg-[#141519] text-[#f5f2eb] flex flex-col justify-between p-4 pt-6 select-none">
+                          <div
+                            className={`relative h-full w-full flex flex-col justify-between p-4 pt-6 select-none ${
+                              isCurr
+                                ? "bg-[#06241a] text-emerald-50"
+                                : "bg-[#141519] text-[#f5f2eb]"
+                            }`}
+                          >
                             <div
                               aria-hidden="true"
-                              className="pointer-events-none absolute inset-2.5 rounded-[8px] border border-white/[0.08]"
+                              className={`pointer-events-none absolute inset-2.5 rounded-[8px] border ${
+                                isCurr ? "border-emerald-400/15" : "border-white/[0.08]"
+                              }`}
                             />
 
                             <div className="relative space-y-2.5 pt-1">
-                              <div className="flex items-center justify-between gap-2 font-mono text-[8px] uppercase tracking-[0.18em] text-[#c9a96e] border-b border-white/10 pb-2">
+                              <div
+                                className={`flex items-center justify-between gap-2 font-mono text-[8px] uppercase tracking-[0.18em] border-b pb-2 ${
+                                  isCurr
+                                    ? "text-emerald-300 border-emerald-400/20"
+                                    : "text-[#c9a96e] border-white/10"
+                                }`}
+                              >
                                 <span>{passDistinctHighlights.length > 0 ? "Impact" : "Overview"}</span>
-                                <span className="text-stone-400 truncate max-w-[95px]">
+                                <span
+                                  className={`truncate max-w-[95px] ${
+                                    isCurr ? "text-emerald-200/75" : "text-stone-400"
+                                  }`}
+                                >
                                   {exp.company}
                                 </span>
                               </div>
@@ -1509,22 +1514,36 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                                   {passDistinctHighlights.slice(0, 2).map((h, i) => (
                                     <li
                                       key={i}
-                                      className="text-[9.5px] leading-relaxed text-stone-300 line-clamp-3"
+                                      className={`text-[9.5px] leading-relaxed line-clamp-3 ${
+                                        isCurr ? "text-emerald-100/85" : "text-stone-300"
+                                      }`}
                                     >
                                       — {h}
                                     </li>
                                   ))}
                                 </ul>
                               ) : (
-                                <p className="text-[9.5px] leading-relaxed text-stone-300 line-clamp-6">
+                                <p
+                                  className={`text-[9.5px] leading-relaxed line-clamp-6 ${
+                                    isCurr ? "text-emerald-100/85" : "text-stone-300"
+                                  }`}
+                                >
                                   {exp.description || "Details coming soon."}
                                 </p>
                               )}
                             </div>
 
-                            <div className="relative space-y-2 pt-2 border-t border-white/10">
+                            <div
+                              className={`relative space-y-2 pt-2 border-t ${
+                                isCurr ? "border-emerald-400/20" : "border-white/10"
+                              }`}
+                            >
                               {passSkills.length > 0 && (
-                                <p className="font-mono text-[8px] text-stone-400 truncate">
+                                <p
+                                  className={`font-mono text-[8px] truncate ${
+                                    isCurr ? "text-emerald-200/70" : "text-stone-400"
+                                  }`}
+                                >
                                   {passSkills.slice(0, 4).join("  ·  ")}
                                 </p>
                               )}
@@ -1540,7 +1559,9 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     onPointerDown={(e) => e.stopPropagation()}
-                                    className="inline-flex items-center gap-1 text-[#c9a96e] hover:underline"
+                                    className={`inline-flex items-center gap-1 hover:underline ${
+                                      isCurr ? "text-emerald-300" : "text-[#c9a96e]"
+                                    }`}
                                   >
                                     <span>Visit</span>
                                     <ArrowUpRight className="w-2.5 h-2.5" />
@@ -1548,7 +1569,11 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                                 ) : (
                                   <span className="text-stone-500">{exp.period}</span>
                                 )}
-                                <span className="text-stone-500">Tap to flip</span>
+                                <span
+                                  className={isCurr ? "text-emerald-300/60" : "text-stone-500"}
+                                >
+                                  Tap to flip
+                                </span>
                               </div>
                             </div>
                           </div>
@@ -1561,7 +1586,9 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                         onClick={() => selectWorkPass(stopId, true)}
                         className={`group relative -mt-2 inline-flex items-center gap-2 pb-1.5 font-mono text-[11px] tracking-wide transition-colors cursor-pointer border-b-2 ${
                           isSelected
-                            ? "text-black dark:text-white border-black dark:border-white font-semibold"
+                            ? isCurr
+                              ? "text-emerald-700 dark:text-emerald-300 border-emerald-600 dark:border-emerald-400 font-semibold"
+                              : "text-black dark:text-white border-black dark:border-white font-semibold"
                             : "text-stone-500 dark:text-stone-400 border-transparent hover:text-black dark:hover:text-white hover:border-black/25 dark:hover:border-white/25"
                         }`}
                       >
@@ -1579,13 +1606,13 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                 </div>
 
                 {/* Mobile Horizontal Swipe Dots & Arrows */}
-                {filteredJourneyStops.length > 1 && (
+                {orderedJourneyStops.length > 1 && (
                   <div className="flex md:hidden items-center justify-center gap-3 pt-1 font-mono">
                     <button
                       type="button"
                       disabled={activeBadgeIndex <= 0}
                       onClick={() => {
-                        const prev = filteredJourneyStops[activeBadgeIndex - 1]
+                        const prev = orderedJourneyStops[activeBadgeIndex - 1]
                         if (prev) selectWorkPass(prev.id || `stop-${activeBadgeIndex - 1}`, false)
                       }}
                       aria-label="Previous work pass"
@@ -1595,7 +1622,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                     </button>
 
                     <div className="flex items-center gap-1.5">
-                      {filteredJourneyStops.map((stop, idx) => {
+                      {orderedJourneyStops.map((stop, idx) => {
                         const sId = stop.id || `stop-${idx}`
                         const active = sId === activeBadgeStopId
                         return (
@@ -1616,9 +1643,9 @@ export function AboutSection({ id = "about" }: { id?: string }) {
 
                     <button
                       type="button"
-                      disabled={activeBadgeIndex >= filteredJourneyStops.length - 1}
+                      disabled={activeBadgeIndex >= orderedJourneyStops.length - 1}
                       onClick={() => {
-                        const next = filteredJourneyStops[activeBadgeIndex + 1]
+                        const next = orderedJourneyStops[activeBadgeIndex + 1]
                         if (next) selectWorkPass(next.id || `stop-${activeBadgeIndex + 1}`, false)
                       }}
                       aria-label="Next work pass"
@@ -1763,7 +1790,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                         </div>
 
                         {/* Sheet Footer: Skills + Pass Switcher */}
-                        {(cleanSkills.length > 0 || filteredJourneyStops.length > 1) && (
+                        {(cleanSkills.length > 0 || orderedJourneyStops.length > 1) && (
                           <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-black/10 dark:border-white/10 font-mono">
                             <div className="flex flex-wrap items-center gap-1.5">
                               {cleanSkills.map((skill) => (
@@ -1776,7 +1803,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                               ))}
                             </div>
 
-                            {filteredJourneyStops.length > 1 && (
+                            {orderedJourneyStops.length > 1 && (
                               <div className="flex items-center gap-2 ml-auto">
                                 <button
                                   type="button"
@@ -1789,7 +1816,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                                 </button>
                                 <button
                                   type="button"
-                                  disabled={activeBadgeIndex >= filteredJourneyStops.length - 1}
+                                  disabled={activeBadgeIndex >= orderedJourneyStops.length - 1}
                                   onClick={() => openSpecificJourneyStop(activeBadgeIndex + 1)}
                                   className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-black/15 dark:border-white/15 text-[10.5px] font-medium text-stone-700 dark:text-stone-300 hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
                                 >
