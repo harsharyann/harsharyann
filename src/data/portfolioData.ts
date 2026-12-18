@@ -365,6 +365,7 @@ export interface PortfolioData {
     currentStationBadge?: string;
     contactStationRole?: string;
     contactStationOrg?: string;
+    showContactStationRole?: boolean;
     contactStampText?: string;
     contactStampCode?: string;
     projectsNavIcon?: "foldercode" | "code" | "folder" | "terminal" | "layers";

@@ -8,6 +8,8 @@ import {
   Radio,
   FileText,
   MapPin,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import {
   BaseTabProps,
@@ -109,11 +111,11 @@ export function ContactTab({
                 <input
                   type="text"
                   value={
-                    portfolio.personal.location ??
-                    [portfolio.personal.currentCity, portfolio.personal.currentCountry]
-                      .filter(Boolean)
-                      .join(", ") ??
-                    "Chennai, India"
+                    portfolio.personal.location !== undefined
+                      ? portfolio.personal.location
+                      : [portfolio.personal.currentCity, portfolio.personal.currentCountry]
+                          .filter(Boolean)
+                          .join(", ")
                   }
                   onChange={(e) =>
                     setPortfolio((prev) => ({
@@ -125,55 +127,93 @@ export function ContactTab({
                       },
                     }))
                   }
-                  placeholder="Chennai, India"
+                  placeholder="Optional (leave blank to hide)"
                   className={INK_INPUT_CLASS}
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-                  Station / Role Title:
-                </label>
-                <input
-                  type="text"
-                  value={
-                    portfolio.personal.contactStationRole !== undefined
-                      ? portfolio.personal.contactStationRole
-                      : (portfolio.personal.aboutCurrentWork ?? portfolio.personal.role ?? "")
-                  }
-                  onChange={(e) =>
+            <div className="p-3 rounded-xl bg-stone-50/80 border border-black/15 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-mono text-[11px] font-black text-stone-800 uppercase tracking-wider">
+                  Station / Role Sticky Note
+                </span>
+                <button
+                  type="button"
+                  onClick={() =>
                     setPortfolio((prev) => ({
                       ...prev,
-                      personal: { ...prev.personal, contactStationRole: e.target.value },
+                      personal: {
+                        ...prev.personal,
+                        showContactStationRole:
+                          prev.personal.showContactStationRole === false,
+                      },
                     }))
                   }
-                  placeholder="AI & ML Researcher"
-                  className={INK_INPUT_CLASS}
-                />
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border font-mono text-[10px] font-bold cursor-pointer transition-colors ${
+                    portfolio.personal.showContactStationRole === false
+                      ? "bg-rose-50 border-rose-300 text-rose-700 hover:bg-rose-100"
+                      : "bg-emerald-50 border-emerald-400 text-emerald-800 hover:bg-emerald-100"
+                  }`}
+                >
+                  {portfolio.personal.showContactStationRole === false ? (
+                    <>
+                      <EyeOff className="w-3 h-3" />
+                      <span>Role Section Hidden</span>
+                    </>
+                  ) : (
+                    <>
+                      <Eye className="w-3 h-3" />
+                      <span>Role Section Shown</span>
+                    </>
+                  )}
+                </button>
               </div>
 
-              <div>
-                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-                  Organization / Workplace (@ Tag):
-                </label>
-                <input
-                  type="text"
-                  value={
-                    portfolio.personal.contactStationOrg !== undefined
-                      ? portfolio.personal.contactStationOrg
-                      : (portfolio.personal.aboutWorkPlace ?? "")
-                  }
-                  onChange={(e) =>
-                    setPortfolio((prev) => ({
-                      ...prev,
-                      personal: { ...prev.personal, contactStationOrg: e.target.value },
-                    }))
-                  }
-                  placeholder="IIT Madras"
-                  className={INK_INPUT_CLASS}
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
+                    Station / Role Title:
+                  </label>
+                  <input
+                    type="text"
+                    value={
+                      portfolio.personal.contactStationRole !== undefined
+                        ? portfolio.personal.contactStationRole
+                        : (portfolio.personal.aboutCurrentWork ?? portfolio.personal.role ?? "")
+                    }
+                    onChange={(e) =>
+                      setPortfolio((prev) => ({
+                        ...prev,
+                        personal: { ...prev.personal, contactStationRole: e.target.value },
+                      }))
+                    }
+                    placeholder="Leave blank to hide"
+                    className={INK_INPUT_CLASS}
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
+                    Organization / Workplace (@ Tag):
+                  </label>
+                  <input
+                    type="text"
+                    value={
+                      portfolio.personal.contactStationOrg !== undefined
+                        ? portfolio.personal.contactStationOrg
+                        : (portfolio.personal.aboutWorkPlace ?? "")
+                    }
+                    onChange={(e) =>
+                      setPortfolio((prev) => ({
+                        ...prev,
+                        personal: { ...prev.personal, contactStationOrg: e.target.value },
+                      }))
+                    }
+                    placeholder="Leave blank to hide"
+                    className={INK_INPUT_CLASS}
+                  />
+                </div>
               </div>
             </div>
 
@@ -492,53 +532,112 @@ export function ContactTab({
                 >
                   <div className="h-1.5 w-full bg-gradient-to-r from-amber-300 via-rose-400 to-cyan-400 border-b-[1.5px] border-black" />
                   <div className="p-3 space-y-2.5">
-                    <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-dashed border-stone-300">
-                      <span className="text-[9.5px] font-black uppercase text-black flex items-center gap-1 truncate">
-                        <MapPin className="w-3 h-3 text-amber-600 shrink-0" />
-                        <span className="truncate">
-                          {portfolio.personal?.contactCoordinatesTitle || "CURRENT COORDINATES"}
-                        </span>
-                      </span>
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-200 border border-black shadow-[1.5px_1.5px_0_#000] text-emerald-950 text-[8.5px] font-black shrink-0 rotate-1">
-                        ● {portfolio.personal?.currentStationBadge || "LIVE STATION"}
-                      </span>
-                    </div>
+                    {(() => {
+                      const previewTitle = (
+                        portfolio.personal?.contactCoordinatesTitle !== undefined
+                          ? portfolio.personal.contactCoordinatesTitle
+                          : "CURRENT COORDINATES"
+                      ).trim();
+                      const previewBadge = (
+                        portfolio.personal?.currentStationBadge !== undefined
+                          ? portfolio.personal.currentStationBadge
+                          : "LIVE STATION"
+                      ).trim();
+                      const previewLocation = (
+                        portfolio.personal.location !== undefined
+                          ? portfolio.personal.location
+                          : [portfolio.personal.currentCity, portfolio.personal.currentCountry]
+                              .filter(Boolean)
+                              .join(", ")
+                      ).trim();
+                      const previewRole = (
+                        portfolio.personal.contactStationRole !== undefined
+                          ? portfolio.personal.contactStationRole
+                          : portfolio.personal.aboutCurrentWork ?? portfolio.personal.role ?? ""
+                      ).trim();
+                      const previewOrg = (
+                        portfolio.personal.contactStationOrg !== undefined
+                          ? portfolio.personal.contactStationOrg
+                          : portfolio.personal.aboutWorkPlace ?? ""
+                      ).trim();
+                      const showPreviewRole =
+                        portfolio.personal.showContactStationRole !== false &&
+                        (Boolean(previewRole) || Boolean(previewOrg));
+                      const previewTimezone = (
+                        portfolio.personal.currentTimezone !== undefined
+                          ? portfolio.personal.currentTimezone
+                          : "Asia/Kolkata (UTC+5:30 IST)"
+                      ).trim();
+                      const previewStatus = (
+                        portfolio.personal.currentStatusNote !== undefined
+                          ? portfolio.personal.currentStatusNote
+                          : "Open for Opportunities & Collaborations"
+                      ).trim();
 
-                    <div className="grid grid-cols-2 gap-2">
-                      <div className="p-2 rounded-xl bg-[#fef9c3] border-[1.5px] border-black shadow-[2px_2px_0_#000] -rotate-1">
-                        <span className="block text-[8px] font-black uppercase text-amber-900">📍 Location</span>
-                        <span className="text-[10px] font-black text-black truncate block">
-                          {portfolio.personal.location || portfolio.personal.currentCity || "Chennai, India"}
-                        </span>
-                      </div>
-                      <div className="p-2 rounded-xl bg-[#e0f2fe] border-[1.5px] border-black shadow-[2px_2px_0_#000] rotate-1">
-                        <span className="block text-[8px] font-black uppercase text-indigo-800">⚡ Station / Role</span>
-                        <span className="text-[10px] font-black text-slate-950 truncate block">
-                          {(portfolio.personal.contactStationRole !== undefined
-                            ? portfolio.personal.contactStationRole
-                            : portfolio.personal.aboutCurrentWork || portfolio.personal.role || "AI Scientist")}
-                          {(portfolio.personal.contactStationOrg !== undefined
-                            ? portfolio.personal.contactStationOrg
-                            : portfolio.personal.aboutWorkPlace)
-                            ? ` @${portfolio.personal.contactStationOrg !== undefined ? portfolio.personal.contactStationOrg : portfolio.personal.aboutWorkPlace}`
-                            : ""}
-                        </span>
-                      </div>
-                    </div>
+                      return (
+                        <>
+                          <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-dashed border-stone-300">
+                            {previewTitle ? (
+                              <span className="text-[9.5px] font-black uppercase text-black flex items-center gap-1 truncate">
+                                <MapPin className="w-3 h-3 text-amber-600 shrink-0" />
+                                <span className="truncate">{previewTitle}</span>
+                              </span>
+                            ) : (
+                              <span />
+                            )}
+                            {previewBadge && (
+                              <span className="px-2 py-0.5 rounded-full bg-emerald-200 border border-black shadow-[1.5px_1.5px_0_#000] text-emerald-950 text-[8.5px] font-black shrink-0 rotate-1">
+                                ● {previewBadge}
+                              </span>
+                            )}
+                          </div>
 
-                    <div className="p-2 rounded-xl bg-[#ecfeff] text-slate-950 border-[1.5px] border-black shadow-[2.5px_2.5px_0_#06b6d4] flex items-center justify-between text-[10px]">
-                      <span className="text-cyan-950 font-black">{currentTime || "12:00:00 PM"}</span>
-                      <span className="text-slate-600 font-semibold text-[8.5px] truncate max-w-[120px]">
-                        {portfolio.personal.currentTimezone || "IST"}
-                      </span>
-                    </div>
+                          {(Boolean(previewLocation) || showPreviewRole) && (
+                            <div
+                              className={`grid ${
+                                previewLocation && showPreviewRole ? "grid-cols-2" : "grid-cols-1"
+                              } gap-2`}
+                            >
+                              {Boolean(previewLocation) && (
+                                <div className="p-2 rounded-xl bg-[#fef9c3] border-[1.5px] border-black shadow-[2px_2px_0_#000] -rotate-1">
+                                  <span className="block text-[8px] font-black uppercase text-amber-900">📍 Location</span>
+                                  <span className="text-[10px] font-black text-black truncate block">
+                                    {previewLocation}
+                                  </span>
+                                </div>
+                              )}
+                              {showPreviewRole && (
+                                <div className="p-2 rounded-xl bg-[#e0f2fe] border-[1.5px] border-black shadow-[2px_2px_0_#000] rotate-1">
+                                  <span className="block text-[8px] font-black uppercase text-indigo-800">⚡ Station / Role</span>
+                                  <span className="text-[10px] font-black text-slate-950 truncate block">
+                                    {previewRole}
+                                    {previewOrg ? `${previewRole ? " " : ""}@${previewOrg}` : ""}
+                                  </span>
+                                </div>
+                              )}
+                            </div>
+                          )}
 
-                    <div className="flex items-center justify-between gap-2 pt-0.5">
-                      <span className="text-[9px] font-black text-stone-500 uppercase">Status →</span>
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-100 border border-black text-[9.5px] text-black font-bold truncate">
-                        ✦ {portfolio.personal.currentStatusNote || "Active & Open for Opportunities"}
-                      </span>
-                    </div>
+                          <div className="p-2 rounded-xl bg-[#ecfeff] text-slate-950 border-[1.5px] border-black shadow-[2.5px_2.5px_0_#06b6d4] flex items-center justify-between text-[10px]">
+                            <span className="text-cyan-950 font-black">{currentTime || "12:00:00 PM"}</span>
+                            {previewTimezone && (
+                              <span className="text-slate-600 font-semibold text-[8.5px] truncate max-w-[120px]">
+                                {previewTimezone}
+                              </span>
+                            )}
+                          </div>
+
+                          {previewStatus && (
+                            <div className="flex items-center justify-between gap-2 pt-0.5">
+                              <span className="text-[9px] font-black text-stone-500 uppercase">Status →</span>
+                              <span className="px-2 py-0.5 rounded-full bg-emerald-100 border border-black text-[9.5px] text-black font-bold truncate">
+                                ✦ {previewStatus}
+                              </span>
+                            </div>
+                          )}
+                        </>
+                      );
+                    })()}
                   </div>
                 </div>
               </div>

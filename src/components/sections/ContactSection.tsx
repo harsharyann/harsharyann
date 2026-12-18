@@ -278,11 +278,12 @@ export function ContactSection({ id = "contact" }: { id?: string }) {
   }, [personal?.currentTimezoneIana]);
 
   const emailToUse = personal?.email || portfolioData.personal.email
-  const locationToUse = personal?.location?.trim()
 
-  // Prefer the editable single Location string from Admin Station & Coordinates, falling back cleanly
-  const formattedLocation = React.useMemo(() => {
-    if (locationToUse) return locationToUse;
+  // Respect explicit empty edits from Admin; fall back to city/country only when location is unset
+  const formattedLocation = (() => {
+    if (personal?.location !== undefined) {
+      return personal.location.trim();
+    }
     const city = personal?.currentCity?.trim();
     const country = personal?.currentCountry?.trim();
 
@@ -294,8 +295,8 @@ export function ContactSection({ id = "contact" }: { id?: string }) {
     }
     if (city) return city;
     if (country) return country;
-    return "Chennai, India";
-  }, [locationToUse, personal?.currentCity, personal?.currentCountry]);
+    return "";
+  })();
 
   const stationRole =
     personal?.contactStationRole !== undefined
@@ -305,6 +306,32 @@ export function ContactSection({ id = "contact" }: { id?: string }) {
     personal?.contactStationOrg !== undefined
       ? personal.contactStationOrg.trim()
       : (personal?.aboutWorkPlace || "").trim();
+
+  const showLocationSticky = Boolean(formattedLocation);
+  const showRoleSticky =
+    personal?.showContactStationRole !== false &&
+    (Boolean(stationRole) || Boolean(stationOrg));
+
+  const coordinatesTitle = (
+    personal?.contactCoordinatesTitle !== undefined
+      ? personal.contactCoordinatesTitle
+      : "CURRENT COORDINATES"
+  ).trim();
+  const stationBadgeText = (
+    personal?.currentStationBadge !== undefined
+      ? personal.currentStationBadge
+      : "LIVE STATION"
+  ).trim();
+  const timezoneLabel = (
+    personal?.currentTimezone !== undefined
+      ? personal.currentTimezone
+      : "Asia/Kolkata (UTC+5:30 IST)"
+  ).trim();
+  const statusNoteText = (
+    personal?.currentStatusNote !== undefined
+      ? personal.currentStatusNote
+      : "Open for Opportunities & Collaborations"
+  ).trim();
 
   const handleCopy = () => {
     navigator.clipboard.writeText(emailToUse)
@@ -588,34 +615,38 @@ export function ContactSection({ id = "contact" }: { id?: string }) {
                     <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-amber-200 dark:bg-amber-400/20 border-[1.5px] border-black dark:border-amber-300 text-black dark:text-amber-200 shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_#f59e0b] -rotate-2">
                       <MapPin className="w-3.5 h-3.5" />
                     </span>
-                    <div className="relative">
-                      <span className="font-mono text-[11px] sm:text-xs font-black uppercase tracking-wider text-black dark:text-white">
-                        {personal?.contactCoordinatesTitle || "CURRENT COORDINATES"}
-                      </span>
-                      <svg
-                        viewBox="0 0 180 8"
-                        className="w-32 h-1.5 text-amber-400 dark:text-cyan-400 -mt-0.5 overflow-visible"
-                        fill="none"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="M 2 5 Q 45 1 90 5 Q 135 8 178 3"
-                          stroke="currentColor"
-                          strokeWidth="2.6"
-                          strokeLinecap="round"
-                        />
-                      </svg>
-                    </div>
+                    {coordinatesTitle && (
+                      <div className="relative">
+                        <span className="font-mono text-[11px] sm:text-xs font-black uppercase tracking-wider text-black dark:text-white">
+                          {coordinatesTitle}
+                        </span>
+                        <svg
+                          viewBox="0 0 180 8"
+                          className="w-32 h-1.5 text-amber-400 dark:text-cyan-400 -mt-0.5 overflow-visible"
+                          fill="none"
+                          aria-hidden="true"
+                        >
+                          <path
+                            d="M 2 5 Q 45 1 90 5 Q 135 8 178 3"
+                            stroke="currentColor"
+                            strokeWidth="2.6"
+                            strokeLinecap="round"
+                          />
+                        </svg>
+                      </div>
+                    )}
                   </div>
 
                   {/* Slim Live Station Sticker Stamp */}
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-200 dark:bg-emerald-950/85 text-emerald-950 dark:text-emerald-300 font-mono text-[9.5px] font-black uppercase tracking-wider border-[1.5px] border-black dark:border-emerald-400 shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_#10b981] rotate-[1.5deg] hover:rotate-0 transition-transform">
-                    <span className="relative flex h-1.5 w-1.5">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75" />
-                      <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-600 dark:bg-emerald-400" />
+                  {stationBadgeText && (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-200 dark:bg-emerald-950/85 text-emerald-950 dark:text-emerald-300 font-mono text-[9.5px] font-black uppercase tracking-wider border-[1.5px] border-black dark:border-emerald-400 shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_#10b981] rotate-[1.5deg] hover:rotate-0 transition-transform">
+                      <span className="relative flex h-1.5 w-1.5">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75" />
+                        <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-600 dark:bg-emerald-400" />
+                      </span>
+                      <span>{stationBadgeText}</span>
                     </span>
-                    <span>{personal?.currentStationBadge || "LIVE STATION"}</span>
-                  </span>
+                  )}
                 </div>
 
                 {/* Slim Squiggly Divider */}
@@ -635,58 +666,62 @@ export function ContactSection({ id = "contact" }: { id?: string }) {
                   />
                 </svg>
 
-                {/* Slim 2-Column Pinned Sticky Notes: Location + Station / Role */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-0.5">
-                  {/* Sticky Note 1: Location */}
-                  <div className="relative pt-1">
-                    <span
-                      className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 z-10 w-2.5 h-2.5 rounded-full bg-rose-500 border-[1.5px] border-black shadow-[1px_1px_0_#000]"
-                      aria-hidden="true"
-                    />
-                    <div className="h-full px-3 py-2 pt-2.5 rounded-xl bg-[#fef9c3] dark:bg-[#1e1a12] border-[1.5px] border-black dark:border-amber-400/75 shadow-[2.5px_2.5px_0_#000] dark:shadow-[2.5px_2.5px_0_#f59e0b] -rotate-[0.8deg] hover:rotate-0 transition-transform duration-200 space-y-0.5">
-                      <span
-                        className="block text-[11px] font-bold uppercase tracking-wider text-amber-900/80 dark:text-amber-300 leading-tight"
-                        style={{ fontFamily: "'Patrick Hand', cursive" }}
-                      >
-                        📍 Location
-                      </span>
-                      <div className="font-mono text-[11.5px] font-black text-black dark:text-white flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-rose-500 border border-black shrink-0" />
-                        <span className="truncate">{formattedLocation}</span>
+                {/* Pinned Sticky Notes: Location + Station / Role */}
+                {(showLocationSticky || showRoleSticky) && (
+                  <div
+                    className={`grid grid-cols-1 ${
+                      showLocationSticky && showRoleSticky ? "sm:grid-cols-2" : ""
+                    } gap-2.5 pt-0.5`}
+                  >
+                    {/* Sticky Note 1: Location */}
+                    {showLocationSticky && (
+                      <div className="relative pt-1">
+                        <span
+                          className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 z-10 w-2.5 h-2.5 rounded-full bg-rose-500 border-[1.5px] border-black shadow-[1px_1px_0_#000]"
+                          aria-hidden="true"
+                        />
+                        <div className="h-full px-3 py-2 pt-2.5 rounded-xl bg-[#fef9c3] dark:bg-[#1e1a12] border-[1.5px] border-black dark:border-amber-400/75 shadow-[2.5px_2.5px_0_#000] dark:shadow-[2.5px_2.5px_0_#f59e0b] -rotate-[0.8deg] hover:rotate-0 transition-transform duration-200 space-y-0.5">
+                          <span
+                            className="block text-[11px] font-bold uppercase tracking-wider text-amber-900/80 dark:text-amber-300 leading-tight"
+                            style={{ fontFamily: "'Patrick Hand', cursive" }}
+                          >
+                            📍 Location
+                          </span>
+                          <div className="font-mono text-[11.5px] font-black text-black dark:text-white flex items-center gap-1.5">
+                            <span className="w-1.5 h-1.5 rounded-full bg-rose-500 border border-black shrink-0" />
+                            <span className="truncate">{formattedLocation}</span>
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  </div>
+                    )}
 
-                  {/* Sticky Note 2: Station / Role */}
-                  <div className="relative pt-1">
-                    <span
-                      className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 z-10 w-10 h-2.5 rounded-[2px] bg-indigo-200/95 dark:bg-indigo-400/75 border border-dashed border-black/45 rotate-[1.5deg]"
-                      aria-hidden="true"
-                    />
-                    <div className="h-full px-3 py-2 pt-2.5 rounded-xl bg-[#e0f2fe] dark:bg-[#11192e] border-[1.5px] border-black dark:border-indigo-400/75 shadow-[2.5px_2.5px_0_#000] dark:shadow-[2.5px_2.5px_0_#6366f1] rotate-[0.8deg] hover:rotate-0 transition-transform duration-200 space-y-0.5">
-                      <span
-                        className="block text-[11px] font-bold uppercase tracking-wider text-indigo-900/85 dark:text-indigo-300 leading-tight"
-                        style={{ fontFamily: "'Patrick Hand', cursive" }}
-                      >
-                        ⚡ Station / Role
-                      </span>
-                      <div className="font-mono text-[11px] font-black text-slate-950 dark:text-indigo-100 flex items-center gap-1.5 flex-wrap">
-                        {stationRole ? (
-                          <>
-                            <span>{stationRole}</span>
+                    {/* Sticky Note 2: Station / Role */}
+                    {showRoleSticky && (
+                      <div className="relative pt-1">
+                        <span
+                          className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 z-10 w-10 h-2.5 rounded-[2px] bg-indigo-200/95 dark:bg-indigo-400/75 border border-dashed border-black/45 rotate-[1.5deg]"
+                          aria-hidden="true"
+                        />
+                        <div className="h-full px-3 py-2 pt-2.5 rounded-xl bg-[#e0f2fe] dark:bg-[#11192e] border-[1.5px] border-black dark:border-indigo-400/75 shadow-[2.5px_2.5px_0_#000] dark:shadow-[2.5px_2.5px_0_#6366f1] rotate-[0.8deg] hover:rotate-0 transition-transform duration-200 space-y-0.5">
+                          <span
+                            className="block text-[11px] font-bold uppercase tracking-wider text-indigo-900/85 dark:text-indigo-300 leading-tight"
+                            style={{ fontFamily: "'Patrick Hand', cursive" }}
+                          >
+                            ⚡ Station / Role
+                          </span>
+                          <div className="font-mono text-[11px] font-black text-slate-950 dark:text-indigo-100 flex items-center gap-1.5 flex-wrap">
+                            {stationRole && <span>{stationRole}</span>}
                             {stationOrg && (
                               <span className="px-1.5 py-0.5 rounded-full bg-white dark:bg-indigo-900/80 border border-black dark:border-indigo-300 shadow-[1px_1px_0_#000] text-indigo-700 dark:text-indigo-200 text-[9.5px] font-black">
                                 @{stationOrg}
                               </span>
                             )}
-                          </>
-                        ) : (
-                          <span>{personal?.currentWork || "Teaching Assistant @ IIT Madras"}</span>
-                        )}
+                          </div>
+                        </div>
                       </div>
-                    </div>
+                    )}
                   </div>
-                </div>
+                )}
 
                 {/* Slim Pinned Retro Sketch-Clock Strip */}
                 <div className="relative pt-1.5">
@@ -706,9 +741,11 @@ export function ContactSection({ id = "contact" }: { id?: string }) {
                         <div className="text-base font-black tracking-wider text-cyan-950 dark:text-cyan-300 leading-none">
                           {liveTime.time || "12:00:00 PM"}
                         </div>
-                        <div className="text-[9.5px] text-slate-600 dark:text-slate-300/80 mt-0.5 font-semibold">
-                          {personal?.currentTimezone || "Asia/Kolkata (UTC+5:30 IST)"}
-                        </div>
+                        {timezoneLabel && (
+                          <div className="text-[9.5px] text-slate-600 dark:text-slate-300/80 mt-0.5 font-semibold">
+                            {timezoneLabel}
+                          </div>
+                        )}
                       </div>
                     </div>
 
@@ -726,39 +763,43 @@ export function ContactSection({ id = "contact" }: { id?: string }) {
                   </div>
                 </div>
 
-                {/* Slim Dashed Divider */}
-                <svg
-                  viewBox="0 0 360 6"
-                  className="w-full h-1.5 text-stone-300 dark:text-stone-700 overflow-visible"
-                  fill="none"
-                  preserveAspectRatio="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M 0 3 L 360 3"
-                    stroke="currentColor"
-                    strokeWidth="1.4"
-                    strokeDasharray="6 5"
-                    strokeLinecap="round"
-                  />
-                </svg>
-
-                {/* Compact Status Note Strip */}
-                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
-                  <span
-                    className="inline-flex items-center gap-1 text-xs font-bold text-stone-600 dark:text-stone-300 shrink-0"
-                    style={{ fontFamily: "'Patrick Hand', cursive" }}
-                  >
-                    <span>STATUS</span>
-                    <svg viewBox="0 0 24 12" className="w-4 h-2.5 text-rose-500" fill="none" aria-hidden="true">
-                      <path d="M 1 6 Q 10 3 19 6 M 15 2 L 21 6 L 15 10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                {/* Compact Status Note Strip (Only rendered when non-empty) */}
+                {statusNoteText && (
+                  <>
+                    {/* Slim Dashed Divider */}
+                    <svg
+                      viewBox="0 0 360 6"
+                      className="w-full h-1.5 text-stone-300 dark:text-stone-700 overflow-visible"
+                      fill="none"
+                      preserveAspectRatio="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M 0 3 L 360 3"
+                        stroke="currentColor"
+                        strokeWidth="1.4"
+                        strokeDasharray="6 5"
+                        strokeLinecap="round"
+                      />
                     </svg>
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100/95 dark:bg-emerald-950/75 border border-black dark:border-emerald-400/75 shadow-[1.5px_1.5px_0_#000] dark:shadow-[1.5px_1.5px_0_#10b981] text-black dark:text-emerald-200 font-bold text-[11px] max-w-full">
-                    <span className="text-amber-500 dark:text-amber-300 shrink-0" aria-hidden="true">✦</span>
-                    <span className="truncate">{personal?.currentStatusNote || "Open for Opportunities & Collaborations"}</span>
-                  </span>
-                </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+                      <span
+                        className="inline-flex items-center gap-1 text-xs font-bold text-stone-600 dark:text-stone-300 shrink-0"
+                        style={{ fontFamily: "'Patrick Hand', cursive" }}
+                      >
+                        <span>STATUS</span>
+                        <svg viewBox="0 0 24 12" className="w-4 h-2.5 text-rose-500" fill="none" aria-hidden="true">
+                          <path d="M 1 6 Q 10 3 19 6 M 15 2 L 21 6 L 15 10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100/95 dark:bg-emerald-950/75 border border-black dark:border-emerald-400/75 shadow-[1.5px_1.5px_0_#000] dark:shadow-[1.5px_1.5px_0_#10b981] text-black dark:text-emerald-200 font-bold text-[11px] max-w-full">
+                        <span className="text-amber-500 dark:text-amber-300 shrink-0" aria-hidden="true">✦</span>
+                        <span className="truncate">{statusNoteText}</span>
+                      </span>
+                    </div>
+                  </>
+                )}
               </div>
             </div>
           </div>
