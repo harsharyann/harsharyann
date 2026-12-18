@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowUp, Mail, ExternalLink } from "lucide-react";
+import { motion } from "framer-motion";
+import { ArrowUp, Mail, Home, User, FolderCode, Award, Send } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "./SocialIcons";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { ThemeToggle } from "./ThemeToggle";
@@ -29,14 +30,14 @@ export function SiteFooter() {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   const directoryItems = [
-    { id: "cover", label: "Cover", href: "#cover" },
-    { id: "about", label: "About", href: "/#about" },
-    { id: "projects", label: "Projects", href: "/#projects" },
-    { id: "certificates", label: "Certificates", href: "/#certificates" },
-    { id: "contact", label: "Dispatch Desk", href: "/#contact" },
+    { id: "cover", label: "Cover", href: "#cover", icon: Home, dot: "bg-amber-500" },
+    { id: "about", label: "About", href: "/#about", icon: User, dot: "bg-orange-500" },
+    { id: "projects", label: "Projects", href: "/#projects", icon: FolderCode, dot: "bg-indigo-500" },
+    { id: "certificates", label: "Certificates", href: "/#certificates", icon: Award, dot: "bg-emerald-500" },
+    { id: "contact", label: "Dispatch Desk", href: "/#contact", icon: Send, dot: "bg-rose-500" },
   ];
 
-  const handleDirectoryClick = (e: React.MouseEvent, item: typeof directoryItems[0]) => {
+  const handleDirectoryClick = (e: React.MouseEvent, item: (typeof directoryItems)[0]) => {
     if (item.id === "cover") {
       e.preventDefault();
       openCover();
@@ -51,10 +52,10 @@ export function SiteFooter() {
   };
 
   return (
-    <footer className="w-full mt-12 sm:mt-16 pt-7 pb-8 border-t-2 border-black/15 dark:border-white/10 bg-stone-100/70 dark:bg-[#0c0d12]/80 backdrop-blur-xl text-black dark:text-white transition-colors duration-200">
+    <footer className="w-full mt-12 sm:mt-16 pt-7 pb-8 border-t border-black/10 dark:border-white/10 bg-stone-100/70 dark:bg-[#0c0d12]/80 backdrop-blur-xl text-black dark:text-white transition-colors duration-200">
       <div className="max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         
-        {/* ── MAIN TIER: BRAND, THREADED DIRECTORY & CONNECT ── */}
+        {/* ── MAIN TIER: BRAND, MODERN NAVIGATION DOCK & CONNECT ── */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-5 border-b border-black/10 dark:border-white/10">
           
           {/* Brand & Mini Moniker */}
@@ -67,44 +68,45 @@ export function SiteFooter() {
             </p>
           </div>
 
-          {/* Threaded Site Directory */}
-          <nav aria-label="Site Directory" className="overflow-x-auto py-1.5 scrollbar-none">
-            <div className="inline-flex items-center gap-1 font-mono text-xs whitespace-nowrap bg-white/40 dark:bg-stone-900/40 p-1.5 rounded-full border border-black/10 dark:border-white/10 shadow-2xs backdrop-blur-xs">
-              {directoryItems.map((item, idx, arr) => {
+          {/* Modern Floating Glass Navigation Dock */}
+          <nav
+            aria-label="Site Directory"
+            onMouseLeave={() => setHoveredId(null)}
+            className="w-full lg:w-auto overflow-x-auto py-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+          >
+            <div className="inline-flex items-center gap-0.5 p-1 rounded-2xl bg-white/85 dark:bg-white/[0.04] border border-black/10 dark:border-white/10 shadow-[0_8px_24px_-10px_rgba(0,0,0,0.12)] dark:shadow-[0_12px_30px_-10px_rgba(0,0,0,0.65)] backdrop-blur-md whitespace-nowrap">
+              {directoryItems.map((item) => {
                 const isHovered = hoveredId === item.id;
-                const isFirst = idx === 0;
+                const Icon = item.icon;
 
                 return (
-                  <React.Fragment key={item.id}>
-                    <Link
-                      href={item.href}
-                      onClick={(e) => handleDirectoryClick(e, item)}
-                      onMouseEnter={() => setHoveredId(item.id)}
-                      onMouseLeave={() => setHoveredId(null)}
-                      className={`group relative inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-bold transition-all duration-200 cursor-pointer select-none ${
-                        isHovered
-                          ? "bg-amber-300 dark:bg-amber-400 text-black border border-black shadow-[2px_2px_0_#000] scale-105"
-                          : "text-stone-700 dark:text-stone-300 hover:text-black dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 border border-transparent"
-                      }`}
-                    >
-                      {/* Node Indicator Dot */}
-                      <span
-                        className={`w-2 h-2 rounded-full transition-all ${
-                          isHovered
-                            ? "bg-black dark:bg-black scale-125"
-                            : isFirst
-                            ? "bg-emerald-500 shadow-[0_0_8px_#22c55e]"
-                            : "bg-stone-400 dark:bg-stone-600 group-hover:bg-emerald-500"
-                        }`}
+                  <Link
+                    key={item.id}
+                    href={item.href}
+                    onClick={(e) => handleDirectoryClick(e, item)}
+                    onMouseEnter={() => setHoveredId(item.id)}
+                    className={`relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-mono text-[11.5px] font-semibold transition-colors duration-150 cursor-pointer select-none ${
+                      isHovered
+                        ? "text-white dark:text-black"
+                        : "text-stone-600 dark:text-stone-300 hover:text-black dark:hover:text-white"
+                    }`}
+                  >
+                    {isHovered && (
+                      <motion.span
+                        layoutId="footer-nav-active-pill"
+                        transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                        className="absolute inset-0 rounded-xl bg-neutral-900 dark:bg-white shadow-xs"
+                        aria-hidden="true"
                       />
-                      <span>{item.label}</span>
-                    </Link>
-
-                    {/* Clean Connector Divider between nodes */}
-                    {idx < arr.length - 1 && (
-                      <span className="w-3 sm:w-5 h-px border-t border-dashed border-stone-300 dark:border-stone-700 select-none pointer-events-none" aria-hidden="true" />
                     )}
-                  </React.Fragment>
+                    <span className="relative z-10 inline-flex items-center gap-1.5">
+                      <Icon className="w-3.5 h-3.5 opacity-80" />
+                      <span>{item.label}</span>
+                      {item.id === "cover" && !isHovered && (
+                        <span className={`w-1.5 h-1.5 rounded-full ${item.dot}`} />
+                      )}
+                    </span>
+                  </Link>
                 );
               })}
             </div>
