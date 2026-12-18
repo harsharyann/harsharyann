@@ -52,29 +52,49 @@ export function SiteFooter() {
   };
 
   return (
-    <footer className="w-full mt-12 sm:mt-16 pt-7 pb-8 border-t border-black/10 dark:border-white/10 bg-stone-100/70 dark:bg-[#0c0d12]/80 backdrop-blur-xl text-black dark:text-white transition-colors duration-200">
+    <footer className="w-full mt-12 sm:mt-16 pt-8 pb-8 border-t border-black/10 dark:border-white/10 bg-gradient-to-b from-stone-100/75 to-stone-200/50 dark:from-[#0c0d12]/85 dark:to-[#07080d]/95 backdrop-blur-xl text-black dark:text-white transition-colors duration-200">
       <div className="max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         
-        {/* ── MAIN TIER: BRAND, MODERN NAVIGATION DOCK & CONNECT ── */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-5 border-b border-black/10 dark:border-white/10">
+        {/* ── MAIN TIER: COOL BRAND LOCKUP, NAVIGATION DOCK & CONNECT ── */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-black/10 dark:border-white/10">
           
-          {/* Brand & Mini Moniker */}
-          <div className="space-y-1">
-            <h3 className="font-['Space_Grotesk'] text-xl sm:text-2xl font-black uppercase tracking-tight text-black dark:text-white">
-              {personal?.footerBrandName || personal?.name || "HARSH ARYAN"}
-            </h3>
-            <p className="font-mono text-xs text-stone-500 dark:text-stone-400">
-              {personal?.footerSubtitle || "Teaching machines to learn • Scientific software"}
+          {/* Cool Brand Lockup */}
+          <div className="flex flex-col items-center text-center lg:items-start lg:text-left gap-2">
+            <div className="inline-flex items-center gap-3">
+              {/* Architectural Monogram Badge */}
+              <div className="w-10 h-10 rounded-xl bg-black text-white dark:bg-white dark:text-black border border-black dark:border-white shadow-[3px_3px_0_#f59e0b] flex items-center justify-center font-['Space_Grotesk'] text-sm font-black tracking-tighter shrink-0 select-none">
+                {(personal?.footerBrandName || personal?.name || "HA")
+                  .split(/\s+/)
+                  .filter(Boolean)
+                  .slice(0, 2)
+                  .map((w) => w[0]?.toUpperCase())
+                  .join("") || "HA"}
+              </div>
+
+              <div className="space-y-0.5 text-left">
+                <div className="inline-flex items-center gap-1.5 font-mono text-[9.5px] font-bold uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span>Portfolio · Edition</span>
+                </div>
+                <h3 className="font-hero-heading text-xl sm:text-2xl font-black uppercase tracking-tight text-black dark:text-white leading-none">
+                  {personal?.footerBrandName || personal?.name || "HARSH ARYAN"}
+                </h3>
+              </div>
+            </div>
+
+            <p className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/75 dark:bg-white/[0.04] border border-black/10 dark:border-white/10 font-mono text-[11px] text-stone-600 dark:text-stone-300">
+              <span className="text-amber-500 dark:text-amber-400" aria-hidden="true">✦</span>
+              <span>{personal?.footerSubtitle || "Teaching machines to learn • Scientific software"}</span>
             </p>
           </div>
 
-          {/* Modern Floating Glass Navigation Dock */}
+          {/* Modern Floating Glass Navigation Dock (Wraps cleanly on Mobile, Single Row on Desktop) */}
           <nav
             aria-label="Site Directory"
             onMouseLeave={() => setHoveredId(null)}
-            className="w-full lg:w-auto overflow-x-auto py-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+            className="w-full lg:w-auto flex justify-center"
           >
-            <div className="inline-flex items-center gap-0.5 p-1 rounded-2xl bg-white/85 dark:bg-white/[0.04] border border-black/10 dark:border-white/10 shadow-[0_8px_24px_-10px_rgba(0,0,0,0.12)] dark:shadow-[0_12px_30px_-10px_rgba(0,0,0,0.65)] backdrop-blur-md whitespace-nowrap">
+            <div className="inline-flex flex-wrap sm:flex-nowrap items-center justify-center gap-1 sm:gap-0.5 p-1.5 sm:p-1 rounded-2xl bg-white/85 dark:bg-white/[0.04] border border-black/10 dark:border-white/10 shadow-[0_8px_24px_-10px_rgba(0,0,0,0.12)] dark:shadow-[0_12px_30px_-10px_rgba(0,0,0,0.65)] backdrop-blur-md">
               {directoryItems.map((item) => {
                 const isHovered = hoveredId === item.id;
                 const Icon = item.icon;
@@ -85,7 +105,7 @@ export function SiteFooter() {
                     href={item.href}
                     onClick={(e) => handleDirectoryClick(e, item)}
                     onMouseEnter={() => setHoveredId(item.id)}
-                    className={`relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-mono text-[11.5px] font-semibold transition-colors duration-150 cursor-pointer select-none ${
+                    className={`relative inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl font-mono text-[11px] sm:text-[11.5px] font-semibold transition-colors duration-150 cursor-pointer select-none ${
                       isHovered
                         ? "text-white dark:text-black"
                         : "text-stone-600 dark:text-stone-300 hover:text-black dark:hover:text-white"
@@ -112,14 +132,14 @@ export function SiteFooter() {
             </div>
           </nav>
 
-          {/* Social Icons & Back to Top */}
-          <div className="flex items-center gap-2.5 self-start lg:self-auto">
+          {/* Social Icons & Back to Top (Centered on Phone, Right on Desktop) */}
+          <div className="flex items-center justify-center gap-2.5 w-full lg:w-auto">
             {/* GitHub */}
             <a
               href={socialLinks?.github || "https://github.com/harsharyann"}
               target="_blank"
               rel="noopener noreferrer"
-              className="p-2 rounded-xl bg-white dark:bg-stone-900 border border-black/20 dark:border-white/20 text-black dark:text-white shadow-2xs hover:-translate-y-0.5 transition-all"
+              className="p-2.5 rounded-xl bg-white dark:bg-stone-900 border border-black/15 dark:border-white/15 text-black dark:text-white shadow-2xs hover:-translate-y-0.5 hover:border-black dark:hover:border-white transition-all"
               title="GitHub Profile"
               aria-label="GitHub Profile"
             >
@@ -131,7 +151,7 @@ export function SiteFooter() {
               href={socialLinks?.linkedin || "https://linkedin.com"}
               target="_blank"
               rel="noopener noreferrer"
-              className="p-2 rounded-xl bg-white dark:bg-stone-900 border border-black/20 dark:border-white/20 text-[#0077b5] shadow-2xs hover:-translate-y-0.5 transition-all"
+              className="p-2.5 rounded-xl bg-white dark:bg-stone-900 border border-black/15 dark:border-white/15 text-[#0077b5] shadow-2xs hover:-translate-y-0.5 hover:border-black dark:hover:border-white transition-all"
               title="LinkedIn Profile"
               aria-label="LinkedIn Profile"
             >
@@ -141,7 +161,7 @@ export function SiteFooter() {
             {/* Email */}
             <a
               href={`mailto:${personal?.email || "harsharyan@outlook.com"}`}
-              className="p-2 rounded-xl bg-white dark:bg-stone-900 border border-black/20 dark:border-white/20 text-rose-500 shadow-2xs hover:-translate-y-0.5 transition-all"
+              className="p-2.5 rounded-xl bg-white dark:bg-stone-900 border border-black/15 dark:border-white/15 text-rose-500 shadow-2xs hover:-translate-y-0.5 hover:border-black dark:hover:border-white transition-all"
               title="Email Dispatch"
               aria-label="Email Dispatch"
             >
@@ -149,26 +169,27 @@ export function SiteFooter() {
             </a>
 
             {/* Theme Toggle in Footer */}
-            <div className="ml-1">
+            <div>
               <ThemeToggle />
             </div>
 
-            {/* Back to Top Icon */}
+            {/* Back to Top Pill */}
             <button
               type="button"
               onClick={scrollToTop}
-              className="p-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-black border border-black shadow-xs hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer ml-1"
+              className="inline-flex items-center gap-1 px-3 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-black border border-black shadow-[2px_2px_0_#000] hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer font-mono text-[10.5px] font-black uppercase"
               title="Return to Top"
               aria-label="Return to Top"
             >
-              <ArrowUp className="w-4 h-4 stroke-[2.5]" />
+              <ArrowUp className="w-3.5 h-3.5 stroke-[2.5]" />
+              <span className="sm:hidden">Top</span>
             </button>
           </div>
         </div>
 
-        {/* ── LOWER SLIM TIER: SECRET SOCIUS 5-CLICK TRIGGER ── */}
-        <div className="flex items-center justify-between text-[11px] font-mono text-stone-400 dark:text-stone-600 pt-1">
-          <div className="text-[10px] tracking-wide">
+        {/* ── LOWER SLIM TIER: TAGLINE & SOCIUS ADMIN TRIGGER ── */}
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left text-[11px] font-mono text-stone-500 dark:text-stone-500 pt-1">
+          <div className="text-[10.5px] tracking-wide">
             {personal?.footerTagline || "crafting with code & mathematics"}
           </div>
 
@@ -176,7 +197,7 @@ export function SiteFooter() {
           <button
             type="button"
             onClick={handleSociusClick}
-            className="font-mono text-[11px] text-stone-400/80 dark:text-stone-600 hover:text-amber-600 dark:hover:text-amber-400 transition-colors select-none cursor-pointer tracking-wider lowercase hover:underline"
+            className="font-mono text-[11px] text-stone-500/90 dark:text-stone-500 hover:text-amber-600 dark:hover:text-amber-400 transition-colors select-none cursor-pointer tracking-wider lowercase hover:underline"
             title="Open Socius Admin Console (Single Click)"
             aria-label="Open Socius Admin Console"
           >
