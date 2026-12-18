@@ -49,6 +49,10 @@ export interface LanyardBadgeProps {
   height?: string
   /** Extra root class names. */
   className?: string
+  /** Called when the card is clicked or dragged. */
+  onSelect?: () => void
+  /** Whether clicking/tapping the card flips it (defaults to true). */
+  flipOnClick?: boolean
 }
 
 // #region physics
@@ -269,6 +273,8 @@ export default function LanyardBadge({
   cardWidth = 240,
   height = "100svh",
   className = "",
+  onSelect,
+  flipOnClick = true,
 }: LanyardBadgeProps) {
   const rootRef = React.useRef<HTMLElement | null>(null)
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null)
@@ -294,6 +300,11 @@ export default function LanyardBadge({
     look.current = { strapText, strapLabel, strapColor, inkColor }
   }, [strapText, strapLabel, strapColor, inkColor])
   const lookKey = [strapText, strapLabel, strapColor, inkColor].join("|")
+
+  const interactionRef = React.useRef({ onSelect, flipOnClick })
+  React.useEffect(() => {
+    interactionRef.current = { onSelect, flipOnClick }
+  }, [onSelect, flipOnClick])
 
   React.useEffect(() => {
     const root = rootRef.current
@@ -353,8 +364,9 @@ export default function LanyardBadge({
       const cx = W / 2
       const spread = Math.min(W * 0.16, cw * 0.55)
       const top = -sw * 2
-      // hang the buckle so the whole card fits, but never above a sixth of the frame
-      const bY = Math.max(H * 0.16, Math.min(H * 0.42, H - (lowLen + ringR * 2 + clipH + ch) - 28))
+      // hang the buckle so the entire card + signature always clears the bottom edge
+      const totalHang = lowLen + ringR + clipH * 0.6 + ch
+      const bY = Math.max(24, Math.min(H * 0.36, H - totalHang - 26))
 
       const aL = add(cx - spread, top, 0)
       iB = add(cx, bY, 1.4)
@@ -501,6 +513,7 @@ export default function LanyardBadge({
     flipRef.current = flip
     const onDown = (e: PointerEvent) => {
       if (e.button > 0) return
+      interactionRef.current.onSelect?.()
       const [x, y] = local(e)
       const T = pts[iT]
       drag = { id: e.pointerId, ox: T.x - x, oy: T.y - y, tx: T.x, ty: T.y, sx: x, sy: y, moved: false }
@@ -517,7 +530,9 @@ export default function LanyardBadge({
     }
     const onUp = (e: PointerEvent) => {
       if (!drag || e.pointerId !== drag.id) return
-      if (!drag.moved) flip()
+      if (!drag.moved) {
+        if (interactionRef.current.flipOnClick) flip()
+      }
       drag = null
       pts[iT].w = 0.8
       card.style.cursor = "grab"
