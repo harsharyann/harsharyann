@@ -22,6 +22,7 @@ import {
   INK_BUTTON_PRIMARY,
   INK_BUTTON_SECONDARY,
 } from "../shared";
+import { TicketStudioPanel } from "../TicketStudioPanel";
 import { Certificate, LaurelItem } from "@/data/portfolioData";
 import { buildPhotoFallbackChain } from "@/lib/photoFraming";
 
@@ -330,6 +331,14 @@ export function CertificatesTab({
           </div>
         </div>
       </div>
+
+      {/* ── TICKET STUDIO & LIVE PREVIEW (Admin Only) ── */}
+      <TicketStudioPanel
+        mode="certificates"
+        portfolio={portfolio}
+        setPortfolio={setPortfolio}
+        saveInstantly={saveInstantly}
+      />
 
       {/* ── DYNAMIC CERTIFICATE CATEGORIES BAR ── */}
       <div className={`${INK_CARD_CLASS} space-y-3`}>

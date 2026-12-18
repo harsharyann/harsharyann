@@ -4,14 +4,7 @@ import React, { useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import { Certificate, LaurelItem } from "@/data/portfolioData"
 import { usePortfolio } from "@/context/PortfolioContext"
-import {
-  ArrowLeft,
-  ArrowRight,
-  Award,
-  LayoutGrid,
-  Ticket,
-  Trophy,
-} from "lucide-react"
+import { ArrowLeft, ArrowRight, Award, Trophy } from "lucide-react"
 import {
   CertificateLightboxModal,
   CertificateTicketCard,
@@ -19,8 +12,9 @@ import {
   LaurelTicketCard,
 } from "@/components/CertificateTicketCard"
 import {
+  contrastInk,
+  hexToRgba,
   StockPreference,
-  StockSwitch,
   TicketBarcode,
   TicketFrameCard,
   useEffectiveStock,
@@ -28,14 +22,13 @@ import {
 
 export function CertificatesSection({ id = "certificates" }: { id?: string }) {
   const { data: portfolio } = usePortfolio()
+  const p = portfolio?.personal
   const certsList: Certificate[] = (Array.isArray(portfolio?.certificates)
     ? portfolio.certificates
     : []
   ).filter((c) => c.isVisible !== false)
 
   const [activeCategory, setActiveCategory] = useState("All")
-  const [viewMode, setViewMode] = useState<"vault" | "grid">("vault")
-  const [stockPref, setStockPref] = useState<StockPreference>("auto")
   const [vaultIndex, setVaultIndex] = useState(0)
   const [inspected, setInspected] = useState<{ cert: Certificate; index: number } | null>(null)
 
@@ -44,12 +37,22 @@ export function CertificatesSection({ id = "certificates" }: { id?: string }) {
   const [activeLaurelMobileIdx, setActiveLaurelMobileIdx] = useState(0)
   const laurelTrackRef = React.useRef<HTMLDivElement | null>(null)
 
+  // All display/theme settings are controlled strictly from the Admin Panel
+  const viewMode: "vault" | "grid" = p?.certificatesViewMode === "grid" ? "grid" : "vault"
+  const stockPref: StockPreference = p?.certificatesStock || "auto"
+  const laurelStockPref: StockPreference = p?.laurelsStock || "auto"
   const effectiveStock = useEffectiveStock(stockPref)
+  const laurelStock = useEffectiveStock(laurelStockPref)
   const isCrimson = effectiveStock === "crimson"
-  // Laurels sit on the contrasting engraved plate when in auto mode for rich editorial cadence
-  const laurelStock = stockPref === "auto" ? "crimson" : effectiveStock
+  const sectionAccent = (p?.certificatesAccentColor || p?.certificatesChapterColor || "#10b981").trim()
+  const accentFg = contrastInk(sectionAccent)
+  const editionLabel = p?.certificatesEditionLabel ?? "PRESS EDITION · 03"
+  const eyebrowNote = p?.certificatesEyebrowNote ?? "VERIFIED ARCHIVE · CREDENTIALS"
+  const showBarcode = p?.certificatesShowBarcode !== false
+  const showSplats = p?.certificatesShowSplats === true
+  const tilt = typeof p?.certificatesTilt === "number" ? p.certificatesTilt : 3.5
 
-  const showLaurelsSection = portfolio?.personal?.showLaurelsSection !== false
+  const showLaurelsSection = p?.showLaurelsSection !== false
   const rawLaurelItems: LaurelItem[] = Array.isArray(portfolio?.laurelItems)
     ? portfolio.laurelItems
     : []
@@ -119,125 +122,101 @@ export function CertificatesSection({ id = "certificates" }: { id?: string }) {
       className="overflow-x-clip py-12 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-6xl xl:max-w-7xl mx-auto space-y-10 sm:space-y-12 scroll-mt-14"
     >
       {/* ── ENGRAVED PRESS MASTHEAD HEADER ── */}
-      <div className="pb-6 border-b border-black/25 dark:border-[#d9241c]/45 space-y-5">
+      <div
+        className="pb-6 border-b space-y-5"
+        style={{
+          borderColor: hexToRgba(sectionAccent, isCrimson ? 0.4 : 0.25),
+        }}
+      >
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-2.5 max-w-2xl">
-            <div className="flex items-center gap-3 font-mono text-[10.5px] font-black uppercase tracking-[0.2em]">
-              <span className="px-2 py-0.5 bg-[#d9241c] text-[#f5f1ea]">
-                PRESS EDITION · 03
+            <div className="flex items-center gap-3 font-mono text-[10.5px] font-black uppercase tracking-[0.2em] flex-wrap">
+              <span className="px-2 py-0.5" style={{ backgroundColor: sectionAccent, color: accentFg }}>
+                {editionLabel}
               </span>
-              <span className="text-[#161412]/60 dark:text-[#f1eee8]/60">
-                VERIFIED ARCHIVE · CREDENTIALS
-              </span>
+              <span className="text-[#151413]/60 dark:text-[#f4f0e8]/60">{eyebrowNote}</span>
             </div>
 
-            <h2 className="relative inline-block text-3xl sm:text-5xl font-black uppercase tracking-[-0.025em] text-[#161412] dark:text-[#f1eee8] font-hero-heading">
+            <h2 className="relative inline-block text-3xl sm:text-5xl font-black uppercase tracking-[-0.025em] text-[#151413] dark:text-[#f4f0e8] font-hero-heading">
               <span
                 aria-hidden="true"
-                className="pointer-events-none select-none absolute inset-0 text-[#d9241c] opacity-25 dark:opacity-45 translate-x-[2.5px] translate-y-[2px]"
+                className="pointer-events-none select-none absolute inset-0 opacity-22 dark:opacity-42 translate-x-[2.5px] translate-y-[2px]"
+                style={{ color: sectionAccent }}
               >
-                {portfolio?.personal?.certificatesHeading || "Certifications and Laurels"}
+                {p?.certificatesHeading || "Certifications and Laurels"}
               </span>
-              <span className="relative">
-                {portfolio?.personal?.certificatesHeading || "Certifications and Laurels"}
-              </span>
+              <span className="relative">{p?.certificatesHeading || "Certifications and Laurels"}</span>
             </h2>
 
             <p className="text-xs sm:text-sm font-mono text-stone-700 dark:text-stone-300 leading-relaxed">
-              {portfolio?.personal?.certificatesSubtitle ||
+              {p?.certificatesSubtitle ||
                 "Verified academic achievements, hackathon laurels, and institutional recognitions issued as numbered archival ticket stubs."}
             </p>
           </div>
 
-          {/* Right Specimen Barcode Stamp */}
-          <div className="self-start lg:self-end flex flex-col items-start lg:items-end gap-2 shrink-0">
-            <div className="w-[168px] text-[#161412] dark:text-[#f1eee8]">
-              <TicketBarcode
-                code={`CERTS-${certsList.length}-LAURELS-${visibleLaurels.length}`}
-                width={168}
-                height={16}
-                accent="#d9241c"
-                active={certsList.length > 0 || visibleLaurels.length > 0}
-              />
-            </div>
-            <div className="flex items-center gap-3 font-mono text-[10px] font-black uppercase tracking-[0.16em] text-[#161412]/70 dark:text-[#f1eee8]/70">
-              <span>{String(filtered.length).padStart(2, "0")} VERIFIED STUBS</span>
-              <span className="text-[#d9241c]">●</span>
-              <span>{effectiveStock.toUpperCase()}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* ── FILTER STAMPS, STOCK SWITCH & VIEW MODE ── */}
-        <div className="pt-2 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          {certsList.length > 0 ? (
-            <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10.5px] uppercase">
-              {categories.map((cat) => {
-                const count =
-                  cat.label === "All"
-                    ? certsList.length
-                    : certsList.filter((c) => c.category === cat.label).length
-                const isActive = effectiveCategory === cat.label
-
-                return (
-                  <button
-                    key={cat.label}
-                    type="button"
-                    onClick={() => {
-                      setActiveCategory(cat.label)
-                      setVaultIndex(0)
-                    }}
-                    className={`px-3 py-1 border font-black tracking-[0.12em] transition-all duration-150 cursor-pointer inline-flex items-center gap-1.5 ${
-                      isActive
-                        ? "bg-[#161412] text-[#ece9e3] border-[#161412] dark:bg-[#d9241c] dark:text-[#f5f1ea] dark:border-[#d9241c] shadow-[2px_2px_0_#d9241c] dark:shadow-[2px_2px_0_rgba(241,238,232,0.85)]"
-                        : "bg-[#ece9e3]/75 text-[#161412] border-[#161412]/30 hover:border-[#161412] dark:bg-[#140e0e]/75 dark:text-[#f1eee8]/80 dark:border-[#f1eee8]/20 dark:hover:border-[#d9241c]"
-                    }`}
-                  >
-                    <span>{cat.name}</span>
-                    <span className="opacity-70">[{count}]</span>
-                  </button>
-                )
-              })}
-            </div>
-          ) : (
-            <div className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#161412]/55 dark:text-[#f1eee8]/55">
-              CREDENTIAL VAULT · AWAITING ENTRIES
+          {showBarcode && (
+            <div className="self-start lg:self-end flex flex-col items-start lg:items-end gap-2 shrink-0">
+              <div className="w-[168px] text-[#151413] dark:text-[#f4f0e8]">
+                <TicketBarcode
+                  code={`CERTS-${certsList.length}-LAURELS-${visibleLaurels.length}`}
+                  width={168}
+                  height={16}
+                  accent={sectionAccent}
+                  active={certsList.length > 0 || visibleLaurels.length > 0}
+                />
+              </div>
+              <div className="flex items-center gap-2.5 font-mono text-[10px] font-black uppercase tracking-[0.16em] text-[#151413]/70 dark:text-[#f4f0e8]/70">
+                <span>{String(filtered.length).padStart(2, "0")} VERIFIED STUBS</span>
+              </div>
             </div>
           )}
-
-          <div className="flex flex-wrap items-center gap-2.5 self-start lg:self-auto">
-            <StockSwitch value={stockPref} onChange={setStockPref} />
-
-            {certsList.length > 0 && (
-              <div className="inline-flex items-center p-0.5 border border-[#161412]/30 dark:border-[#d9241c]/45 bg-[#ece9e3]/90 dark:bg-[#140e0e]/90 shadow-[2px_2px_0_rgba(22,20,18,0.18)] dark:shadow-[2px_2px_0_rgba(217,36,28,0.3)]">
-                <button
-                  type="button"
-                  onClick={() => setViewMode("vault")}
-                  className={`px-2.5 py-1 text-[10px] font-mono font-black uppercase tracking-[0.12em] flex items-center gap-1.5 transition-all cursor-pointer ${
-                    viewMode === "vault"
-                      ? "bg-[#161412] text-[#ece9e3] dark:bg-[#d9241c] dark:text-[#f5f1ea]"
-                      : "text-[#161412]/70 dark:text-[#f1eee8]/65 hover:text-[#161412] dark:hover:text-[#f1eee8]"
-                  }`}
-                >
-                  <Ticket className="w-3 h-3" />
-                  <span>Ticket Vault</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setViewMode("grid")}
-                  className={`px-2.5 py-1 text-[10px] font-mono font-black uppercase tracking-[0.12em] flex items-center gap-1.5 transition-all cursor-pointer ${
-                    viewMode === "grid"
-                      ? "bg-[#161412] text-[#ece9e3] dark:bg-[#d9241c] dark:text-[#f5f1ea]"
-                      : "text-[#161412]/70 dark:text-[#f1eee8]/65 hover:text-[#161412] dark:hover:text-[#f1eee8]"
-                  }`}
-                >
-                  <LayoutGrid className="w-3 h-3" />
-                  <span>Archive Grid</span>
-                </button>
-              </div>
-            )}
-          </div>
         </div>
+
+        {/* ── CLEAN VISITOR CATEGORY FILTERS (No editor/theme switches on public site) ── */}
+        {certsList.length > 0 && categories.length > 2 && (
+          <div className="pt-2 flex flex-wrap items-center gap-1.5 font-mono text-[10.5px] uppercase">
+            {categories.map((cat) => {
+              const count =
+                cat.label === "All"
+                  ? certsList.length
+                  : certsList.filter((c) => c.category === cat.label).length
+              const isActive = effectiveCategory === cat.label
+
+              return (
+                <button
+                  key={cat.label}
+                  type="button"
+                  onClick={() => {
+                    setActiveCategory(cat.label)
+                    setVaultIndex(0)
+                  }}
+                  className={`px-3 py-1 border font-black tracking-[0.12em] transition-all duration-150 cursor-pointer inline-flex items-center gap-1.5 ${
+                    isActive
+                      ? "bg-[#151413] text-[#f6f2ea] border-[#151413]"
+                      : "bg-[#f6f2ea]/80 text-[#151413] border-[#151413]/25 hover:border-[#151413] dark:bg-[#0e0f15]/80 dark:text-[#f4f0e8]/80 dark:border-[#f4f0e8]/20 dark:hover:border-[#f4f0e8]/55"
+                  }`}
+                  style={
+                    isActive
+                      ? isCrimson
+                        ? {
+                            backgroundColor: sectionAccent,
+                            borderColor: sectionAccent,
+                            color: accentFg,
+                            boxShadow: "2px 2px 0 rgba(244,240,232,0.8)",
+                          }
+                        : {
+                            boxShadow: `2px 2px 0 ${sectionAccent}`,
+                          }
+                      : undefined
+                  }
+                >
+                  <span>{cat.name}</span>
+                  <span className="opacity-70">[{count}]</span>
+                </button>
+              )
+            })}
+          </div>
+        )}
       </div>
 
       {/* ── CERTIFICATES TICKET VAULT / GRID / EMPTY PROOF ── */}
@@ -245,17 +224,24 @@ export function CertificatesSection({ id = "certificates" }: { id?: string }) {
         <TicketFrameCard
           variant={effectiveStock}
           seedKey="certs-empty-proof"
+          accent={sectionAccent}
           cornerRadius={28}
           plateMask="edges"
-          splats={isCrimson ? 0 : 2}
-          tilt={2.5}
+          splats={showSplats ? 2 : 0}
+          tilt={Math.min(tilt, 2.5)}
           contentClassName="px-6 py-14 sm:py-16 flex flex-col items-center text-center gap-4"
         >
-          <div className="w-12 h-12 flex items-center justify-center border border-[#d9241c] bg-[#d9241c]/10">
-            <Award className="w-6 h-6 text-[#d9241c]" />
+          <div
+            className="w-12 h-12 flex items-center justify-center border"
+            style={{
+              borderColor: sectionAccent,
+              backgroundColor: hexToRgba(sectionAccent, 0.1),
+            }}
+          >
+            <Award className="w-6 h-6" style={{ color: sectionAccent }} />
           </div>
           <div className="space-y-1.5 max-w-md">
-            <p className="font-mono text-[10px] font-black uppercase tracking-[0.22em] text-[#d9241c]">
+            <p className="font-mono text-[10px] font-black uppercase tracking-[0.22em]" style={{ color: sectionAccent }}>
               CREDENTIAL Nº 000 · UNISSUED
             </p>
             <h3 className="text-xl sm:text-2xl font-black uppercase tracking-tight">
@@ -265,20 +251,22 @@ export function CertificatesSection({ id = "certificates" }: { id?: string }) {
               Verified certificates added via the Socius Admin Console will be stamped and displayed inside this archival ticket vault automatically.
             </p>
           </div>
-          <div className="w-36 opacity-75">
-            <TicketBarcode code="NO-CERTS-YET" width={144} height={12} accent="#d9241c" />
-          </div>
+          {showBarcode && (
+            <div className="w-36 opacity-75">
+              <TicketBarcode code="NO-CERTS-YET" width={144} height={12} accent={sectionAccent} />
+            </div>
+          )}
         </TicketFrameCard>
       ) : viewMode === "vault" && currentCert ? (
         <div
           tabIndex={0}
           onKeyDown={handleVaultKeyDown}
           aria-label="Certificate ticket vault"
-          className="space-y-5 outline-none focus-visible:ring-1 focus-visible:ring-[#d9241c]/50"
+          className="space-y-5 outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/40"
         >
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
-              key={`${currentCert.id}-${effectiveStock}`}
+              key={`${currentCert.id}-${effectiveStock}-${sectionAccent}`}
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
@@ -290,6 +278,10 @@ export function CertificatesSection({ id = "certificates" }: { id?: string }) {
                 total={filtered.length}
                 variant={effectiveStock}
                 layout="featured"
+                sectionAccent={sectionAccent}
+                showBarcode={showBarcode}
+                showSplats={showSplats}
+                tilt={tilt}
                 onInspect={(cert, idx) => setInspected({ cert, index: idx })}
               />
             </motion.div>
@@ -308,17 +300,20 @@ export function CertificatesSection({ id = "certificates" }: { id?: string }) {
                       aria-label={`View certificate ${idx + 1}: ${cert.title}`}
                       className={`px-2.5 py-1 font-mono text-[10.5px] font-black uppercase tracking-[0.12em] border transition-all cursor-pointer ${
                         active
-                          ? "bg-[#d9241c] text-[#f5f1ea] border-[#d9241c]"
-                          : isCrimson
-                            ? "border-[#f1eee8]/20 text-[#f1eee8]/65 hover:border-[#d9241c] hover:text-[#f1eee8]"
-                            : "border-[#161412]/25 text-[#161412]/65 hover:border-[#161412] hover:text-[#161412]"
+                          ? ""
+                          : "border-[#151413]/25 text-[#151413]/65 hover:border-[#151413] hover:text-[#151413] dark:border-[#f4f0e8]/20 dark:text-[#f4f0e8]/65 dark:hover:border-[#f4f0e8]/60 dark:hover:text-[#f4f0e8]"
                       }`}
+                      style={
+                        active
+                          ? { backgroundColor: sectionAccent, borderColor: sectionAccent, color: accentFg }
+                          : undefined
+                      }
                     >
                       {String(idx + 1).padStart(2, "0")}
                     </button>
                   )
                 })}
-                <span className="ml-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#161412]/55 dark:text-[#f1eee8]/55 hidden md:inline truncate max-w-[260px]">
+                <span className="ml-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#151413]/55 dark:text-[#f4f0e8]/55 hidden md:inline truncate max-w-[260px]">
                   {currentCert.title}
                 </span>
               </div>
@@ -328,7 +323,7 @@ export function CertificatesSection({ id = "certificates" }: { id?: string }) {
                   type="button"
                   onClick={goPrev}
                   aria-label="Previous certificate ticket"
-                  className="px-3 py-1.5 border border-[#161412]/35 dark:border-[#f1eee8]/25 bg-[#ece9e3]/80 dark:bg-[#140e0e]/80 text-[#161412] dark:text-[#f1eee8] hover:bg-[#161412] hover:text-[#ece9e3] dark:hover:bg-[#d9241c] dark:hover:border-[#d9241c] font-mono text-[10.5px] font-black uppercase tracking-[0.12em] inline-flex items-center gap-1.5 transition-all cursor-pointer"
+                  className="px-3 py-1.5 border border-[#151413]/30 dark:border-[#f4f0e8]/25 bg-[#f6f2ea]/85 dark:bg-[#0e0f15]/85 text-[#151413] dark:text-[#f4f0e8] hover:bg-[#151413] hover:text-[#f6f2ea] dark:hover:bg-[#f4f0e8] dark:hover:text-[#0e0f15] font-mono text-[10.5px] font-black uppercase tracking-[0.12em] inline-flex items-center gap-1.5 transition-all cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>Prev</span>
@@ -337,7 +332,7 @@ export function CertificatesSection({ id = "certificates" }: { id?: string }) {
                   type="button"
                   onClick={goNext}
                   aria-label="Next certificate ticket"
-                  className="px-3 py-1.5 border border-[#161412]/35 dark:border-[#f1eee8]/25 bg-[#ece9e3]/80 dark:bg-[#140e0e]/80 text-[#161412] dark:text-[#f1eee8] hover:bg-[#161412] hover:text-[#ece9e3] dark:hover:bg-[#d9241c] dark:hover:border-[#d9241c] font-mono text-[10.5px] font-black uppercase tracking-[0.12em] inline-flex items-center gap-1.5 transition-all cursor-pointer"
+                  className="px-3 py-1.5 border border-[#151413]/30 dark:border-[#f4f0e8]/25 bg-[#f6f2ea]/85 dark:bg-[#0e0f15]/85 text-[#151413] dark:text-[#f4f0e8] hover:bg-[#151413] hover:text-[#f6f2ea] dark:hover:bg-[#f4f0e8] dark:hover:text-[#0e0f15] font-mono text-[10.5px] font-black uppercase tracking-[0.12em] inline-flex items-center gap-1.5 transition-all cursor-pointer"
                 >
                   <span>Next</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -356,110 +351,142 @@ export function CertificatesSection({ id = "certificates" }: { id?: string }) {
               total={filtered.length}
               variant={effectiveStock}
               layout="grid"
+              sectionAccent={sectionAccent}
+              showBarcode={showBarcode}
+              showSplats={showSplats}
+              tilt={tilt}
               onInspect={(c, i) => setInspected({ cert: c, index: i })}
             />
           ))}
         </div>
       )}
 
-      {/* ── LAURELS & HONORS SUBSECTION (Crimson Plate Ticket Stubs) ── */}
+      {/* ── LAURELS & HONORS SUBSECTION (Theme-harmonized die-cut stubs) ── */}
       {showLaurelsSection && (
-        <div className="pt-10 sm:pt-14 border-t border-dashed border-black/30 dark:border-[#d9241c]/40 space-y-6">
+        <div
+          className="pt-10 sm:pt-14 border-t border-dashed space-y-6"
+          style={{ borderColor: hexToRgba(sectionAccent, isCrimson ? 0.36 : 0.28) }}
+        >
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-black/15 dark:border-white/10">
             <div className="space-y-1.5">
               <div className="flex items-center gap-2.5 flex-wrap">
-                <span className="px-2.5 py-0.5 bg-[#161412] text-[#ece9e3] dark:bg-[#d9241c] dark:text-[#f5f1ea] font-mono text-[10.5px] font-black uppercase tracking-[0.18em]">
-                  {portfolio?.personal?.laurelsTitle || "LAURELS"}
+                <span
+                  className="px-2.5 py-0.5 font-mono text-[10.5px] font-black uppercase tracking-[0.18em]"
+                  style={{ backgroundColor: sectionAccent, color: accentFg }}
+                >
+                  {p?.laurelsTitle || "LAURELS"}
                 </span>
-                <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#d9241c]">
-                  {portfolio?.personal?.laurelsBadgeText || "[HONORS & ACCOLADES]"}
+                <span
+                  className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em]"
+                  style={{ color: sectionAccent }}
+                >
+                  {p?.laurelsBadgeText || "[HONORS & ACCOLADES]"}
                 </span>
               </div>
               <p className="text-xs font-mono text-stone-600 dark:text-stone-400">
-                {portfolio?.personal?.laurelsSubtitle ||
+                {p?.laurelsSubtitle ||
                   "Academic accolades, hackathon triumphs, research publications & technical literature."}
               </p>
             </div>
 
-            <div className="w-[128px] shrink-0 text-[#161412] dark:text-[#f1eee8] hidden sm:block">
-              <TicketBarcode
-                code={`LAURELS-${visibleLaurels.length}`}
-                width={128}
-                height={12}
-                accent="#d9241c"
-                active={visibleLaurels.length > 0}
-              />
-            </div>
+            {showBarcode && (
+              <div className="w-[128px] shrink-0 text-[#151413] dark:text-[#f4f0e8] hidden sm:block">
+                <TicketBarcode
+                  code={`LAURELS-${visibleLaurels.length}`}
+                  width={128}
+                  height={12}
+                  accent={sectionAccent}
+                  active={visibleLaurels.length > 0}
+                />
+              </div>
+            )}
           </div>
 
           {visibleLaurels.length === 0 ? (
             <TicketFrameCard
               variant={laurelStock}
               seedKey="laurels-empty-proof"
+              accent={sectionAccent}
               cornerRadius={22}
               plateMask="corners"
               splats={0}
-              tilt={2}
+              tilt={Math.min(tilt, 2)}
               contentClassName="px-6 py-12 flex flex-col items-center text-center gap-3"
             >
-              <div className="w-11 h-11 flex items-center justify-center border border-[#d9241c] bg-[#d9241c]/12">
-                <Trophy className="w-5 h-5 text-[#d9241c]" />
+              <div
+                className="w-11 h-11 flex items-center justify-center border"
+                style={{
+                  borderColor: sectionAccent,
+                  backgroundColor: hexToRgba(sectionAccent, 0.1),
+                }}
+              >
+                <Trophy className="w-5 h-5" style={{ color: sectionAccent }} />
               </div>
               <div className="space-y-1 max-w-md">
                 <h4 className="text-sm font-black uppercase tracking-[0.1em]">
                   No Laurels Published Yet
                 </h4>
                 <p className="text-xs font-mono opacity-68">
-                  Accolades, research preprints, and books added through the Socius Admin Console will appear here automatically as crimson honor stubs.
+                  Accolades, research preprints, and books added through the Socius Admin Console will appear here automatically as engraved honor stubs.
                 </p>
               </div>
             </TicketFrameCard>
           ) : (
             <div className="space-y-5">
-              {/* Type Filter Stamps */}
-              <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px] uppercase">
-                <button
-                  type="button"
-                  onClick={() => setActiveLaurelType("all")}
-                  className={`px-3 py-1 border font-black tracking-[0.12em] transition-all cursor-pointer ${
-                    activeLaurelType === "all"
-                      ? "bg-[#d9241c] text-[#f5f1ea] border-[#d9241c]"
-                      : "border-[#161412]/30 text-[#161412]/80 hover:border-[#161412] dark:border-[#f1eee8]/20 dark:text-[#f1eee8]/75 dark:hover:border-[#d9241c]"
-                  }`}
-                >
-                  ALL [{visibleLaurels.length}]
-                </button>
+              {uniqueLaurelTypes.length > 1 && (
+                <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px] uppercase">
+                  <button
+                    type="button"
+                    onClick={() => setActiveLaurelType("all")}
+                    className={`px-3 py-1 border font-black tracking-[0.12em] transition-all cursor-pointer ${
+                      activeLaurelType === "all"
+                        ? ""
+                        : "border-[#151413]/25 text-[#151413]/80 hover:border-[#151413] dark:border-[#f4f0e8]/20 dark:text-[#f4f0e8]/75 dark:hover:border-[#f4f0e8]/60"
+                    }`}
+                    style={
+                      activeLaurelType === "all"
+                        ? { backgroundColor: sectionAccent, borderColor: sectionAccent, color: accentFg }
+                        : undefined
+                    }
+                  >
+                    ALL [{visibleLaurels.length}]
+                  </button>
 
-                {uniqueLaurelTypes.map((t) => {
-                  const count = visibleLaurels.filter(
-                    (item) => (item.type || "award").toLowerCase().trim() === t,
-                  ).length
-                  const meta = getLaurelTypeMeta(t)
-                  const isSelected = activeLaurelType.toLowerCase().trim() === t
+                  {uniqueLaurelTypes.map((t) => {
+                    const count = visibleLaurels.filter(
+                      (item) => (item.type || "award").toLowerCase().trim() === t,
+                    ).length
+                    const meta = getLaurelTypeMeta(t)
+                    const isSelected = activeLaurelType.toLowerCase().trim() === t
 
-                  return (
-                    <button
-                      key={t}
-                      type="button"
-                      onClick={() => setActiveLaurelType(t)}
-                      className={`px-3 py-1 border font-black tracking-[0.12em] transition-all cursor-pointer inline-flex items-center gap-1.5 ${
-                        isSelected
-                          ? "bg-[#d9241c] text-[#f5f1ea] border-[#d9241c]"
-                          : "border-[#161412]/30 text-[#161412]/80 hover:border-[#161412] dark:border-[#f1eee8]/20 dark:text-[#f1eee8]/75 dark:hover:border-[#d9241c]"
-                      }`}
-                    >
-                      {meta.icon}
-                      <span>
-                        {meta.tabLabel} [{count}]
-                      </span>
-                    </button>
-                  )
-                })}
-              </div>
+                    return (
+                      <button
+                        key={t}
+                        type="button"
+                        onClick={() => setActiveLaurelType(t)}
+                        className={`px-3 py-1 border font-black tracking-[0.12em] transition-all cursor-pointer inline-flex items-center gap-1.5 ${
+                          isSelected
+                            ? ""
+                            : "border-[#151413]/25 text-[#151413]/80 hover:border-[#151413] dark:border-[#f4f0e8]/20 dark:text-[#f4f0e8]/75 dark:hover:border-[#f4f0e8]/60"
+                        }`}
+                        style={
+                          isSelected
+                            ? { backgroundColor: sectionAccent, borderColor: sectionAccent, color: accentFg }
+                            : undefined
+                        }
+                      >
+                        {meta.icon}
+                        <span>
+                          {meta.tabLabel} [{count}]
+                        </span>
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
 
-              {/* Responsive Honor Ticket Grid / Mobile Snap Carousel */}
               {filteredLaurels.length === 0 ? (
-                <div className="p-8 text-center border border-dashed border-[#d9241c]/40 font-mono text-xs opacity-70">
+                <div className="p-8 text-center border border-dashed border-stone-300 dark:border-stone-700 font-mono text-xs opacity-70">
                   No honors published in this category yet.
                 </div>
               ) : (
@@ -492,6 +519,10 @@ export function CertificatesSection({ id = "certificates" }: { id?: string }) {
                           item={item}
                           index={idx}
                           variant={laurelStock}
+                          sectionAccent={sectionAccent}
+                          showBarcode={showBarcode}
+                          showSplats={showSplats}
+                          tilt={tilt}
                           isExpanded={Boolean(expandedLaurels[item.id])}
                           onToggleExpand={() =>
                             setExpandedLaurels((prev) => ({
@@ -521,10 +552,9 @@ export function CertificatesSection({ id = "certificates" }: { id?: string }) {
                               el.scrollTo({ left: targetLeft, behavior: "smooth" })
                             }}
                             className={`h-1.5 transition-all cursor-pointer ${
-                              idx === activeLaurelMobileIdx
-                                ? "w-5 bg-[#d9241c]"
-                                : "w-1.5 bg-black/25 dark:bg-white/25"
+                              idx === activeLaurelMobileIdx ? "w-5" : "w-1.5 bg-black/25 dark:bg-white/25"
                             }`}
+                            style={idx === activeLaurelMobileIdx ? { backgroundColor: sectionAccent } : undefined}
                           />
                         ))}
                       </div>
@@ -543,6 +573,7 @@ export function CertificatesSection({ id = "certificates" }: { id?: string }) {
         certificate={inspected?.cert ?? null}
         index={inspected?.index ?? 0}
         variant={effectiveStock}
+        sectionAccent={sectionAccent}
         onClose={() => setInspected(null)}
       />
     </section>

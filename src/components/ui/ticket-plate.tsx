@@ -34,11 +34,39 @@ export const PRESS_INK = {
   teal: { accent: "#14b8a6", paperAccent: "#0f766e" },
 } as const
 
+/**
+ * Returns crisp foreground text ink (`#141413` or `#f7f4ee`) with strong
+ * contrast against the provided hex background color.
+ */
+export function contrastInk(hex: string): string {
+  const clean = hex.replace("#", "").trim()
+  if (clean.length !== 3 && clean.length !== 6) return "#f7f4ee"
+  const full = clean.length === 3 ? clean.split("").map((c) => c + c).join("") : clean
+  const r = parseInt(full.slice(0, 2), 16)
+  const g = parseInt(full.slice(2, 4), 16)
+  const b = parseInt(full.slice(4, 6), 16)
+  if (Number.isNaN(r) || Number.isNaN(g) || Number.isNaN(b)) return "#f7f4ee"
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255
+  return luminance > 0.62 ? "#141413" : "#f7f4ee"
+}
+
+export function hexToRgba(hex: string, alpha: number): string {
+  const clean = hex.replace("#", "").trim()
+  if (clean.length !== 3 && clean.length !== 6) return `rgba(99, 102, 241, ${alpha})`
+  const full = clean.length === 3 ? clean.split("").map((c) => c + c).join("") : clean
+  const r = parseInt(full.slice(0, 2), 16)
+  const g = parseInt(full.slice(2, 4), 16)
+  const b = parseInt(full.slice(4, 6), 16)
+  if (Number.isNaN(r) || Number.isNaN(g) || Number.isNaN(b)) return `rgba(99, 102, 241, ${alpha})`
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`
+}
+
 export function resolveTicketAccent(
   categoryOrType: string | undefined,
   customColor: string | undefined,
   variant: TicketVariant,
   fallbackIndex = 0,
+  sectionAccent?: string,
 ): string {
   const c = (customColor || "").toLowerCase().trim()
   if (c.startsWith("#") && (c.length === 4 || c.length === 7)) return c
@@ -55,17 +83,19 @@ export function resolveTicketAccent(
   if (c.includes("orange")) return pick("orange")
   if (c.includes("teal")) return pick("teal")
 
+  if (sectionAccent && sectionAccent.trim().startsWith("#")) return sectionAccent.trim()
+
   const cat = (categoryOrType || "").toLowerCase()
-  if (cat.includes("machine learning") || cat.includes("deep learning") || cat.includes("ai")) return pick("crimson")
+  if (cat.includes("machine learning") || cat.includes("deep learning") || cat.includes("ai")) return pick("indigo")
   if (cat.includes("data") || cat.includes("analytics")) return pick("emerald")
-  if (cat.includes("web") || cat.includes("tool") || cat.includes("software")) return pick("indigo")
+  if (cat.includes("web") || cat.includes("tool") || cat.includes("software")) return pick("cyan")
   if (cat.includes("python") || cat.includes("algo") || cat.includes("math")) return pick("amber")
   if (cat.includes("paper") || cat.includes("research")) return pick("indigo")
   if (cat.includes("book")) return pick("rose")
   if (cat.includes("hack")) return pick("cyan")
-  if (cat.includes("award") || cat.includes("laurel")) return pick("crimson")
+  if (cat.includes("award") || cat.includes("laurel")) return pick("amber")
 
-  const order: (keyof typeof PRESS_INK)[] = ["crimson", "amber", "emerald", "indigo", "cyan", "rose"]
+  const order: (keyof typeof PRESS_INK)[] = ["indigo", "emerald", "amber", "cyan", "rose", "crimson"]
   return pick(order[fallbackIndex % order.length])
 }
 
@@ -73,21 +103,25 @@ export function resolveTicketAccent(
  * Watches `html.dark` so `auto` stock flips cleanly between archival Paper
  * (light mode) and mirrored Crimson Plate (dark mode).
  */
-export function useEffectiveStock(preference: StockPreference): TicketVariant {
+export function useEffectiveStock(
+  preference: StockPreference,
+  overrideDarkMode?: boolean,
+): TicketVariant {
   const [isDark, setIsDark] = React.useState(false)
 
   React.useEffect(() => {
-    if (typeof document === "undefined") return
+    if (overrideDarkMode !== undefined || typeof document === "undefined") return
     const root = document.documentElement
     const update = () => setIsDark(root.classList.contains("dark"))
     update()
     const mo = new MutationObserver(update)
     mo.observe(root, { attributes: true, attributeFilter: ["class"] })
     return () => mo.disconnect()
-  }, [])
+  }, [overrideDarkMode])
 
   if (preference === "paper" || preference === "crimson") return preference
-  return isDark ? "crimson" : "paper"
+  const dark = overrideDarkMode !== undefined ? overrideDarkMode : isDark
+  return dark ? "crimson" : "paper"
 }
 
 export function StockSwitch({
@@ -242,10 +276,12 @@ export function TicketFrameCard({
   const uid = React.useId().replace(/:/g, "")
   const seed = React.useMemo(() => Math.max(1, (hashString(seedKey || "ticket") % 99991) + 1), [seedKey])
   const isCrimson = variant === "crimson"
-  const ground = isCrimson ? "#100c0c" : "#ece9e3"
-  const ink = isCrimson ? "#f1eee8" : "#161412"
-  const resolvedAccent = accent || (isCrimson ? "#d9241c" : "#e2261b")
-  const splatCount = splats ?? (isCrimson ? 0 : 2)
+  // Harmonized with the portfolio canvas: warm ivory stock in Light Mode (#faf8f3)
+  // and rich obsidian plate in Dark Mode (#07080d).
+  const ground = isCrimson ? "#0e0f15" : "#f6f2ea"
+  const ink = isCrimson ? "#f4f0e8" : "#151413"
+  const resolvedAccent = accent || (isCrimson ? "#818cf8" : "#4f46e5")
+  const splatCount = splats ?? 0
 
   const marks = React.useMemo(
     () => (splatCount > 0 ? makeSplats(seed + sprayKey * 13, splatCount, variant) : []),
@@ -362,42 +398,42 @@ export function TicketFrameCard({
       return isCrimson
         ? {
             background:
-              "linear-gradient(105deg, rgba(16,12,12,0.52) 0%, rgba(16,12,12,0.82) 48%, rgba(16,12,12,0.9) 100%)",
+              "linear-gradient(105deg, rgba(14,15,21,0.52) 0%, rgba(14,15,21,0.84) 48%, rgba(14,15,21,0.92) 100%)",
           }
         : {
             background:
-              "linear-gradient(105deg, rgba(236,233,227,0.34) 0%, rgba(236,233,227,0.84) 44%, rgba(236,233,227,0.94) 100%)",
+              "linear-gradient(105deg, rgba(246,242,234,0.34) 0%, rgba(246,242,234,0.86) 44%, rgba(246,242,234,0.95) 100%)",
           }
     }
     if (plateMask === "edges") {
       return isCrimson
         ? {
             background:
-              "radial-gradient(ellipse 84% 78% at 50% 50%, rgba(16,12,12,0.9) 0%, rgba(16,12,12,0.74) 62%, rgba(16,12,12,0.36) 100%)",
+              "radial-gradient(ellipse 84% 78% at 50% 50%, rgba(14,15,21,0.92) 0%, rgba(14,15,21,0.74) 62%, rgba(14,15,21,0.36) 100%)",
           }
         : {
             background:
-              "radial-gradient(ellipse 86% 80% at 50% 50%, rgba(236,233,227,0.92) 0%, rgba(236,233,227,0.78) 64%, rgba(236,233,227,0.36) 100%)",
+              "radial-gradient(ellipse 86% 80% at 50% 50%, rgba(246,242,234,0.93) 0%, rgba(246,242,234,0.78) 64%, rgba(246,242,234,0.34) 100%)",
           }
     }
     if (plateMask === "corners") {
       return isCrimson
         ? {
             background:
-              "radial-gradient(circle at 50% 50%, rgba(16,12,12,0.92) 25%, rgba(16,12,12,0.68) 72%, rgba(16,12,12,0.38) 100%)",
+              "radial-gradient(circle at 50% 50%, rgba(14,15,21,0.93) 25%, rgba(14,15,21,0.68) 72%, rgba(14,15,21,0.38) 100%)",
           }
         : {
             background:
-              "radial-gradient(circle at 50% 50%, rgba(236,233,227,0.94) 25%, rgba(236,233,227,0.72) 72%, rgba(236,233,227,0.4) 100%)",
+              "radial-gradient(circle at 50% 50%, rgba(246,242,234,0.94) 25%, rgba(246,242,234,0.72) 72%, rgba(246,242,234,0.38) 100%)",
           }
     }
     return isCrimson
-      ? { background: "rgba(16,12,12,0.78)" }
-      : { background: "rgba(236,233,227,0.8)" }
+      ? { background: "rgba(14,15,21,0.8)" }
+      : { background: "rgba(246,242,234,0.82)" }
   }, [plateMask, isCrimson])
 
-  const defaultPlateOpacity = isCrimson ? 0.62 : 0.48
-  const frameStroke = isCrimson ? resolvedAccent : "#161412"
+  const defaultPlateOpacity = isCrimson ? 0.56 : 0.42
+  const frameStroke = isCrimson ? resolvedAccent : "#151413"
 
   return (
     <div
@@ -411,11 +447,11 @@ export function TicketFrameCard({
       style={{
         filter: hovered
           ? isCrimson
-            ? "drop-shadow(0 18px 28px rgba(0,0,0,0.62)) drop-shadow(0 2px 6px rgba(217,36,28,0.16))"
-            : "drop-shadow(0 18px 24px rgba(22,20,18,0.22)) drop-shadow(0 2px 4px rgba(22,20,18,0.12))"
+            ? `drop-shadow(0 18px 28px rgba(0,0,0,0.62)) drop-shadow(0 2px 8px ${hexToRgba(resolvedAccent, 0.22)})`
+            : "drop-shadow(0 16px 22px rgba(21,20,19,0.18)) drop-shadow(0 2px 4px rgba(21,20,19,0.1))"
           : isCrimson
             ? "drop-shadow(0 12px 20px rgba(0,0,0,0.52))"
-            : "drop-shadow(0 10px 18px rgba(22,20,18,0.14))",
+            : "drop-shadow(0 10px 18px rgba(21,20,19,0.12))",
       }}
     >
       <style>{SPLAT_CSS}</style>

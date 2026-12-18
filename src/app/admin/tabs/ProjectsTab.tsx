@@ -22,6 +22,7 @@ import {
   INK_BUTTON_PRIMARY,
   INK_BUTTON_SECONDARY,
 } from "../shared";
+import { TicketStudioPanel } from "../TicketStudioPanel";
 
 export function ProjectsTab({ portfolio, setPortfolio, saveInstantly }: BaseTabProps) {
   const [editingTitle, setEditingTitle] = useState(false);
@@ -259,6 +260,14 @@ export function ProjectsTab({ portfolio, setPortfolio, saveInstantly }: BaseTabP
           </div>
         )}
       </div>
+
+      {/* ── TICKET STUDIO & LIVE PREVIEW (Admin Only) ── */}
+      <TicketStudioPanel
+        mode="projects"
+        portfolio={portfolio}
+        setPortfolio={setPortfolio}
+        saveInstantly={saveInstantly}
+      />
 
       {/* ── 2. DYNAMIC CATEGORIES BAR ── */}
       <div className={`${INK_CARD_CLASS} space-y-3`}>
