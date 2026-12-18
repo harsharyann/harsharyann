@@ -169,12 +169,6 @@ function ClothespinGuideDoodle({ className = "" }: { className?: string }) {
         </g>
         <path d="M 72 32 Q 85 28 95 36" stroke="#06b6d4" strokeWidth="1.8" />
       </svg>
-      <span
-        className="text-xs sm:text-sm font-bold text-purple-700 dark:text-purple-300 rotate-[-2deg] animate-doodle-float-reverse inline-block transition-transform duration-200 hover:scale-105 cursor-default"
-        style={{ fontFamily: "'Patrick Hand', cursive" }}
-      >
-        polaroid credential bento ✦
-      </span>
     </div>
   )
 }

@@ -674,18 +674,7 @@ export function ProjectsSection({ id = "projects" }: { id?: string }) {
           </p>
         </div>
       ) : viewMode === "3d" ? (
-        <div className="space-y-4">
-          <CircularProjectsCarousel projects={filtered} />
-          <div className="text-center pt-1">
-            <button
-              type="button"
-              onClick={() => setViewMode("grid")}
-              className="font-mono text-xs font-bold text-stone-600 dark:text-stone-400 hover:text-black dark:hover:text-white underline underline-offset-4 cursor-pointer"
-            >
-              Prefer traditional catalog view? Switch to Full Dossier Grid ({filtered.length} projects) →
-            </button>
-          </div>
-        </div>
+        <CircularProjectsCarousel projects={filtered} />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
           {filtered.map((proj, idx) => {

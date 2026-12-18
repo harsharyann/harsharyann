@@ -2086,20 +2086,6 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                   </div>
                 )
               })()}
-
-              {/* Understated Availability Line */}
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 font-mono text-xs text-stone-500 dark:text-stone-400">
-                <span>
-                  Next: {personal?.availability || "Open for Summer 2026 Internships & Collabs"}
-                </span>
-                <Link
-                  href="#contact"
-                  className="inline-flex items-center gap-1 font-semibold text-black dark:text-white hover:underline"
-                >
-                  <span>Get in touch</span>
-                  <ArrowRight className="w-3 h-3" />
-                </Link>
-              </div>
             </div>
           )}
         </div>

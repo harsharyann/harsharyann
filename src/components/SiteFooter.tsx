@@ -60,27 +60,9 @@ export function SiteFooter() {
           
           {/* Cool Brand Lockup */}
           <div className="flex flex-col items-center text-center lg:items-start lg:text-left gap-2">
-            <div className="inline-flex items-center gap-3">
-              {/* Architectural Monogram Badge */}
-              <div className="w-10 h-10 rounded-xl bg-black text-white dark:bg-white dark:text-black border border-black dark:border-white shadow-[3px_3px_0_#f59e0b] flex items-center justify-center font-['Space_Grotesk'] text-sm font-black tracking-tighter shrink-0 select-none">
-                {(personal?.footerBrandName || personal?.name || "HA")
-                  .split(/\s+/)
-                  .filter(Boolean)
-                  .slice(0, 2)
-                  .map((w) => w[0]?.toUpperCase())
-                  .join("") || "HA"}
-              </div>
-
-              <div className="space-y-0.5 text-left">
-                <div className="inline-flex items-center gap-1.5 font-mono text-[9.5px] font-bold uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>Portfolio · Edition</span>
-                </div>
-                <h3 className="font-hero-heading text-xl sm:text-2xl font-black uppercase tracking-tight text-black dark:text-white leading-none">
-                  {personal?.footerBrandName || personal?.name || "HARSH ARYAN"}
-                </h3>
-              </div>
-            </div>
+            <h3 className="font-hero-heading text-xl sm:text-2xl font-black uppercase tracking-tight text-black dark:text-white leading-none">
+              {personal?.footerBrandName || personal?.name || "HARSH ARYAN"}
+            </h3>
 
             <p className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/75 dark:bg-white/[0.04] border border-black/10 dark:border-white/10 font-mono text-[11px] text-stone-600 dark:text-stone-300">
               <span className="text-amber-500 dark:text-amber-400" aria-hidden="true">✦</span>
