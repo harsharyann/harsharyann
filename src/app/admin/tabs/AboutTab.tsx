@@ -32,6 +32,9 @@ import {
 } from "../shared";
 import { buildPhotoFallbackChain, getPhotoFramingStyle } from "@/lib/photoFraming";
 import { compressImageFile } from "@/lib/imageCompressor";
+import { SocialLinksManager } from "../SocialLinksManager";
+import { SocialPlatformIcon } from "@/components/SocialIcons";
+import { resolveVisibleSocialLinks } from "@/lib/socialLinks";
 
 function renderHighlightedBio(bio: string, wordsCsv: string, highlightColor: string) {
   if (!bio) return null;
@@ -676,148 +679,7 @@ export function AboutTab({
                 </button>
               </div>
 
-              <p className="font-mono text-[10px] text-stone-600">
-                Leave any field blank to hide that icon automatically.
-              </p>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <div>
-                  <label className="block font-mono text-[10px] font-bold text-stone-700 mb-0.5">
-                    GitHub URL:
-                  </label>
-                  <input
-                    type="text"
-                    value={portfolio.socialLinks?.github ?? ""}
-                    onChange={(e) =>
-                      setPortfolio((prev) => ({
-                        ...prev,
-                        socialLinks: { ...prev.socialLinks, github: e.target.value },
-                      }))
-                    }
-                    placeholder="https://github.com/username"
-                    className={INK_INPUT_CLASS}
-                  />
-                </div>
-                <div>
-                  <label className="block font-mono text-[10px] font-bold text-stone-700 mb-0.5">
-                    LinkedIn URL:
-                  </label>
-                  <input
-                    type="text"
-                    value={portfolio.socialLinks?.linkedin ?? ""}
-                    onChange={(e) =>
-                      setPortfolio((prev) => ({
-                        ...prev,
-                        socialLinks: { ...prev.socialLinks, linkedin: e.target.value },
-                      }))
-                    }
-                    placeholder="https://linkedin.com/in/username"
-                    className={INK_INPUT_CLASS}
-                  />
-                </div>
-                <div>
-                  <label className="block font-mono text-[10px] font-bold text-stone-700 mb-0.5">
-                    LeetCode URL:
-                  </label>
-                  <input
-                    type="text"
-                    value={portfolio.socialLinks?.leetcode ?? ""}
-                    onChange={(e) =>
-                      setPortfolio((prev) => ({
-                        ...prev,
-                        socialLinks: { ...prev.socialLinks, leetcode: e.target.value },
-                      }))
-                    }
-                    placeholder="https://leetcode.com/u/username"
-                    className={INK_INPUT_CLASS}
-                  />
-                </div>
-                <div>
-                  <label className="block font-mono text-[10px] font-bold text-stone-700 mb-0.5">
-                    Kaggle URL:
-                  </label>
-                  <input
-                    type="text"
-                    value={portfolio.socialLinks?.kaggle ?? ""}
-                    onChange={(e) =>
-                      setPortfolio((prev) => ({
-                        ...prev,
-                        socialLinks: { ...prev.socialLinks, kaggle: e.target.value },
-                      }))
-                    }
-                    placeholder="https://kaggle.com/username"
-                    className={INK_INPUT_CLASS}
-                  />
-                </div>
-                <div>
-                  <label className="block font-mono text-[10px] font-bold text-stone-700 mb-0.5">
-                    X / Twitter URL:
-                  </label>
-                  <input
-                    type="text"
-                    value={portfolio.socialLinks?.twitter ?? ""}
-                    onChange={(e) =>
-                      setPortfolio((prev) => ({
-                        ...prev,
-                        socialLinks: { ...prev.socialLinks, twitter: e.target.value },
-                      }))
-                    }
-                    placeholder="https://x.com/username"
-                    className={INK_INPUT_CLASS}
-                  />
-                </div>
-                <div>
-                  <label className="block font-mono text-[10px] font-bold text-stone-700 mb-0.5">
-                    Instagram URL:
-                  </label>
-                  <input
-                    type="text"
-                    value={portfolio.socialLinks?.instagram ?? ""}
-                    onChange={(e) =>
-                      setPortfolio((prev) => ({
-                        ...prev,
-                        socialLinks: { ...prev.socialLinks, instagram: e.target.value },
-                      }))
-                    }
-                    placeholder="https://instagram.com/username"
-                    className={INK_INPUT_CLASS}
-                  />
-                </div>
-                <div>
-                  <label className="block font-mono text-[10px] font-bold text-stone-700 mb-0.5">
-                    Website / Portfolio URL:
-                  </label>
-                  <input
-                    type="text"
-                    value={portfolio.socialLinks?.website ?? ""}
-                    onChange={(e) =>
-                      setPortfolio((prev) => ({
-                        ...prev,
-                        socialLinks: { ...prev.socialLinks, website: e.target.value },
-                      }))
-                    }
-                    placeholder="https://yoursite.com"
-                    className={INK_INPUT_CLASS}
-                  />
-                </div>
-                <div>
-                  <label className="block font-mono text-[10px] font-bold text-stone-700 mb-0.5">
-                    Email Address:
-                  </label>
-                  <input
-                    type="email"
-                    value={portfolio.socialLinks?.email ?? ""}
-                    onChange={(e) =>
-                      setPortfolio((prev) => ({
-                        ...prev,
-                        socialLinks: { ...prev.socialLinks, email: e.target.value },
-                      }))
-                    }
-                    placeholder={portfolio.personal.email || "you@example.com"}
-                    className={INK_INPUT_CLASS}
-                  />
-                </div>
-              </div>
+              <SocialLinksManager portfolio={portfolio} setPortfolio={setPortfolio} />
             </div>
           </div>
 
@@ -1299,29 +1161,22 @@ export function AboutTab({
                           <div className={`px-3.5 py-2 flex flex-wrap items-center justify-between gap-1.5 font-mono text-[8.5px] ${previewDark ? "bg-white/[0.03]" : "bg-amber-100/45"}`}>
                             <span className={`font-bold ${previewDark ? "text-[#d8ba84]" : "text-stone-800"}`}>connect ✦</span>
                             <div className="flex flex-wrap gap-1">
-                              {[
-                                { key: "GH", val: portfolio.socialLinks?.github },
-                                { key: "IN", val: portfolio.socialLinks?.linkedin },
-                                { key: "LC", val: portfolio.socialLinks?.leetcode },
-                                { key: "KG", val: portfolio.socialLinks?.kaggle },
-                                { key: "X", val: portfolio.socialLinks?.twitter },
-                                { key: "IG", val: portfolio.socialLinks?.instagram },
-                                { key: "WEB", val: portfolio.socialLinks?.website },
-                                { key: "MAIL", val: portfolio.socialLinks?.email || portfolio.personal?.email },
-                              ]
-                                .filter((item) => Boolean(item.val && item.val.trim()))
-                                .map((item) => (
-                                  <span
-                                    key={item.key}
-                                    className={`px-1.5 py-0.5 rounded-full border font-bold text-[7.5px] ${
-                                      previewDark
-                                        ? "bg-white/[0.08] border-white/20 text-stone-200"
-                                        : "bg-white border-black text-black"
-                                    }`}
-                                  >
-                                    {item.key}
-                                  </span>
-                                ))}
+                              {resolveVisibleSocialLinks(
+                                portfolio.socialLinks,
+                                portfolio.personal?.email
+                              ).map((item) => (
+                                <span
+                                  key={item.id}
+                                  title={item.label}
+                                  className={`w-5 h-5 rounded-full border inline-flex items-center justify-center ${
+                                    previewDark
+                                      ? "bg-white/[0.08] border-white/20 text-stone-200"
+                                      : "bg-white border-black text-black"
+                                  }`}
+                                >
+                                  <SocialPlatformIcon platform={item.platform} className="w-2.5 h-2.5" />
+                                </span>
+                              ))}
                             </div>
                           </div>
                         )}

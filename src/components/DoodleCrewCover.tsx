@@ -4,11 +4,12 @@ import * as React from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { useRouter } from "next/navigation"
-import { Mail, Lock } from "lucide-react"
+import { Lock } from "lucide-react"
 import { useTheme } from "./ThemeProvider"
 import { ThemeToggle } from "./ThemeToggle"
 import { usePortfolio } from "@/context/PortfolioContext"
-import { GithubIcon, LinkedinIcon } from "./SocialIcons"
+import { SocialPlatformIcon } from "./SocialIcons"
+import { resolveVisibleSocialLinks } from "@/lib/socialLinks"
 import { DailySpark } from "./DailySpark"
 import { buildPhotoFallbackChain, getPhotoFramingStyle } from "@/lib/photoFraming"
 import { resolveRoleTrack } from "@/lib/roleTrack"
@@ -1240,41 +1241,28 @@ export function DoodleCrewCover({
                 <ThemeToggle />
               )}
             </div>
-            <div className="dcf-social-group">
-              <a
-                href={portfolio?.socialLinks?.github || "https://github.com/harsharyann"}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="dcf-social-link is-github"
-                title="GitHub"
-                aria-label="GitHub Profile"
-              >
-                <GithubIcon className="w-4 h-4" />
-              </a>
-              <a
-                href={portfolio?.socialLinks?.linkedin || "https://linkedin.com"}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="dcf-social-link is-linkedin"
-                title="LinkedIn"
-                aria-label="LinkedIn Profile"
-              >
-                <LinkedinIcon className="w-4 h-4" />
-              </a>
-              <a
-                href={
-                  portfolio?.personal?.email
-                    ? portfolio.personal.email.startsWith("mailto:")
-                      ? portfolio.personal.email
-                      : `mailto:${portfolio.personal.email}`
-                    : "mailto:harsharyan@outlook.com"
-                }
-                className="dcf-social-link is-mail"
-                title="Email"
-                aria-label="Send Email"
-              >
-                <Mail className="w-4 h-4" />
-              </a>
+            <div className="dcf-social-group flex-wrap">
+              {resolveVisibleSocialLinks(portfolio?.socialLinks, portfolio?.personal?.email).map((item) => (
+                <a
+                  key={item.id}
+                  href={item.href}
+                  target={item.platform === "email" ? undefined : "_blank"}
+                  rel={item.platform === "email" ? undefined : "noopener noreferrer"}
+                  className={`dcf-social-link ${
+                    item.platform === "github"
+                      ? "is-github"
+                      : item.platform === "linkedin"
+                        ? "is-linkedin"
+                        : item.platform === "email"
+                          ? "is-mail"
+                          : ""
+                  }`}
+                  title={item.label}
+                  aria-label={item.label}
+                >
+                  <SocialPlatformIcon platform={item.platform} className="w-4 h-4" />
+                </a>
+              ))}
               <a href="/admin" className="dcf-social-link is-admin" title="Admin Control Center (Locked)" aria-label="Admin Control Center">
                 <Lock className="w-4 h-4" />
               </a>

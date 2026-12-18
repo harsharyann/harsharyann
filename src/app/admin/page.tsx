@@ -11,12 +11,12 @@ import {
   X,
   Save,
   Clock,
-  Mail,
 } from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { PortfolioData } from "@/data/portfolioData";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { GithubIcon, LinkedinIcon } from "@/components/SocialIcons";
+import { SocialPlatformIcon } from "@/components/SocialIcons";
+import { resolveVisibleSocialLinks } from "@/lib/socialLinks";
 
 // Modular Tabs
 import { InquiriesTab } from "./tabs/InquiriesTab";
@@ -474,13 +474,10 @@ export default function AdminPage() {
   }
 
   if (!isAuthenticated) {
-    const githubUrl = portfolio.socialLinks?.github || "https://github.com/harsharyann";
-    const linkedinUrl = portfolio.socialLinks?.linkedin || "https://linkedin.com/in/harsharyann";
-    const emailHref = portfolio.personal?.email
-      ? portfolio.personal.email.startsWith("mailto:")
-        ? portfolio.personal.email
-        : `mailto:${portfolio.personal.email}`
-      : "mailto:harsharyan@outlook.com";
+    const visibleLoginSocials = resolveVisibleSocialLinks(
+      portfolio.socialLinks,
+      portfolio.personal?.email
+    );
 
     return (
       <div className="min-h-screen bg-transparent flex flex-col items-center justify-center p-4 sm:p-6 text-slate-900 dark:text-white font-sans selection:bg-indigo-600 selection:text-white relative overflow-hidden">
@@ -581,36 +578,27 @@ export default function AdminPage() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.22, duration: 0.4 }}
-                className="pt-4 border-t border-dashed border-slate-900/15 dark:border-white/15 flex items-center justify-center gap-3"
+                className="pt-4 border-t border-dashed border-slate-900/15 dark:border-white/15 flex flex-wrap items-center justify-center gap-2.5"
               >
-                <a
-                  href={githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="GitHub Profile"
-                  title="GitHub"
-                  className="w-10 h-10 rounded-xl bg-white/80 dark:bg-white/10 backdrop-blur-md border-2 border-slate-900 dark:border-white/25 shadow-[2.5px_2.5px_0_#0f172a] dark:shadow-[2.5px_2.5px_0_#6366f1] flex items-center justify-center text-slate-900 dark:text-white hover:-translate-y-1 hover:bg-indigo-100 dark:hover:bg-indigo-500/25 transition-all"
-                >
-                  <GithubIcon className="w-4 h-4" />
-                </a>
-                <a
-                  href={linkedinUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="LinkedIn Profile"
-                  title="LinkedIn"
-                  className="w-10 h-10 rounded-xl bg-sky-100/85 dark:bg-sky-500/15 backdrop-blur-md border-2 border-slate-900 dark:border-sky-400/40 shadow-[2.5px_2.5px_0_#0f172a] dark:shadow-[2.5px_2.5px_0_#0ea5e9] flex items-center justify-center text-sky-700 dark:text-sky-300 hover:-translate-y-1 hover:bg-sky-200 dark:hover:bg-sky-500/30 transition-all"
-                >
-                  <LinkedinIcon className="w-4 h-4" />
-                </a>
-                <a
-                  href={emailHref}
-                  aria-label="Email"
-                  title="Email"
-                  className="w-10 h-10 rounded-xl bg-rose-100/85 dark:bg-rose-500/15 backdrop-blur-md border-2 border-slate-900 dark:border-rose-400/40 shadow-[2.5px_2.5px_0_#0f172a] dark:shadow-[2.5px_2.5px_0_#f43f5e] flex items-center justify-center text-rose-600 dark:text-rose-300 hover:-translate-y-1 hover:bg-rose-200 dark:hover:bg-rose-500/30 transition-all"
-                >
-                  <Mail className="w-4 h-4" />
-                </a>
+                {visibleLoginSocials.map((item) => (
+                  <a
+                    key={item.id}
+                    href={item.href}
+                    target={item.platform === "email" ? undefined : "_blank"}
+                    rel={item.platform === "email" ? undefined : "noopener noreferrer"}
+                    aria-label={item.label}
+                    title={item.label}
+                    className={`w-10 h-10 rounded-xl backdrop-blur-md border-2 border-slate-900 flex items-center justify-center hover:-translate-y-1 transition-all ${
+                      item.platform === "linkedin"
+                        ? "bg-sky-100/85 dark:bg-sky-500/15 dark:border-sky-400/40 shadow-[2.5px_2.5px_0_#0f172a] dark:shadow-[2.5px_2.5px_0_#0ea5e9] text-sky-700 dark:text-sky-300 hover:bg-sky-200 dark:hover:bg-sky-500/30"
+                        : item.platform === "email"
+                          ? "bg-rose-100/85 dark:bg-rose-500/15 dark:border-rose-400/40 shadow-[2.5px_2.5px_0_#0f172a] dark:shadow-[2.5px_2.5px_0_#f43f5e] text-rose-600 dark:text-rose-300 hover:bg-rose-200 dark:hover:bg-rose-500/30"
+                          : "bg-white/80 dark:bg-white/10 dark:border-white/25 shadow-[2.5px_2.5px_0_#0f172a] dark:shadow-[2.5px_2.5px_0_#6366f1] text-slate-900 dark:text-white hover:bg-indigo-100 dark:hover:bg-indigo-500/25"
+                    }`}
+                  >
+                    <SocialPlatformIcon platform={item.platform} className="w-4 h-4" />
+                  </a>
+                ))}
               </motion.div>
             </div>
           </div>

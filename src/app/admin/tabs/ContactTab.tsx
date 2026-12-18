@@ -17,6 +17,7 @@ import {
   INK_INPUT_CLASS,
   INK_BUTTON_PRIMARY,
 } from "../shared";
+import { SocialLinksManager } from "../SocialLinksManager";
 
 export function ContactTab({
   portfolio,
@@ -358,8 +359,8 @@ export function ContactTab({
               </h3>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              <div>
+            <div className="space-y-4">
+              <div className="max-w-md">
                 <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
                   Primary Mailbox Email:
                 </label>
@@ -377,76 +378,8 @@ export function ContactTab({
                 />
               </div>
 
-              <div>
-                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-                  GitHub Profile Link:
-                </label>
-                <input
-                  type="text"
-                  value={portfolio.socialLinks?.github ?? ""}
-                  onChange={(e) =>
-                    setPortfolio((prev) => ({
-                      ...prev,
-                      socialLinks: { ...prev.socialLinks, github: e.target.value },
-                    }))
-                  }
-                  placeholder="https://github.com/harsharyann"
-                  className={INK_INPUT_CLASS}
-                />
-              </div>
-
-              <div>
-                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-                  LinkedIn Profile Link:
-                </label>
-                <input
-                  type="text"
-                  value={portfolio.socialLinks?.linkedin ?? ""}
-                  onChange={(e) =>
-                    setPortfolio((prev) => ({
-                      ...prev,
-                      socialLinks: { ...prev.socialLinks, linkedin: e.target.value },
-                    }))
-                  }
-                  placeholder="https://linkedin.com/in/harsharyann"
-                  className={INK_INPUT_CLASS}
-                />
-              </div>
-
-              <div>
-                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-                  Kaggle Profile Link:
-                </label>
-                <input
-                  type="text"
-                  value={portfolio.socialLinks?.kaggle ?? ""}
-                  onChange={(e) =>
-                    setPortfolio((prev) => ({
-                      ...prev,
-                      socialLinks: { ...prev.socialLinks, kaggle: e.target.value },
-                    }))
-                  }
-                  placeholder="https://kaggle.com/..."
-                  className={INK_INPUT_CLASS}
-                />
-              </div>
-
-              <div>
-                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-                  LeetCode Profile Link:
-                </label>
-                <input
-                  type="text"
-                  value={portfolio.socialLinks?.leetcode ?? ""}
-                  onChange={(e) =>
-                    setPortfolio((prev) => ({
-                      ...prev,
-                      socialLinks: { ...prev.socialLinks, leetcode: e.target.value },
-                    }))
-                  }
-                  placeholder="https://leetcode.com/..."
-                  className={INK_INPUT_CLASS}
-                />
+              <div className="pt-3 border-t-2 border-dashed border-black/15">
+                <SocialLinksManager portfolio={portfolio} setPortfolio={setPortfolio} />
               </div>
             </div>
           </div>

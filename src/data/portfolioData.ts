@@ -180,6 +180,14 @@ export const DEFAULT_DAILY_THOUGHTS: DailyThought[] = [
   },
 ];
 
+export interface CustomSocialLink {
+  id: string;
+  platform: string;
+  label: string;
+  url: string;
+  isVisible?: boolean;
+}
+
 export interface PortfolioData {
   personal: {
     name: string;
@@ -378,6 +386,8 @@ export interface PortfolioData {
     instagram?: string;
     website?: string;
     email: string;
+    hiddenIds?: string[];
+    customLinks?: CustomSocialLink[];
   };
   quickStats: {
     value: string;

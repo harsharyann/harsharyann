@@ -28,16 +28,9 @@ import {
   ArrowRight,
   ArrowLeft,
   RotateCw,
-  Mail,
 } from "lucide-react"
-import {
-  GithubIcon,
-  LinkedinIcon,
-  LeetCodeIcon,
-  KaggleIcon,
-  TwitterXIcon,
-  InstagramIcon,
-} from "@/components/SocialIcons"
+import { SocialPlatformIcon } from "@/components/SocialIcons"
+import { resolveVisibleSocialLinks } from "@/lib/socialLinks"
 
 /**
  * Handcrafted Bespoke Doodle #1 — The Thinker's Spark
@@ -732,108 +725,14 @@ export function AboutSection({ id = "about" }: { id?: string }) {
   const showFlipEdu = personal?.showAboutFlipEducation !== false
   const showFlipSocials = personal?.showAboutFlipSocials !== false
 
-  const normalizeExternalUrl = (url: string) =>
-    /^https?:\/\//i.test(url) ? url : `https://${url}`
-
-  const providedFlipSocials = React.useMemo(() => {
-    const items: Array<{
-      id: string
-      label: string
-      href: string
-      icon: React.ReactNode
-      hoverClass: string
-    }> = []
-
-    const gh = (socialLinks?.github || "").trim()
-    if (gh) {
-      items.push({
-        id: "github",
-        label: "GitHub",
-        href: normalizeExternalUrl(gh),
-        icon: <GithubIcon className="w-3.5 h-3.5" />,
-        hoverClass: "hover:bg-neutral-900 hover:text-white dark:hover:bg-white dark:hover:text-black",
-      })
-    }
-
-    const li = (socialLinks?.linkedin || "").trim()
-    if (li) {
-      items.push({
-        id: "linkedin",
-        label: "LinkedIn",
-        href: normalizeExternalUrl(li),
-        icon: <LinkedinIcon className="w-3.5 h-3.5" />,
-        hoverClass: "hover:bg-[#0077b5] hover:text-white",
-      })
-    }
-
-    const lc = (socialLinks?.leetcode || "").trim()
-    if (lc) {
-      items.push({
-        id: "leetcode",
-        label: "LeetCode",
-        href: normalizeExternalUrl(lc),
-        icon: <LeetCodeIcon className="w-3.5 h-3.5" />,
-        hoverClass: "hover:bg-amber-400 hover:text-black",
-      })
-    }
-
-    const kg = (socialLinks?.kaggle || "").trim()
-    if (kg) {
-      items.push({
-        id: "kaggle",
-        label: "Kaggle",
-        href: normalizeExternalUrl(kg),
-        icon: <KaggleIcon className="w-3.5 h-3.5" />,
-        hoverClass: "hover:bg-sky-500 hover:text-white",
-      })
-    }
-
-    const tw = (socialLinks?.twitter || "").trim()
-    if (tw) {
-      items.push({
-        id: "twitter",
-        label: "X / Twitter",
-        href: normalizeExternalUrl(tw),
-        icon: <TwitterXIcon className="w-3.5 h-3.5" />,
-        hoverClass: "hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black",
-      })
-    }
-
-    const ig = (socialLinks?.instagram || "").trim()
-    if (ig) {
-      items.push({
-        id: "instagram",
-        label: "Instagram",
-        href: normalizeExternalUrl(ig),
-        icon: <InstagramIcon className="w-3.5 h-3.5" />,
-        hoverClass: "hover:bg-pink-500 hover:text-white",
-      })
-    }
-
-    const web = (socialLinks?.website || "").trim()
-    if (web) {
-      items.push({
-        id: "website",
-        label: "Website",
-        href: normalizeExternalUrl(web),
-        icon: <Globe className="w-3.5 h-3.5" />,
-        hoverClass: "hover:bg-indigo-600 hover:text-white",
-      })
-    }
-
-    const mail = (socialLinks?.email || personal?.email || "").trim()
-    if (mail) {
-      items.push({
-        id: "email",
-        label: "Email",
-        href: mail.startsWith("mailto:") ? mail : `mailto:${mail}`,
-        icon: <Mail className="w-3.5 h-3.5" />,
-        hoverClass: "hover:bg-rose-500 hover:text-white",
-      })
-    }
-
-    return items
-  }, [socialLinks, personal?.email])
+  const providedFlipSocials = React.useMemo(
+    () =>
+      resolveVisibleSocialLinks(socialLinks, personal.email).map((item) => ({
+        ...item,
+        icon: <SocialPlatformIcon platform={item.platform} className="w-3.5 h-3.5" />,
+      })),
+    [socialLinks, personal.email]
+  )
 
   const flipJobTitle = (personal?.aboutFlipJobTitle || personal?.aboutCurrentWork || personal?.role || "").trim()
   const flipJobOrg = (personal?.aboutFlipJobOrg || personal?.aboutWorkPlace || "").trim()
@@ -1484,8 +1383,8 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                               <a
                                 key={item.id}
                                 href={item.href}
-                                target={item.id === "email" ? undefined : "_blank"}
-                                rel={item.id === "email" ? undefined : "noopener noreferrer"}
+                                target={item.platform === "email" ? undefined : "_blank"}
+                                rel={item.platform === "email" ? undefined : "noopener noreferrer"}
                                 onClick={(e) => e.stopPropagation()}
                                 title={item.label}
                                 aria-label={item.label}

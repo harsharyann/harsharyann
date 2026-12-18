@@ -19,7 +19,6 @@ import {
   Tag,
   CheckCircle2,
 } from "lucide-react"
-import { GithubIcon, LinkedinIcon, LeetCodeIcon } from "@/components/SocialIcons"
 
 /**
  * Handcrafted Doodle #1 — The Airmail Flying Letter 💌

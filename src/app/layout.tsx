@@ -156,9 +156,15 @@ export default function RootLayout({
   const photoUrl = personal.desktopPhotoUrl || personal.aboutPhotoUrl || personal.coverPhotoUrl || `${siteUrl}/app-logo.png`;
 
   const allSkills = (initialPortfolioData.skills || []).flatMap((g) => g.items || []);
-  const sameAsList = Object.values(initialPortfolioData.socialLinks || {}).filter(
-    (u): u is string => typeof u === "string" && u.startsWith("http")
-  );
+  const hiddenIds = new Set(initialPortfolioData.socialLinks?.hiddenIds || []);
+  const sameAsList = [
+    ...Object.entries(initialPortfolioData.socialLinks || {})
+      .filter(([key, val]) => !hiddenIds.has(key) && typeof val === "string" && val.startsWith("http"))
+      .map(([, val]) => val as string),
+    ...(initialPortfolioData.socialLinks?.customLinks || [])
+      .filter((item) => item?.isVisible !== false && !hiddenIds.has(item.id) && typeof item?.url === "string" && item.url.startsWith("http"))
+      .map((item) => item.url),
+  ];
 
   const jsonLd = {
     "@context": "https://schema.org",

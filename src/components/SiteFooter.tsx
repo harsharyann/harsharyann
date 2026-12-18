@@ -4,8 +4,9 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { ArrowUp, Mail } from "lucide-react";
-import { GithubIcon, LinkedinIcon } from "./SocialIcons";
+import { ArrowUp } from "lucide-react";
+import { SocialPlatformIcon } from "./SocialIcons";
+import { resolveVisibleSocialLinks } from "@/lib/socialLinks";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -120,40 +121,20 @@ export function SiteFooter() {
           </nav>
 
           {/* Compact Social Icons, Theme Toggle & Back to Top */}
-          <div className="flex items-center justify-center gap-2 w-full lg:w-auto">
-            {/* GitHub */}
-            <a
-              href={socialLinks?.github || "https://github.com/harsharyann"}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-8 h-8 inline-flex items-center justify-center rounded-lg bg-white/90 dark:bg-stone-900 border border-black/15 dark:border-white/15 text-black dark:text-white shadow-2xs hover:-translate-y-0.5 hover:border-black dark:hover:border-white transition-all"
-              title="GitHub Profile"
-              aria-label="GitHub Profile"
-            >
-              <GithubIcon className="w-3.5 h-3.5" />
-            </a>
-
-            {/* LinkedIn */}
-            <a
-              href={socialLinks?.linkedin || "https://linkedin.com"}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-8 h-8 inline-flex items-center justify-center rounded-lg bg-white/90 dark:bg-stone-900 border border-black/15 dark:border-white/15 text-[#0077b5] shadow-2xs hover:-translate-y-0.5 hover:border-black dark:hover:border-white transition-all"
-              title="LinkedIn Profile"
-              aria-label="LinkedIn Profile"
-            >
-              <LinkedinIcon className="w-3.5 h-3.5" />
-            </a>
-
-            {/* Email */}
-            <a
-              href={`mailto:${personal?.email || "harsharyan@outlook.com"}`}
-              className="w-8 h-8 inline-flex items-center justify-center rounded-lg bg-white/90 dark:bg-stone-900 border border-black/15 dark:border-white/15 text-rose-500 shadow-2xs hover:-translate-y-0.5 hover:border-black dark:hover:border-white transition-all"
-              title="Email Dispatch"
-              aria-label="Email Dispatch"
-            >
-              <Mail className="w-3.5 h-3.5" />
-            </a>
+          <div className="flex flex-wrap items-center justify-center gap-2 w-full lg:w-auto">
+            {resolveVisibleSocialLinks(socialLinks, personal?.email).map((item) => (
+              <a
+                key={item.id}
+                href={item.href}
+                target={item.platform === "email" ? undefined : "_blank"}
+                rel={item.platform === "email" ? undefined : "noopener noreferrer"}
+                className="w-8 h-8 inline-flex items-center justify-center rounded-lg bg-white/90 dark:bg-stone-900 border border-black/15 dark:border-white/15 text-black dark:text-white shadow-2xs hover:-translate-y-0.5 hover:border-black dark:hover:border-white transition-all"
+                title={item.label}
+                aria-label={item.label}
+              >
+                <SocialPlatformIcon platform={item.platform} className="w-3.5 h-3.5" />
+              </a>
+            ))}
 
             {/* Theme Toggle in Footer */}
             <div className="flex items-center">

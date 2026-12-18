@@ -3,8 +3,9 @@
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { Mail, Lock, Zap, Star, Send } from "lucide-react";
-import { GithubIcon, LinkedinIcon } from "./SocialIcons";
+import { Lock, Zap, Star, Send } from "lucide-react";
+import { SocialPlatformIcon } from "./SocialIcons";
+import { resolveVisibleSocialLinks } from "@/lib/socialLinks";
 import { ThemeToggle } from "./ThemeToggle";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { useTheme } from "./ThemeProvider";
@@ -187,11 +188,10 @@ export function MobileDoodleCover({
     portfolio?.personal?.showDesktopCurrentRole !== false &&
     (Boolean(rawRole) || Boolean(workplace));
 
-  const emailHref = portfolio?.personal?.email
-    ? portfolio.personal.email.startsWith("mailto:")
-      ? portfolio.personal.email
-      : `mailto:${portfolio.personal.email}`
-    : "mailto:harsharyan@outlook.com";
+  const visibleSocials = resolveVisibleSocialLinks(
+    portfolio?.socialLinks,
+    portfolio?.personal?.email,
+  );
 
   return (
     <section
@@ -323,37 +323,26 @@ export function MobileDoodleCover({
           )}
         </div>
 
-        <div className="flex items-center gap-2">
-          <a
-            href={portfolio?.socialLinks?.github || "https://github.com/harsharyann"}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="GitHub Profile"
-            title="GitHub"
-            className="w-9 h-9 rounded-full border-[1.5px] border-black dark:border-white/80 bg-[#fffdf8] dark:bg-stone-900 text-black dark:text-white flex items-center justify-center shadow-[2.5px_2.5px_0_#000] dark:shadow-[2.5px_2.5px_0_#fff] active:translate-y-0.5 transition-all"
-          >
-            <GithubIcon className="w-4 h-4" />
-          </a>
-
-          <a
-            href={portfolio?.socialLinks?.linkedin || "https://linkedin.com"}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="LinkedIn Profile"
-            title="LinkedIn"
-            className="w-9 h-9 rounded-full border-[1.5px] border-black dark:border-white/80 bg-[#eff6ff] dark:bg-stone-900 text-[#0a66c2] dark:text-sky-400 flex items-center justify-center shadow-[2.5px_2.5px_0_#000] dark:shadow-[2.5px_2.5px_0_#fff] active:translate-y-0.5 transition-all"
-          >
-            <LinkedinIcon className="w-4 h-4" />
-          </a>
-
-          <a
-            href={emailHref}
-            aria-label="Send Email"
-            title="Email"
-            className="w-9 h-9 rounded-full border-[1.5px] border-black dark:border-white/80 bg-[#fff1f2] dark:bg-stone-900 text-rose-600 dark:text-rose-400 flex items-center justify-center shadow-[2.5px_2.5px_0_#000] dark:shadow-[2.5px_2.5px_0_#fff] active:translate-y-0.5 transition-all"
-          >
-            <Mail className="w-4 h-4" />
-          </a>
+        <div className="flex flex-wrap items-center justify-end gap-1.5 max-w-[66%]">
+          {visibleSocials.map((item) => (
+            <a
+              key={item.id}
+              href={item.href}
+              target={item.platform === "email" ? undefined : "_blank"}
+              rel={item.platform === "email" ? undefined : "noopener noreferrer"}
+              aria-label={item.label}
+              title={item.label}
+              className={`w-9 h-9 rounded-full border-[1.5px] border-black dark:border-white/80 flex items-center justify-center shadow-[2.5px_2.5px_0_#000] dark:shadow-[2.5px_2.5px_0_#fff] active:translate-y-0.5 transition-all ${
+                item.platform === "linkedin"
+                  ? "bg-[#eff6ff] dark:bg-stone-900 text-[#0a66c2] dark:text-sky-400"
+                  : item.platform === "email"
+                    ? "bg-[#fff1f2] dark:bg-stone-900 text-rose-600 dark:text-rose-400"
+                    : "bg-[#fffdf8] dark:bg-stone-900 text-black dark:text-white"
+              }`}
+            >
+              <SocialPlatformIcon platform={item.platform} className="w-4 h-4" />
+            </a>
+          ))}
 
           <a
             href="/admin"
