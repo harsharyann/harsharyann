@@ -723,17 +723,10 @@ export default function AdminPage() {
       items: [
         {
           id: "desktop-cover",
-          label: "Desktop & Laptop Cover",
-          shortLabel: "Desktop",
-          badge: "PC",
+          label: "Cover Studio (Laptop & Phone)",
+          shortLabel: "Cover",
+          badge: "Synced",
           accentBg: "bg-indigo-600 text-white",
-        },
-        {
-          id: "mobile-cover",
-          label: "Mobile Phone Cover",
-          shortLabel: "Mobile",
-          badge: "Phone",
-          accentBg: "bg-rose-500 text-white",
         },
       ],
     },

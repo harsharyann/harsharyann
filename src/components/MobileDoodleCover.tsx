@@ -1,26 +1,28 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useRef } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { ArrowRight, Mail } from "lucide-react";
+import { Mail, Lock, Zap, Star, Send } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "./SocialIcons";
 import { ThemeToggle } from "./ThemeToggle";
+import { CoverBackgroundLayer } from "./DoodleCrewCover";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { useTheme } from "./ThemeProvider";
 import { buildPhotoFallbackChain, getPhotoFramingStyle } from "@/lib/photoFraming";
 import { resolveRoleTrack } from "@/lib/roleTrack";
-import { extractPhotoPalette, PhotoPalette, DEFAULT_PHOTO_PALETTE } from "@/lib/colorExtractor";
 import type { PortfolioData } from "@/data/portfolioData";
 
 export function MobileDoodleCover({
   previewData,
   previewDark,
   isPreview = false,
+  onTogglePreviewDark,
 }: {
   previewData?: PortfolioData;
   previewDark?: boolean;
   isPreview?: boolean;
+  onTogglePreviewDark?: () => void;
 } = {}) {
   const { data: contextPortfolio, closeCover } = usePortfolio();
   const portfolio = previewData ?? contextPortfolio;
@@ -51,6 +53,16 @@ export function MobileDoodleCover({
     }, 850);
   };
 
+  const leaveToSection = (sectionId?: string) => {
+    if (isPreview) return;
+    closeCover();
+    if (sectionId) {
+      setTimeout(() => {
+        document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth" });
+      }, 120);
+    }
+  };
+
   const handleCoverClick = (e: React.MouseEvent<HTMLElement>) => {
     if (ignoreNextClickRef.current) {
       ignoreNextClickRef.current = false;
@@ -60,7 +72,7 @@ export function MobileDoodleCover({
     if (!isPreview) {
       setTimeout(() => {
         closeCover();
-      }, 220);
+      }, 180);
     }
   };
 
@@ -92,7 +104,7 @@ export function MobileDoodleCover({
       if (!isPreview) {
         setTimeout(() => {
           closeCover();
-        }, 220);
+        }, 180);
       }
     }
 
@@ -101,81 +113,71 @@ export function MobileDoodleCover({
     setHasMoved(false);
   };
 
-  // Resolve mobile photo source (Dedicated Phone Cover Photo with fallback)
+  // Shared Cover Photo synchronization (Single source of truth with Desktop Cover)
   const photoCandidates = React.useMemo(
     () =>
       buildPhotoFallbackChain(
-        portfolio?.personal?.mobilePhotoUrl,
-        portfolio?.personal?.coverPhotoUrl
+        portfolio?.personal?.coverPhotoUrl || portfolio?.personal?.desktopPhotoUrl,
+        portfolio?.personal?.mobilePhotoUrl || portfolio?.personal?.desktopPhotoUrl
       ),
-    [portfolio?.personal?.mobilePhotoUrl, portfolio?.personal?.coverPhotoUrl]
+    [
+      portfolio?.personal?.coverPhotoUrl,
+      portfolio?.personal?.desktopPhotoUrl,
+      portfolio?.personal?.mobilePhotoUrl,
+    ]
   );
   const [failedUrls, setFailedUrls] = useState<string[]>([]);
 
   const displayPhotoSrc =
     photoCandidates.find((src) => !failedUrls.includes(src)) ||
     photoCandidates[photoCandidates.length - 1];
-  const [photoPalette, setPhotoPalette] = useState<PhotoPalette>(DEFAULT_PHOTO_PALETTE);
 
-  useEffect(() => {
-    if (displayPhotoSrc) {
-      extractPhotoPalette(displayPhotoSrc)
-        .then((pal) => {
-          if (pal) setPhotoPalette(pal);
-        })
-        .catch(() => {});
-    }
-  }, [displayPhotoSrc]);
+  const wordmark = (
+    portfolio?.personal?.desktopWordmark ||
+    portfolio?.personal?.mobileCardName ||
+    portfolio?.personal?.name ||
+    "HARSH ARYAN"
+  ).toUpperCase();
 
-  const nameString =
-    portfolio?.personal?.mobileCardName || portfolio?.personal?.name || "HARSH ARYAN";
+  const signature =
+    portfolio?.personal?.desktopPhotoSignature ||
+    portfolio?.personal?.name ||
+    "Harsh Aryan";
+  const photoTag = portfolio?.personal?.desktopPhotoTag || "AI & DS";
+  const headline =
+    portfolio?.personal?.desktopHeadline ||
+    portfolio?.personal?.headline ||
+    "Exploring Data Science, Machine Learning Foundations & Scientific Computing";
 
-  // Role & Workplace logic
+  // Same Role & Workplace Beacon logic as Desktop Cover
   const rawRole = (
-    portfolio?.personal?.role ||
     portfolio?.personal?.aboutCurrentWork ||
-    "Data Research"
+    portfolio?.personal?.role ||
+    ""
   ).trim();
-  const workplace = (portfolio?.personal?.aboutWorkPlace || "IIT Madras").trim();
-
+  const workplace = (portfolio?.personal?.aboutWorkPlace || "").trim();
   const displayRole =
     workplace && rawRole.toLowerCase().includes(`@ ${workplace.toLowerCase()}`)
       ? rawRole.replace(new RegExp(`\\s*@\\s*${workplace}`, "i"), "").trim()
-      : rawRole || "Data Research";
-
-  const customRoleColor = portfolio?.personal?.coverRoleTrackColor;
+      : rawRole;
+  const customTrackColor = portfolio?.personal?.coverRoleTrackColor;
   const track = resolveRoleTrack(
     rawRole,
     workplace,
     portfolio?.personal?.aboutRoleType,
-    customRoleColor,
+    customTrackColor,
     portfolio?.personal?.aboutRoleStatusText,
-    portfolio?.personal?.aboutRoleIcon,
-    portfolio?.personal?.aboutRoleCardStyle
+    portfolio?.personal?.aboutRoleIcon
   );
-  const trackLabel =
-    portfolio?.personal?.mobileCenterTrackText ||
-    (track.label || "RESEARCH").replace(/\s+LAB$/i, "");
+  const showRolePill =
+    portfolio?.personal?.showDesktopCurrentRole !== false &&
+    (Boolean(rawRole) || Boolean(workplace));
 
-  const roleText =
-    portfolio?.personal?.mobileRolePillText || displayRole || "Data Science";
-  const rawWorkplaceText =
-    portfolio?.personal?.mobileWorkplacePillText ||
-    (workplace ? `@ ${workplace}` : "@ IIT Madras");
-  const workplaceText = rawWorkplaceText.startsWith("@")
-    ? rawWorkplaceText
-    : `@ ${rawWorkplaceText}`;
-
-  const chips = React.useMemo(() => {
-    if (portfolio?.personal?.showMobileFocusChips === false) return [];
-    return (portfolio?.personal?.mobileFocusChips ?? "Python, PyTorch, Data Science, ML")
-      .split(",")
-      .map((c) => c.trim())
-      .filter(Boolean)
-      .slice(0, 4);
-  }, [portfolio?.personal?.showMobileFocusChips, portfolio?.personal?.mobileFocusChips]);
-
-  const accentGlow = photoPalette?.dominant || "#f59e0b";
+  const emailHref = portfolio?.personal?.email
+    ? portfolio.personal.email.startsWith("mailto:")
+      ? portfolio.personal.email
+      : `mailto:${portfolio.personal.email}`
+    : "mailto:harsharyan@outlook.com";
 
   return (
     <section
@@ -195,32 +197,11 @@ export function MobileDoodleCover({
         isPreview ? "h-full" : "h-[100dvh] touch-none"
       } ${
         isPreview && isDark ? "dark" : ""
-      } select-none bg-[#faf8f3] dark:bg-[#08090f] text-stone-950 dark:text-white flex flex-col justify-between overflow-hidden transition-colors duration-300`}
+      } select-none bg-[#faf8f3] dark:bg-[#07080d] text-black dark:text-white flex flex-col justify-between overflow-hidden transition-colors duration-300`}
       aria-label="Harsh Aryan Portfolio Mobile Cover"
     >
-      <style>{`
-        .mobile-cover-grid {
-          background-image:
-            linear-gradient(to right, rgba(0, 0, 0, 0.045) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(0, 0, 0, 0.045) 1px, transparent 1px);
-          background-size: 22px 22px;
-        }
-        .dark .mobile-cover-grid {
-          background-image:
-            linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-        }
-      `}</style>
-
-      {/* ── ARCHITECTURAL GRID & AMBIENT RADIAL GLOW ── */}
-      <div className="absolute inset-0 mobile-cover-grid pointer-events-none z-0" aria-hidden="true" />
-      <div
-        className="absolute -top-20 left-1/2 -translate-x-1/2 w-[125%] h-72 rounded-full blur-3xl opacity-20 dark:opacity-25 pointer-events-none z-0"
-        style={{
-          background: `radial-gradient(circle, ${accentGlow} 0%, transparent 70%)`,
-        }}
-        aria-hidden="true"
-      />
+      {/* ── IDENTICAL ARCHITECTURAL SKETCHBOOK / CYBER BLUEPRINT BACKGROUND ── */}
+      <CoverBackgroundLayer isDark={isDark} />
 
       {/* ── EXPANDING TAP RIPPLE EFFECT ── */}
       {ripples.map((r) => (
@@ -241,61 +222,83 @@ export function MobileDoodleCover({
         />
       ))}
 
-      {/* ── 1. TOP SAFE-AREA FLOATING STATUS & THEME BAR ── */}
-      {portfolio?.personal?.showMobileTopHud !== false && (
-        <header
-          onClick={(e) => e.stopPropagation()}
-          onTouchStart={(e) => e.stopPropagation()}
-          onTouchEnd={(e) => e.stopPropagation()}
-          className={`relative z-30 w-full flex items-center justify-between gap-2 px-4 ${
-            isPreview ? "pt-6" : "pt-3.5"
-          } shrink-0`}
-        >
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/85 dark:bg-white/[0.06] backdrop-blur-md border border-black/10 dark:border-white/15 shadow-xs font-mono text-[10px] font-semibold text-stone-700 dark:text-stone-200 max-w-[68%] truncate">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0 animate-pulse" />
-            <span className="truncate">
-              {portfolio?.personal?.mobileTopStatusText || "Chennai · Open to AI/ML"}
-            </span>
-          </div>
-
+      {/* ── 1. TOP BAR: THEME TOGGLE & CANDY SOCIAL ICONS (Matches Desktop Header) ── */}
+      <header
+        onClick={(e) => e.stopPropagation()}
+        onTouchStart={(e) => e.stopPropagation()}
+        onTouchEnd={(e) => e.stopPropagation()}
+        className={`relative z-30 w-full flex items-center justify-between gap-2 px-4 ${
+          isPreview ? "pt-6" : "pt-3"
+        } shrink-0`}
+      >
+        <div className="shrink-0">
           {isPreview ? (
-            <span
-              className={`inline-flex h-6 px-2.5 items-center justify-center rounded-full border font-mono text-[9px] font-bold tracking-wider shrink-0 ${
+            <button
+              type="button"
+              onClick={onTogglePreviewDark}
+              className={`inline-flex h-7 w-[70px] items-center justify-center rounded-full border-2 font-mono text-[9px] font-black tracking-wider cursor-pointer ${
                 isDark
-                  ? "border-white/20 bg-white/10 text-cyan-300"
-                  : "border-black/15 bg-amber-100 text-stone-900"
+                  ? "border-white/80 bg-[#0c0d14] text-cyan-300 shadow-[2px_2px_0_#fff]"
+                  : "border-black bg-amber-300 text-stone-950 shadow-[2px_2px_0_#000]"
               }`}
             >
               {isDark ? "☾ DARK" : "☀ LIGHT"}
-            </span>
+            </button>
           ) : (
-            <div className="scale-90 origin-right shrink-0">
+            <div className="scale-90 origin-left">
               <ThemeToggle />
             </div>
           )}
-        </header>
-      )}
+        </div>
 
-      {/* ── 2. FRAMED EDITORIAL PORTRAIT CARD ── */}
-      <div className="relative z-20 flex-1 min-h-0 w-full flex items-center justify-center px-5 py-2.5">
-        <motion.div
-          initial={{ opacity: 0, y: 12, scale: 0.98 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-          className="relative w-full max-w-[330px] h-full max-h-[430px] rounded-[26px] overflow-hidden border border-black/12 dark:border-white/15 bg-stone-200 dark:bg-stone-900 shadow-[0_24px_54px_-18px_rgba(0,0,0,0.28)] dark:shadow-[0_24px_54px_-18px_rgba(0,0,0,0.85)]"
-        >
-          {/* Portrait Image */}
-          <motion.div
-            className="relative w-full h-full"
-            initial={{ scale: 1 }}
-            animate={{ scale: [1, 1.025, 1] }}
-            transition={{
-              duration: 18,
-              repeat: Infinity,
-              repeatType: "reverse",
-              ease: "easeInOut",
-            }}
+        <div className="flex items-center gap-1.5">
+          <a
+            href={portfolio?.socialLinks?.github || "https://github.com/harsharyann"}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="GitHub Profile"
+            title="GitHub"
+            className="w-8 h-8 rounded-full border-[1.5px] border-black dark:border-white/80 bg-[#fffdf8] dark:bg-stone-900 text-black dark:text-white flex items-center justify-center shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_#fff] active:translate-y-0.5 transition-all"
           >
+            <GithubIcon className="w-3.5 h-3.5" />
+          </a>
+
+          <a
+            href={portfolio?.socialLinks?.linkedin || "https://linkedin.com"}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="LinkedIn Profile"
+            title="LinkedIn"
+            className="w-8 h-8 rounded-full border-[1.5px] border-black dark:border-white/80 bg-[#eff6ff] dark:bg-stone-900 text-[#0a66c2] dark:text-sky-400 flex items-center justify-center shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_#fff] active:translate-y-0.5 transition-all"
+          >
+            <LinkedinIcon className="w-3.5 h-3.5" />
+          </a>
+
+          <a
+            href={emailHref}
+            aria-label="Send Email"
+            title="Email"
+            className="w-8 h-8 rounded-full border-[1.5px] border-black dark:border-white/80 bg-[#fff1f2] dark:bg-stone-900 text-rose-600 dark:text-rose-400 flex items-center justify-center shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_#fff] active:translate-y-0.5 transition-all"
+          >
+            <Mail className="w-3.5 h-3.5" />
+          </a>
+
+          <a
+            href="/admin"
+            aria-label="Admin Control Center"
+            title="Admin Control Center"
+            className="w-8 h-8 rounded-full border-[1.5px] border-black dark:border-white/80 bg-[#fffdf8] dark:bg-stone-900 text-stone-700 dark:text-stone-300 flex items-center justify-center shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_#fff] active:translate-y-0.5 transition-all"
+          >
+            <Lock className="w-3.5 h-3.5" />
+          </a>
+        </div>
+      </header>
+
+      {/* ── 2. STUDIO PORTRAIT PHOTO PLAQUE (Scaled Laptop Left Frame) ── */}
+      <div className="relative z-20 flex-1 min-h-0 w-full flex items-center justify-center px-5 py-2">
+        <div className="w-full max-w-[235px] sm:max-w-[260px] h-full max-h-[290px] rounded-2xl bg-[#fffdfa] dark:bg-[#13141b] border-2 border-black dark:border-white shadow-[5px_5px_0_#000] dark:shadow-[5px_5px_0_#fff] p-2.5 flex flex-col gap-2">
+          {/* Photo Inset Frame */}
+          <div className="relative flex-1 min-h-0 w-full rounded-xl overflow-hidden border-[1.5px] border-black/20 dark:border-white/20 bg-stone-200 dark:bg-stone-900 shadow-inner">
             <Image
               key={displayPhotoSrc}
               src={displayPhotoSrc}
@@ -303,12 +306,12 @@ export function MobileDoodleCover({
               fill
               priority
               unoptimized
-              sizes="(max-width: 768px) 340px, 100vw"
+              sizes="260px"
               className="transition-transform duration-300 select-none"
               style={getPhotoFramingStyle(
-                portfolio?.personal?.mobilePhotoZoom ?? portfolio?.personal?.coverPhotoZoom,
-                portfolio?.personal?.mobilePhotoPositionX ?? portfolio?.personal?.coverPhotoPositionX,
-                portfolio?.personal?.mobilePhotoPositionY ?? portfolio?.personal?.coverPhotoPositionY
+                portfolio?.personal?.coverPhotoZoom ?? portfolio?.personal?.desktopPhotoZoom,
+                portfolio?.personal?.coverPhotoPositionX ?? portfolio?.personal?.desktopPhotoPositionX,
+                portfolio?.personal?.coverPhotoPositionY ?? portfolio?.personal?.desktopPhotoPositionY
               )}
               onError={() => {
                 setFailedUrls((prev) =>
@@ -316,158 +319,200 @@ export function MobileDoodleCover({
                 );
               }}
             />
-          </motion.div>
 
-          {/* Subtle Viewfinder Corner Hairlines */}
-          <div
-            className="absolute top-3 left-3 w-3.5 h-3.5 border-t-[1.5px] border-l-[1.5px] border-white/60 rounded-tl-xs pointer-events-none"
-            aria-hidden="true"
-          />
-          <div
-            className="absolute top-3 right-3 w-3.5 h-3.5 border-t-[1.5px] border-r-[1.5px] border-white/60 rounded-tr-xs pointer-events-none"
-            aria-hidden="true"
-          />
+            {/* Architectural Camera Corner Brackets */}
+            <div className="absolute top-2 right-2 w-3 h-3 border-t-2 border-r-2 border-white/75 pointer-events-none" />
+            <div className="absolute bottom-2 left-2 w-3 h-3 border-b-2 border-l-2 border-white/75 pointer-events-none" />
+            <div className="absolute bottom-2 right-2 w-3 h-3 border-b-2 border-r-2 border-white/75 pointer-events-none" />
+          </div>
 
-          {/* Soft Bottom Gradient for Legibility */}
-          <div
-            className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/70 via-black/25 to-transparent pointer-events-none"
-            aria-hidden="true"
-          />
-
-          {/* Floating Track Pill inside Portrait Bottom Edge */}
-          {portfolio?.personal?.showMobileCenterTrackPill !== false && (
-            <div className="absolute bottom-3 inset-x-3 flex items-center justify-between gap-2 pointer-events-none">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md border border-white/20 font-mono text-[9.5px] font-bold uppercase tracking-wider text-white">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                <span>{trackLabel || "ACTIVE"}</span>
-              </span>
-
-              <span className="px-2 py-0.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 font-mono text-[9px] font-semibold uppercase tracking-widest text-white/90">
-                {portfolio?.personal?.mobileNowBadgeText || "PORTFOLIO"}
-              </span>
-            </div>
-          )}
-        </motion.div>
+          {/* Lower Plaque inside Frame */}
+          <div className="pt-1.5 border-t-2 border-dashed border-stone-300 dark:border-stone-700/80 flex items-center justify-between gap-2 shrink-0">
+            <span className="font-signature text-xl font-bold tracking-wide italic text-black dark:text-white leading-none rotate-[-1deg] truncate">
+              {signature}
+            </span>
+            <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-400 font-mono font-black uppercase text-[9.5px] shrink-0">
+              {photoTag}
+            </span>
+          </div>
+        </div>
       </div>
 
-      {/* ── 3. CLEAN EDITORIAL IDENTITY & CREDENTIALS ── */}
-      <div className="relative z-20 w-full max-w-[380px] mx-auto px-5 pt-1 pb-2 text-center shrink-0 space-y-2">
-        <div className="space-y-1">
-          <h1 className="font-hero-heading text-[clamp(1.65rem,7.2vw,2.15rem)] font-black uppercase tracking-tight leading-none text-stone-950 dark:text-white">
-            {nameString}
-          </h1>
+      {/* ── 3. TYPOGRAPHY, ACTIVE ROLE BEACON, ACTIONS & YELLOW ENTER CTA ── */}
+      <div className="relative z-20 w-full max-w-[380px] mx-auto px-4 pb-3.5 pt-1 flex flex-col items-center text-center space-y-2.5 shrink-0">
+        {/* Bold Name Heading */}
+        <h1 className="font-hero-heading text-[clamp(1.65rem,7.2vw,2.2rem)] font-black uppercase tracking-tight text-black dark:text-white leading-none">
+          {wordmark}
+        </h1>
 
-          {portfolio?.personal?.showMobileSubtitle !== false && (
-            <p className="font-mono text-[11px] leading-snug text-stone-600 dark:text-stone-400 max-w-[310px] mx-auto truncate">
-              {portfolio?.personal?.mobileSubtitle ||
-                portfolio?.personal?.headline ||
-                "Exploring Data Science, ML & Scientific Computing"}
-            </p>
-          )}
+        {/* Active Role Beacon Pill (Same Neo-Brutalist Style as Laptop) */}
+        {showRolePill && (
+          <div
+            className="inline-flex items-center flex-wrap justify-center gap-1.5 py-1 px-2.5 rounded-xl bg-[#fffdf6] dark:bg-stone-900/90 border-2 border-black dark:border-white shadow-[3px_3px_0_#000] dark:shadow-[3px_3px_0_#fff]"
+            style={customTrackColor ? { borderColor: customTrackColor } : undefined}
+          >
+            <div className="flex items-center gap-1">
+              <span className="relative flex h-2 w-2">
+                <span
+                  className={`animate-ping absolute inline-flex h-full w-full rounded-full ${
+                    customTrackColor ? "" : track.beaconRing
+                  } opacity-75`}
+                  style={customTrackColor ? { backgroundColor: customTrackColor } : undefined}
+                />
+                <span
+                  className={`relative inline-flex rounded-full h-2 w-2 ${
+                    customTrackColor ? "" : track.beaconCore
+                  }`}
+                  style={customTrackColor ? { backgroundColor: customTrackColor } : undefined}
+                />
+              </span>
+              <span
+                className={`font-mono text-[9px] font-black uppercase tracking-wider ${
+                  customTrackColor ? "" : track.labelColor
+                } flex items-center gap-0.5`}
+                style={customTrackColor ? { color: customTrackColor } : undefined}
+              >
+                {track.icon}
+                <span>{track.label}</span>
+              </span>
+            </div>
+
+            {Boolean(displayRole) && (
+              <span className="text-[11px] font-black uppercase tracking-tight text-black dark:text-white font-['Space_Grotesk'] pl-1.5 border-l border-stone-300 dark:border-stone-700 leading-none">
+                {displayRole}
+              </span>
+            )}
+
+            {Boolean(workplace) && (
+              <div
+                className={`inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md ${
+                  customTrackColor
+                    ? "text-stone-900 dark:text-stone-100"
+                    : track.workplaceBadgeBg
+                } font-mono text-[10px] font-black uppercase tracking-wider`}
+                style={
+                  customTrackColor
+                    ? {
+                        backgroundColor: `${customTrackColor}22`,
+                        border: `1px solid ${customTrackColor}60`,
+                      }
+                    : undefined
+                }
+              >
+                <span
+                  className={`${customTrackColor ? "" : track.workplaceAtColor} font-sans font-bold text-[10.5px]`}
+                  style={customTrackColor ? { color: customTrackColor } : undefined}
+                >
+                  @
+                </span>
+                <span>{workplace}</span>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Headline / Subtitle */}
+        <p className="text-[11px] font-mono text-stone-700 dark:text-stone-300 leading-snug max-w-[330px] line-clamp-2">
+          {headline}
+        </p>
+
+        {/* 3 Scaled Action Buttons */}
+        <div
+          className="flex items-center justify-center gap-1.5 flex-wrap w-full pt-0.5"
+          onClick={(e) => e.stopPropagation()}
+          onTouchStart={(e) => e.stopPropagation()}
+          onTouchEnd={(e) => e.stopPropagation()}
+        >
+          <a
+            href="#projects"
+            onClick={(e) => {
+              e.preventDefault();
+              leaveToSection("projects");
+            }}
+            className="inline-flex items-center gap-1 h-8 px-3 rounded-full border-[1.5px] border-black dark:border-white bg-black dark:bg-white text-white dark:text-black font-['Space_Grotesk'] text-[11px] font-extrabold shadow-[2px_2px_0_#555] dark:shadow-[2px_2px_0_#6366f1] active:translate-y-0.5 transition-all cursor-pointer"
+          >
+            <Zap className="w-3 h-3 fill-current" />
+            <span>{portfolio?.personal?.desktopProjectsBtnText || "Explore Projects"}</span>
+            <span className="text-[10px]">↗</span>
+          </a>
+
+          <a
+            href="#about"
+            onClick={(e) => {
+              e.preventDefault();
+              leaveToSection("about");
+            }}
+            className="inline-flex items-center gap-1 h-8 px-3 rounded-full border-[1.5px] border-black dark:border-white bg-white dark:bg-stone-900 text-black dark:text-white font-['Space_Grotesk'] text-[11px] font-extrabold shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_#fff] active:translate-y-0.5 transition-all cursor-pointer"
+          >
+            <Star className="w-3 h-3" />
+            <span>{portfolio?.personal?.desktopAboutBtnText || "About & Story"}</span>
+          </a>
+
+          <a
+            href="#contact"
+            onClick={(e) => {
+              e.preventDefault();
+              leaveToSection("contact");
+            }}
+            className="inline-flex items-center gap-1 h-8 px-3 rounded-full border-[1.5px] border-black dark:border-white bg-white dark:bg-stone-900 text-black dark:text-white font-['Space_Grotesk'] text-[11px] font-extrabold shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_#fff] active:translate-y-0.5 transition-all cursor-pointer"
+          >
+            <Send className="w-3 h-3" />
+            <span>{portfolio?.personal?.desktopContactBtnText || "Contact Desk"}</span>
+          </a>
         </div>
 
-        {/* Unified Role & Workplace Glass Strip */}
-        {portfolio?.personal?.showMobileCurrentRole !== false && (
-          <div className="flex justify-center">
-            <div className="inline-flex flex-wrap items-center justify-center gap-1.5 px-3 py-1 rounded-full bg-white/85 dark:bg-white/[0.06] border border-black/10 dark:border-white/15 backdrop-blur-md shadow-2xs font-mono text-[10.5px]">
-              <span className="inline-flex items-center gap-1 font-semibold text-stone-800 dark:text-stone-100">
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
-                <span>{roleText}</span>
-              </span>
-              <span className="text-stone-400 dark:text-stone-600" aria-hidden="true">
-                ·
-              </span>
-              <span className="font-bold text-stone-950 dark:text-white">
-                {workplaceText}
-              </span>
+        {/* ── YELLOW NEO-BRUTALIST ENTER PORTFOLIO CTA (Exact Laptop Sibling) ── */}
+        <div className="relative w-full max-w-[330px] pt-3">
+          {/* Floating Comic "CLICK HERE 👇" Speech Bubble */}
+          <div className="absolute top-0 right-4 z-20 pointer-events-none select-none">
+            <div className="px-2 py-0.5 bg-yellow-300 text-black border-[1.5px] border-black rounded-full font-mono text-[8.5px] font-black uppercase tracking-wider shadow-[1.5px_1.5px_0_#000] flex items-center gap-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping shrink-0" />
+              <span>{portfolio?.personal?.desktopClickHereText || "CLICK HERE"}</span>
+              <span className="text-[10px] leading-none">👇</span>
             </div>
           </div>
-        )}
 
-        {/* Minimal Focus Stack Chips */}
-        {chips.length > 0 && (
-          <div className="flex items-center justify-center gap-1.5 flex-wrap">
-            {chips.map((chip) => (
-              <span
-                key={chip}
-                className="px-2 py-0.5 rounded-md bg-black/[0.04] dark:bg-white/[0.06] border border-black/[0.08] dark:border-white/10 font-mono text-[9.5px] font-medium text-stone-700 dark:text-stone-300"
-              >
-                {chip}
-              </span>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* ── 4. BOTTOM ACTION DOCK: SOCIAL CONNECT + PRIMARY CTA ── */}
-      <footer className="relative z-30 w-full max-w-[380px] mx-auto px-5 pb-4 pt-1 shrink-0 space-y-2.5">
-        <div className="flex items-center gap-2.5">
-          {/* Minimal Social Squircle/Circle Buttons */}
-          <div
-            className="flex items-center gap-1.5 shrink-0"
-            onClick={(e) => e.stopPropagation()}
-            onTouchStart={(e) => e.stopPropagation()}
-            onTouchEnd={(e) => e.stopPropagation()}
-          >
-            <a
-              href={portfolio?.socialLinks?.github || "https://github.com/harsharyann"}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="GitHub Profile"
-              title="GitHub"
-              className="w-10 h-10 rounded-full bg-white/90 dark:bg-white/[0.07] border border-black/12 dark:border-white/15 text-stone-900 dark:text-white flex items-center justify-center shadow-2xs hover:-translate-y-0.5 active:scale-95 transition-all"
-            >
-              <GithubIcon className="w-4 h-4" />
-            </a>
-
-            <a
-              href={portfolio?.socialLinks?.linkedin || "https://linkedin.com"}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="LinkedIn Profile"
-              title="LinkedIn"
-              className="w-10 h-10 rounded-full bg-white/90 dark:bg-white/[0.07] border border-black/12 dark:border-white/15 text-[#0077b5] dark:text-sky-400 flex items-center justify-center shadow-2xs hover:-translate-y-0.5 active:scale-95 transition-all"
-            >
-              <LinkedinIcon className="w-4 h-4" />
-            </a>
-
-            <a
-              href={`mailto:${portfolio?.personal?.email || "harsharyan@outlook.com"}`}
-              aria-label="Send Email"
-              title="Email"
-              className="w-10 h-10 rounded-full bg-white/90 dark:bg-white/[0.07] border border-black/12 dark:border-white/15 text-rose-500 dark:text-rose-400 flex items-center justify-center shadow-2xs hover:-translate-y-0.5 active:scale-95 transition-all"
-            >
-              <Mail className="w-4 h-4" />
-            </a>
-          </div>
-
-          {/* Sleek High-Contrast Primary CTA */}
           <button
             type="button"
             onClick={(e) => {
               e.stopPropagation();
               triggerRipple(e.clientX, e.clientY, e.currentTarget);
-              if (!isPreview) {
-                setTimeout(() => {
-                  closeCover();
-                }, 220);
-              }
+              leaveToSection();
             }}
-            className="group flex-1 h-10 px-4 rounded-full bg-stone-950 text-white dark:bg-white dark:text-stone-950 shadow-[0_10px_24px_-8px_rgba(0,0,0,0.35)] dark:shadow-[0_10px_24px_-8px_rgba(255,255,255,0.2)] flex items-center justify-between gap-2 cursor-pointer select-none active:scale-[0.98] transition-all"
+            className="w-full flex items-center justify-between gap-2.5 px-3.5 py-2 rounded-xl bg-[#fde047] hover:bg-[#facc15] text-black border-2 border-black shadow-[4px_4px_0_#000] dark:shadow-[4px_4px_0_#fff] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-[1.5px_1.5px_0_#000] cursor-pointer select-none transition-all"
+            aria-label="Click here to enter portfolio"
           >
-            <span className="font-mono text-[10.5px] font-bold uppercase tracking-wider truncate">
-              {portfolio?.personal?.mobileCtaButtonText || "EXPLORE PORTFOLIO"}
-            </span>
-            <span className="w-6 h-6 rounded-full bg-white/15 dark:bg-black/10 flex items-center justify-center shrink-0 group-hover:translate-x-0.5 transition-transform">
-              <ArrowRight className="w-3.5 h-3.5" />
-            </span>
+            <div className="w-6 h-6 rounded-full bg-black text-amber-300 flex items-center justify-center shrink-0">
+              <span className="text-xs font-black">✦</span>
+            </div>
+
+            <div className="flex flex-col text-left leading-tight flex-1 min-w-0">
+              <span className="font-['Space_Grotesk'] text-[12px] font-black uppercase tracking-wider text-black flex items-center gap-1 truncate">
+                <span>{portfolio?.personal?.desktopCtaTitle || "ENTER PORTFOLIO"}</span>
+                <span className="text-amber-800">✦</span>
+              </span>
+              <span className="font-mono text-[8.5px] text-stone-800 font-bold tracking-tight truncate">
+                {portfolio?.personal?.desktopCtaSubtitle || "Tap to explore projects & story"}
+              </span>
+            </div>
+
+            <div className="w-6 h-6 rounded-lg bg-black text-white flex items-center justify-center shrink-0">
+              <svg
+                viewBox="0 0 16 16"
+                width="11"
+                height="11"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M8 2 L8 13 M3 8 L8 13 L13 8" />
+              </svg>
+            </div>
           </button>
         </div>
-
-        <p className="text-center font-mono text-[9.5px] uppercase tracking-[0.22em] text-stone-400 dark:text-stone-500 pointer-events-none">
-          Swipe up or tap to enter
-        </p>
-      </footer>
+      </div>
     </section>
   );
 }

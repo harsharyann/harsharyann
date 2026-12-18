@@ -9,6 +9,7 @@ import { ServerPortfolioHydrator } from "@/components/ServerPortfolioHydrator";
 import { FluidBackground } from "@/components/FluidBackground";
 import { getStoredPortfolioData } from "@/lib/portfolioStore";
 import { PortfolioData, Project } from "@/data/portfolioData";
+import { formatGoogleDriveImageUrl } from "@/lib/googleDrive";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://harsharyann.me";
 
@@ -33,7 +34,15 @@ export async function generateMetadata(): Promise<Metadata> {
   const role = (personal.role || personal.currentWork || "AI & Data Science Developer").trim();
   const headline = (personal.headline || personal.bio || "Exploring Data Science, Machine Learning Foundations & Scientific Computing.").slice(0, 160).trim();
   const college = personal.college?.trim() || "IIT Madras";
-  const photoUrl = personal.desktopPhotoUrl || personal.aboutPhotoUrl || personal.coverPhotoUrl || "/app-logo.png";
+  const rawOgPhoto =
+    personal.coverPhotoUrl ||
+    personal.desktopPhotoUrl ||
+    personal.mobilePhotoUrl ||
+    personal.aboutPhotoUrl ||
+    "/app-logo.png";
+  const photoUrl = rawOgPhoto.startsWith("data:")
+    ? "/app-logo.png"
+    : formatGoogleDriveImageUrl(rawOgPhoto) || "/app-logo.png";
 
   // Dynamic SEO keywords extracted from user's current projects, skills & technologies
   const skillNames = (data.skills || []).flatMap((g) => g.items || []);

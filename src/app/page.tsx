@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { DoodleCrewCover } from "@/components/DoodleCrewCover";
 import { MobileDoodleCover } from "@/components/MobileDoodleCover";
@@ -13,9 +13,21 @@ import { ContactSection } from "@/components/sections/ContactSection";
 import { SiteFooter } from "@/components/SiteFooter";
 import { usePortfolio } from "@/context/PortfolioContext";
 
+const subscribeDesktop = (cb: () => void) => {
+  if (typeof window === "undefined") return () => {};
+  const mq = window.matchMedia("(min-width: 768px)");
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+};
+
 export default function Home() {
-  const { isCoverOpen, closeCover, data } = usePortfolio();
+  const { isCoverOpen, data } = usePortfolio();
   const visibleCustomSections = (data?.customSections || []).filter((s) => s.isVisible !== false);
+  const isDesktopViewport = useSyncExternalStore(
+    subscribeDesktop,
+    () => (typeof window !== "undefined" ? window.matchMedia("(min-width: 768px)").matches : true),
+    () => null
+  );
 
   // Lock document scroll completely while the Cover Portal is active so scrolling CANNOT reach About
   useEffect(() => {
@@ -48,38 +60,35 @@ export default function Home() {
               transition: { duration: 0.55, ease: [0.16, 1, 0.3, 1] },
             }}
             exit={{
-              y: "-110%",
-              scale: 0.88,
-              rotateX: 14,
+              y: "-105%",
               opacity: 0,
-              transition: { duration: 0.85, ease: [0.76, 0, 0.24, 1] },
+              transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] },
             }}
-            style={{ perspective: "1400px", transformOrigin: "50% 15%" }}
             className="fixed inset-0 z-50 w-full h-[100dvh] overflow-hidden touch-none select-none bg-[#faf8f3] dark:bg-[#07080d] text-black dark:text-white transition-colors duration-300"
           >
-            {/* Phone Cover (iOS & Android) — Dedicated Clean Portrait Layout */}
-            <div className="block md:hidden w-full h-full">
-              <MobileDoodleCover />
-            </div>
-
-            {/* Desktop Cover (Tablet & Laptop) — Full Interactive Doodle Crew */}
-            <div className="hidden md:block w-full h-full">
-              <DoodleCrewCover />
-            </div>
+            {isDesktopViewport === null ? null : isDesktopViewport ? (
+              <div className="w-full h-full">
+                <DoodleCrewCover />
+              </div>
+            ) : (
+              <div className="w-full h-full">
+                <MobileDoodleCover />
+              </div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* ── PORTFOLIO MAIN BODY (Cinematic 3D Zoom Reveal when Cover is dismissed) ── */}
+      {/* ── PORTFOLIO MAIN BODY (Smooth Reveal when Cover is dismissed, zero full-page blur jank) ── */}
       <motion.div
         key="portfolio-main-body"
-        initial={{ opacity: 0, scale: 0.94, y: 50, filter: "blur(6px)" }}
+        initial={false}
         animate={
           !isCoverOpen
-            ? { opacity: 1, scale: 1, y: 0, filter: "blur(0px)" }
-            : { opacity: 0, scale: 0.94, y: 50, filter: "blur(6px)" }
+            ? { opacity: 1, y: 0 }
+            : { opacity: 0, y: 24 }
         }
-        transition={{ duration: 0.85, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+        transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
         className={`w-full ${
           isCoverOpen ? "invisible h-0 overflow-hidden pointer-events-none" : "visible"
         }`}

@@ -11,7 +11,6 @@ import { usePortfolio } from "@/context/PortfolioContext"
 import { GithubIcon, LinkedinIcon } from "./SocialIcons"
 import { DailySpark } from "./DailySpark"
 import { buildPhotoFallbackChain, getPhotoFramingStyle } from "@/lib/photoFraming"
-import { extractPhotoPalette, PhotoPalette, DEFAULT_PHOTO_PALETTE } from "@/lib/colorExtractor"
 import { resolveRoleTrack } from "@/lib/roleTrack"
 import type { PortfolioData } from "@/data/portfolioData"
 
@@ -610,7 +609,7 @@ export interface DoodleCrewCoverProps {
  * CoverBackgroundLayer — Architectural Sketchbook & Cyber Blueprint Canvas Background
  * Renders authentic drafting paper grid in Light Mode, and Glowing Cyber Nebulae + Crosshair Blueprint in Dark Mode.
  */
-function CoverBackgroundLayer({ isDark }: { isDark: boolean }) {
+export function CoverBackgroundLayer({ isDark }: { isDark: boolean }) {
   return (
     <div
       className="absolute inset-0 pointer-events-none z-0 overflow-hidden select-none"
@@ -734,33 +733,24 @@ export function DoodleCrewCover({
   const word = (portfolio?.personal?.desktopWordmark || portfolio?.personal?.name || wordmark).toUpperCase()
   const chars = React.useMemo(() => Array.from(word), [word])
 
-  // Dynamic photo and photo-extracted palette synchronization (PC / Desktop Cover Photo)
+  // Shared Cover Photo synchronization (Single source of truth across Desktop & Mobile)
   const photoCandidates = React.useMemo(
     () =>
       buildPhotoFallbackChain(
-        portfolio?.personal?.desktopPhotoUrl,
-        portfolio?.personal?.coverPhotoUrl
+        portfolio?.personal?.coverPhotoUrl || portfolio?.personal?.desktopPhotoUrl,
+        portfolio?.personal?.desktopPhotoUrl || portfolio?.personal?.mobilePhotoUrl
       ),
-    [portfolio?.personal?.desktopPhotoUrl, portfolio?.personal?.coverPhotoUrl]
+    [
+      portfolio?.personal?.coverPhotoUrl,
+      portfolio?.personal?.desktopPhotoUrl,
+      portfolio?.personal?.mobilePhotoUrl,
+    ]
   );
-  const [photoIdx, setPhotoIdx] = React.useState(0);
+  const [failedUrls, setFailedUrls] = React.useState<string[]>([]);
 
-  React.useEffect(() => {
-    setPhotoIdx(0);
-  }, [photoCandidates]);
-
-  const displayPhotoSrc = photoCandidates[photoIdx] || photoCandidates[photoCandidates.length - 1];
-  const [photoPalette, setPhotoPalette] = React.useState<PhotoPalette>(DEFAULT_PHOTO_PALETTE);
-
-  React.useEffect(() => {
-    let alive = true;
-    extractPhotoPalette(displayPhotoSrc, DEFAULT_PHOTO_PALETTE).then((pal) => {
-      if (alive) setPhotoPalette(pal);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [displayPhotoSrc]);
+  const displayPhotoSrc =
+    photoCandidates.find((src) => !failedUrls.includes(src)) ||
+    photoCandidates[photoCandidates.length - 1];
 
   const router = useRouter()
   const isLeavingRef = React.useRef(false)
@@ -1336,12 +1326,14 @@ export function DoodleCrewCover({
                   sizes="(max-width: 1024px) 300px, 340px"
                   className="transition-transform duration-300 select-none"
                   style={getPhotoFramingStyle(
-                    portfolio?.personal?.desktopPhotoZoom ?? portfolio?.personal?.coverPhotoZoom,
-                    portfolio?.personal?.desktopPhotoPositionX ?? portfolio?.personal?.coverPhotoPositionX,
-                    portfolio?.personal?.desktopPhotoPositionY ?? portfolio?.personal?.coverPhotoPositionY
+                    portfolio?.personal?.coverPhotoZoom ?? portfolio?.personal?.desktopPhotoZoom,
+                    portfolio?.personal?.coverPhotoPositionX ?? portfolio?.personal?.desktopPhotoPositionX,
+                    portfolio?.personal?.coverPhotoPositionY ?? portfolio?.personal?.desktopPhotoPositionY
                   )}
                   onError={() => {
-                    setPhotoIdx((idx) => (idx + 1 < photoCandidates.length ? idx + 1 : idx));
+                    setFailedUrls((prev) =>
+                      prev.includes(displayPhotoSrc) ? prev : [...prev, displayPhotoSrc]
+                    );
                   }}
                 />
 

@@ -3,9 +3,9 @@
 import React, { useState, useRef } from "react";
 import {
   Monitor,
+  Smartphone,
   Image as ImageIcon,
   Upload,
-  Check,
   Sparkles,
   Smile,
   Calendar,
@@ -23,25 +23,49 @@ import {
   normalizeHexForPicker,
   INK_CARD_CLASS,
   INK_INPUT_CLASS,
-  INK_BUTTON_PRIMARY,
   INK_BUTTON_SECONDARY,
 } from "../shared";
 import { compressImageFile } from "@/lib/imageCompressor";
 import { DailyThought, DEFAULT_DAILY_THOUGHTS, resolveDailyThoughtColor } from "@/data/portfolioData";
 import { DoodleCrewCover } from "@/components/DoodleCrewCover";
+import { MobileDoodleCover } from "@/components/MobileDoodleCover";
 
 export function DesktopCoverStudioTab({
   portfolio,
   setPortfolio,
   saveInstantly,
   onNavigateTab,
-}: BaseTabProps) {
+  defaultDevice = "desktop",
+}: BaseTabProps & { defaultDevice?: "desktop" | "mobile" }) {
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
   const [previewDark, setPreviewDark] = useState(false);
+  const [previewDevice, setPreviewDevice] = useState<"desktop" | "mobile">(defaultDevice);
   const [previewDayIndex, setPreviewDayIndex] = useState<number | null>(null);
-  const desktopFileInputRef = useRef<HTMLInputElement>(null);
+  const coverFileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleDesktopPhotoUpload = async (
+  const sharedCoverPhotoUrl =
+    portfolio.personal.coverPhotoUrl ||
+    portfolio.personal.desktopPhotoUrl ||
+    portfolio.personal.mobilePhotoUrl ||
+    "";
+
+  const sharedZoom =
+    portfolio.personal.coverPhotoZoom ??
+    portfolio.personal.desktopPhotoZoom ??
+    portfolio.personal.mobilePhotoZoom ??
+    1;
+  const sharedPosX =
+    portfolio.personal.coverPhotoPositionX ??
+    portfolio.personal.desktopPhotoPositionX ??
+    portfolio.personal.mobilePhotoPositionX ??
+    50;
+  const sharedPosY =
+    portfolio.personal.coverPhotoPositionY ??
+    portfolio.personal.desktopPhotoPositionY ??
+    portfolio.personal.mobilePhotoPositionY ??
+    20;
+
+  const handleCoverPhotoUpload = async (
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
     const file = e.target.files?.[0];
@@ -53,14 +77,16 @@ export function DesktopCoverStudioTab({
         ...portfolio,
         personal: {
           ...portfolio.personal,
+          coverPhotoUrl: compressedDataUrl,
           desktopPhotoUrl: compressedDataUrl,
+          mobilePhotoUrl: compressedDataUrl,
         },
       };
       setPortfolio(updated);
-      await saveInstantly(updated, "Desktop cover photo updated!");
+      await saveInstantly(updated, "Shared cover photo updated for Laptop & Phone!");
     } catch (err) {
       console.error(err);
-      alert("Failed to upload desktop photo.");
+      alert("Failed to upload cover photo.");
     } finally {
       e.target.value = "";
       setIsUploadingPhoto(false);
@@ -84,11 +110,11 @@ export function DesktopCoverStudioTab({
               <div className="flex items-center gap-2">
                 <Type className="w-4 h-4 text-indigo-600" />
                 <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-slate-900">
-                  1. Desktop Hero Wordmark &amp; Headline
+                  1. Cover Hero Identity &amp; Headline
                 </h3>
               </div>
               <span className="font-mono text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-indigo-100 border border-slate-900/30 text-indigo-900">
-                Laptop / PC Only
+                Laptop + Phone
               </span>
             </div>
 
@@ -171,17 +197,17 @@ export function DesktopCoverStudioTab({
             </div>
           </div>
 
-          {/* 2. Desktop Portrait Photo & Framing */}
+          {/* 2. Unified Cover Photo & Framing (Laptop + Phone Synced) */}
           <div className={`${INK_CARD_CLASS} space-y-4`}>
             <div className="flex items-center justify-between pb-3 border-b-2 border-slate-900/10">
               <div className="flex items-center gap-2">
                 <ImageIcon className="w-4 h-4 text-indigo-600" />
                 <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-slate-900">
-                  2. Desktop Portrait Photo &amp; Focal Crop
+                  2. Shared Cover Photo &amp; Focal Crop
                 </h3>
               </div>
-              <span className="font-mono text-[10px] font-bold text-stone-500">
-                4:5 Framed Plaque
+              <span className="font-mono text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-emerald-100 border border-slate-900/20 text-emerald-900">
+                Synced: Laptop + Phone
               </span>
             </div>
 
@@ -189,25 +215,21 @@ export function DesktopCoverStudioTab({
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <label className="block font-mono text-[11px] font-bold text-stone-700">
-                    Desktop Photo URL or Google Drive Link:
+                    Cover Photo URL or Google Drive Link:
                   </label>
-                  {(Boolean(portfolio.personal.desktopPhotoUrl) || Boolean(portfolio.personal.coverPhotoUrl)) && (
+                  {Boolean(sharedCoverPhotoUrl) && (
                     <button
                       type="button"
                       onClick={() =>
-                        setPortfolio((prev) => {
-                          const legacyFallback = prev.personal.coverPhotoUrl;
-                          return {
-                            ...prev,
-                            personal: {
-                              ...prev.personal,
-                              desktopPhotoUrl: "",
-                              // Preserve shared legacy cover photo for Mobile if Mobile didn't have its own yet, then clear fallback
-                              mobilePhotoUrl: prev.personal.mobilePhotoUrl || legacyFallback || "",
-                              coverPhotoUrl: "",
-                            },
-                          };
-                        })
+                        setPortfolio((prev) => ({
+                          ...prev,
+                          personal: {
+                            ...prev.personal,
+                            coverPhotoUrl: "",
+                            desktopPhotoUrl: "",
+                            mobilePhotoUrl: "",
+                          },
+                        }))
                       }
                       className="font-mono text-[10px] font-bold text-rose-600 hover:underline cursor-pointer"
                     >
@@ -217,19 +239,21 @@ export function DesktopCoverStudioTab({
                 </div>
                 <input
                   type="text"
-                  value={
-                    ((portfolio.personal.desktopPhotoUrl || portfolio.personal.coverPhotoUrl || "").startsWith("data:")
-                      ? ""
-                      : portfolio.personal.desktopPhotoUrl || portfolio.personal.coverPhotoUrl || "")
-                  }
-                  onChange={(e) =>
+                  value={sharedCoverPhotoUrl.startsWith("data:") ? "" : sharedCoverPhotoUrl}
+                  onChange={(e) => {
+                    const nextUrl = e.target.value;
                     setPortfolio((prev) => ({
                       ...prev,
-                      personal: { ...prev.personal, desktopPhotoUrl: e.target.value },
-                    }))
-                  }
+                      personal: {
+                        ...prev.personal,
+                        coverPhotoUrl: nextUrl,
+                        desktopPhotoUrl: nextUrl,
+                        mobilePhotoUrl: nextUrl,
+                      },
+                    }));
+                  }}
                   placeholder={
-                    (portfolio.personal.desktopPhotoUrl || portfolio.personal.coverPhotoUrl || "").startsWith("data:")
+                    sharedCoverPhotoUrl.startsWith("data:")
                       ? "Uploaded photo active (paste URL to replace)"
                       : "https://drive.google.com/file/d/..."
                   }
@@ -239,55 +263,51 @@ export function DesktopCoverStudioTab({
 
               <div>
                 <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-                  Or Upload Desktop Photo Directly:
+                  Or Upload One Photo for Both Covers:
                 </label>
                 <input
                   type="file"
-                  ref={desktopFileInputRef}
+                  ref={coverFileInputRef}
                   accept="image/*"
-                  onChange={handleDesktopPhotoUpload}
+                  onChange={handleCoverPhotoUpload}
                   className="hidden"
                 />
                 <button
                   type="button"
-                  onClick={() => desktopFileInputRef.current?.click()}
+                  onClick={() => coverFileInputRef.current?.click()}
                   disabled={isUploadingPhoto}
                   className={`${INK_BUTTON_SECONDARY} w-full justify-center`}
                 >
                   <Upload className="w-3.5 h-3.5" />
-                  <span>{isUploadingPhoto ? "Compressing..." : "Upload Desktop Photo"}</span>
+                  <span>{isUploadingPhoto ? "Compressing..." : "Upload Cover Photo"}</span>
                 </button>
               </div>
             </div>
 
             <PhotoFramingControls
-              label="Desktop Portrait Zoom & Focal Alignment"
-              zoom={
-                portfolio.personal.desktopPhotoZoom ??
-                portfolio.personal.coverPhotoZoom ??
-                1
-              }
-              positionX={
-                portfolio.personal.desktopPhotoPositionX ??
-                portfolio.personal.coverPhotoPositionX ??
-                50
-              }
-              positionY={
-                portfolio.personal.desktopPhotoPositionY ??
-                portfolio.personal.coverPhotoPositionY ??
-                20
-              }
+              label="Shared Portrait Zoom & Focal Alignment (Laptop + Phone)"
+              zoom={sharedZoom}
+              positionX={sharedPosX}
+              positionY={sharedPosY}
               onChange={(updates) =>
                 setPortfolio((prev) => ({
                   ...prev,
                   personal: {
                     ...prev.personal,
-                    ...(updates.zoom !== undefined && { desktopPhotoZoom: updates.zoom }),
+                    ...(updates.zoom !== undefined && {
+                      coverPhotoZoom: updates.zoom,
+                      desktopPhotoZoom: updates.zoom,
+                      mobilePhotoZoom: updates.zoom,
+                    }),
                     ...(updates.positionX !== undefined && {
+                      coverPhotoPositionX: updates.positionX,
                       desktopPhotoPositionX: updates.positionX,
+                      mobilePhotoPositionX: updates.positionX,
                     }),
                     ...(updates.positionY !== undefined && {
+                      coverPhotoPositionY: updates.positionY,
                       desktopPhotoPositionY: updates.positionY,
+                      mobilePhotoPositionY: updates.positionY,
                     }),
                   },
                 }))
@@ -297,9 +317,15 @@ export function DesktopCoverStudioTab({
                   ...prev,
                   personal: {
                     ...prev.personal,
+                    coverPhotoZoom: 1,
+                    coverPhotoPositionX: 50,
+                    coverPhotoPositionY: 20,
                     desktopPhotoZoom: 1,
                     desktopPhotoPositionX: 50,
                     desktopPhotoPositionY: 20,
+                    mobilePhotoZoom: 1,
+                    mobilePhotoPositionX: 50,
+                    mobilePhotoPositionY: 20,
                   },
                 }))
               }
@@ -319,14 +345,17 @@ export function DesktopCoverStudioTab({
               <button
                 type="button"
                 onClick={() =>
-                  setPortfolio((prev) => ({
-                    ...prev,
-                    personal: {
-                      ...prev.personal,
-                      showDesktopCurrentRole:
-                        prev.personal.showDesktopCurrentRole === false ? true : false,
-                    },
-                  }))
+                  setPortfolio((prev) => {
+                    const nextVisible = prev.personal.showDesktopCurrentRole === false;
+                    return {
+                      ...prev,
+                      personal: {
+                        ...prev.personal,
+                        showDesktopCurrentRole: nextVisible,
+                        showMobileCurrentRole: nextVisible,
+                      },
+                    };
+                  })
                 }
                 className={`px-3 py-1 rounded-full font-mono text-[10px] font-black uppercase border-2 border-black flex items-center gap-1.5 cursor-pointer transition-all ${
                   portfolio.personal.showDesktopCurrentRole !== false
@@ -703,20 +732,36 @@ export function DesktopCoverStudioTab({
           </div>
         </div>
 
-        {/* RIGHT: 1:1 Real Live Desktop Cover Preview (5 cols) */}
+        {/* RIGHT: Live 1:1 Cover Simulator (Laptop & Phone Switcher) */}
         <div className="lg:col-span-5 lg:sticky lg:top-4 space-y-4">
           <div className="rounded-3xl bg-[#18181b] border-2 border-slate-900 shadow-[6px_6px_0_#0f172a] overflow-hidden text-white">
-            {/* Browser Chrome Bar */}
-            <div className="px-4 py-2.5 bg-[#09090b] border-b border-white/10 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-indigo-400" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-                </div>
-                <span className="font-mono text-[10px] text-stone-300 ml-1 px-2 py-0.5 rounded bg-white/5 border border-white/10 truncate">
-                  Live 1:1 Desktop Cover
-                </span>
+            {/* Simulator Chrome Bar */}
+            <div className="px-3.5 py-2.5 bg-[#09090b] border-b border-white/10 flex items-center justify-between gap-2 flex-wrap">
+              <div className="inline-flex items-center p-0.5 rounded-full bg-white/10 border border-white/10">
+                <button
+                  type="button"
+                  onClick={() => setPreviewDevice("desktop")}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-mono text-[10px] font-bold transition-colors cursor-pointer ${
+                    previewDevice === "desktop"
+                      ? "bg-white text-black"
+                      : "text-stone-300 hover:text-white"
+                  }`}
+                >
+                  <Monitor className="w-3 h-3" />
+                  <span>Laptop</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPreviewDevice("mobile")}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-mono text-[10px] font-bold transition-colors cursor-pointer ${
+                    previewDevice === "mobile"
+                      ? "bg-white text-black"
+                      : "text-stone-300 hover:text-white"
+                  }`}
+                >
+                  <Smartphone className="w-3 h-3" />
+                  <span>Phone</span>
+                </button>
               </div>
 
               <button
@@ -739,21 +784,35 @@ export function DesktopCoverStudioTab({
               </button>
             </div>
 
-            {/* Real Scaled DoodleCrewCover Canvas */}
-            <LiveCoverViewport virtualWidth={1220} virtualHeight={740}>
-              <DoodleCrewCover
-                isPreview
-                previewData={portfolio}
-                previewDark={previewDark}
-                previewDayIndex={previewDayIndex}
-                doodleCount={14}
-                interactive={false}
-                onTogglePreviewDark={() => setPreviewDark((p) => !p)}
-              />
-            </LiveCoverViewport>
+            {previewDevice === "desktop" ? (
+              <LiveCoverViewport virtualWidth={1220} virtualHeight={740}>
+                <DoodleCrewCover
+                  isPreview
+                  previewData={portfolio}
+                  previewDark={previewDark}
+                  previewDayIndex={previewDayIndex}
+                  doodleCount={14}
+                  interactive={false}
+                  onTogglePreviewDark={() => setPreviewDark((p) => !p)}
+                />
+              </LiveCoverViewport>
+            ) : (
+              <div className="py-5 px-4 flex items-center justify-center bg-[#121318]">
+                <div className="w-[290px] rounded-[32px] border-[5px] border-stone-700 bg-black p-1.5 shadow-2xl">
+                  <div className="w-full h-[540px] rounded-[24px] overflow-hidden">
+                    <MobileDoodleCover
+                      isPreview
+                      previewData={portfolio}
+                      previewDark={previewDark}
+                      onTogglePreviewDark={() => setPreviewDark((p) => !p)}
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
           <p className="font-mono text-[10.5px] text-slate-500 text-center">
-            Exact live mirror of your desktop cover page — every edit updates instantly.
+            Unified Laptop &amp; Phone mirror — one photo &amp; matching layout synced across both.
           </p>
         </div>
       </div>
