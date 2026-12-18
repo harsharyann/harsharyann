@@ -1,16 +1,16 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { Mail, Lock, Zap, Star, Send } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "./SocialIcons";
 import { ThemeToggle } from "./ThemeToggle";
-import { CoverBackgroundLayer } from "./DoodleCrewCover";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { useTheme } from "./ThemeProvider";
 import { buildPhotoFallbackChain, getPhotoFramingStyle } from "@/lib/photoFraming";
 import { resolveRoleTrack } from "@/lib/roleTrack";
+import { extractPhotoPalette, PhotoPalette, DEFAULT_PHOTO_PALETTE } from "@/lib/colorExtractor";
 import type { PortfolioData } from "@/data/portfolioData";
 
 export function MobileDoodleCover({
@@ -132,6 +132,20 @@ export function MobileDoodleCover({
     photoCandidates.find((src) => !failedUrls.includes(src)) ||
     photoCandidates[photoCandidates.length - 1];
 
+  const [photoPalette, setPhotoPalette] = useState<PhotoPalette>(DEFAULT_PHOTO_PALETTE);
+
+  useEffect(() => {
+    let alive = true;
+    if (displayPhotoSrc) {
+      extractPhotoPalette(displayPhotoSrc, DEFAULT_PHOTO_PALETTE).then((pal) => {
+        if (alive && pal) setPhotoPalette(pal);
+      });
+    }
+    return () => {
+      alive = false;
+    };
+  }, [displayPhotoSrc]);
+
   const wordmark = (
     portfolio?.personal?.desktopWordmark ||
     portfolio?.personal?.mobileCardName ||
@@ -200,8 +214,68 @@ export function MobileDoodleCover({
       } select-none bg-[#faf8f3] dark:bg-[#07080d] text-black dark:text-white flex flex-col justify-between overflow-hidden transition-colors duration-300`}
       aria-label="Harsh Aryan Portfolio Mobile Cover"
     >
-      {/* ── IDENTICAL ARCHITECTURAL SKETCHBOOK / CYBER BLUEPRINT BACKGROUND ── */}
-      <CoverBackgroundLayer isDark={isDark} />
+      {/* ── ADAPTIVE LIQUID GLASSMORPHISM WALLPAPER BACKDROP (Light & Dark Adaptive) ── */}
+      <div
+        className="absolute inset-0 pointer-events-none z-0 overflow-hidden select-none"
+        style={{ contain: "strict" }}
+        aria-hidden="true"
+      >
+        {/* 1. Soft Blurred Wallpaper Wash matching current Cover Photo */}
+        {displayPhotoSrc && (
+          <Image
+            src={displayPhotoSrc}
+            alt=""
+            fill
+            unoptimized
+            aria-hidden="true"
+            className="object-cover scale-125 blur-[48px] saturate-150 opacity-[0.22] dark:opacity-[0.34] transition-opacity duration-700"
+          />
+        )}
+
+        {/* 2. Drifting Adaptive Liquid Orbs powered by extracted Photo Palette */}
+        <div
+          className="liquid-orb liquid-orb-1 absolute -top-16 -left-16 w-72 h-72 rounded-full blur-[65px] opacity-35 dark:opacity-45 transform-gpu"
+          style={{
+            background: `radial-gradient(circle, ${photoPalette.dominant} 0%, transparent 70%)`,
+          }}
+        />
+        <div
+          className="liquid-orb liquid-orb-2 absolute top-[32%] -right-20 w-80 h-80 rounded-full blur-[70px] opacity-30 dark:opacity-40 transform-gpu"
+          style={{
+            background: `radial-gradient(circle, ${photoPalette.secondary} 0%, transparent 70%)`,
+          }}
+        />
+        <div
+          className="liquid-orb liquid-orb-3 absolute -bottom-16 left-[12%] w-72 h-72 rounded-full blur-[65px] opacity-28 dark:opacity-38 transform-gpu"
+          style={{
+            background: `radial-gradient(circle, ${photoPalette.accent} 0%, transparent 70%)`,
+          }}
+        />
+
+        {/* 3. Frosted Liquid Glass Veil + Subtle Architectural Drafting Grid */}
+        <div
+          className={`absolute inset-0 backdrop-blur-2xl transition-colors duration-300 ${
+            isDark ? "bg-[#07080d]/55" : "bg-[#faf8f3]/52"
+          }`}
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            backgroundImage: isDark
+              ? "linear-gradient(to right, rgba(147, 197, 253, 0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(147, 197, 253, 0.04) 1px, transparent 1px)"
+              : "linear-gradient(to right, rgba(24, 24, 27, 0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(24, 24, 27, 0.035) 1px, transparent 1px)",
+            backgroundSize: "24px 24px",
+          }}
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background: isDark
+              ? "linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, transparent 32%, rgba(0, 0, 0, 0.25) 100%)"
+              : "linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, transparent 35%, rgba(245, 240, 230, 0.22) 100%)",
+          }}
+        />
+      </div>
 
       {/* ── EXPANDING TAP RIPPLE EFFECT ── */}
       {ripples.map((r) => (
@@ -292,9 +366,9 @@ export function MobileDoodleCover({
         </div>
       </header>
 
-      {/* ── 2. STUDIO PORTRAIT PHOTO PLAQUE (Full Hero Proportions on Phone) ── */}
+      {/* ── 2. STUDIO PORTRAIT PHOTO PLAQUE (Full Hero Proportions on Phone + Liquid Glass Surface) ── */}
       <div className="relative z-20 flex-1 min-h-0 w-full flex items-center justify-center px-5 py-3">
-        <div className="w-full max-w-[305px] sm:max-w-[320px] h-full max-h-[385px] min-h-[210px] rounded-3xl bg-[#fffdfa] dark:bg-[#13141b] border-2 border-black dark:border-white shadow-[6px_6px_0_#000] dark:shadow-[6px_6px_0_#fff] p-3 flex flex-col gap-2.5">
+        <div className="w-full max-w-[305px] sm:max-w-[320px] h-full max-h-[385px] min-h-[210px] rounded-3xl bg-[#fffdfa]/82 dark:bg-[#13141b]/74 backdrop-blur-xl border-2 border-black dark:border-white shadow-[6px_6px_0_#000,inset_0_1px_0_rgba(255,255,255,0.65)] dark:shadow-[6px_6px_0_#fff,inset_0_1px_0_rgba(255,255,255,0.12)] p-3 flex flex-col gap-2.5">
           {/* Photo Inset Frame */}
           <div className="relative flex-1 min-h-0 w-full rounded-2xl overflow-hidden border-2 border-black/20 dark:border-white/20 bg-stone-200 dark:bg-stone-900 shadow-inner">
             {(portfolio?.personal?.coverPhotoZoom ?? portfolio?.personal?.desktopPhotoZoom ?? 1) < 1 && (
@@ -353,10 +427,10 @@ export function MobileDoodleCover({
           {wordmark}
         </h1>
 
-        {/* Active Role Beacon Pill (Same Neo-Brutalist Style as Laptop) */}
+        {/* Active Role Beacon Pill (Same Neo-Brutalist Style as Laptop + Frosted Glass) */}
         {showRolePill && (
           <div
-            className="inline-flex items-center flex-wrap justify-center gap-2 py-1.5 px-3 rounded-xl bg-[#fffdf6] dark:bg-stone-900/90 border-2 border-black dark:border-white shadow-[3px_3px_0_#000] dark:shadow-[3px_3px_0_#fff]"
+            className="inline-flex items-center flex-wrap justify-center gap-2 py-1.5 px-3 rounded-xl bg-[#fffdf6]/82 dark:bg-stone-900/75 backdrop-blur-lg border-2 border-black dark:border-white shadow-[3px_3px_0_#000] dark:shadow-[3px_3px_0_#fff]"
             style={customTrackColor ? { borderColor: customTrackColor } : undefined}
           >
             <div className="flex items-center gap-1.5">
