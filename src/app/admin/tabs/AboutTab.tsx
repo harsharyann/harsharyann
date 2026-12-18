@@ -18,6 +18,7 @@ import {
   Briefcase,
   GraduationCap,
   Share2,
+  MapPin,
 } from "lucide-react";
 import {
   BaseTabProps,
@@ -1090,27 +1091,21 @@ export function AboutTab({
                 </p>
               </div>
 
-              {/* Photo Mount Card (Front / Back Preview) */}
-              <div
-                className={`p-3 rounded-2xl border-2 space-y-2 ${
-                  previewDark
-                    ? "bg-[#13141b] border-white shadow-[3px_3px_0_#fff]"
-                    : "bg-white border-black shadow-[3px_3px_0_#000]"
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2 pb-1 font-mono text-[9.5px]">
+              {/* Photo Mount Card (True 4:5 Portrait Front / Back Preview) */}
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2 font-mono text-[9.5px]">
                   <span className="uppercase font-black opacity-70">
                     {portfolio.personal?.enableAboutPhotoFlip !== false
                       ? previewFlipped
                         ? "Card Back (Flipped)"
-                        : "Card Front"
+                        : "Card Front (4:5 Portrait)"
                       : "Flip Disabled (Front Only)"}
                   </span>
                   {portfolio.personal?.enableAboutPhotoFlip !== false && (
                     <button
                       type="button"
                       onClick={() => setPreviewFlipped((f) => !f)}
-                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-200 text-black border border-black font-black uppercase cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-200 text-black border border-black font-black uppercase cursor-pointer shadow-[1.5px_1.5px_0_#000]"
                     >
                       <RotateCw className="w-2.5 h-2.5" />
                       <span>{previewFlipped ? "Show Front" : "Flip Preview"}</span>
@@ -1118,134 +1113,176 @@ export function AboutTab({
                   )}
                 </div>
 
-                {!(portfolio.personal?.enableAboutPhotoFlip !== false && previewFlipped) ? (
-                  <>
-                    <div className="relative h-48 w-full rounded-xl overflow-hidden bg-stone-200 border border-black/15">
-                      {photoFormatted ? (
-                        <Image
-                          key={photoFormatted}
-                          src={photoFormatted}
-                          alt="About Preview"
-                          fill
-                          unoptimized
-                          style={getPhotoFramingStyle(
-                            portfolio.personal.aboutPhotoZoom,
-                            portfolio.personal.aboutPhotoPositionX,
-                            portfolio.personal.aboutPhotoPositionY
+                <div
+                  className={`relative mx-auto w-full max-w-[260px] p-3.5 rounded-2xl border-2 space-y-2.5 ${
+                    previewDark
+                      ? "bg-[#13141b] border-white shadow-[5px_5px_0_#fff]"
+                      : "bg-[#fffdfa] border-black shadow-[5px_5px_0_#000]"
+                  }`}
+                >
+                  {/* Signature Yellow Washi Tape */}
+                  <div
+                    className="absolute -top-2 left-6 w-16 h-3.5 bg-amber-300/85 border border-black/30 -rotate-2 rounded-xs pointer-events-none"
+                    aria-hidden="true"
+                  />
+
+                  {!(portfolio.personal?.enableAboutPhotoFlip !== false && previewFlipped) ? (
+                    <>
+                      <div className="relative aspect-[4/5] w-full rounded-xl overflow-hidden bg-stone-200 dark:bg-stone-900 border-2 border-black/15 dark:border-white/20 shadow-inner">
+                        {photoFormatted ? (
+                          <>
+                            {(portfolio.personal.aboutPhotoZoom ?? 1) < 1 && (
+                              <Image
+                                src={photoFormatted}
+                                alt=""
+                                fill
+                                unoptimized
+                                aria-hidden="true"
+                                className="object-cover scale-115 blur-xl opacity-45 pointer-events-none select-none"
+                              />
+                            )}
+                            <Image
+                              key={photoFormatted}
+                              src={photoFormatted}
+                              alt="About Preview"
+                              fill
+                              unoptimized
+                              sizes="260px"
+                              style={getPhotoFramingStyle(
+                                portfolio.personal.aboutPhotoZoom,
+                                portfolio.personal.aboutPhotoPositionX,
+                                portfolio.personal.aboutPhotoPositionY
+                              )}
+                              onError={() => {
+                                setFailedPreviewUrls((prev) =>
+                                  prev.includes(photoFormatted) ? prev : [...prev, photoFormatted]
+                                );
+                              }}
+                            />
+                          </>
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center font-mono text-xs text-stone-500">
+                            No About Photo
+                          </div>
+                        )}
+
+                        {/* Photo Corner Brackets */}
+                        <div className="absolute top-1.5 left-1.5 w-3 h-3 border-t-2 border-l-2 border-white/70 pointer-events-none" />
+                        <div className="absolute top-1.5 right-1.5 w-3 h-3 border-t-2 border-r-2 border-white/70 pointer-events-none" />
+                        <div className="absolute bottom-1.5 left-1.5 w-3 h-3 border-b-2 border-l-2 border-white/70 pointer-events-none" />
+                        <div className="absolute bottom-1.5 right-1.5 w-3 h-3 border-b-2 border-r-2 border-white/70 pointer-events-none" />
+                      </div>
+
+                      <div className="pt-1 border-t-2 border-dashed border-stone-300 dark:border-stone-700/70 space-y-1">
+                        <div className="font-signature text-xl font-bold leading-none">
+                          {portfolio.personal.name || "Harsh Aryan"}
+                        </div>
+                        <div className="flex items-center justify-between font-mono text-[9.5px] opacity-70">
+                          <span className="inline-flex items-center gap-1 truncate">
+                            <MapPin className="w-2.5 h-2.5 text-rose-500 shrink-0" />
+                            <span>{portfolio.personal.location || "India"}</span>
+                          </span>
+                          {portfolio.personal?.enableAboutPhotoFlip !== false && (
+                            <span className="shrink-0">↻ Flip</span>
                           )}
-                          onError={() => {
-                            setFailedPreviewUrls((prev) =>
-                              prev.includes(photoFormatted) ? prev : [...prev, photoFormatted]
-                            );
-                          }}
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center font-mono text-xs text-stone-500">
-                          No About Photo
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="space-y-2 py-0.5">
+                      {portfolio.personal?.showAboutFlipJob !== false && (
+                        <div className="p-2.5 rounded-xl border border-black/30 bg-emerald-50 text-slate-900 space-y-1">
+                          <div className="flex items-center justify-between font-mono text-[8.5px] font-black uppercase text-emerald-800">
+                            <span>● Current Job</span>
+                            <span>{portfolio.personal.aboutFlipJobPeriod || "Current"}</span>
+                          </div>
+                          <div className="font-['Space_Grotesk'] text-xs font-black uppercase">
+                            {portfolio.personal.aboutFlipJobTitle ||
+                              portfolio.personal.aboutCurrentWork ||
+                              portfolio.personal.role ||
+                              "Teaching Assistant"}{" "}
+                            <span className="font-mono text-[10px] text-emerald-800">
+                              @
+                              {portfolio.personal.aboutFlipJobOrg ||
+                                portfolio.personal.aboutWorkPlace ||
+                                "IIT Madras"}
+                            </span>
+                          </div>
+                          {portfolio.personal.aboutFlipJobSummary && (
+                            <p className="text-[10px] text-stone-700 leading-snug">
+                              {portfolio.personal.aboutFlipJobSummary}
+                            </p>
+                          )}
                         </div>
                       )}
-                    </div>
-                    <div className="pt-1 flex items-center justify-between font-mono text-[10px] font-bold">
-                      <span>{portfolio.personal.name || "Harsh Aryan"}</span>
-                      {portfolio.personal?.enableAboutPhotoFlip !== false && (
-                        <span className="opacity-60">↻ Flip</span>
+
+                      {portfolio.personal?.showAboutFlipEducation !== false && (
+                        <div className="p-2.5 rounded-xl border border-black/30 bg-sky-50 text-slate-900 space-y-1">
+                          <div className="flex items-center justify-between font-mono text-[8.5px] font-black uppercase text-indigo-800">
+                            <span>🎓 Current Education</span>
+                            <span>
+                              {portfolio.personal.aboutFlipEduPeriod ||
+                                portfolio.personal.aboutFlipEduStatus ||
+                                "2024 — 2028"}
+                            </span>
+                          </div>
+                          <div className="font-['Space_Grotesk'] text-xs font-black uppercase">
+                            {portfolio.personal.aboutFlipEduDegree ||
+                              portfolio.personal.aboutEducationDegree ||
+                              portfolio.personal.degree ||
+                              "Data Science"}{" "}
+                            <span className="font-mono text-[10px] text-indigo-800">
+                              @
+                              {portfolio.personal.aboutFlipEduCollege ||
+                                portfolio.personal.aboutEducationCollege ||
+                                portfolio.personal.college ||
+                                "IIT Madras"}
+                            </span>
+                          </div>
+                          {portfolio.personal.aboutFlipEduSummary && (
+                            <p className="text-[10px] text-stone-700 leading-snug">
+                              {portfolio.personal.aboutFlipEduSummary}
+                            </p>
+                          )}
+                        </div>
                       )}
-                    </div>
-                  </>
-                ) : (
-                  <div className="space-y-2 py-1">
-                    {portfolio.personal?.showAboutFlipJob !== false && (
-                      <div className="p-2.5 rounded-xl border border-black/30 bg-emerald-50 text-slate-900 space-y-1">
-                        <div className="flex items-center justify-between font-mono text-[8.5px] font-black uppercase text-emerald-800">
-                          <span>● Current Job</span>
-                          <span>{portfolio.personal.aboutFlipJobPeriod || "Current"}</span>
+
+                      {portfolio.personal?.showAboutFlipSocials !== false && (
+                        <div className="p-2 rounded-xl border border-dashed border-black/30 bg-amber-50 text-slate-900 flex flex-wrap items-center justify-between gap-1.5 font-mono text-[9px]">
+                          <span className="font-bold">connect ✦</span>
+                          <div className="flex flex-wrap gap-1">
+                            {[
+                              { key: "GH", val: portfolio.socialLinks?.github },
+                              { key: "IN", val: portfolio.socialLinks?.linkedin },
+                              { key: "LC", val: portfolio.socialLinks?.leetcode },
+                              { key: "KG", val: portfolio.socialLinks?.kaggle },
+                              { key: "X", val: portfolio.socialLinks?.twitter },
+                              { key: "IG", val: portfolio.socialLinks?.instagram },
+                              { key: "WEB", val: portfolio.socialLinks?.website },
+                              { key: "MAIL", val: portfolio.socialLinks?.email || portfolio.personal?.email },
+                            ]
+                              .filter((item) => Boolean(item.val && item.val.trim()))
+                              .map((item) => (
+                                <span
+                                  key={item.key}
+                                  className="px-1.5 py-0.5 rounded bg-white border border-black font-black text-[8px]"
+                                >
+                                  {item.key}
+                                </span>
+                              ))}
+                          </div>
                         </div>
-                        <div className="font-['Space_Grotesk'] text-xs font-black uppercase">
-                          {portfolio.personal.aboutFlipJobTitle ||
-                            portfolio.personal.aboutCurrentWork ||
-                            portfolio.personal.role ||
-                            "Teaching Assistant"}{" "}
-                          <span className="font-mono text-[10px] text-emerald-800">
-                            @
-                            {portfolio.personal.aboutFlipJobOrg ||
-                              portfolio.personal.aboutWorkPlace ||
-                              "IIT Madras"}
-                          </span>
-                        </div>
-                        {portfolio.personal.aboutFlipJobSummary && (
-                          <p className="text-[10px] text-stone-700 leading-snug">
-                            {portfolio.personal.aboutFlipJobSummary}
-                          </p>
+                      )}
+
+                      {portfolio.personal?.showAboutFlipJob === false &&
+                        portfolio.personal?.showAboutFlipEducation === false && (
+                          <div className="p-4 rounded-xl border border-dashed border-stone-400 text-center font-mono text-[10px] opacity-70">
+                            Both Job &amp; Education sections are hidden.
+                          </div>
                         )}
-                      </div>
-                    )}
-
-                    {portfolio.personal?.showAboutFlipEducation !== false && (
-                      <div className="p-2.5 rounded-xl border border-black/30 bg-sky-50 text-slate-900 space-y-1">
-                        <div className="flex items-center justify-between font-mono text-[8.5px] font-black uppercase text-indigo-800">
-                          <span>🎓 Current Education</span>
-                          <span>
-                            {portfolio.personal.aboutFlipEduPeriod ||
-                              portfolio.personal.aboutFlipEduStatus ||
-                              "2024 — 2028"}
-                          </span>
-                        </div>
-                        <div className="font-['Space_Grotesk'] text-xs font-black uppercase">
-                          {portfolio.personal.aboutFlipEduDegree ||
-                            portfolio.personal.aboutEducationDegree ||
-                            portfolio.personal.degree ||
-                            "Data Science"}{" "}
-                          <span className="font-mono text-[10px] text-indigo-800">
-                            @
-                            {portfolio.personal.aboutFlipEduCollege ||
-                              portfolio.personal.aboutEducationCollege ||
-                              portfolio.personal.college ||
-                              "IIT Madras"}
-                          </span>
-                        </div>
-                        {portfolio.personal.aboutFlipEduSummary && (
-                          <p className="text-[10px] text-stone-700 leading-snug">
-                            {portfolio.personal.aboutFlipEduSummary}
-                          </p>
-                        )}
-                      </div>
-                    )}
-
-                    {portfolio.personal?.showAboutFlipSocials !== false && (
-                      <div className="p-2 rounded-xl border border-dashed border-black/30 bg-amber-50 text-slate-900 flex flex-wrap items-center justify-between gap-1.5 font-mono text-[9px]">
-                        <span className="font-bold">connect ✦</span>
-                        <div className="flex flex-wrap gap-1">
-                          {[
-                            { key: "GH", val: portfolio.socialLinks?.github },
-                            { key: "IN", val: portfolio.socialLinks?.linkedin },
-                            { key: "LC", val: portfolio.socialLinks?.leetcode },
-                            { key: "KG", val: portfolio.socialLinks?.kaggle },
-                            { key: "X", val: portfolio.socialLinks?.twitter },
-                            { key: "IG", val: portfolio.socialLinks?.instagram },
-                            { key: "WEB", val: portfolio.socialLinks?.website },
-                            { key: "MAIL", val: portfolio.socialLinks?.email || portfolio.personal?.email },
-                          ]
-                            .filter((item) => Boolean(item.val && item.val.trim()))
-                            .map((item) => (
-                              <span
-                                key={item.key}
-                                className="px-1.5 py-0.5 rounded bg-white border border-black font-black text-[8px]"
-                              >
-                                {item.key}
-                              </span>
-                            ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {portfolio.personal?.showAboutFlipJob === false &&
-                      portfolio.personal?.showAboutFlipEducation === false && (
-                        <div className="p-4 rounded-xl border border-dashed border-stone-400 text-center font-mono text-[10px] opacity-70">
-                          Both Job &amp; Education sections are hidden.
-                        </div>
-                      )}
-                  </div>
-                )}
+                    </div>
+                  )}
+                </div>
               </div>
 
               {/* Bio Plaque */}
