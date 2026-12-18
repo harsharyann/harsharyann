@@ -618,18 +618,29 @@ html.dark ::-webkit-scrollbar-thumb {
   animation: badge-radar 2s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
-/* ── Admin Panel Liquid Glass Surface (Matches Main Site Paper & Cyber Theme) ── */
+/* ── Admin Panel Frosted Editorial & Midnight Glass Surface ── */
+.admin-sidebar-nav {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.admin-sidebar-nav::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
 .admin-liquid-card {
   position: relative;
-  border-radius: 26px;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.78) 0%, rgba(250, 248, 243, 0.64) 100%);
-  backdrop-filter: blur(20px) saturate(165%);
-  -webkit-backdrop-filter: blur(20px) saturate(165%);
-  border: 2px solid #0f172a;
+  border-radius: 24px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.94) 0%, rgba(248, 250, 252, 0.86) 100%);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1.5px solid rgba(15, 23, 42, 0.12);
   box-shadow:
-    5px 5px 0 #0f172a,
-    0 20px 40px -16px rgba(15, 23, 42, 0.12),
-    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.92);
+    0 12px 30px -12px rgba(15, 23, 42, 0.1),
+    0 2px 6px -1px rgba(15, 23, 42, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
   overflow: hidden;
   transition: border-color 0.2s ease, box-shadow 0.25s ease, background-color 0.25s ease;
 }
@@ -647,65 +658,146 @@ html.dark ::-webkit-scrollbar-thumb {
 @media (hover: hover) and (pointer: fine) {
   .admin-studio-shell .admin-liquid-card:hover {
     transform: none !important;
+    border-color: rgba(79, 70, 229, 0.22);
     box-shadow:
-      5px 5px 0 #0f172a,
-      0 24px 48px -14px rgba(79, 70, 229, 0.14),
-      inset 0 1.5px 2px rgba(255, 255, 255, 0.95);
+      0 18px 38px -12px rgba(15, 23, 42, 0.13),
+      0 4px 12px -4px rgba(79, 70, 229, 0.1),
+      inset 0 1px 0 rgba(255, 255, 255, 0.98);
   }
 }
 
 html.dark .admin-liquid-card {
-  background: linear-gradient(145deg, rgba(18, 21, 34, 0.78) 0%, rgba(10, 12, 20, 0.86) 100%);
-  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  background: linear-gradient(155deg, rgba(19, 24, 39, 0.88) 0%, rgba(11, 14, 24, 0.92) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.13);
   box-shadow:
-    0 22px 46px -14px rgba(0, 0, 0, 0.75),
-    0 0 0 1px rgba(129, 140, 248, 0.18),
-    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.14);
+    0 20px 44px -14px rgba(0, 0, 0, 0.78),
+    0 0 0 1px rgba(129, 140, 248, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.11);
 }
 
 @media (hover: hover) and (pointer: fine) {
   html.dark .admin-studio-shell .admin-liquid-card:hover {
+    border-color: rgba(129, 140, 248, 0.32);
     box-shadow:
-      0 26px 52px -14px rgba(0, 0, 0, 0.85),
-      0 0 26px rgba(99, 102, 241, 0.2),
-      0 0 0 1px rgba(129, 140, 248, 0.35),
-      inset 0 1.5px 2px rgba(255, 255, 255, 0.2);
+      0 24px 50px -14px rgba(0, 0, 0, 0.88),
+      0 0 24px rgba(99, 102, 241, 0.16),
+      inset 0 1px 0 rgba(255, 255, 255, 0.16);
   }
 }
 
-/* Dark Mode adaptive text & translucent wells inside existing Admin tab forms */
-html.dark .admin-studio-shell .text-slate-900,
-html.dark .admin-studio-shell .text-stone-900,
-html.dark .admin-studio-shell .text-slate-800,
-html.dark .admin-studio-shell .text-stone-800 {
+/* Dark Mode adaptive text, wells, modals & pastel chips inside Admin workspace (excluding live site mockups) */
+html.dark .admin-studio-shell :is(.text-slate-900, .text-stone-900, .text-slate-800, .text-stone-800):not(.bg-\[\#18181b\] *) {
   color: #f1f5f9 !important;
 }
 
-html.dark .admin-studio-shell .text-slate-700,
-html.dark .admin-studio-shell .text-stone-700,
-html.dark .admin-studio-shell .text-slate-600,
-html.dark .admin-studio-shell .text-stone-600 {
+html.dark .admin-studio-shell :is(.text-slate-700, .text-stone-700, .text-slate-600, .text-stone-600):not(.bg-\[\#18181b\] *) {
   color: #cbd5e1 !important;
 }
 
-html.dark .admin-studio-shell .text-slate-500,
-html.dark .admin-studio-shell .text-stone-500 {
+html.dark .admin-studio-shell :is(.text-slate-500, .text-stone-500):not(.bg-\[\#18181b\] *) {
   color: #94a3b8 !important;
 }
 
-html.dark .admin-studio-shell .bg-slate-50,
-html.dark .admin-studio-shell .bg-slate-50\/90,
-html.dark .admin-studio-shell .bg-\[\#faf7f0\],
-html.dark .admin-studio-shell .bg-\[\#fdf8ed\],
-html.dark .admin-studio-shell .bg-white {
-  background-color: rgba(255, 255, 255, 0.05) !important;
+html.dark .admin-studio-shell :is(
+  .bg-slate-50,
+  .bg-slate-50\/90,
+  .bg-slate-50\/85,
+  .bg-slate-50\/50,
+  .bg-slate-100,
+  .bg-stone-50,
+  .bg-stone-50\/80,
+  .bg-stone-50\/75,
+  .bg-stone-50\/40,
+  .bg-stone-100,
+  .bg-stone-200,
+  .bg-\[\#faf7f0\],
+  .bg-\[\#faf7f0\]\/65,
+  .bg-\[\#fdf8ed\],
+  .bg-\[\#fdfbf7\],
+  .bg-\[\#fffdf8\],
+  .bg-\[\#fffdfa\],
+  .bg-white,
+  .bg-white\/95,
+  .bg-white\/90,
+  .bg-white\/80,
+  .bg-white\/75,
+  .bg-white\/60
+):not(.bg-\[\#18181b\] *):not(aside):not(aside *) {
+  background-color: rgba(255, 255, 255, 0.06) !important;
 }
 
-html.dark .admin-studio-shell .border-slate-300,
-html.dark .admin-studio-shell .border-slate-200,
-html.dark .admin-studio-shell .border-black\/10,
-html.dark .admin-studio-shell .border-black\/20,
-html.dark .admin-studio-shell .border-slate-900\/10 {
+/* Pastel status pills & section chips adapted for Dark Mode readability */
+html.dark .admin-studio-shell :is(.bg-indigo-50, .bg-indigo-50\/70, .bg-indigo-100):not(.bg-\[\#18181b\] *) {
+  background-color: rgba(99, 102, 241, 0.16) !important;
+  border-color: rgba(129, 140, 248, 0.34) !important;
+  color: #c7d2fe !important;
+}
+html.dark .admin-studio-shell :is(.bg-violet-50, .bg-violet-100):not(.bg-\[\#18181b\] *) {
+  background-color: rgba(139, 92, 246, 0.16) !important;
+  border-color: rgba(167, 139, 250, 0.34) !important;
+  color: #ddd6fe !important;
+}
+html.dark .admin-studio-shell :is(.bg-emerald-50, .bg-emerald-100):not(.bg-\[\#18181b\] *) {
+  background-color: rgba(16, 185, 129, 0.16) !important;
+  border-color: rgba(52, 211, 153, 0.34) !important;
+  color: #a7f3d0 !important;
+}
+html.dark .admin-studio-shell :is(.bg-rose-50, .bg-rose-100):not(.bg-\[\#18181b\] *) {
+  background-color: rgba(244, 63, 94, 0.16) !important;
+  border-color: rgba(251, 113, 133, 0.34) !important;
+  color: #fecdd3 !important;
+}
+html.dark .admin-studio-shell :is(.bg-amber-50, .bg-amber-50\/45, .bg-amber-50\/70, .bg-amber-100):not(.bg-\[\#18181b\] *) {
+  background-color: rgba(245, 158, 11, 0.14) !important;
+  border-color: rgba(251, 191, 36, 0.32) !important;
+  color: #fde68a !important;
+}
+html.dark .admin-studio-shell :is(.bg-sky-50, .bg-sky-100, .bg-cyan-50, .bg-cyan-100):not(.bg-\[\#18181b\] *) {
+  background-color: rgba(14, 165, 233, 0.15) !important;
+  border-color: rgba(56, 189, 248, 0.32) !important;
+  color: #bae6fd !important;
+}
+
+html.dark .admin-studio-shell :is(.text-indigo-800, .text-indigo-700):not(.bg-\[\#18181b\] *) {
+  color: #a5b4fc !important;
+}
+html.dark .admin-studio-shell :is(.text-violet-700, .text-violet-800):not(.bg-\[\#18181b\] *) {
+  color: #c4b5fd !important;
+}
+html.dark .admin-studio-shell :is(.text-emerald-800, .text-emerald-700):not(.bg-\[\#18181b\] *) {
+  color: #6ee7b7 !important;
+}
+html.dark .admin-studio-shell :is(.text-rose-700, .text-rose-800):not(.bg-\[\#18181b\] *) {
+  color: #fda4af !important;
+}
+html.dark .admin-studio-shell :is(.text-amber-800, .text-amber-700):not(.bg-\[\#18181b\] *) {
+  color: #fcd34d !important;
+}
+html.dark .admin-studio-shell .text-pink-700:not(.bg-\[\#18181b\] *) {
+  color: #f9a8d4 !important;
+}
+
+/* Modal surfaces in dark mode need opaque backdrop so underlying cards never bleed through */
+html.dark .admin-studio-shell .fixed.inset-0 > .relative {
+  background-color: #111625 !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  box-shadow: 0 28px 64px -12px rgba(0, 0, 0, 0.88) !important;
+}
+
+html.dark .admin-studio-shell :is(
+  .border-slate-300,
+  .border-slate-200,
+  .border-stone-300,
+  .border-stone-200,
+  .border-black,
+  .border-black\/10,
+  .border-black\/15,
+  .border-black\/20,
+  .border-black\/25,
+  .border-black\/30,
+  .border-slate-900\/10,
+  .border-slate-900\/15
+):not(.bg-\[\#18181b\] *):not(aside):not(aside *) {
   border-color: rgba(255, 255, 255, 0.14) !important;
 }
 

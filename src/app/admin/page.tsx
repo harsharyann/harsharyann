@@ -12,10 +12,12 @@ import {
   X,
   Save,
   Clock,
+  Sun,
+  Moon,
 } from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { PortfolioData } from "@/data/portfolioData";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { useTheme } from "@/components/ThemeProvider";
 import { SocialPlatformIcon } from "@/components/SocialIcons";
 import { resolveVisibleSocialLinks } from "@/lib/socialLinks";
 
@@ -193,6 +195,8 @@ interface NavGroup {
 
 export default function AdminPage() {
   const { data: initialData, updateData, refreshData } = usePortfolio();
+  const { theme, toggleTheme } = useTheme();
+  const isLightTheme = theme === "light";
 
   // Authentication State
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
@@ -502,9 +506,24 @@ export default function AdminPage() {
           >
             <span>← Portfolio</span>
           </Link>
-          <div className="pointer-events-auto">
-            <ThemeToggle />
-          </div>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={isLightTheme ? "Switch to Dark Mode" : "Switch to Light Mode"}
+            className="pointer-events-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/85 dark:bg-white/10 backdrop-blur-xl border border-slate-900/15 dark:border-white/25 shadow-sm font-mono text-xs font-bold text-slate-800 dark:text-amber-200 hover:-translate-y-0.5 transition-all cursor-pointer"
+          >
+            {isLightTheme ? (
+              <>
+                <Sun className="w-3.5 h-3.5 text-amber-500" />
+                <span>Light</span>
+              </>
+            ) : (
+              <>
+                <Moon className="w-3.5 h-3.5 text-sky-300" />
+                <span>Dark</span>
+              </>
+            )}
+          </button>
         </motion.div>
 
         {/* Soft Animated Liquid Aurora Aura Behind Card */}
@@ -781,9 +800,15 @@ export default function AdminPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="scale-90 origin-right">
-            <ThemeToggle />
-          </div>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={isLightTheme ? "Switch to Dark Mode" : "Switch to Light Mode"}
+            title={isLightTheme ? "Light Mode (Click for Dark)" : "Dark Mode (Click for Light)"}
+            className="w-8 h-8 rounded-full bg-white/80 dark:bg-white/10 hover:bg-white dark:hover:bg-white/20 border border-slate-900/12 dark:border-white/20 text-amber-500 dark:text-sky-300 inline-flex items-center justify-center cursor-pointer backdrop-blur-xl shadow-2xs transition-colors"
+          >
+            {isLightTheme ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+          </button>
           {pwa.canShowInstall && (
             <button
               type="button"
@@ -826,7 +851,7 @@ export default function AdminPage() {
       {/* ── RIGHT-SIDE iOS LIQUID GLASS SIDEBAR DOCK (ZERO ICONS / LOGOS) ── */}
       {/* ═══════════════════════════════════════════════════════════════════ */}
       <aside
-        className={`fixed z-50 top-2.5 bottom-2.5 right-2.5 rounded-[28px] md:top-3.5 md:bottom-3.5 md:right-3.5 md:rounded-[30px] overflow-hidden bg-white/60 dark:bg-[#0f131f]/68 backdrop-blur-[34px] backdrop-saturate-[185%] text-slate-900 dark:text-slate-100 border border-white/85 dark:border-white/[0.16] flex flex-col justify-between transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] shadow-[-12px_20px_55px_-12px_rgba(15,23,42,0.18),inset_0_1.5px_1px_rgba(255,255,255,0.95),inset_0_-1px_1px_rgba(255,255,255,0.35)] dark:shadow-[-12px_24px_60px_-12px_rgba(0,0,0,0.82),inset_0_1px_1px_rgba(255,255,255,0.18),inset_0_-1px_1px_rgba(255,255,255,0.06)] ${
+        className={`fixed z-50 top-2.5 bottom-2.5 right-2.5 rounded-[28px] md:top-3.5 md:bottom-3.5 md:right-3.5 md:rounded-[30px] overflow-hidden bg-white/84 dark:bg-[#0d111e]/88 backdrop-blur-[34px] backdrop-saturate-[185%] text-slate-900 dark:text-slate-100 border border-slate-900/[0.11] dark:border-white/[0.14] flex flex-col justify-between transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] shadow-[-10px_18px_48px_-14px_rgba(15,23,42,0.14),inset_0_1px_0_rgba(255,255,255,1)] dark:shadow-[-12px_24px_60px_-12px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.12)] ${
           isSidebarCollapsed ? "md:w-[82px]" : "md:w-[274px]"
         } w-[286px] ${
           isMobileMenuOpen ? "translate-x-0 shadow-2xl" : "translate-x-[calc(100%+20px)] md:translate-x-0"
@@ -834,16 +859,16 @@ export default function AdminPage() {
       >
         {/* Optical Liquid Glass Specular Sheen Overlay */}
         <div
-          className="absolute inset-0 pointer-events-none"
+          className="absolute inset-0 pointer-events-none opacity-75 dark:opacity-35"
           style={{
             background:
-              "linear-gradient(145deg, rgba(255,255,255,0.48) 0%, rgba(255,255,255,0.05) 45%, rgba(255,255,255,0.16) 100%)",
+              "linear-gradient(155deg, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0.03) 48%, rgba(255,255,255,0.12) 100%)",
           }}
           aria-hidden="true"
         />
 
         {/* Mobile Floating Drawer Header (Zero Icons / Logos) */}
-        <div className="relative z-10 md:hidden flex items-center justify-between px-4 pt-3.5 pb-2.5 border-b border-slate-900/[0.06] dark:border-white/[0.08] shrink-0">
+        <div className="relative z-10 md:hidden flex items-center justify-between px-4 pt-3 pb-2 border-b border-slate-900/[0.08] dark:border-white/[0.1] shrink-0">
           <div className="flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-indigo-500" aria-hidden="true" />
             <span className="font-mono text-[10px] font-black uppercase tracking-[0.2em] text-slate-600 dark:text-slate-300">
@@ -853,7 +878,7 @@ export default function AdminPage() {
           <button
             type="button"
             onClick={() => setIsMobileMenuOpen(false)}
-            className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-white/80 dark:bg-white/[0.1] border border-white dark:border-white/20 text-slate-800 dark:text-white cursor-pointer shadow-xs"
+            className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-slate-900/[0.05] dark:bg-white/[0.1] border border-slate-900/10 dark:border-white/20 text-slate-800 dark:text-white cursor-pointer"
             aria-label="Close navigation menu"
           >
             <X className="w-3.5 h-3.5" />
@@ -862,14 +887,14 @@ export default function AdminPage() {
 
         {/* Minimal Collapse Toggle Row (Desktop Only — Zero Brand / Status Text) */}
         <div
-          className={`relative z-10 hidden md:flex items-center px-3.5 pt-3 pb-1 shrink-0 ${
+          className={`relative z-10 hidden md:flex items-center px-3.5 pt-2.5 pb-0.5 shrink-0 ${
             isSidebarCollapsed ? "justify-center" : "justify-end"
           }`}
         >
           <button
             type="button"
             onClick={() => setIsSidebarCollapsed((prev) => !prev)}
-            className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-white/75 dark:bg-white/[0.1] hover:bg-white dark:hover:bg-white/[0.2] border border-white/90 dark:border-white/20 backdrop-blur-xl text-slate-800 dark:text-white cursor-pointer shrink-0 transition-all hover:scale-105 active:scale-95 shadow-[0_4px_12px_-4px_rgba(15,23,42,0.16),inset_0_1px_0_rgba(255,255,255,0.9)] font-mono text-sm font-black leading-none"
+            className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-white dark:bg-white/[0.1] hover:bg-slate-50 dark:hover:bg-white/[0.2] border border-slate-900/12 dark:border-white/20 backdrop-blur-xl text-slate-700 dark:text-white cursor-pointer shrink-0 transition-all hover:scale-105 active:scale-95 shadow-2xs font-mono text-sm font-black leading-none"
             title={isSidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
             aria-label={isSidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
           >
@@ -877,31 +902,31 @@ export default function AdminPage() {
           </button>
         </div>
 
-        {/* Pure iOS Liquid Glass Chapter-Wise Navigation Pills (Zero Icons) */}
-        <nav className="relative z-10 px-3 py-2.5 space-y-3 flex-1 overflow-y-auto [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-400/30 dark:[&::-webkit-scrollbar-thumb]:bg-white/15 [&::-webkit-scrollbar-track]:bg-transparent">
+        {/* Pure iOS Liquid Glass Chapter-Wise Navigation Pills (Clean Hidden Scrollbar) */}
+        <nav className="admin-sidebar-nav relative z-10 px-3 py-1.5 space-y-2 flex-1 overflow-y-auto">
           {navGroups.map((group, groupIdx) => (
             <div key={group.groupLabel} className="space-y-1">
               {isSidebarCollapsed ? (
                 groupIdx > 0 && (
-                  <div className="mx-auto my-1.5 w-7 h-px bg-slate-900/[0.08] dark:bg-white/[0.1]" aria-hidden="true" />
+                  <div className="mx-auto my-1 w-7 h-px bg-slate-900/[0.1] dark:bg-white/[0.1]" aria-hidden="true" />
                 )
               ) : (
-                <div className="px-2 pb-0.5 flex items-center gap-1.5">
+                <div className="px-1.5 pt-0.5 flex items-center gap-1.5">
                   {group.chapterNum && (
-                    <span className="px-1.5 py-[1px] rounded-full bg-slate-900/[0.06] dark:bg-white/[0.09] font-mono text-[8px] font-black tracking-wider text-slate-700 dark:text-slate-200 shrink-0">
+                    <span className="px-1.5 py-[1px] rounded-full bg-slate-900/[0.07] dark:bg-white/[0.1] font-mono text-[8px] font-black tracking-wider text-slate-700 dark:text-slate-200 shrink-0">
                       {group.chapterNum}
                     </span>
                   )}
-                  <span className="font-mono text-[8.5px] font-black uppercase tracking-[0.16em] text-slate-500/85 dark:text-slate-400/85 truncate">
+                  <span className="font-mono text-[8.5px] font-black uppercase tracking-[0.15em] text-slate-500 dark:text-slate-400 truncate">
                     {group.groupLabel}
                   </span>
-                  <span className="h-px flex-1 bg-slate-900/[0.06] dark:bg-white/[0.08]" aria-hidden="true" />
+                  <span className="h-px flex-1 bg-slate-900/[0.08] dark:bg-white/[0.1]" aria-hidden="true" />
                 </div>
               )}
 
               {group.items.map((tab) => {
                 const isActive = activeTab === tab.id;
-                const theme = SIDEBAR_ITEM_THEMES[tab.id];
+                const themeStyles = SIDEBAR_ITEM_THEMES[tab.id];
                 return (
                   <button
                     key={tab.id}
@@ -912,18 +937,18 @@ export default function AdminPage() {
                       setIsMobileMenuOpen(false);
                     }}
                     className={`relative w-full flex items-center ${
-                      isSidebarCollapsed ? "justify-center px-1.5 py-2" : "justify-between px-3 py-2"
-                    } rounded-[16px] font-mono text-[11px] border transition-all duration-200 cursor-pointer group ${
+                      isSidebarCollapsed ? "justify-center px-1.5 py-1.5" : "justify-between px-3 py-1.5"
+                    } rounded-[14px] font-mono text-[11px] border transition-all duration-200 cursor-pointer group ${
                       isActive
                         ? "text-slate-950 dark:text-white font-black border-transparent"
-                        : "bg-white/35 dark:bg-white/[0.03] hover:bg-white/70 dark:hover:bg-white/[0.09] border-white/60 dark:border-white/[0.08] text-slate-700 dark:text-slate-200 font-semibold"
+                        : "bg-slate-900/[0.025] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.09] border-slate-900/[0.07] dark:border-white/[0.08] text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white font-semibold"
                     }`}
                   >
                     {isActive && (
                       <motion.span
                         layoutId="adminSidebarActivePill"
                         transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                        className="absolute inset-0 rounded-[16px] bg-white/95 dark:bg-white/[0.16] border border-white dark:border-white/25 shadow-[0_8px_22px_-6px_rgba(15,23,42,0.14),inset_0_1.5px_1px_rgba(255,255,255,1)] dark:shadow-[0_8px_24px_-6px_rgba(0,0,0,0.65),inset_0_1px_1px_rgba(255,255,255,0.22)] pointer-events-none"
+                        className="absolute inset-0 rounded-[14px] bg-white dark:bg-white/[0.15] border border-slate-900/12 dark:border-white/25 shadow-[0_6px_16px_-4px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,1)] dark:shadow-[0_6px_20px_-4px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.2)] pointer-events-none"
                       />
                     )}
 
@@ -935,7 +960,7 @@ export default function AdminPage() {
                       <div className="relative z-10 flex items-center gap-2 min-w-0">
                         <span
                           className={`w-1.5 h-1.5 rounded-full shrink-0 transition-transform duration-200 ${
-                            isActive ? `${theme.dotBg} scale-125` : "bg-slate-400/50 dark:bg-white/25"
+                            isActive ? `${themeStyles.dotBg} scale-125` : "bg-slate-400/70 dark:bg-white/30"
                           }`}
                         />
                         <span className="truncate tracking-tight">{tab.label}</span>
@@ -950,17 +975,17 @@ export default function AdminPage() {
 
         {/* Bottom Glass Action Dock & Account Bar (Zero Logos / Icons) */}
         <div className="relative z-10 shrink-0">
-          <div className="p-3 border-t border-slate-900/[0.07] dark:border-white/[0.09] bg-white/30 dark:bg-white/[0.02] space-y-2">
+          <div className="p-2.5 border-t border-slate-900/[0.08] dark:border-white/[0.1] bg-slate-900/[0.02] dark:bg-white/[0.02] space-y-2">
             {isSidebarCollapsed ? (
               <div className="flex flex-col gap-1.5 items-center">
                 <button
                   type="button"
                   onClick={() => void saveInstantly(portfolio, "All edits saved!")}
                   disabled={isSaving}
-                  className={`w-full py-1.5 rounded-full border font-mono text-[9.5px] font-black uppercase cursor-pointer transition-transform hover:-translate-y-0.5 disabled:opacity-50 shadow-xs ${
+                  className={`w-full py-1.5 rounded-full border font-mono text-[9.5px] font-black uppercase cursor-pointer transition-transform hover:-translate-y-0.5 disabled:opacity-50 shadow-2xs ${
                     isDirty
                       ? "bg-amber-300/90 text-amber-950 border-amber-400/70"
-                      : "bg-emerald-400/25 text-emerald-900 dark:text-emerald-200 border-emerald-400/40"
+                      : "bg-emerald-500/15 dark:bg-emerald-500/25 text-emerald-800 dark:text-emerald-200 border-emerald-500/35"
                   }`}
                   title="Save All Edits (Ctrl+S)"
                 >
@@ -975,7 +1000,7 @@ export default function AdminPage() {
                     setToastMessage("✦ Refreshed from cloud!");
                     setTimeout(() => setToastMessage(null), 2500);
                   }}
-                  className="w-full py-1.5 rounded-full bg-white/65 dark:bg-white/[0.08] hover:bg-white border border-white/80 dark:border-white/15 font-mono text-[9.5px] font-bold text-slate-700 dark:text-sky-200 cursor-pointer transition-all"
+                  className="w-full py-1.5 rounded-full bg-white dark:bg-white/[0.08] hover:bg-slate-50 border border-slate-900/12 dark:border-white/15 font-mono text-[9.5px] font-bold text-slate-700 dark:text-sky-200 cursor-pointer transition-all"
                   title="Sync from Cloud"
                 >
                   Sync
@@ -983,11 +1008,19 @@ export default function AdminPage() {
                 <Link
                   href="/"
                   target="_blank"
-                  className="w-full py-1.5 rounded-full bg-white/65 dark:bg-white/[0.08] hover:bg-white border border-white/80 dark:border-white/15 font-mono text-[9.5px] font-bold text-slate-700 dark:text-white text-center cursor-pointer transition-all"
+                  className="w-full py-1.5 rounded-full bg-white dark:bg-white/[0.08] hover:bg-slate-50 border border-slate-900/12 dark:border-white/15 font-mono text-[9.5px] font-bold text-slate-700 dark:text-white text-center cursor-pointer transition-all"
                   title="View Live Website"
                 >
                   Live
                 </Link>
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  className="w-full py-1.5 rounded-full bg-white dark:bg-white/[0.08] hover:bg-slate-50 border border-slate-900/12 dark:border-white/15 font-mono text-[9.5px] font-bold text-slate-700 dark:text-amber-200 flex items-center justify-center cursor-pointer transition-all"
+                  title={isLightTheme ? "Switch to Dark Mode" : "Switch to Light Mode"}
+                >
+                  {isLightTheme ? <Sun className="w-3 h-3 text-amber-500" /> : <Moon className="w-3 h-3 text-sky-300" />}
+                </button>
                 {pwa.canShowInstall && (
                   <button
                     type="button"
@@ -1005,19 +1038,19 @@ export default function AdminPage() {
                   type="button"
                   onClick={() => void saveInstantly(portfolio, "All edits saved!")}
                   disabled={isSaving}
-                  className={`w-full py-2.5 px-3.5 rounded-full border backdrop-blur-xl hover:-translate-y-0.5 active:translate-y-0 font-mono text-[11px] font-black uppercase tracking-wider flex items-center justify-between transition-all cursor-pointer disabled:opacity-50 shadow-[0_8px_20px_-6px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.8)] ${
+                  className={`w-full py-2 px-3.5 rounded-full border backdrop-blur-xl hover:-translate-y-0.5 active:translate-y-0 font-mono text-[10.5px] font-black uppercase tracking-wider flex items-center justify-between transition-all cursor-pointer disabled:opacity-50 shadow-2xs ${
                     isDirty
-                      ? "bg-amber-300/80 dark:bg-amber-500/35 text-amber-950 dark:text-amber-100 border-amber-400/70"
-                      : "bg-emerald-400/25 dark:bg-emerald-500/25 text-emerald-950 dark:text-emerald-100 border-emerald-400/50"
+                      ? "bg-amber-400/25 dark:bg-amber-500/30 text-amber-950 dark:text-amber-100 border-amber-500/45"
+                      : "bg-emerald-500/15 dark:bg-emerald-500/22 text-emerald-900 dark:text-emerald-100 border-emerald-500/35"
                   }`}
                   title="Save All Edits (Ctrl+S / Cmd+S)"
                 >
                   <span>{isSaving ? "Saving..." : "Save All Edits"}</span>
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[9px] font-black ${
+                    className={`px-2 py-0.5 rounded-full text-[8.5px] font-black ${
                       isDirty
-                        ? "bg-amber-500/30 text-amber-950 dark:text-amber-100"
-                        : "bg-white/70 dark:bg-white/15 text-emerald-900 dark:text-emerald-200"
+                        ? "bg-amber-500/25 text-amber-950 dark:text-amber-100"
+                        : "bg-white/90 dark:bg-white/15 text-emerald-800 dark:text-emerald-200"
                     }`}
                   >
                     {isDirty ? "DRAFT" : "SYNCED"}
@@ -1034,7 +1067,7 @@ export default function AdminPage() {
                       setToastMessage("✦ Refreshed from cloud!");
                       setTimeout(() => setToastMessage(null), 2500);
                     }}
-                    className="flex-1 py-1.5 px-2.5 rounded-full bg-white/65 dark:bg-white/[0.08] hover:bg-white/90 dark:hover:bg-white/[0.16] border border-white/85 dark:border-white/15 backdrop-blur-xl font-mono text-[10px] font-bold text-slate-800 dark:text-sky-200 text-center whitespace-nowrap cursor-pointer transition-all shadow-2xs"
+                    className="flex-1 py-1.5 px-2 rounded-full bg-white dark:bg-white/[0.08] hover:bg-slate-50 dark:hover:bg-white/[0.16] border border-slate-900/12 dark:border-white/15 font-mono text-[10px] font-bold text-slate-800 dark:text-sky-200 text-center whitespace-nowrap cursor-pointer transition-all shadow-2xs"
                     title="Pull latest saved data from cloud"
                   >
                     Sync
@@ -1043,21 +1076,37 @@ export default function AdminPage() {
                   <Link
                     href="/"
                     target="_blank"
-                    className="flex-1 py-1.5 px-2.5 rounded-full bg-white/65 dark:bg-white/[0.08] hover:bg-white/90 dark:hover:bg-white/[0.16] border border-white/85 dark:border-white/15 backdrop-blur-xl font-mono text-[10px] font-bold text-slate-800 dark:text-white text-center whitespace-nowrap cursor-pointer transition-all shadow-2xs"
+                    className="flex-1 py-1.5 px-2 rounded-full bg-white dark:bg-white/[0.08] hover:bg-slate-50 dark:hover:bg-white/[0.16] border border-slate-900/12 dark:border-white/15 font-mono text-[10px] font-bold text-slate-800 dark:text-white text-center whitespace-nowrap cursor-pointer transition-all shadow-2xs"
                   >
                     Live Site ↗
                   </Link>
 
-                  <div className="scale-[0.82] origin-right shrink-0">
-                    <ThemeToggle />
-                  </div>
+                  <button
+                    type="button"
+                    onClick={toggleTheme}
+                    aria-label={isLightTheme ? "Switch to Dark Mode" : "Switch to Light Mode"}
+                    title={isLightTheme ? "Switch to Dark Mode" : "Switch to Light Mode"}
+                    className="py-1.5 px-2.5 rounded-full bg-white dark:bg-white/[0.08] hover:bg-slate-50 dark:hover:bg-white/[0.16] border border-slate-900/12 dark:border-white/15 font-mono text-[10px] font-bold text-slate-800 dark:text-amber-200 inline-flex items-center gap-1 whitespace-nowrap cursor-pointer transition-all shadow-2xs shrink-0"
+                  >
+                    {isLightTheme ? (
+                      <>
+                        <Sun className="w-3 h-3 text-amber-500" />
+                        <span>Light</span>
+                      </>
+                    ) : (
+                      <>
+                        <Moon className="w-3 h-3 text-sky-300" />
+                        <span>Dark</span>
+                      </>
+                    )}
+                  </button>
                 </div>
 
                 {pwa.canShowInstall && (
                   <button
                     type="button"
                     onClick={() => void pwa.triggerInstall()}
-                    className="w-full py-1.5 px-3 rounded-full bg-indigo-500/12 dark:bg-indigo-400/18 hover:bg-indigo-500/22 dark:hover:bg-indigo-400/28 border border-indigo-500/25 dark:border-indigo-300/30 font-mono text-[10px] font-black uppercase tracking-wider text-indigo-800 dark:text-indigo-200 text-center cursor-pointer transition-all"
+                    className="w-full py-1.5 px-3 rounded-full bg-indigo-500/10 dark:bg-indigo-400/18 hover:bg-indigo-500/18 dark:hover:bg-indigo-400/28 border border-indigo-500/25 dark:border-indigo-300/30 font-mono text-[10px] font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-200 text-center cursor-pointer transition-all"
                     title="Install Private Admin App"
                   >
                     Install Admin App ↗
@@ -1068,7 +1117,7 @@ export default function AdminPage() {
           </div>
 
           {/* Account & Sign Out (Pure Text, Zero Logo / Favicon) */}
-          <div className="px-3.5 py-2.5 border-t border-slate-900/[0.07] dark:border-white/[0.09] bg-white/35 dark:bg-white/[0.03] flex items-center justify-between gap-2">
+          <div className="px-3.5 py-2 border-t border-slate-900/[0.08] dark:border-white/[0.1] bg-slate-900/[0.025] dark:bg-white/[0.03] flex items-center justify-between gap-2">
             {!isSidebarCollapsed && (
               <div className="min-w-0">
                 <span className="block font-mono text-[11px] font-black text-slate-900 dark:text-white truncate leading-tight">

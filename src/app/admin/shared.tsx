@@ -39,19 +39,19 @@ export const SKILL_ICON_PRESETS = [
 ];
 
 export const INK_INPUT_CLASS =
-  "w-full px-3.5 py-2.5 rounded-xl bg-white/75 dark:bg-white/[0.06] backdrop-blur-md border-[1.5px] border-slate-900/20 dark:border-white/15 font-mono text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-900/80 focus:border-indigo-600 dark:focus:border-indigo-400 focus:shadow-[2.5px_2.5px_0_#4f46e5] focus:outline-none transition-all";
+  "w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-950/70 backdrop-blur-md border border-slate-900/15 dark:border-white/15 font-mono text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-900 focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition-all";
 
 export const INK_CARD_CLASS =
   "admin-liquid-card liquid-bento-card p-5 sm:p-6 rounded-3xl transition-all";
 
 export const INK_SUBCARD_CLASS =
-  "p-4 rounded-2xl bg-white/60 dark:bg-white/[0.04] backdrop-blur-md border-[1.5px] border-slate-900/12 dark:border-white/12 transition-all";
+  "p-4 rounded-2xl bg-slate-50/85 dark:bg-white/[0.04] backdrop-blur-md border border-slate-900/10 dark:border-white/12 transition-all";
 
 export const INK_BUTTON_PRIMARY =
-  "px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-indigo-600 hover:brightness-110 text-white font-mono text-xs font-black uppercase tracking-wider border border-white/25 shadow-[0_8px_20px_-4px_rgba(79,70,229,0.45)] hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50";
+  "px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400 text-white font-mono text-xs font-black uppercase tracking-wider border border-indigo-700/20 dark:border-white/20 shadow-[0_8px_18px_-6px_rgba(79,70,229,0.5)] hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50";
 
 export const INK_BUTTON_SECONDARY =
-  "px-3.5 py-2.5 rounded-xl bg-white/80 dark:bg-white/[0.08] backdrop-blur-md hover:bg-white dark:hover:bg-white/15 text-slate-900 dark:text-white font-mono text-xs font-bold border border-slate-900/15 dark:border-white/20 shadow-[0_4px_14px_-4px_rgba(15,23,42,0.1)] hover:border-indigo-400/60 hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50";
+  "px-3.5 py-2.5 rounded-xl bg-white dark:bg-white/[0.08] backdrop-blur-md hover:bg-slate-50 dark:hover:bg-white/[0.15] text-slate-800 dark:text-slate-100 font-mono text-xs font-bold border border-slate-900/12 dark:border-white/16 shadow-2xs hover:border-indigo-400/50 hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50";
 
 const QUICK_COLOR_SWATCHES = [
   "#6366f1",
@@ -542,15 +542,15 @@ export function ChapterRibbonEditor({
   const colorVal = (personal?.[colorKey] ? String(personal[colorKey]) : "") || defaultColor;
 
   return (
-    <div className="p-3.5 rounded-2xl bg-slate-50/85 border-[1.5px] border-black/15 space-y-3">
+    <div className="p-3.5 rounded-2xl bg-slate-50/90 dark:bg-white/[0.04] border border-slate-900/10 dark:border-white/12 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="font-mono text-[10px] font-black uppercase tracking-wider text-slate-700">
+          <span className="font-mono text-[10px] font-black uppercase tracking-wider text-slate-700 dark:text-slate-300">
             Top Bookmark Pill:
           </span>
           {isVisible && (numVal.trim() || titleVal.trim()) ? (
             <span
-              className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border-2 border-black text-[10px] font-black uppercase truncate"
+              className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white dark:bg-slate-900 border-2 border-slate-900 dark:border-white/30 text-slate-900 dark:text-white text-[10px] font-black uppercase truncate"
               style={{ boxShadow: `2.5px 2.5px 0 ${colorVal}` }}
             >
               {numVal.trim() && (
