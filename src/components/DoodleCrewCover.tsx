@@ -1185,9 +1185,11 @@ export function DoodleCrewCover({
                 <span className="font-signature text-2xl sm:text-3xl font-bold tracking-wide italic text-black dark:text-white leading-none rotate-[-1deg]">
                   {portfolio?.personal?.desktopPhotoSignature || portfolio?.personal?.name || "Harsh Aryan"}
                 </span>
-                <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-400 font-black uppercase text-[10.5px] animate-doodle-float-reverse transition-transform hover:scale-105">
-                  {portfolio?.personal?.desktopPhotoTag || "AI & DS"}
-                </span>
+                {Boolean((portfolio?.personal?.desktopPhotoTag || "").trim()) && (
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-400 font-black uppercase text-[10.5px] animate-doodle-float-reverse transition-transform hover:scale-105">
+                    {portfolio?.personal?.desktopPhotoTag?.trim()}
+                  </span>
+                )}
               </div>
             </div>
           </div>

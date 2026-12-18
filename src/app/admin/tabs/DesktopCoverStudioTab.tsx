@@ -161,14 +161,14 @@ export function DesktopCoverStudioTab({
                 </label>
                 <input
                   type="text"
-                  value={portfolio.personal.desktopPhotoTag ?? "AI & DS"}
+                  value={portfolio.personal.desktopPhotoTag ?? ""}
                   onChange={(e) =>
                     setPortfolio((prev) => ({
                       ...prev,
                       personal: { ...prev.personal, desktopPhotoTag: e.target.value },
                     }))
                   }
-                  placeholder="AI & DS"
+                  placeholder="Optional tag (leave blank to hide)"
                   className={INK_INPUT_CLASS}
                 />
               </div>

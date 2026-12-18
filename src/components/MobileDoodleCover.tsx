@@ -158,7 +158,7 @@ export function MobileDoodleCover({
     portfolio?.personal?.desktopPhotoSignature ||
     portfolio?.personal?.name ||
     "Harsh Aryan";
-  const photoTag = portfolio?.personal?.desktopPhotoTag || "AI & DS";
+  const photoTag = (portfolio?.personal?.desktopPhotoTag || "").trim();
   const headline =
     portfolio?.personal?.desktopHeadline ||
     portfolio?.personal?.headline ||
@@ -406,9 +406,11 @@ export function MobileDoodleCover({
             <span className="font-signature text-2xl font-bold tracking-wide italic text-black dark:text-white leading-none rotate-[-1deg] truncate">
               {signature}
             </span>
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-400 font-mono font-black uppercase text-[10.5px] shrink-0">
-              {photoTag}
-            </span>
+            {Boolean(photoTag) && (
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-400 font-mono font-black uppercase text-[10.5px] shrink-0">
+                {photoTag}
+              </span>
+            )}
           </div>
         </div>
       </div>
