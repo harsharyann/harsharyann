@@ -1375,9 +1375,18 @@ export default function AdminPage() {
       {/* ═══════════════════════════════════════════════════════════════════ */}
       {/* ── BOTTOM FLOATING MAIL NOTIFICATION PILL & SEEN/UNSEEN DRAWER ── */}
       {/* ═══════════════════════════════════════════════════════════════════ */}
-      <div className="fixed bottom-4 left-4 z-40 flex flex-col items-start gap-2.5 max-w-[calc(100vw-2rem)]">
-        <AnimatePresence>
-          {isMailTrayOpen && (
+      <AnimatePresence>
+        {(unseenMailCount > 0 || isMailTrayOpen) && (
+          <motion.div
+            key="mail-notification-dock"
+            initial={{ opacity: 0, y: 14, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 14, scale: 0.96 }}
+            transition={{ duration: 0.18 }}
+            className="fixed bottom-4 left-4 z-40 flex flex-col items-start gap-2.5 max-w-[calc(100vw-2rem)]"
+          >
+            <AnimatePresence>
+              {isMailTrayOpen && (
             <motion.div
               initial={{ opacity: 0, y: 12, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -1407,7 +1416,10 @@ export default function AdminPage() {
                   {unseenMailCount > 0 && (
                     <button
                       type="button"
-                      onClick={() => void markInboxRead("all", true)}
+                      onClick={() => {
+                        void markInboxRead("all", true);
+                        setIsMailTrayOpen(false);
+                      }}
                       className="px-2 py-1 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-800 dark:text-emerald-200 font-mono text-[9px] font-black uppercase inline-flex items-center gap-1 cursor-pointer transition-colors"
                       title="Mark all as seen"
                     >
@@ -1600,7 +1612,9 @@ export default function AdminPage() {
             }`}
           />
         </button>
-      </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

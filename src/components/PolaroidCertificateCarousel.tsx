@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { createPortal } from "react-dom"
+import { motion, useReducedMotion } from "framer-motion"
 import { Certificate } from "@/data/portfolioData"
 import {
   Award,
@@ -14,10 +15,10 @@ import {
   ZoomIn,
   ZoomOut,
   RotateCcw,
+  RotateCw,
   X,
   Lock,
   ExternalLink,
-  Maximize2,
 } from "lucide-react"
 import {
   formatGoogleDriveImageUrl,
@@ -289,6 +290,7 @@ export function PolaroidCertificateCarousel({
   className = "",
 }: PolaroidCertificateCarouselProps) {
   const n = certificates.length
+  const prefersReducedMotion = useReducedMotion()
   const [active, setActive] = React.useState<number | null>(null)
   const [mobileRackIdx, setMobileRackIdx] = React.useState(0)
 
@@ -353,7 +355,7 @@ export function PolaroidCertificateCarousel({
   }, [])
 
   const rackRef = React.useRef<HTMLDivElement | null>(null)
-  const cardRefs = React.useRef<Record<string, HTMLButtonElement | null>>({})
+  const cardRefs = React.useRef<Record<string, HTMLDivElement | null>>({})
 
   const selectCredential = React.useCallback(
     (idx: number, scrollIntoView = true, toggleIfSame = false) => {
@@ -520,7 +522,8 @@ export function PolaroidCertificateCarousel({
         else if (e.key === "-" || e.key === "_") handleZoomOut()
         else if (e.key === "0") handleResetZoom()
       } else {
-        if (e.key === "ArrowRight") step(1)
+        if (e.key === "Escape") setActive(null)
+        else if (e.key === "ArrowRight") step(1)
         else if (e.key === "ArrowLeft") step(-1)
       }
     }
@@ -563,8 +566,6 @@ export function PolaroidCertificateCarousel({
   const hasActive = active !== null && active >= 0 && active < n
   const safeActive = hasActive ? active : null
   const safeMobileIdx = clamp(mobileRackIdx, 0, n - 1)
-  const activeCert = safeActive !== null ? certificates[safeActive] || null : null
-  const activeTheme = getCertTheme(activeCert?.category || "", activeCert?.color)
   const zoomCert = certificates[zoomCertIndex] || certificates[0]
 
   return (
@@ -583,340 +584,379 @@ export function PolaroidCertificateCarousel({
       )}
 
       {/* =========================================================================
-          OPEN-AIR ARCHIVAL CREDENTIAL RACK + CLASSIC EXHIBIT SHEET (WORK-INSPIRED)
+          INTERACTIVE 3D FLIP CREDENTIAL CARDS (No Bottom Sheet)
       ========================================================================= */}
-      <div className="max-w-5xl mx-auto space-y-6">
-        {/* Top Interactive Credential Cards Rack (Native Swipe on Phone, Clean Grid on Laptop) */}
-        <div className="space-y-3">
-          <div
-            ref={rackRef}
-            onScroll={handleRackScroll}
-            className={`flex flex-nowrap overflow-x-auto snap-x snap-mandatory gap-3.5 px-5 -mx-4 pb-3 pt-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden md:overflow-visible md:px-0 md:mx-0 md:pb-0 md:grid md:gap-4 items-stretch ${
-              n === 1
-                ? "md:grid-cols-1 md:max-w-sm md:mx-auto"
-                : n === 2
-                  ? "md:grid-cols-2 md:max-w-2xl md:mx-auto"
-                  : n === 3
-                    ? "md:grid-cols-3"
-                    : "md:grid-cols-2 lg:grid-cols-4"
-            }`}
-          >
-            {certificates.map((cert, idx) => {
-              const cKey = cert.id || `cert-${idx}`
-              const isSelected = idx === safeActive
-              const cTheme = getCertTheme(cert.category || "", cert.color)
+      <div className="max-w-5xl mx-auto space-y-4">
+        <div
+          ref={rackRef}
+          onScroll={handleRackScroll}
+          className={`flex flex-nowrap overflow-x-auto snap-x snap-mandatory gap-4 px-5 -mx-4 pb-6 pt-4 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden md:overflow-visible md:px-0 md:mx-0 md:pb-2 md:pt-2 md:grid md:gap-5 items-stretch ${
+            n === 1
+              ? "md:grid-cols-1 md:max-w-sm md:mx-auto"
+              : n === 2
+                ? "md:grid-cols-2 md:max-w-2xl md:mx-auto"
+                : "md:grid-cols-2 lg:grid-cols-3"
+          }`}
+        >
+          {certificates.map((cert, idx) => {
+            const cKey = cert.id || `cert-${idx}`
+            const isFlipped = idx === safeActive
+            const cTheme = getCertTheme(cert.category || "", cert.color)
+            const skillsList = cert.skillsLearned || []
 
-              return (
-                <button
-                  key={cKey}
-                  ref={(el) => {
-                    cardRefs.current[cKey] = el
-                  }}
-                  type="button"
-                  onClick={() => selectCredential(idx, true, true)}
-                  className={`group relative snap-center shrink-0 w-[76vw] max-w-[280px] md:w-auto md:max-w-none text-left rounded-2xl overflow-hidden bg-[#f7f4ec] dark:bg-[#10141f] text-[#141312] dark:text-slate-100 border transition-all duration-200 cursor-pointer flex flex-col justify-between p-3.5 pt-4.5 ${
-                    isSelected
-                      ? "border-black/30 dark:border-white/35 shadow-[0_16px_34px_-16px_rgba(15,23,42,0.22)] dark:shadow-[0_18px_40px_-14px_rgba(0,0,0,0.85)] -translate-y-1"
-                      : "border-black/10 dark:border-white/10 opacity-90 hover:opacity-100 hover:-translate-y-0.5 shadow-[0_4px_14px_-8px_rgba(15,23,42,0.1)]"
-                  }`}
-                >
-                  {/* Top Ribbon Band */}
-                  <div
-                    className="absolute top-0 inset-x-0 h-1.5 transition-opacity"
-                    style={{
-                      backgroundColor: cTheme.accent,
-                      opacity: isSelected ? 1 : 0.45,
-                    }}
-                  />
-
-                  <div className="space-y-2.5">
-                    {/* Crisp Mini Exhibit Window */}
-                    <div className="relative aspect-[16/10] rounded-xl overflow-hidden bg-[#0a0d14] border border-black/10 dark:border-white/10">
-                      {cert.imageUrl ? (
-                        <img
-                          src={formatGoogleDriveImageUrl(cert.imageUrl)}
-                          alt={cert.title}
-                          draggable={false}
-                          onDragStart={(e) => e.preventDefault()}
-                          referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover select-none pointer-events-none transition-transform duration-300 group-hover:scale-[1.03]"
-                          onError={(e) => {
-                            const target = e.currentTarget
-                            if (!target.dataset.triedFallback && isGoogleDriveUrl(cert.imageUrl)) {
-                              target.dataset.triedFallback = "true"
-                              target.src = formatGoogleDriveThumbnailUrl(cert.imageUrl)
-                            }
-                          }}
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-amber-400">
-                          <Award className="w-5 h-5" />
-                        </div>
-                      )}
-                      <span
-                        className="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-black/75 backdrop-blur-sm font-mono text-[8px] font-bold uppercase tracking-wider text-white/90"
-                      >
-                        {cert.issueDate || "Verified"}
-                      </span>
-                    </div>
-
-                    <div className="space-y-1">
-                      <div className="font-mono text-[8.5px] font-bold uppercase tracking-[0.14em] text-stone-500 dark:text-slate-400 truncate">
-                        {cert.category}
-                      </div>
-                      <h4 className="font-['Space_Grotesk'] text-[14px] font-bold leading-snug text-[#111318] dark:text-white line-clamp-2">
-                        {cert.title}
-                      </h4>
-                    </div>
-                  </div>
-
-                  <div className="pt-2.5 mt-2.5 border-t border-black/[0.08] dark:border-white/[0.08] flex items-center justify-between gap-2 font-mono text-[9px]">
-                    <span className="truncate text-stone-600 dark:text-slate-400 font-medium">
-                      {cert.issuer}
-                    </span>
-                    <span
-                      className={`font-bold uppercase tracking-wider shrink-0 ${
-                        isSelected ? cTheme.accentText : "text-stone-400 dark:text-slate-500"
-                      }`}
-                    >
-                      {isSelected ? "Opened" : "Details"}
-                    </span>
-                  </div>
-                </button>
-              )
-            })}
-          </div>
-
-          {/* Mobile Swipe Controls */}
-          {n > 1 && (
-            <div className="flex md:hidden items-center justify-center gap-3 pt-0.5 font-mono">
-              <button
-                type="button"
-                onClick={() => scrollMobileTo(safeMobileIdx - 1)}
-                aria-label="Previous certificate"
-                className="p-1.5 rounded-full border border-black/15 dark:border-white/15 text-stone-700 dark:text-stone-300 cursor-pointer"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" />
-              </button>
-              <div className="flex items-center gap-1.5">
-                {certificates.map((cert, idx) => (
-                  <button
-                    key={cert.id || idx}
-                    type="button"
-                    onClick={() => selectCredential(idx, true, false)}
-                    aria-label={`Select credential ${cert.title}`}
-                    className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                      idx === safeMobileIdx
-                        ? "w-5 bg-black dark:bg-white"
-                        : "w-1.5 bg-black/20 dark:bg-white/25"
-                    }`}
-                  />
-                ))}
-              </div>
-              <button
-                type="button"
-                onClick={() => scrollMobileTo(safeMobileIdx + 1)}
-                aria-label="Next certificate"
-                className="p-1.5 rounded-full border border-black/15 dark:border-white/15 text-stone-700 dark:text-stone-300 cursor-pointer"
-              >
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* Classic Editorial Active Credential Sheet (Shown Only When a Certificate Is Clicked) */}
-        {activeCert && safeActive !== null && (
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/85 dark:bg-[#0d1017]/88 backdrop-blur-md shadow-[0_20px_50px_-24px_rgba(0,0,0,0.12)] dark:shadow-[0_24px_60px_-24px_rgba(0,0,0,0.75)] p-5 sm:p-7">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
-            {/* Left: Framed Exhibit Stage (Click to Open High-Res Inspector) */}
-            <div className="lg:col-span-5">
+            return (
               <div
-                onClick={() => openZoomModal(safeActive)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault()
-                    openZoomModal(safeActive)
-                  }
+                key={cKey}
+                ref={(el) => {
+                  cardRefs.current[cKey] = el
                 }}
-                title="Click to inspect high-resolution credential"
-                className="group relative rounded-2xl p-2.5 bg-[#f7f4ec] dark:bg-[#131826] border border-black/10 dark:border-white/12 shadow-[0_12px_30px_-16px_rgba(15,23,42,0.2)] cursor-zoom-in transition-transform duration-200 hover:-translate-y-0.5"
+                className="relative snap-center shrink-0 w-[82vw] max-w-[320px] md:w-auto md:max-w-none h-[318px] sm:h-[336px]"
+                style={{
+                  perspective: "1400px",
+                  zIndex: isFlipped ? 30 : 1,
+                }}
               >
-                <div className="relative aspect-[16/11] rounded-xl overflow-hidden bg-[#0a0d14]">
-                  {activeCert.imageUrl ? (
-                    <>
-                      <img
-                        src={formatGoogleDriveImageUrl(activeCert.imageUrl)}
-                        alt={activeCert.title}
-                        draggable={false}
-                        onDragStart={(e) => e.preventDefault()}
-                        referrerPolicy="no-referrer"
-                        className="w-full h-full object-contain p-1.5 select-none pointer-events-none"
-                        onError={(e) => {
-                          const target = e.currentTarget
-                          if (!target.dataset.triedFallback && isGoogleDriveUrl(activeCert.imageUrl)) {
-                            target.dataset.triedFallback = "true"
-                            target.src = formatGoogleDriveThumbnailUrl(activeCert.imageUrl)
-                          } else {
-                            ;(target as HTMLElement).style.display = "none"
-                          }
+                <motion.div
+                  initial={false}
+                  animate={{
+                    rotateY: isFlipped ? 180 : 0,
+                    scale: prefersReducedMotion ? 1 : isFlipped ? 1.03 : 1,
+                    y: prefersReducedMotion ? 0 : isFlipped ? -6 : 0,
+                  }}
+                  whileHover={
+                    !isFlipped && !prefersReducedMotion
+                      ? { y: -4, scale: 1.012 }
+                      : undefined
+                  }
+                  transition={
+                    prefersReducedMotion
+                      ? { duration: 0.2 }
+                      : {
+                          rotateY: { type: "spring", stiffness: 205, damping: 22, mass: 0.9 },
+                          scale: { type: "spring", stiffness: 260, damping: 24 },
+                          y: { type: "spring", stiffness: 260, damping: 24 },
+                        }
+                  }
+                  className="relative w-full h-full"
+                  style={{ transformStyle: "preserve-3d" }}
+                >
+                  {/* ══════════════════════════════════════════════════════
+                      FRONT FACE — Archival Exhibit Credential Card
+                  ══════════════════════════════════════════════════════ */}
+                  <div
+                    role="button"
+                    tabIndex={isFlipped ? -1 : 0}
+                    aria-hidden={isFlipped}
+                    aria-label={`Flip to view details for ${cert.title}`}
+                    onClick={() => selectCredential(idx, true, false)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault()
+                        selectCredential(idx, true, false)
+                      }
+                    }}
+                    style={{
+                      backfaceVisibility: "hidden",
+                      WebkitBackfaceVisibility: "hidden",
+                    }}
+                    className={`group absolute inset-0 rounded-2xl overflow-hidden bg-[#f7f4ec] dark:bg-[#10141f] text-[#141312] dark:text-slate-100 border border-black/12 dark:border-white/12 hover:border-black/28 dark:hover:border-white/30 shadow-[0_10px_28px_-14px_rgba(15,23,42,0.16)] hover:shadow-[0_22px_42px_-16px_rgba(15,23,42,0.24)] dark:shadow-[0_12px_32px_-14px_rgba(0,0,0,0.72)] transition-shadow duration-300 cursor-pointer flex flex-col justify-between p-4 pt-5 ${
+                      isFlipped ? "pointer-events-none" : "pointer-events-auto"
+                    }`}
+                  >
+                    {/* Hover Specular Sheen */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 overflow-hidden rounded-2xl z-20"
+                    >
+                      <div
+                        className="absolute -inset-y-10 -left-1/2 w-1/2 rotate-[20deg] translate-x-[-40%] group-hover:translate-x-[340%] transition-transform duration-700 ease-out"
+                        style={{
+                          background:
+                            "linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent)",
                         }}
                       />
-                      {/* Protective Shield */}
-                      <div
-                        className="absolute inset-0 z-10 select-none"
-                        onContextMenu={(e) => handleSecurityBlock(e)}
-                        onDragStart={(e) => e.preventDefault()}
-                      />
-                    </>
-                  ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center space-y-2 text-white">
-                      <Award className="w-7 h-7 text-amber-400" />
-                      <div className="font-mono text-[10px] uppercase tracking-widest text-amber-300">
-                        {formatVerificationText(activeCert)}
-                      </div>
-                      <div className="font-bold text-xs uppercase">{activeCert.issuer}</div>
                     </div>
-                  )}
 
-                  <span className="absolute top-2.5 right-2.5 z-20 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md text-[9.5px] font-mono font-bold text-white/90 border border-white/15 pointer-events-none">
-                    <Maximize2 className="w-2.5 h-2.5 text-amber-300" />
-                    <span>Inspect</span>
-                  </span>
-                </div>
+                    {/* Top Ribbon Band */}
+                    <div
+                      className="absolute top-0 inset-x-0 h-1.5 opacity-70 group-hover:opacity-100 transition-opacity duration-300"
+                      style={{ backgroundColor: cTheme.accent }}
+                    />
 
-                <div className="pt-2.5 px-1 flex items-center justify-between gap-2 font-mono text-[10px]">
-                  <span className="font-bold text-stone-800 dark:text-slate-200 truncate">
-                    {activeCert.issuer}
-                  </span>
-                  <span className="text-stone-500 dark:text-slate-400 shrink-0">
-                    {activeCert.issueDate}
-                  </span>
-                </div>
-              </div>
-            </div>
+                    {/* Subtle Inner Corner Glow on Hover */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -top-12 -right-12 w-36 h-36 rounded-full blur-2xl opacity-0 group-hover:opacity-30 transition-opacity duration-500"
+                      style={{ backgroundColor: cTheme.accent }}
+                    />
 
-            {/* Right: Crisp Verification Dossier */}
-            <div className="lg:col-span-7 flex flex-col justify-between space-y-5">
-              <div className="space-y-3.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span
-                    className={`font-mono text-[10px] font-bold uppercase tracking-[0.16em] px-2.5 py-0.5 rounded-full border ${activeTheme.categoryBadge}`}
-                  >
-                    {activeCert.category}
-                  </span>
-
-                  <div className="flex items-center gap-2">
-                    <div className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/25">
-                      <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                      <span>{formatVerificationText(activeCert)}</span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setActive(null)}
-                      aria-label="Close credential details"
-                      title="Close details"
-                      className="inline-flex items-center justify-center w-7 h-7 rounded-full border border-black/15 dark:border-white/15 text-stone-600 dark:text-stone-300 hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-colors cursor-pointer"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-
-                <div className="space-y-1">
-                  <h3 className="font-['Space_Grotesk'] text-xl sm:text-2xl font-bold tracking-tight text-black dark:text-white leading-snug">
-                    {activeCert.title}
-                  </h3>
-                  <p className="font-mono text-xs text-stone-600 dark:text-slate-400 flex items-center gap-1.5">
-                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                    <span>
-                      Issued by <strong className="text-stone-900 dark:text-white">{activeCert.issuer}</strong> •{" "}
-                      {activeCert.issueDate}
-                    </span>
-                  </p>
-                </div>
-
-                <p className="text-xs sm:text-[13.5px] leading-relaxed text-stone-700 dark:text-stone-300">
-                  {activeCert.description}
-                </p>
-
-                {activeCert.skillsLearned && activeCert.skillsLearned.length > 0 && (
-                  <div className="space-y-1.5 pt-0.5">
-                    <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-stone-400">
-                      Specialized Knowledge &amp; Skills
-                    </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {activeCert.skillsLearned.map((skill) => (
-                        <span
-                          key={skill}
-                          className="px-2.5 py-1 rounded-md bg-black/[0.03] dark:bg-white/[0.04] border border-black/10 dark:border-white/10 font-mono text-[11px] font-medium text-stone-700 dark:text-stone-300"
-                        >
-                          {skill}
+                    <div className="relative space-y-3">
+                      {/* Crisp Mini Exhibit Window */}
+                      <div className="relative aspect-[16/10] rounded-xl overflow-hidden bg-[#0a0d14] border border-black/10 dark:border-white/10">
+                        {cert.imageUrl ? (
+                          <img
+                            src={formatGoogleDriveImageUrl(cert.imageUrl)}
+                            alt={cert.title}
+                            draggable={false}
+                            onDragStart={(e) => e.preventDefault()}
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover select-none pointer-events-none transition-transform duration-500 group-hover:scale-[1.04]"
+                            onError={(e) => {
+                              const target = e.currentTarget
+                              if (!target.dataset.triedFallback && isGoogleDriveUrl(cert.imageUrl)) {
+                                target.dataset.triedFallback = "true"
+                                target.src = formatGoogleDriveThumbnailUrl(cert.imageUrl)
+                              }
+                            }}
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-amber-400">
+                            <Award className="w-6 h-6" />
+                          </div>
+                        )}
+                        <span className="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded-full bg-black/75 backdrop-blur-sm font-mono text-[8.5px] font-bold uppercase tracking-wider text-white/90">
+                          {cert.issueDate || "Verified"}
                         </span>
-                      ))}
+                      </div>
+
+                      <div className="space-y-1">
+                        <div className={`font-mono text-[9px] font-bold uppercase tracking-[0.14em] truncate ${cTheme.accentText}`}>
+                          {cert.category}
+                        </div>
+                        <h4 className="font-['Space_Grotesk'] text-[15px] sm:text-[15.5px] font-bold leading-snug text-[#111318] dark:text-white line-clamp-2">
+                          {cert.title}
+                        </h4>
+                      </div>
+                    </div>
+
+                    <div className="relative pt-3 mt-auto border-t border-black/[0.08] dark:border-white/[0.08] flex items-center justify-between gap-2 font-mono text-[9.5px]">
+                      <span className="truncate text-stone-600 dark:text-slate-400 font-medium">
+                        {cert.issuer}
+                      </span>
+                      <span
+                        className={`inline-flex items-center gap-1.5 font-bold uppercase tracking-[0.12em] shrink-0 ${cTheme.accentText}`}
+                      >
+                        <span>Details</span>
+                        <RotateCw className="w-3 h-3 transition-transform duration-500 group-hover:rotate-180" />
+                      </span>
                     </div>
                   </div>
-                )}
-              </div>
 
-              {/* Footer Row */}
-              <div className="pt-4 border-t border-black/10 dark:border-white/10 flex flex-wrap items-center justify-between gap-3 font-mono">
-                <div className="text-[11px] text-stone-500 dark:text-stone-400">
-                  ID:{" "}
-                  <span className="font-bold text-black dark:text-white">
-                    {activeCert.credentialId || "VERIFIED-ON-FILE"}
-                  </span>
-                </div>
+                  {/* ══════════════════════════════════════════════════════
+                      BACK FACE — Obsidian Verification Dossier
+                  ══════════════════════════════════════════════════════ */}
+                  <div
+                    aria-hidden={!isFlipped}
+                    style={{
+                      transform: "rotateY(180deg)",
+                      backfaceVisibility: "hidden",
+                      WebkitBackfaceVisibility: "hidden",
+                    }}
+                    className={`absolute inset-0 rounded-2xl overflow-hidden bg-[#12151f] text-[#f5f2eb] border border-white/15 shadow-[0_26px_58px_-18px_rgba(15,23,42,0.55)] dark:shadow-[0_28px_64px_-16px_rgba(0,0,0,0.92)] flex flex-col p-4 pt-5 ${
+                      isFlipped ? "pointer-events-auto" : "pointer-events-none"
+                    }`}
+                  >
+                    {/* Top Full-Strength Accent Ribbon */}
+                    <div
+                      className="absolute top-0 inset-x-0 h-1.5"
+                      style={{ backgroundColor: cTheme.accent }}
+                    />
 
-                <div className="flex flex-wrap items-center gap-2">
-                  {activeCert.credentialUrl && !isGoogleDriveUrl(activeCert.credentialUrl) ? (
-                    <a
-                      href={activeCert.credentialUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black text-white dark:bg-white dark:text-black text-[11px] font-bold hover:opacity-90 transition-opacity"
-                    >
-                      <span>Verify on Site</span>
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => openZoomModal(safeActive)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black text-white dark:bg-white dark:text-black text-[11px] font-bold hover:opacity-90 transition-opacity cursor-pointer"
-                    >
-                      <ZoomIn className="w-3 h-3 text-amber-400" />
-                      <span>Inspect Full</span>
-                    </button>
-                  )}
+                    {/* Ambient Top Corner Glow */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -top-16 -left-12 w-48 h-48 rounded-full blur-3xl opacity-35"
+                      style={{ backgroundColor: cTheme.accent }}
+                    />
 
-                  {n > 1 && (
-                    <>
+                    {/* Specular Flip-Reveal Sheen Sweep */}
+                    {!prefersReducedMotion && (
+                      <motion.div
+                        aria-hidden="true"
+                        initial={false}
+                        animate={{
+                          x: isFlipped ? "260%" : "-120%",
+                          opacity: isFlipped ? [0, 0.55, 0] : 0,
+                        }}
+                        transition={{
+                          x: { duration: 0.72, delay: isFlipped ? 0.14 : 0, ease: [0.22, 1, 0.36, 1] },
+                          opacity: { duration: 0.72, delay: isFlipped ? 0.14 : 0 },
+                        }}
+                        className="pointer-events-none absolute -inset-y-10 left-0 w-1/3 rotate-[20deg]"
+                        style={{
+                          background:
+                            "linear-gradient(90deg, transparent, rgba(255,255,255,0.22), transparent)",
+                        }}
+                      />
+                    )}
+
+                    {/* Inner Archival Hairline */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-2 rounded-[13px] border border-white/[0.07]"
+                    />
+
+                    {/* Pinned Back Header */}
+                    <div className="relative flex items-center justify-between gap-2 pb-2.5 border-b border-white/10 shrink-0">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 font-mono text-[8.5px] font-bold uppercase tracking-wider text-emerald-300 truncate">
+                        <CheckCircle2 className="w-2.5 h-2.5 shrink-0" />
+                        <span className="truncate">{formatVerificationText(cert)}</span>
+                      </span>
+
                       <button
                         type="button"
-                        onClick={() => step(-1)}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-black/15 dark:border-white/15 text-[11px] font-medium text-stone-700 dark:text-stone-300 hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-colors cursor-pointer"
-                        aria-label="Previous certificate"
+                        tabIndex={isFlipped ? 0 : -1}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          setActive(null)
+                        }}
+                        aria-label={`Flip back to front of ${cert.title}`}
+                        title="Flip back (Esc)"
+                        className="group/back inline-flex items-center gap-1 px-2 py-1 rounded-full bg-white/[0.08] hover:bg-white/[0.18] border border-white/15 font-mono text-[8.5px] font-bold uppercase tracking-wider text-stone-200 transition-colors cursor-pointer shrink-0"
                       >
-                        <ArrowLeft className="w-3 h-3" /> Prev
+                        <RotateCcw className="w-3 h-3 transition-transform duration-300 group-hover/back:-rotate-180" />
+                        <span>Front</span>
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => step(1)}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-black/15 dark:border-white/15 text-[11px] font-medium text-stone-700 dark:text-stone-300 hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-colors cursor-pointer"
-                        aria-label="Next certificate"
-                      >
-                        Next <ArrowRight className="w-3 h-3" />
-                      </button>
-                    </>
-                  )}
-                </div>
+                    </div>
+
+                    {/* Scrollable Back Dossier Body */}
+                    <motion.div
+                      initial={false}
+                      animate={{
+                        opacity: isFlipped ? 1 : 0,
+                        y: prefersReducedMotion ? 0 : isFlipped ? 0 : 8,
+                      }}
+                      transition={{
+                        duration: prefersReducedMotion ? 0.15 : 0.28,
+                        delay: isFlipped && !prefersReducedMotion ? 0.16 : 0,
+                      }}
+                      className="relative flex-1 min-h-0 py-3 space-y-2.5 overflow-y-auto pr-1 [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.2)_transparent] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-white/20 hover:[&::-webkit-scrollbar-thumb]:bg-white/35"
+                    >
+                      <div className="space-y-1">
+                        <div className="font-mono text-[8.5px] font-bold uppercase tracking-[0.16em] text-stone-400">
+                          {cert.category}
+                        </div>
+                        <h4 className="font-['Space_Grotesk'] text-[15px] sm:text-[16px] font-bold leading-snug text-white">
+                          {cert.title}
+                        </h4>
+                        <p className="font-mono text-[10px] text-stone-400 flex items-center gap-1.5">
+                          <ShieldCheck className="w-3 h-3 text-emerald-400 shrink-0" />
+                          <span className="truncate">
+                            <strong className="text-stone-200">{cert.issuer}</strong>
+                            {cert.issueDate ? ` · ${cert.issueDate}` : ""}
+                          </span>
+                        </p>
+                      </div>
+
+                      {cert.description && (
+                        <p className="text-[11.5px] leading-relaxed text-stone-300">
+                          {cert.description}
+                        </p>
+                      )}
+
+                      {skillsList.length > 0 && (
+                        <div className="space-y-1.5">
+                          <div className="font-mono text-[8.5px] uppercase tracking-[0.2em] text-stone-400">
+                            Skills &amp; Knowledge
+                          </div>
+                          <div className="flex flex-wrap gap-1">
+                            {skillsList.map((skill) => (
+                              <span
+                                key={skill}
+                                className="px-2 py-0.5 rounded-md bg-white/[0.07] border border-white/10 font-mono text-[9.5px] text-stone-200"
+                              >
+                                {skill}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="pt-1 font-mono text-[9.5px] text-stone-400">
+                        ID:{" "}
+                        <span className="font-bold text-stone-100 break-all">
+                          {cert.credentialId || "VERIFIED-ON-FILE"}
+                        </span>
+                      </div>
+                    </motion.div>
+
+                    {/* Pinned Back Footer */}
+                    <div className="relative pt-2.5 border-t border-white/10 flex items-center justify-between gap-2 shrink-0 font-mono">
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          tabIndex={isFlipped ? 0 : -1}
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            openZoomModal(idx)
+                          }}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white text-[#111318] text-[10px] font-bold hover:bg-stone-200 transition-colors cursor-pointer"
+                        >
+                          <ZoomIn className="w-3 h-3 text-amber-600" />
+                          <span>Inspect Full</span>
+                        </button>
+
+                        {cert.credentialUrl && !isGoogleDriveUrl(cert.credentialUrl) && (
+                          <a
+                            href={cert.credentialUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            tabIndex={isFlipped ? 0 : -1}
+                            onClick={(e) => e.stopPropagation()}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-emerald-400/40 bg-emerald-400/15 text-emerald-200 text-[10px] font-bold hover:bg-emerald-400/25 transition-colors"
+                          >
+                            <span>Verify</span>
+                            <ExternalLink className="w-2.5 h-2.5" />
+                          </a>
+                        )}
+                      </div>
+
+                      <span className="text-[9px] font-semibold text-stone-500 tabular-nums shrink-0">
+                        {pad2(idx + 1)}/{pad2(n)}
+                      </span>
+                    </div>
+                  </div>
+                </motion.div>
               </div>
-            </div>
-          </div>
+            )
+          })}
         </div>
+
+        {/* Mobile Swipe Controls */}
+        {n > 1 && (
+          <div className="flex md:hidden items-center justify-center gap-3 pt-0.5 font-mono">
+            <button
+              type="button"
+              onClick={() => scrollMobileTo(safeMobileIdx - 1)}
+              aria-label="Previous certificate"
+              className="p-1.5 rounded-full border border-black/15 dark:border-white/15 text-stone-700 dark:text-stone-300 cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+            </button>
+            <div className="flex items-center gap-1.5">
+              {certificates.map((cert, idx) => (
+                <button
+                  key={cert.id || idx}
+                  type="button"
+                  onClick={() => selectCredential(idx, true, false)}
+                  aria-label={`Select credential ${cert.title}`}
+                  className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                    idx === safeMobileIdx
+                      ? "w-5 bg-black dark:bg-white"
+                      : "w-1.5 bg-black/20 dark:bg-white/25"
+                  }`}
+                />
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => scrollMobileTo(safeMobileIdx + 1)}
+              aria-label="Next certificate"
+              className="p-1.5 rounded-full border border-black/15 dark:border-white/15 text-stone-700 dark:text-stone-300 cursor-pointer"
+            >
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
         )}
       </div>
 
