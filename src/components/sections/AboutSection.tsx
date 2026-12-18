@@ -797,10 +797,16 @@ export function AboutSection({ id = "about" }: { id?: string }) {
     return matches && matches.length > 0 ? Math.max(...matches.map(Number)) : 0
   }
 
-  // Present/Active roles FIRST, then newest-to-oldest
+  // Custom Admin order when arranged, otherwise Present/Active roles FIRST, then newest-to-oldest
   const orderedJourneyStops = React.useMemo(() => {
     const raw = experiences || []
     return [...raw].sort((a, b) => {
+      const aHasOrder = typeof a.sortOrder === "number"
+      const bHasOrder = typeof b.sortOrder === "number"
+      if (aHasOrder && bHasOrder && a.sortOrder !== b.sortOrder) {
+        return (a.sortOrder as number) - (b.sortOrder as number)
+      }
+      if (aHasOrder !== bHasOrder) return aHasOrder ? -1 : 1
       const aCurr = isCurrentRoleItem(a)
       const bCurr = isCurrentRoleItem(b)
       if (aCurr !== bCurr) return aCurr ? -1 : 1

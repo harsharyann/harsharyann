@@ -14,6 +14,9 @@ import {
   MapPin,
   ExternalLink,
   ArrowRight,
+  ArrowUp,
+  ArrowDown,
+  RotateCcw,
   Sparkles,
   Layers,
   RotateCw,
@@ -108,17 +111,28 @@ export function ExperienceTab({
   const isCurrentRole = (exp: Experience) =>
     exp.isCurrent === true || Boolean(exp.period && /present|current|now|active/i.test(exp.period));
 
-  // Chronological order: Earliest start -> Latest -> Active/Current last
+  // Matches Main Site order: custom Admin sortOrder first, else Present/Active FIRST -> newest-to-oldest
   const chronologicalList = useMemo(() => {
     return [...experiences].sort((a, b) => {
+      const aHasOrder = typeof a.sortOrder === "number";
+      const bHasOrder = typeof b.sortOrder === "number";
+      if (aHasOrder && bHasOrder && a.sortOrder !== b.sortOrder) {
+        return (a.sortOrder as number) - (b.sortOrder as number);
+      }
+      if (aHasOrder !== bHasOrder) return aHasOrder ? -1 : 1;
       const aCurr = isCurrentRole(a);
       const bCurr = isCurrentRole(b);
-      if (aCurr !== bCurr) return aCurr ? 1 : -1;
-      const startDiff = parseStartYear(a.period) - parseStartYear(b.period);
-      if (startDiff !== 0) return startDiff;
-      return parseEndYear(a.period) - parseEndYear(b.period);
+      if (aCurr !== bCurr) return aCurr ? -1 : 1;
+      const endDiff = parseEndYear(b.period) - parseEndYear(a.period);
+      if (endDiff !== 0) return endDiff;
+      return parseStartYear(b.period) - parseStartYear(a.period);
     });
   }, [experiences]);
+
+  const hasCustomOrder = useMemo(
+    () => experiences.some((exp) => typeof exp.sortOrder === "number"),
+    [experiences]
+  );
 
   const filteredList = useMemo(() => {
     if (filterMode === "current") return chronologicalList.filter(isCurrentRole);
@@ -222,6 +236,30 @@ export function ExperienceTab({
     };
     setPortfolio(updated);
     void saveInstantly(updated, "Updated active role status!");
+  };
+
+  const handleMoveRole = (id: string, dir: -1 | 1) => {
+    const currentIndex = chronologicalList.findIndex((item) => item.id === id);
+    const targetIndex = currentIndex + dir;
+    if (currentIndex < 0 || targetIndex < 0 || targetIndex >= chronologicalList.length) return;
+    const reordered = [...chronologicalList];
+    const [moved] = reordered.splice(currentIndex, 1);
+    reordered.splice(targetIndex, 0, moved);
+    const withOrder = reordered.map((item, idx) => ({ ...item, sortOrder: idx }));
+    const updated = { ...portfolio, experiences: withOrder };
+    setPortfolio(updated);
+    void saveInstantly(updated, `Moved pass to position #${targetIndex + 1}`);
+  };
+
+  const handleResetAutoOrder = () => {
+    const cleared = experiences.map((item) => {
+      const copy = { ...item };
+      delete copy.sortOrder;
+      return copy;
+    });
+    const updated = { ...portfolio, experiences: cleared };
+    setPortfolio(updated);
+    void saveInstantly(updated, "Work order reset to Present-first!");
   };
 
   const handleToggleVisibility = () => {
@@ -945,14 +983,27 @@ export function ExperienceTab({
           ))}
         </div>
 
-        <button
-          type="button"
-          onClick={() => void saveInstantly(portfolio, "Work & Journey headings saved!")}
-          className={INK_BUTTON_SECONDARY}
-        >
-          <Check className="w-3.5 h-3.5 text-emerald-600" />
-          <span>Save Headings</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {hasCustomOrder && (
+            <button
+              type="button"
+              onClick={handleResetAutoOrder}
+              className={INK_BUTTON_SECONDARY}
+              title="Clear custom order and sort Present / Newest first"
+            >
+              <RotateCcw className="w-3.5 h-3.5 text-amber-600" />
+              <span>Auto Order</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => void saveInstantly(portfolio, "Work & Journey headings saved!")}
+            className={INK_BUTTON_SECONDARY}
+          >
+            <Check className="w-3.5 h-3.5 text-emerald-600" />
+            <span>Save Headings</span>
+          </button>
+        </div>
       </div>
 
       {filteredList.length === 0 ? (
@@ -969,6 +1020,8 @@ export function ExperienceTab({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {filteredList.map((exp, idx) => {
             const curr = isCurrentRole(exp);
+            const fullOrderIdx = chronologicalList.findIndex((item) => item.id === exp.id);
+            const orderNum = fullOrderIdx >= 0 ? fullOrderIdx + 1 : idx + 1;
             return (
               <div key={exp.id || idx} className={`${INK_CARD_CLASS} space-y-3.5 flex flex-col justify-between`}>
                 <div className="space-y-3">
@@ -977,13 +1030,19 @@ export function ExperienceTab({
                     <div className="space-y-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span
+                          className="px-2 py-0.5 rounded-full bg-slate-900 text-white dark:bg-white dark:text-slate-950 font-mono text-[10px] font-black"
+                          title="Display position (Admin only — hidden on live site)"
+                        >
+                          #{orderNum}
+                        </span>
+                        <span
                           className={`px-2 py-0.5 rounded-full font-mono text-[10px] font-black uppercase ${
                             curr
                               ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35"
                               : "bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/35"
                           }`}
                         >
-                          {curr ? "● LIVE NOW" : `STEP ${String(idx + 1).padStart(2, "0")}`}
+                          {curr ? "● LIVE NOW" : "ARCHIVE"}
                         </span>
                         {exp.type && (
                           <span className="px-2 py-0.5 rounded-full bg-slate-900/5 dark:bg-white/10 font-mono text-[10px] font-bold text-slate-600 dark:text-slate-300">
@@ -1000,7 +1059,25 @@ export function ExperienceTab({
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => handleMoveRole(exp.id, -1)}
+                        disabled={fullOrderIdx <= 0}
+                        className="p-2 rounded-xl bg-white/80 dark:bg-white/10 hover:bg-sky-50 dark:hover:bg-sky-500/20 border border-slate-900/15 dark:border-white/15 text-slate-700 dark:text-white cursor-pointer transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                        title="Move Earlier in Display Order"
+                      >
+                        <ArrowUp className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleMoveRole(exp.id, 1)}
+                        disabled={fullOrderIdx < 0 || fullOrderIdx >= chronologicalList.length - 1}
+                        className="p-2 rounded-xl bg-white/80 dark:bg-white/10 hover:bg-sky-50 dark:hover:bg-sky-500/20 border border-slate-900/15 dark:border-white/15 text-slate-700 dark:text-white cursor-pointer transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                        title="Move Later in Display Order"
+                      >
+                        <ArrowDown className="w-3.5 h-3.5" />
+                      </button>
                       <button
                         type="button"
                         onClick={() => openEditModal(exp)}

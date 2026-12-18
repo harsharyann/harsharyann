@@ -57,6 +57,7 @@ export interface Experience {
   highlights?: string[];
   skillsUsed?: string[];
   isCurrent?: boolean;
+  sortOrder?: number;
   backCustomNote?: string;
   backCustomHeading?: string;
   backContentModeOverride?: "inherit" | "auto" | "impact" | "overview" | "both" | "skills" | "custom";
