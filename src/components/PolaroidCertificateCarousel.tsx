@@ -289,7 +289,8 @@ export function PolaroidCertificateCarousel({
   className = "",
 }: PolaroidCertificateCarouselProps) {
   const n = certificates.length
-  const [active, setActive] = React.useState(0)
+  const [active, setActive] = React.useState<number | null>(null)
+  const [mobileRackIdx, setMobileRackIdx] = React.useState(0)
 
   // --- Zoom Lightbox & Security State ---
   const [zoomModalOpen, setZoomModalOpen] = React.useState(false)
@@ -355,10 +356,14 @@ export function PolaroidCertificateCarousel({
   const cardRefs = React.useRef<Record<string, HTMLButtonElement | null>>({})
 
   const selectCredential = React.useCallback(
-    (idx: number, scrollIntoView = true) => {
+    (idx: number, scrollIntoView = true, toggleIfSame = false) => {
       if (!n) return
       const nextIdx = ((idx % n) + n) % n
-      setActive(nextIdx)
+      setMobileRackIdx(nextIdx)
+      setActive((prev) => {
+        if (toggleIfSame && prev === nextIdx) return null
+        return nextIdx
+      })
       if (scrollIntoView) {
         const key = certificates[nextIdx]?.id || `cert-${nextIdx}`
         const node = cardRefs.current[key]
@@ -370,11 +375,28 @@ export function PolaroidCertificateCarousel({
     [certificates, n]
   )
 
+  const scrollMobileTo = React.useCallback(
+    (idx: number) => {
+      if (!n) return
+      const nextIdx = ((idx % n) + n) % n
+      setMobileRackIdx(nextIdx)
+      setActive((prev) => (prev !== null ? nextIdx : null))
+      const key = certificates[nextIdx]?.id || `cert-${nextIdx}`
+      const node = cardRefs.current[key]
+      if (node) {
+        node.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" })
+      }
+    },
+    [certificates, n]
+  )
+
   const step = React.useCallback(
     (dir: number) => {
       if (n <= 1) return
       setActive((prev) => {
-        const nextIdx = (prev + dir + n) % n
+        const base = prev !== null ? prev : mobileRackIdx
+        const nextIdx = (base + dir + n) % n
+        setMobileRackIdx(nextIdx)
         const key = certificates[nextIdx]?.id || `cert-${nextIdx}`
         const node = cardRefs.current[key]
         if (node && typeof window !== "undefined" && window.innerWidth < 768) {
@@ -383,14 +405,14 @@ export function PolaroidCertificateCarousel({
         return nextIdx
       })
     },
-    [certificates, n]
+    [certificates, mobileRackIdx, n]
   )
 
   const handleRackScroll = () => {
     const rack = rackRef.current
     if (!rack || n <= 1 || typeof window === "undefined" || window.innerWidth >= 768) return
     const centerX = rack.scrollLeft + rack.clientWidth / 2
-    let closest = active
+    let closest = mobileRackIdx
     let minDist = Number.POSITIVE_INFINITY
     certificates.forEach((c, idx) => {
       const node = cardRefs.current[c.id || `cert-${idx}`]
@@ -401,8 +423,8 @@ export function PolaroidCertificateCarousel({
         closest = idx
       }
     })
-    if (closest !== active) {
-      setActive(closest)
+    if (closest !== mobileRackIdx) {
+      setMobileRackIdx(closest)
     }
   }
 
@@ -538,10 +560,12 @@ export function PolaroidCertificateCarousel({
     )
   }
 
-  const safeActive = clamp(active, 0, n - 1)
-  const activeCert = certificates[safeActive] || certificates[0]
+  const hasActive = active !== null && active >= 0 && active < n
+  const safeActive = hasActive ? active : null
+  const safeMobileIdx = clamp(mobileRackIdx, 0, n - 1)
+  const activeCert = safeActive !== null ? certificates[safeActive] || null : null
   const activeTheme = getCertTheme(activeCert?.category || "", activeCert?.color)
-  const zoomCert = certificates[zoomCertIndex] || activeCert
+  const zoomCert = certificates[zoomCertIndex] || certificates[0]
 
   return (
     <div
@@ -589,11 +613,11 @@ export function PolaroidCertificateCarousel({
                     cardRefs.current[cKey] = el
                   }}
                   type="button"
-                  onClick={() => selectCredential(idx, true)}
+                  onClick={() => selectCredential(idx, true, true)}
                   className={`group relative snap-center shrink-0 w-[76vw] max-w-[280px] md:w-auto md:max-w-none text-left rounded-2xl overflow-hidden bg-[#f7f4ec] dark:bg-[#10141f] text-[#141312] dark:text-slate-100 border transition-all duration-200 cursor-pointer flex flex-col justify-between p-3.5 pt-4.5 ${
                     isSelected
                       ? "border-black/30 dark:border-white/35 shadow-[0_16px_34px_-16px_rgba(15,23,42,0.22)] dark:shadow-[0_18px_40px_-14px_rgba(0,0,0,0.85)] -translate-y-1"
-                      : "border-black/10 dark:border-white/10 opacity-85 hover:opacity-100 hover:-translate-y-0.5 shadow-[0_4px_14px_-8px_rgba(15,23,42,0.1)]"
+                      : "border-black/10 dark:border-white/10 opacity-90 hover:opacity-100 hover:-translate-y-0.5 shadow-[0_4px_14px_-8px_rgba(15,23,42,0.1)]"
                   }`}
                 >
                   {/* Top Ribbon Band */}
@@ -655,7 +679,7 @@ export function PolaroidCertificateCarousel({
                         isSelected ? cTheme.accentText : "text-stone-400 dark:text-slate-500"
                       }`}
                     >
-                      {isSelected ? "Active" : "View"}
+                      {isSelected ? "Opened" : "Details"}
                     </span>
                   </div>
                 </button>
@@ -668,7 +692,7 @@ export function PolaroidCertificateCarousel({
             <div className="flex md:hidden items-center justify-center gap-3 pt-0.5 font-mono">
               <button
                 type="button"
-                onClick={() => step(-1)}
+                onClick={() => scrollMobileTo(safeMobileIdx - 1)}
                 aria-label="Previous certificate"
                 className="p-1.5 rounded-full border border-black/15 dark:border-white/15 text-stone-700 dark:text-stone-300 cursor-pointer"
               >
@@ -679,10 +703,10 @@ export function PolaroidCertificateCarousel({
                   <button
                     key={cert.id || idx}
                     type="button"
-                    onClick={() => selectCredential(idx, true)}
+                    onClick={() => selectCredential(idx, true, false)}
                     aria-label={`Select credential ${cert.title}`}
                     className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                      idx === safeActive
+                      idx === safeMobileIdx
                         ? "w-5 bg-black dark:bg-white"
                         : "w-1.5 bg-black/20 dark:bg-white/25"
                     }`}
@@ -691,7 +715,7 @@ export function PolaroidCertificateCarousel({
               </div>
               <button
                 type="button"
-                onClick={() => step(1)}
+                onClick={() => scrollMobileTo(safeMobileIdx + 1)}
                 aria-label="Next certificate"
                 className="p-1.5 rounded-full border border-black/15 dark:border-white/15 text-stone-700 dark:text-stone-300 cursor-pointer"
               >
@@ -701,7 +725,8 @@ export function PolaroidCertificateCarousel({
           )}
         </div>
 
-        {/* Classic Editorial Active Credential Sheet */}
+        {/* Classic Editorial Active Credential Sheet (Shown Only When a Certificate Is Clicked) */}
+        {activeCert && safeActive !== null && (
         <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/85 dark:bg-[#0d1017]/88 backdrop-blur-md shadow-[0_20px_50px_-24px_rgba(0,0,0,0.12)] dark:shadow-[0_24px_60px_-24px_rgba(0,0,0,0.75)] p-5 sm:p-7">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
             {/* Left: Framed Exhibit Stage (Click to Open High-Res Inspector) */}
@@ -783,9 +808,20 @@ export function PolaroidCertificateCarousel({
                     {activeCert.category}
                   </span>
 
-                  <div className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/25">
-                    <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                    <span>{formatVerificationText(activeCert)}</span>
+                  <div className="flex items-center gap-2">
+                    <div className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/25">
+                      <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                      <span>{formatVerificationText(activeCert)}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setActive(null)}
+                      aria-label="Close credential details"
+                      title="Close details"
+                      className="inline-flex items-center justify-center w-7 h-7 rounded-full border border-black/15 dark:border-white/15 text-stone-600 dark:text-stone-300 hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-colors cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
                   </div>
                 </div>
 
@@ -881,6 +917,7 @@ export function PolaroidCertificateCarousel({
             </div>
           </div>
         </div>
+        )}
       </div>
 
       {/* =========================================================================

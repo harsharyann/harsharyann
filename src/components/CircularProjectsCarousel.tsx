@@ -10,6 +10,7 @@ import {
   Terminal,
   Cpu,
   BarChart3,
+  X,
 } from "lucide-react"
 import { GithubIcon } from "@/components/SocialIcons"
 import { Project } from "@/data/portfolioData"
@@ -117,22 +118,30 @@ export function CircularProjectsCarousel({
   projects = [],
   className = "",
 }: CircularProjectsCarouselProps) {
-  const [activeIndex, setActiveIndex] = useState(0)
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
+  const [mobileRackIndex, setMobileRackIndex] = useState(0)
   const rackRef = useRef<HTMLDivElement | null>(null)
   const cardRefs = useRef<Record<string, HTMLButtonElement | null>>({})
 
   const projectsLength = projects.length
-  const safeIndex = projectsLength > 0 ? Math.min(activeIndex, projectsLength - 1) : 0
+  const hasSelection = selectedIndex !== null && selectedIndex >= 0 && selectedIndex < projectsLength
+  const safeSelectedIndex = hasSelection ? selectedIndex : null
+  const safeMobileIndex = projectsLength > 0 ? Math.min(mobileRackIndex, projectsLength - 1) : 0
 
   const activeProject = useMemo(() => {
-    if (!projectsLength) return null
-    return projects[safeIndex] || projects[0]
-  }, [projects, projectsLength, safeIndex])
+    if (safeSelectedIndex === null || !projectsLength) return null
+    return projects[safeSelectedIndex] || null
+  }, [projects, projectsLength, safeSelectedIndex])
 
-  const selectProject = (idx: number, scrollIntoView = true) => {
+  const selectProject = (idx: number, scrollIntoView = true, toggleIfSame = false) => {
     if (!projectsLength) return
     const clamped = Math.max(0, Math.min(projectsLength - 1, idx))
-    setActiveIndex(clamped)
+    setMobileRackIndex(clamped)
+    if (toggleIfSame && selectedIndex === clamped) {
+      setSelectedIndex(null)
+      return
+    }
+    setSelectedIndex(clamped)
     if (scrollIntoView) {
       const targetId = projects[clamped]?.id || `proj-${clamped}`
       const node = cardRefs.current[targetId]
@@ -142,11 +151,25 @@ export function CircularProjectsCarousel({
     }
   }
 
+  const scrollMobileTo = (idx: number) => {
+    if (!projectsLength) return
+    const clamped = Math.max(0, Math.min(projectsLength - 1, idx))
+    setMobileRackIndex(clamped)
+    if (selectedIndex !== null) {
+      setSelectedIndex(clamped)
+    }
+    const targetId = projects[clamped]?.id || `proj-${clamped}`
+    const node = cardRefs.current[targetId]
+    if (node) {
+      node.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" })
+    }
+  }
+
   const handleRackScroll = () => {
     const rack = rackRef.current
     if (!rack || projectsLength <= 1 || typeof window === "undefined" || window.innerWidth >= 768) return
     const centerX = rack.scrollLeft + rack.clientWidth / 2
-    let closestIdx = safeIndex
+    let closestIdx = safeMobileIndex
     let minDist = Number.POSITIVE_INFINITY
     projects.forEach((p, idx) => {
       const el = cardRefs.current[p.id || `proj-${idx}`]
@@ -157,12 +180,12 @@ export function CircularProjectsCarousel({
         closestIdx = idx
       }
     })
-    if (closestIdx !== safeIndex) {
-      setActiveIndex(closestIdx)
+    if (closestIdx !== safeMobileIndex) {
+      setMobileRackIndex(closestIdx)
     }
   }
 
-  if (!projectsLength || !activeProject) {
+  if (!projectsLength) {
     return (
       <div className="p-8 rounded-2xl border border-dashed border-black/15 dark:border-white/15 text-center font-mono text-xs text-stone-500 dark:text-stone-400">
         No projects published yet. Add builds from the Admin Studio.
@@ -170,7 +193,10 @@ export function CircularProjectsCarousel({
     )
   }
 
-  const activePalette = resolveProjectPalette(activeProject, safeIndex)
+  const activePalette =
+    activeProject && safeSelectedIndex !== null
+      ? resolveProjectPalette(activeProject, safeSelectedIndex)
+      : PROJECT_PALETTES[0]
 
   return (
     <div className={`max-w-5xl mx-auto space-y-6 select-none ${className}`}>
@@ -189,7 +215,7 @@ export function CircularProjectsCarousel({
         >
           {projects.map((proj, idx) => {
             const pKey = proj.id || `proj-${idx}`
-            const isSelected = idx === safeIndex
+            const isSelected = idx === safeSelectedIndex
             const pal = resolveProjectPalette(proj, idx)
 
             return (
@@ -199,11 +225,11 @@ export function CircularProjectsCarousel({
                   cardRefs.current[pKey] = el
                 }}
                 type="button"
-                onClick={() => selectProject(idx, true)}
+                onClick={() => selectProject(idx, true, true)}
                 className={`group relative snap-center shrink-0 w-[82vw] max-w-[320px] md:w-auto md:max-w-none text-left rounded-2xl overflow-hidden bg-[#f7f4ec] dark:bg-[#10141f] text-[#141312] dark:text-slate-100 border transition-all duration-200 cursor-pointer flex flex-col justify-between p-5 pt-6 ${
                   isSelected
                     ? "border-black/30 dark:border-white/35 shadow-[0_18px_38px_-16px_rgba(15,23,42,0.22)] dark:shadow-[0_20px_44px_-16px_rgba(0,0,0,0.85)] -translate-y-1"
-                    : "border-black/10 dark:border-white/10 opacity-85 hover:opacity-100 hover:-translate-y-0.5 shadow-[0_6px_18px_-10px_rgba(15,23,42,0.1)]"
+                    : "border-black/10 dark:border-white/10 opacity-90 hover:opacity-100 hover:-translate-y-0.5 shadow-[0_6px_18px_-10px_rgba(15,23,42,0.1)]"
                 }`}
               >
                 {/* Top Colored Ribbon Accent (Inspired by Work Pass Ribbon) */}
@@ -271,7 +297,7 @@ export function CircularProjectsCarousel({
                       isSelected ? pal.tagText : "text-stone-400 dark:text-slate-500"
                     }`}
                   >
-                    {isSelected ? "Selected" : "Inspect"}
+                    {isSelected ? "Opened" : "View Details"}
                   </span>
                 </div>
               </button>
@@ -284,8 +310,8 @@ export function CircularProjectsCarousel({
           <div className="flex md:hidden items-center justify-center gap-3 pt-1 font-mono">
             <button
               type="button"
-              disabled={safeIndex <= 0}
-              onClick={() => selectProject(safeIndex - 1, true)}
+              disabled={safeMobileIndex <= 0}
+              onClick={() => scrollMobileTo(safeMobileIndex - 1)}
               aria-label="Previous project"
               className="p-1.5 rounded-full border border-black/15 dark:border-white/15 text-stone-700 dark:text-stone-300 disabled:opacity-30 cursor-pointer"
             >
@@ -297,10 +323,10 @@ export function CircularProjectsCarousel({
                 <button
                   key={p.id || idx}
                   type="button"
-                  onClick={() => selectProject(idx, true)}
+                  onClick={() => selectProject(idx, true, false)}
                   aria-label={`Select project ${p.title}`}
                   className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                    idx === safeIndex
+                    idx === safeMobileIndex
                       ? "w-5 bg-black dark:bg-white"
                       : "w-1.5 bg-black/20 dark:bg-white/25"
                   }`}
@@ -310,8 +336,8 @@ export function CircularProjectsCarousel({
 
             <button
               type="button"
-              disabled={safeIndex >= projectsLength - 1}
-              onClick={() => selectProject(safeIndex + 1, true)}
+              disabled={safeMobileIndex >= projectsLength - 1}
+              onClick={() => scrollMobileTo(safeMobileIndex + 1)}
               aria-label="Next project"
               className="p-1.5 rounded-full border border-black/15 dark:border-white/15 text-stone-700 dark:text-stone-300 disabled:opacity-30 cursor-pointer"
             >
@@ -321,7 +347,8 @@ export function CircularProjectsCarousel({
         )}
       </div>
 
-      {/* ── BOTTOM: CLASSIC EDITORIAL PROJECT SHEET (Zero Lag, Crisp Readability) ── */}
+      {/* ── BOTTOM: CLASSIC EDITORIAL PROJECT SHEET (Shown Only When a Project Is Clicked) ── */}
+      {activeProject && safeSelectedIndex !== null && (
       <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/85 dark:bg-[#0d1017]/88 backdrop-blur-md shadow-[0_20px_50px_-24px_rgba(0,0,0,0.12)] dark:shadow-[0_24px_60px_-24px_rgba(0,0,0,0.75)] p-6 sm:p-8 space-y-6 transition-colors">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-black/10 dark:border-white/10">
@@ -371,6 +398,16 @@ export function CircularProjectsCarousel({
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </a>
             )}
+
+            <button
+              type="button"
+              onClick={() => setSelectedIndex(null)}
+              aria-label="Close project details"
+              title="Close details"
+              className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-black/15 dark:border-white/15 text-stone-600 dark:text-stone-300 hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-colors cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
           </div>
         </div>
 
@@ -454,14 +491,14 @@ export function CircularProjectsCarousel({
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => selectProject((safeIndex - 1 + projectsLength) % projectsLength, true)}
+                onClick={() => selectProject((safeSelectedIndex - 1 + projectsLength) % projectsLength, true, false)}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-black/15 dark:border-white/15 text-[11px] font-medium text-stone-700 dark:text-stone-300 hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-colors cursor-pointer"
               >
                 <ArrowLeft className="w-3 h-3" /> Previous
               </button>
               <button
                 type="button"
-                onClick={() => selectProject((safeIndex + 1) % projectsLength, true)}
+                onClick={() => selectProject((safeSelectedIndex + 1) % projectsLength, true, false)}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-black/15 dark:border-white/15 text-[11px] font-medium text-stone-700 dark:text-stone-300 hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-colors cursor-pointer"
               >
                 Next <ArrowRight className="w-3 h-3" />
@@ -470,6 +507,7 @@ export function CircularProjectsCarousel({
           </div>
         )}
       </div>
+      )}
     </div>
   )
 }
