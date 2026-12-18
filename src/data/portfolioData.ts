@@ -270,6 +270,12 @@ export interface PortfolioData {
     aboutFlipEduPeriod?: string;
     aboutFlipEduStatus?: string;
     aboutFlipEduSummary?: string;
+    showAboutFlipExtra?: boolean;
+    aboutFlipExtraLabel?: string;
+    aboutFlipExtraBadge?: string;
+    aboutFlipExtraTitle?: string;
+    aboutFlipExtraSummary?: string;
+    aboutFlipExtraTags?: string;
     showAboutFlipSocials?: boolean;
     showDevelopmentTrajectory?: boolean;
     showExperienceSection?: boolean;

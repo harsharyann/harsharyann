@@ -19,6 +19,7 @@ import {
   GraduationCap,
   Share2,
   MapPin,
+  Sparkles,
 } from "lucide-react";
 import {
   BaseTabProps,
@@ -638,6 +639,139 @@ export function AboutTab({
               </div>
             </div>
 
+            {/* 3rd Custom Section Editor (Node 03 on Back of Photo Card) */}
+            <div className="p-4 rounded-2xl bg-rose-50/75 border-2 border-black space-y-3 shadow-[3px_3px_0_#000]">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-black/15">
+                <span className="inline-flex items-center gap-1.5 font-['Space_Grotesk'] text-xs font-black uppercase text-rose-950">
+                  <Sparkles className="w-3.5 h-3.5 text-rose-700" />
+                  <span>Custom 3rd Section (Focus / Stack / Highlights)</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const nextVal = portfolio.personal?.showAboutFlipExtra === false;
+                    const updated = {
+                      ...portfolio,
+                      personal: {
+                        ...portfolio.personal,
+                        showAboutFlipExtra: nextVal,
+                      },
+                    };
+                    setPortfolio(updated);
+                    void saveInstantly(
+                      updated,
+                      nextVal ? "3rd back card section shown!" : "3rd back card section hidden."
+                    );
+                  }}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-black font-mono text-[10px] font-black uppercase cursor-pointer ${
+                    portfolio.personal?.showAboutFlipExtra !== false
+                      ? "bg-emerald-300 text-black"
+                      : "bg-rose-200 text-rose-950"
+                  }`}
+                >
+                  {portfolio.personal?.showAboutFlipExtra !== false ? (
+                    <>
+                      <Eye className="w-3 h-3" />
+                      <span>Visible</span>
+                    </>
+                  ) : (
+                    <>
+                      <EyeOff className="w-3 h-3" />
+                      <span>Hidden</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block font-mono text-[10px] font-bold text-stone-700 mb-0.5">
+                    Section Label:
+                  </label>
+                  <input
+                    type="text"
+                    value={portfolio.personal.aboutFlipExtraLabel ?? "Current Focus"}
+                    onChange={(e) =>
+                      setPortfolio((prev) => ({
+                        ...prev,
+                        personal: { ...prev.personal, aboutFlipExtraLabel: e.target.value },
+                      }))
+                    }
+                    placeholder="Current Focus / Core Stack / Milestone"
+                    className={INK_INPUT_CLASS}
+                  />
+                </div>
+                <div>
+                  <label className="block font-mono text-[10px] font-bold text-stone-700 mb-0.5">
+                    Status / Right Pill (optional):
+                  </label>
+                  <input
+                    type="text"
+                    value={portfolio.personal.aboutFlipExtraBadge ?? "Active"}
+                    onChange={(e) =>
+                      setPortfolio((prev) => ({
+                        ...prev,
+                        personal: { ...prev.personal, aboutFlipExtraBadge: e.target.value },
+                      }))
+                    }
+                    placeholder="Active / Top 5% / Open"
+                    className={INK_INPUT_CLASS}
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block font-mono text-[10px] font-bold text-stone-700 mb-0.5">
+                    Headline / Highlight Title:
+                  </label>
+                  <input
+                    type="text"
+                    value={portfolio.personal.aboutFlipExtraTitle ?? "AI Systems & Scientific ML"}
+                    onChange={(e) =>
+                      setPortfolio((prev) => ({
+                        ...prev,
+                        personal: { ...prev.personal, aboutFlipExtraTitle: e.target.value },
+                      }))
+                    }
+                    placeholder="AI Systems & Scientific ML"
+                    className={INK_INPUT_CLASS}
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block font-mono text-[10px] font-bold text-stone-700 mb-0.5">
+                    Short Note (optional):
+                  </label>
+                  <input
+                    type="text"
+                    value={portfolio.personal.aboutFlipExtraSummary ?? ""}
+                    onChange={(e) =>
+                      setPortfolio((prev) => ({
+                        ...prev,
+                        personal: { ...prev.personal, aboutFlipExtraSummary: e.target.value },
+                      }))
+                    }
+                    placeholder="Open to ML Research & Engineering collaborations"
+                    className={INK_INPUT_CLASS}
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block font-mono text-[10px] font-bold text-stone-700 mb-0.5">
+                    Tags / Chips (comma-separated, up to 6):
+                  </label>
+                  <input
+                    type="text"
+                    value={portfolio.personal.aboutFlipExtraTags ?? "Python, PyTorch, ML, SQL"}
+                    onChange={(e) =>
+                      setPortfolio((prev) => ({
+                        ...prev,
+                        personal: { ...prev.personal, aboutFlipExtraTags: e.target.value },
+                      }))
+                    }
+                    placeholder="Python, PyTorch, Next.js, SQL"
+                    className={INK_INPUT_CLASS}
+                  />
+                </div>
+              </div>
+            </div>
+
             {/* Social Media Icons Editor (Back of Photo Card) */}
             <div className="p-4 rounded-2xl bg-amber-50/75 border-2 border-black space-y-3 shadow-[3px_3px_0_#000]">
               <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-black/15">
@@ -1083,13 +1217,16 @@ export function AboutTab({
                         </div>
 
                         <div className="relative pl-4 space-y-2.5">
-                          {portfolio.personal?.showAboutFlipJob !== false &&
-                            portfolio.personal?.showAboutFlipEducation !== false && (
-                              <div
-                                className="absolute left-[5px] top-2 bottom-2 w-[2px] rounded-full opacity-75"
-                                style={{ background: `linear-gradient(180deg, ${previewPalette.dominant}, ${previewPalette.secondary})` }}
-                              />
-                            )}
+                          {(
+                            (portfolio.personal?.showAboutFlipJob !== false ? 1 : 0) +
+                            (portfolio.personal?.showAboutFlipEducation !== false ? 1 : 0) +
+                            (portfolio.personal?.showAboutFlipExtra !== false ? 1 : 0)
+                          ) >= 2 && (
+                            <div
+                              className="absolute left-[5px] top-2 bottom-2 w-[2px] rounded-full opacity-75"
+                              style={{ background: `linear-gradient(180deg, ${previewPalette.dominant}, ${previewPalette.secondary}, ${previewPalette.accent})` }}
+                            />
+                          )}
 
                           {portfolio.personal?.showAboutFlipJob !== false && (
                             <div className="relative space-y-1">
@@ -1166,8 +1303,66 @@ export function AboutTab({
                             </div>
                           )}
 
+                          {portfolio.personal?.showAboutFlipExtra !== false && (() => {
+                            const extraLabel = (portfolio.personal.aboutFlipExtraLabel !== undefined ? portfolio.personal.aboutFlipExtraLabel : "Current Focus").trim();
+                            const extraBadge = (portfolio.personal.aboutFlipExtraBadge !== undefined ? portfolio.personal.aboutFlipExtraBadge : "Active").trim();
+                            const extraTitle = (portfolio.personal.aboutFlipExtraTitle !== undefined ? portfolio.personal.aboutFlipExtraTitle : "AI Systems & Scientific ML").trim();
+                            const extraSummary = (portfolio.personal.aboutFlipExtraSummary || "").trim();
+                            const extraTags = (portfolio.personal.aboutFlipExtraTags !== undefined ? portfolio.personal.aboutFlipExtraTags : "Python, PyTorch, ML, SQL")
+                              .split(",")
+                              .map((t) => t.trim())
+                              .filter(Boolean)
+                              .slice(0, 6);
+                            if (!extraTitle && !extraSummary && extraTags.length === 0) return null;
+
+                            return (
+                              <div className="relative space-y-1">
+                                <span
+                                  className={`absolute -left-4 top-1 w-2.5 h-2.5 rounded-full border-2 ${previewDark ? "bg-stone-900" : "bg-white"}`}
+                                  style={{ borderColor: previewPalette.accent }}
+                                />
+                                <div
+                                  className={`p-2 rounded-lg border border-l-3 ${previewDark ? "bg-white/[0.04] border-white/10" : "bg-white/85 border-black/10"} space-y-1`}
+                                  style={{ borderLeftColor: previewPalette.accent }}
+                                >
+                                  <div className={`flex items-center justify-between font-mono text-[7.5px] font-black uppercase ${previewDark ? "text-stone-200" : "text-stone-800"}`}>
+                                    <span>✦ {extraLabel || "Highlights"}</span>
+                                    {extraBadge && <span>{extraBadge}</span>}
+                                  </div>
+                                  {extraTitle && (
+                                    <div className={`font-['Space_Grotesk'] text-[11px] font-black uppercase ${previewDark ? "text-white" : "text-black"}`}>
+                                      {extraTitle}
+                                    </div>
+                                  )}
+                                  {extraSummary && (
+                                    <p className={`text-[9px] leading-snug line-clamp-2 ${previewDark ? "text-stone-300" : "text-stone-700"}`}>
+                                      {extraSummary}
+                                    </p>
+                                  )}
+                                  {extraTags.length > 0 && (
+                                    <div className="flex flex-wrap gap-1 pt-0.5">
+                                      {extraTags.map((tag) => (
+                                        <span
+                                          key={tag}
+                                          className={`px-1.5 py-0.2 rounded border font-mono text-[7.5px] font-bold ${previewDark ? "text-stone-200" : "text-stone-900"}`}
+                                          style={{
+                                            backgroundColor: hexToRgba(previewPalette.accent, 0.14),
+                                            borderColor: hexToRgba(previewPalette.accent, 0.4),
+                                          }}
+                                        >
+                                          {tag}
+                                        </span>
+                                      ))}
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })()}
+
                           {portfolio.personal?.showAboutFlipJob === false &&
-                            portfolio.personal?.showAboutFlipEducation === false && (
+                            portfolio.personal?.showAboutFlipEducation === false &&
+                            portfolio.personal?.showAboutFlipExtra === false && (
                               <div
                                 className="p-3 rounded-xl border text-center font-mono text-[9.5px] space-y-1.5"
                                 style={{

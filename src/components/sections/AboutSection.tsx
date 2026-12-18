@@ -748,6 +748,29 @@ export function AboutSection({ id = "about" }: { id?: string }) {
   const flipEduStatus = (personal?.aboutFlipEduStatus || personal?.year || portfolio?.education?.status || "").trim()
   const flipEduSummary = (personal?.aboutFlipEduSummary || "").trim()
 
+  const showFlipExtra = personal?.showAboutFlipExtra !== false
+  const flipExtraLabel = (
+    personal?.aboutFlipExtraLabel !== undefined ? personal.aboutFlipExtraLabel : "Current Focus"
+  ).trim()
+  const flipExtraBadge = (
+    personal?.aboutFlipExtraBadge !== undefined ? personal.aboutFlipExtraBadge : "Active"
+  ).trim()
+  const flipExtraTitle = (
+    personal?.aboutFlipExtraTitle !== undefined
+      ? personal.aboutFlipExtraTitle
+      : "AI Systems & Scientific ML"
+  ).trim()
+  const flipExtraSummary = (personal?.aboutFlipExtraSummary || "").trim()
+  const flipExtraTagsRaw =
+    personal?.aboutFlipExtraTags !== undefined
+      ? personal.aboutFlipExtraTags
+      : "Python, PyTorch, ML, SQL"
+  const flipExtraTags = flipExtraTagsRaw
+    .split(",")
+    .map((t) => t.trim())
+    .filter(Boolean)
+    .slice(0, 6)
+
   // ── Work & Leadership: Hanging ID Pass Rack + Click-to-Inspect Details ──
   const [selectedBadgeStopId, setSelectedBadgeStopId] = React.useState<string>("")
   const detailsPanelRef = React.useRef<HTMLDivElement | null>(null)
@@ -1264,197 +1287,281 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                     </div>
 
                     {/* Connected Vertical Timeline Track Harmonized to Photo Colors */}
-                    <div className="relative flex-1 flex flex-col justify-center py-2.5 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                      {(showFlipJob || showFlipEdu) ? (
-                        <div className="relative pl-5 space-y-4">
-                          {/* Vertical architectural spine connecting Job & Education */}
-                          {showFlipJob && showFlipEdu && (
+                    <div className="relative flex-1 flex flex-col justify-center py-2 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                      {(() => {
+                        const hasJobNode =
+                          showFlipJob &&
+                          (Boolean(flipJobTitle) || Boolean(flipJobOrg) || Boolean(flipJobSummary));
+                        const hasEduNode =
+                          showFlipEdu &&
+                          (Boolean(flipEduDegree) || Boolean(flipEduCollege) || Boolean(flipEduSummary));
+                        const hasExtraNode =
+                          showFlipExtra &&
+                          (Boolean(flipExtraTitle) || Boolean(flipExtraSummary) || flipExtraTags.length > 0);
+                        const activeNodesCount =
+                          (hasJobNode ? 1 : 0) + (hasEduNode ? 1 : 0) + (hasExtraNode ? 1 : 0);
+
+                        if (activeNodesCount === 0) {
+                          return (
+                            /* Photo-Synced Editorial Spotlight Card when all timeline nodes are hidden */
                             <div
-                              aria-hidden="true"
-                              className="absolute left-[6.5px] top-3 bottom-3 w-[2px] rounded-full opacity-75"
+                              className="relative overflow-hidden rounded-2xl border-2 bg-white/80 dark:bg-white/[0.05] backdrop-blur-md p-4 text-center space-y-2.5 shadow-sm"
                               style={{
-                                background: `linear-gradient(180deg, ${aboutPalette.dominant}, ${aboutPalette.secondary}, ${aboutPalette.accent})`,
+                                borderColor: hexToRgba(aboutPalette.dominant, 0.45),
+                                backgroundImage: `linear-gradient(135deg, ${hexToRgba(aboutPalette.dominant, 0.12)} 0%, ${hexToRgba(aboutPalette.secondary, 0.1)} 100%)`,
                               }}
-                            />
-                          )}
-
-                          {/* Track Node 01: Current Job */}
-                          {showFlipJob && (Boolean(flipJobTitle) || Boolean(flipJobOrg) || Boolean(flipJobSummary)) && (
-                            <div className="relative space-y-1">
-                              {/* Glowing Live Node */}
-                              <span
-                                aria-hidden="true"
-                                className="absolute -left-5 top-1 w-3.5 h-3.5 rounded-full bg-white dark:bg-stone-900 border-2 flex items-center justify-center"
-                                style={{ borderColor: aboutPalette.dominant }}
-                              >
-                                <span
-                                  className="w-1.5 h-1.5 rounded-full animate-pulse"
-                                  style={{ backgroundColor: aboutPalette.dominant }}
-                                />
-                              </span>
-
-                              <div className="flex items-center justify-between gap-2 font-mono">
-                                <span className="text-[8.5px] font-black uppercase tracking-[0.16em] text-stone-800 dark:text-stone-200">
-                                  Current Role
-                                </span>
-                                {flipJobPeriod && (
-                                  <span
-                                    className="px-2 py-0.5 rounded-full border text-[8px] font-black text-stone-900 dark:text-white"
-                                    style={{
-                                      backgroundColor: hexToRgba(aboutPalette.dominant, 0.16),
-                                      borderColor: hexToRgba(aboutPalette.dominant, 0.45),
-                                    }}
-                                  >
-                                    {flipJobPeriod}
-                                  </span>
-                                )}
-                              </div>
-
+                            >
                               <div
-                                className="rounded-xl bg-white/80 dark:bg-white/[0.05] backdrop-blur-md border border-black/10 dark:border-white/15 border-l-4 px-3 py-2 space-y-1 shadow-2xs"
-                                style={{ borderLeftColor: aboutPalette.dominant }}
+                                aria-hidden="true"
+                                className="absolute inset-x-0 top-0 h-1"
+                                style={{ background: aboutPalette.gradient }}
+                              />
+                              <div
+                                className="w-8 h-8 rounded-full mx-auto flex items-center justify-center border"
+                                style={{
+                                  backgroundColor: hexToRgba(aboutPalette.dominant, 0.18),
+                                  borderColor: hexToRgba(aboutPalette.dominant, 0.45),
+                                  color: aboutPalette.dominant,
+                                }}
                               >
-                                <div className="flex flex-wrap items-center gap-1.5">
-                                  {flipJobTitle && (
-                                    <span className="font-['Space_Grotesk'] text-[13px] sm:text-[13.5px] font-black uppercase tracking-tight text-black dark:text-white leading-snug">
-                                      {flipJobTitle}
-                                    </span>
-                                  )}
-                                  {flipJobOrg && (
+                                <Sparkles className="w-4 h-4" />
+                              </div>
+                              <p className="font-['Space_Grotesk'] text-xs sm:text-[13px] font-bold text-stone-900 dark:text-stone-100 leading-relaxed">
+                                &ldquo;{personal.headline || "Profile details can be customized from the Admin Panel."}&rdquo;
+                              </p>
+                              <div className="flex items-center justify-center gap-1.5 pt-0.5">
+                                <span
+                                  className="h-1 w-8 rounded-full"
+                                  style={{ background: aboutPalette.gradient }}
+                                />
+                              </div>
+                            </div>
+                          );
+                        }
+
+                        return (
+                          <div className="relative pl-5 space-y-3">
+                            {/* Vertical architectural spine connecting visible nodes */}
+                            {activeNodesCount >= 2 && (
+                              <div
+                                aria-hidden="true"
+                                className="absolute left-[6.5px] top-3 bottom-3 w-[2px] rounded-full opacity-75"
+                                style={{
+                                  background: `linear-gradient(180deg, ${aboutPalette.dominant}, ${aboutPalette.secondary}, ${aboutPalette.accent})`,
+                                }}
+                              />
+                            )}
+
+                            {/* Track Node 01: Current Job */}
+                            {hasJobNode && (
+                              <div className="relative space-y-1">
+                                <span
+                                  aria-hidden="true"
+                                  className="absolute -left-5 top-1 w-3.5 h-3.5 rounded-full bg-white dark:bg-stone-900 border-2 flex items-center justify-center"
+                                  style={{ borderColor: aboutPalette.dominant }}
+                                >
+                                  <span
+                                    className="w-1.5 h-1.5 rounded-full animate-pulse"
+                                    style={{ backgroundColor: aboutPalette.dominant }}
+                                  />
+                                </span>
+
+                                <div className="flex items-center justify-between gap-2 font-mono">
+                                  <span className="text-[8.5px] font-black uppercase tracking-[0.16em] text-stone-800 dark:text-stone-200">
+                                    Current Role
+                                  </span>
+                                  {flipJobPeriod && (
                                     <span
-                                      className="px-1.5 py-0.5 rounded border font-mono text-[9px] font-bold text-stone-900 dark:text-white"
+                                      className="px-2 py-0.5 rounded-full border text-[8px] font-black text-stone-900 dark:text-white"
                                       style={{
-                                        backgroundColor: hexToRgba(aboutPalette.dominant, 0.15),
-                                        borderColor: hexToRgba(aboutPalette.dominant, 0.4),
+                                        backgroundColor: hexToRgba(aboutPalette.dominant, 0.16),
+                                        borderColor: hexToRgba(aboutPalette.dominant, 0.45),
                                       }}
                                     >
-                                      @{flipJobOrg}
+                                      {flipJobPeriod}
                                     </span>
                                   )}
                                 </div>
 
-                                {flipJobLocation && (
-                                  <div className="flex items-center gap-1 font-mono text-[9px] text-stone-500 dark:text-stone-400">
-                                    <MapPin className="w-2.5 h-2.5 shrink-0" style={{ color: aboutPalette.accent }} />
-                                    <span>{flipJobLocation}</span>
+                                <div
+                                  className="rounded-xl bg-white/80 dark:bg-white/[0.05] backdrop-blur-md border border-black/10 dark:border-white/15 border-l-4 px-3 py-2 space-y-1 shadow-2xs"
+                                  style={{ borderLeftColor: aboutPalette.dominant }}
+                                >
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    {flipJobTitle && (
+                                      <span className="font-['Space_Grotesk'] text-[13px] sm:text-[13.5px] font-black uppercase tracking-tight text-black dark:text-white leading-snug">
+                                        {flipJobTitle}
+                                      </span>
+                                    )}
+                                    {flipJobOrg && (
+                                      <span
+                                        className="px-1.5 py-0.5 rounded border font-mono text-[9px] font-bold text-stone-900 dark:text-white"
+                                        style={{
+                                          backgroundColor: hexToRgba(aboutPalette.dominant, 0.15),
+                                          borderColor: hexToRgba(aboutPalette.dominant, 0.4),
+                                        }}
+                                      >
+                                        @{flipJobOrg}
+                                      </span>
+                                    )}
                                   </div>
-                                )}
 
-                                {flipJobSummary && (
-                                  <p className="text-[10.5px] text-stone-700 dark:text-stone-300 leading-snug line-clamp-2">
-                                    {flipJobSummary}
-                                  </p>
-                                )}
-                              </div>
-                            </div>
-                          )}
-
-                          {/* Track Node 02: Current Education */}
-                          {showFlipEdu && (Boolean(flipEduDegree) || Boolean(flipEduCollege) || Boolean(flipEduSummary)) && (
-                            <div className="relative space-y-1">
-                              {/* Academic Node */}
-                              <span
-                                aria-hidden="true"
-                                className="absolute -left-5 top-1 w-3.5 h-3.5 rounded-full bg-white dark:bg-stone-900 border-2 flex items-center justify-center"
-                                style={{ borderColor: aboutPalette.secondary }}
-                              >
-                                <span
-                                  className="w-1.5 h-1.5 rounded-full"
-                                  style={{ backgroundColor: aboutPalette.secondary }}
-                                />
-                              </span>
-
-                              <div className="flex items-center justify-between gap-2 font-mono">
-                                <span className="inline-flex items-center gap-1 text-[8.5px] font-black uppercase tracking-[0.16em] text-stone-800 dark:text-stone-200">
-                                  <GraduationCap className="w-3 h-3" style={{ color: aboutPalette.secondary }} />
-                                  <span>Education</span>
-                                </span>
-                                {(flipEduPeriod || flipEduStatus) && (
-                                  <span
-                                    className="px-2 py-0.5 rounded-full border text-[8px] font-black text-stone-900 dark:text-white"
-                                    style={{
-                                      backgroundColor: hexToRgba(aboutPalette.secondary, 0.16),
-                                      borderColor: hexToRgba(aboutPalette.secondary, 0.45),
-                                    }}
-                                  >
-                                    {flipEduPeriod || flipEduStatus}
-                                  </span>
-                                )}
-                              </div>
-
-                              <div
-                                className="rounded-xl bg-white/80 dark:bg-white/[0.05] backdrop-blur-md border border-black/10 dark:border-white/15 border-l-4 px-3 py-2 space-y-1 shadow-2xs"
-                                style={{ borderLeftColor: aboutPalette.secondary }}
-                              >
-                                <div className="flex flex-wrap items-center gap-1.5">
-                                  {flipEduDegree && (
-                                    <span className="font-['Space_Grotesk'] text-[13px] sm:text-[13.5px] font-black uppercase tracking-tight text-black dark:text-white leading-snug">
-                                      {flipEduDegree}
-                                    </span>
+                                  {flipJobLocation && (
+                                    <div className="flex items-center gap-1 font-mono text-[9px] text-stone-500 dark:text-stone-400">
+                                      <MapPin className="w-2.5 h-2.5 shrink-0" style={{ color: aboutPalette.accent }} />
+                                      <span>{flipJobLocation}</span>
+                                    </div>
                                   )}
-                                  {flipEduCollege && (
+
+                                  {flipJobSummary && (
+                                    <p className="text-[10.5px] text-stone-700 dark:text-stone-300 leading-snug line-clamp-2">
+                                      {flipJobSummary}
+                                    </p>
+                                  )}
+                                </div>
+                              </div>
+                            )}
+
+                            {/* Track Node 02: Current Education */}
+                            {hasEduNode && (
+                              <div className="relative space-y-1">
+                                <span
+                                  aria-hidden="true"
+                                  className="absolute -left-5 top-1 w-3.5 h-3.5 rounded-full bg-white dark:bg-stone-900 border-2 flex items-center justify-center"
+                                  style={{ borderColor: aboutPalette.secondary }}
+                                >
+                                  <span
+                                    className="w-1.5 h-1.5 rounded-full"
+                                    style={{ backgroundColor: aboutPalette.secondary }}
+                                  />
+                                </span>
+
+                                <div className="flex items-center justify-between gap-2 font-mono">
+                                  <span className="inline-flex items-center gap-1 text-[8.5px] font-black uppercase tracking-[0.16em] text-stone-800 dark:text-stone-200">
+                                    <GraduationCap className="w-3 h-3" style={{ color: aboutPalette.secondary }} />
+                                    <span>Education</span>
+                                  </span>
+                                  {(flipEduPeriod || flipEduStatus) && (
                                     <span
-                                      className="px-1.5 py-0.5 rounded border font-mono text-[9px] font-bold text-stone-900 dark:text-white"
+                                      className="px-2 py-0.5 rounded-full border text-[8px] font-black text-stone-900 dark:text-white"
                                       style={{
-                                        backgroundColor: hexToRgba(aboutPalette.secondary, 0.15),
-                                        borderColor: hexToRgba(aboutPalette.secondary, 0.4),
+                                        backgroundColor: hexToRgba(aboutPalette.secondary, 0.16),
+                                        borderColor: hexToRgba(aboutPalette.secondary, 0.45),
                                       }}
                                     >
-                                      @{flipEduCollege}
+                                      {flipEduPeriod || flipEduStatus}
                                     </span>
                                   )}
                                 </div>
 
-                                {flipEduStatus && flipEduPeriod && (
-                                  <div className="font-mono text-[9px] font-semibold text-stone-700 dark:text-stone-300">
-                                    {flipEduStatus}
+                                <div
+                                  className="rounded-xl bg-white/80 dark:bg-white/[0.05] backdrop-blur-md border border-black/10 dark:border-white/15 border-l-4 px-3 py-2 space-y-1 shadow-2xs"
+                                  style={{ borderLeftColor: aboutPalette.secondary }}
+                                >
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    {flipEduDegree && (
+                                      <span className="font-['Space_Grotesk'] text-[13px] sm:text-[13.5px] font-black uppercase tracking-tight text-black dark:text-white leading-snug">
+                                        {flipEduDegree}
+                                      </span>
+                                    )}
+                                    {flipEduCollege && (
+                                      <span
+                                        className="px-1.5 py-0.5 rounded border font-mono text-[9px] font-bold text-stone-900 dark:text-white"
+                                        style={{
+                                          backgroundColor: hexToRgba(aboutPalette.secondary, 0.15),
+                                          borderColor: hexToRgba(aboutPalette.secondary, 0.4),
+                                        }}
+                                      >
+                                        @{flipEduCollege}
+                                      </span>
+                                    )}
                                   </div>
-                                )}
 
-                                {flipEduSummary && (
-                                  <p className="text-[10.5px] text-stone-700 dark:text-stone-300 leading-snug line-clamp-2">
-                                    {flipEduSummary}
-                                  </p>
-                                )}
+                                  {flipEduStatus && flipEduPeriod && (
+                                    <div className="font-mono text-[9px] font-semibold text-stone-700 dark:text-stone-300">
+                                      {flipEduStatus}
+                                    </div>
+                                  )}
+
+                                  {flipEduSummary && (
+                                    <p className="text-[10.5px] text-stone-700 dark:text-stone-300 leading-snug line-clamp-2">
+                                      {flipEduSummary}
+                                    </p>
+                                  )}
+                                </div>
                               </div>
-                            </div>
-                          )}
-                        </div>
-                      ) : (
-                        /* Photo-Synced Editorial Spotlight Card when Role & Edu are hidden */
-                        <div
-                          className="relative overflow-hidden rounded-2xl border-2 bg-white/80 dark:bg-white/[0.05] backdrop-blur-md p-4 text-center space-y-2.5 shadow-sm"
-                          style={{
-                            borderColor: hexToRgba(aboutPalette.dominant, 0.45),
-                            backgroundImage: `linear-gradient(135deg, ${hexToRgba(aboutPalette.dominant, 0.12)} 0%, ${hexToRgba(aboutPalette.secondary, 0.1)} 100%)`,
-                          }}
-                        >
-                          <div
-                            aria-hidden="true"
-                            className="absolute inset-x-0 top-0 h-1"
-                            style={{ background: aboutPalette.gradient }}
-                          />
-                          <div
-                            className="w-8 h-8 rounded-full mx-auto flex items-center justify-center border"
-                            style={{
-                              backgroundColor: hexToRgba(aboutPalette.dominant, 0.18),
-                              borderColor: hexToRgba(aboutPalette.dominant, 0.45),
-                              color: aboutPalette.dominant,
-                            }}
-                          >
-                            <Sparkles className="w-4 h-4" />
+                            )}
+
+                            {/* Track Node 03: Customizable Focus / Highlight / Stack Section */}
+                            {hasExtraNode && (
+                              <div className="relative space-y-1">
+                                <span
+                                  aria-hidden="true"
+                                  className="absolute -left-5 top-1 w-3.5 h-3.5 rounded-full bg-white dark:bg-stone-900 border-2 flex items-center justify-center"
+                                  style={{ borderColor: aboutPalette.accent }}
+                                >
+                                  <span
+                                    className="w-1.5 h-1.5 rounded-full"
+                                    style={{ backgroundColor: aboutPalette.accent }}
+                                  />
+                                </span>
+
+                                <div className="flex items-center justify-between gap-2 font-mono">
+                                  <span className="inline-flex items-center gap-1 text-[8.5px] font-black uppercase tracking-[0.16em] text-stone-800 dark:text-stone-200">
+                                    <Sparkles className="w-2.5 h-2.5" style={{ color: aboutPalette.accent }} />
+                                    <span>{flipExtraLabel || "Highlights"}</span>
+                                  </span>
+                                  {flipExtraBadge && (
+                                    <span
+                                      className="px-2 py-0.5 rounded-full border text-[8px] font-black text-stone-900 dark:text-white"
+                                      style={{
+                                        backgroundColor: hexToRgba(aboutPalette.accent, 0.16),
+                                        borderColor: hexToRgba(aboutPalette.accent, 0.45),
+                                      }}
+                                    >
+                                      {flipExtraBadge}
+                                    </span>
+                                  )}
+                                </div>
+
+                                <div
+                                  className="rounded-xl bg-white/80 dark:bg-white/[0.05] backdrop-blur-md border border-black/10 dark:border-white/15 border-l-4 px-3 py-2 space-y-1.5 shadow-2xs"
+                                  style={{ borderLeftColor: aboutPalette.accent }}
+                                >
+                                  {flipExtraTitle && (
+                                    <div className="font-['Space_Grotesk'] text-[12.5px] sm:text-[13px] font-black uppercase tracking-tight text-black dark:text-white leading-snug">
+                                      {flipExtraTitle}
+                                    </div>
+                                  )}
+
+                                  {flipExtraSummary && (
+                                    <p className="text-[10.5px] text-stone-700 dark:text-stone-300 leading-snug line-clamp-2">
+                                      {flipExtraSummary}
+                                    </p>
+                                  )}
+
+                                  {flipExtraTags.length > 0 && (
+                                    <div className="flex flex-wrap gap-1 pt-0.5">
+                                      {flipExtraTags.map((tag) => (
+                                        <span
+                                          key={tag}
+                                          className="px-1.5 py-0.5 rounded-md border font-mono text-[8.5px] font-bold text-stone-900 dark:text-stone-100"
+                                          style={{
+                                            backgroundColor: hexToRgba(aboutPalette.accent, 0.12),
+                                            borderColor: hexToRgba(aboutPalette.accent, 0.36),
+                                          }}
+                                        >
+                                          {tag}
+                                        </span>
+                                      ))}
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            )}
                           </div>
-                          <p className="font-['Space_Grotesk'] text-xs sm:text-[13px] font-bold text-stone-900 dark:text-stone-100 leading-relaxed">
-                            &ldquo;{personal.headline || "Profile details can be customized from the Admin Panel."}&rdquo;
-                          </p>
-                          <div className="flex items-center justify-center gap-1.5 pt-0.5">
-                            <span
-                              className="h-1 w-8 rounded-full"
-                              style={{ background: aboutPalette.gradient }}
-                            />
-                          </div>
-                        </div>
-                      )}
+                        );
+                      })()}
                     </div>
                   </div>
 
