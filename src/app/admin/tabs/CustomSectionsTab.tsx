@@ -9,7 +9,6 @@ import {
   EyeOff,
   ArrowUp,
   ArrowDown,
-  Layers,
   Sparkles,
   ExternalLink,
   X,
@@ -250,18 +249,13 @@ export function CustomSectionsTab({
     <div className="space-y-6">
       {/* ── ACTION BAR ── */}
       <div className={`${INK_CARD_CLASS} flex flex-wrap items-center justify-between gap-3`}>
-        <div className="flex items-center gap-2.5">
-          <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-amber-100 border border-amber-300 text-amber-800">
-            <Layers className="w-4 h-4" />
+        <div>
+          <span className="block font-mono text-xs font-black uppercase text-slate-900">
+            Custom Portfolio Chapters ({sections.length})
           </span>
-          <div>
-            <span className="block font-mono text-xs font-black uppercase text-slate-900">
-              Custom Portfolio Chapters ({sections.length})
-            </span>
-            <span className="block font-mono text-[10.5px] text-stone-500">
-              Visible sections automatically render live on your main portfolio page &amp; nav menu.
-            </span>
-          </div>
+          <span className="block font-mono text-[10.5px] text-stone-500">
+            Visible sections automatically render live on your main portfolio page &amp; nav menu.
+          </span>
         </div>
 
         <button

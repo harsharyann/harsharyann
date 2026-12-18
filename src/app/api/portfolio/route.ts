@@ -5,8 +5,6 @@ import { isAuthenticated } from "@/lib/auth";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { portfolioData, PortfolioData } from "@/data/portfolioData";
 
-export const dynamic = "force-dynamic";
-
 export async function GET(req: Request) {
   // Reading url forces dynamic execution
   new URL(req.url);

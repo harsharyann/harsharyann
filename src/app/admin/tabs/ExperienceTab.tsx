@@ -2,7 +2,6 @@
 
 import React, { useMemo, useState } from "react";
 import {
-  Briefcase,
   Plus,
   Pencil,
   Trash2,
@@ -18,7 +17,6 @@ import {
   ArrowDown,
   RotateCcw,
   Sparkles,
-  Layers,
   RotateCw,
 } from "lucide-react";
 import { Experience } from "@/data/portfolioData";
@@ -358,18 +356,13 @@ export function ExperienceTab({
       {/* ── HEADER & LIVE CONTROLS ── */}
       <div className={`${INK_CARD_CLASS} space-y-5`}>
         <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-900/10 dark:border-white/10">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 to-cyan-500 text-white flex items-center justify-center shadow-sm shrink-0">
-              <Briefcase className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="font-['Space_Grotesk'] text-lg sm:text-xl font-black uppercase tracking-tight text-slate-900 dark:text-white">
-                Work &amp; Career Journey
-              </h2>
-              <p className="font-mono text-xs text-slate-600 dark:text-slate-400">
-                Renders as an interactive chronological story track inside Chapter 01 (About).
-              </p>
-            </div>
+          <div>
+            <h2 className="font-['Space_Grotesk'] text-lg sm:text-xl font-black uppercase tracking-tight text-slate-900 dark:text-white">
+              Work &amp; Career Journey
+            </h2>
+            <p className="font-mono text-xs text-slate-600 dark:text-slate-400">
+              Renders as an interactive chronological story track inside Chapter 01 (About).
+            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -489,18 +482,13 @@ export function ExperienceTab({
       {/* ── WORK PASS BACKSIDE DESIGNER (WHAT TO SHOW & HOW TO SHOW) ── */}
       <div className={`${INK_CARD_CLASS} space-y-5`}>
         <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-slate-900/10 dark:border-white/10">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-black flex items-center justify-center shadow-xs shrink-0">
-              <Layers className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="font-['Space_Grotesk'] text-base sm:text-lg font-black uppercase tracking-tight text-slate-900 dark:text-white">
-                Work Pass Backside &amp; Ribbon Designer
-              </h3>
-              <p className="font-mono text-[11px] text-slate-600 dark:text-slate-400">
-                Customize globally OR select any individual work card to set its own back content, layout, theme &amp; ribbon color.
-              </p>
-            </div>
+          <div>
+            <h3 className="font-['Space_Grotesk'] text-base sm:text-lg font-black uppercase tracking-tight text-slate-900 dark:text-white">
+              Work Pass Backside &amp; Ribbon Designer
+            </h3>
+            <p className="font-mono text-[11px] text-slate-600 dark:text-slate-400">
+              Customize globally OR select any individual work card to set its own back content, layout, theme &amp; ribbon color.
+            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
