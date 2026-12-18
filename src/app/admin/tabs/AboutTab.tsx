@@ -1115,7 +1115,9 @@ export function AboutTab({
 
                 <div
                   className={`relative mx-auto w-full max-w-[260px] p-3.5 rounded-2xl border-2 space-y-2.5 ${
-                    previewDark
+                    portfolio.personal?.enableAboutPhotoFlip !== false && previewFlipped
+                      ? "bg-gradient-to-br from-[#161821] via-[#11131a] to-[#0a0b10] text-[#f5f2eb] border-black dark:border-white/80 shadow-[5px_5px_0_#000] dark:shadow-[5px_5px_0_#fff]"
+                      : previewDark
                       ? "bg-[#13141b] border-white shadow-[5px_5px_0_#fff]"
                       : "bg-[#fffdfa] border-black shadow-[5px_5px_0_#000]"
                   }`}
@@ -1189,19 +1191,30 @@ export function AboutTab({
                       </div>
                     </>
                   ) : (
-                    <div className="space-y-2 py-0.5">
+                    <div className="space-y-2.5 py-0.5 text-[#f5f2eb]">
+                      <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
+                        <span className="font-signature text-lg font-bold text-[#f7f4ec] truncate">
+                          {portfolio.personal.name || "Harsh Aryan"}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-full bg-white/[0.08] border border-white/15 font-mono text-[8px] font-bold uppercase text-[#d8ba84]">
+                          Front ↻
+                        </span>
+                      </div>
+
                       {portfolio.personal?.showAboutFlipJob !== false && (
-                        <div className="p-2.5 rounded-xl border border-black/30 bg-emerald-50 text-slate-900 space-y-1">
-                          <div className="flex items-center justify-between font-mono text-[8.5px] font-black uppercase text-emerald-800">
+                        <div className="p-2.5 rounded-xl border border-emerald-400/25 bg-gradient-to-br from-emerald-500/[0.11] via-emerald-950/20 to-white/[0.02] space-y-1">
+                          <div className="flex items-center justify-between font-mono text-[8px] font-bold uppercase text-emerald-300 pb-1 border-b border-white/[0.08]">
                             <span>● Current Job</span>
-                            <span>{portfolio.personal.aboutFlipJobPeriod || "Current"}</span>
+                            <span className="px-1.5 py-0.2 rounded-full bg-emerald-400/15 border border-emerald-400/30 text-emerald-200">
+                              {portfolio.personal.aboutFlipJobPeriod || "Current"}
+                            </span>
                           </div>
-                          <div className="font-['Space_Grotesk'] text-xs font-black uppercase">
+                          <div className="font-['Space_Grotesk'] text-xs font-bold uppercase text-white">
                             {portfolio.personal.aboutFlipJobTitle ||
                               portfolio.personal.aboutCurrentWork ||
                               portfolio.personal.role ||
                               "Teaching Assistant"}{" "}
-                            <span className="font-mono text-[10px] text-emerald-800">
+                            <span className="font-mono text-[9.5px] text-emerald-200 font-semibold">
                               @
                               {portfolio.personal.aboutFlipJobOrg ||
                                 portfolio.personal.aboutWorkPlace ||
@@ -1209,7 +1222,7 @@ export function AboutTab({
                             </span>
                           </div>
                           {portfolio.personal.aboutFlipJobSummary && (
-                            <p className="text-[10px] text-stone-700 leading-snug">
+                            <p className="text-[10px] text-stone-300 leading-snug">
                               {portfolio.personal.aboutFlipJobSummary}
                             </p>
                           )}
@@ -1217,21 +1230,21 @@ export function AboutTab({
                       )}
 
                       {portfolio.personal?.showAboutFlipEducation !== false && (
-                        <div className="p-2.5 rounded-xl border border-black/30 bg-sky-50 text-slate-900 space-y-1">
-                          <div className="flex items-center justify-between font-mono text-[8.5px] font-black uppercase text-indigo-800">
+                        <div className="p-2.5 rounded-xl border border-indigo-400/25 bg-gradient-to-br from-indigo-500/[0.11] via-indigo-950/20 to-white/[0.02] space-y-1">
+                          <div className="flex items-center justify-between font-mono text-[8px] font-bold uppercase text-indigo-300 pb-1 border-b border-white/[0.08]">
                             <span>🎓 Current Education</span>
-                            <span>
+                            <span className="px-1.5 py-0.2 rounded-full bg-indigo-400/15 border border-indigo-400/30 text-indigo-200">
                               {portfolio.personal.aboutFlipEduPeriod ||
                                 portfolio.personal.aboutFlipEduStatus ||
                                 "2024 — 2028"}
                             </span>
                           </div>
-                          <div className="font-['Space_Grotesk'] text-xs font-black uppercase">
+                          <div className="font-['Space_Grotesk'] text-xs font-bold uppercase text-white">
                             {portfolio.personal.aboutFlipEduDegree ||
                               portfolio.personal.aboutEducationDegree ||
                               portfolio.personal.degree ||
                               "Data Science"}{" "}
-                            <span className="font-mono text-[10px] text-indigo-800">
+                            <span className="font-mono text-[9.5px] text-indigo-200 font-semibold">
                               @
                               {portfolio.personal.aboutFlipEduCollege ||
                                 portfolio.personal.aboutEducationCollege ||
@@ -1240,7 +1253,7 @@ export function AboutTab({
                             </span>
                           </div>
                           {portfolio.personal.aboutFlipEduSummary && (
-                            <p className="text-[10px] text-stone-700 leading-snug">
+                            <p className="text-[10px] text-stone-300 leading-snug">
                               {portfolio.personal.aboutFlipEduSummary}
                             </p>
                           )}
@@ -1248,8 +1261,8 @@ export function AboutTab({
                       )}
 
                       {portfolio.personal?.showAboutFlipSocials !== false && (
-                        <div className="p-2 rounded-xl border border-dashed border-black/30 bg-amber-50 text-slate-900 flex flex-wrap items-center justify-between gap-1.5 font-mono text-[9px]">
-                          <span className="font-bold">connect ✦</span>
+                        <div className="p-2 rounded-xl border border-[#c9a96e]/25 bg-white/[0.04] flex flex-wrap items-center justify-between gap-1.5 font-mono text-[9px]">
+                          <span className="font-bold text-[#d8ba84]">connect ✦</span>
                           <div className="flex flex-wrap gap-1">
                             {[
                               { key: "GH", val: portfolio.socialLinks?.github },
@@ -1265,7 +1278,7 @@ export function AboutTab({
                               .map((item) => (
                                 <span
                                   key={item.key}
-                                  className="px-1.5 py-0.5 rounded bg-white border border-black font-black text-[8px]"
+                                  className="px-1.5 py-0.5 rounded-full bg-white/[0.08] border border-white/15 font-bold text-[8px] text-stone-200"
                                 >
                                   {item.key}
                                 </span>
@@ -1276,7 +1289,7 @@ export function AboutTab({
 
                       {portfolio.personal?.showAboutFlipJob === false &&
                         portfolio.personal?.showAboutFlipEducation === false && (
-                          <div className="p-4 rounded-xl border border-dashed border-stone-400 text-center font-mono text-[10px] opacity-70">
+                          <div className="p-4 rounded-xl border border-dashed border-white/15 text-center font-mono text-[10px] text-stone-400">
                             Both Job &amp; Education sections are hidden.
                           </div>
                         )}

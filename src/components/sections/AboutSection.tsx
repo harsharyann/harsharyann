@@ -1268,23 +1268,32 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                 </div>
               </div>
 
-              {/* ── BACK FACE: Redesigned Current Job, Education & Social Links Dossier ── */}
+              {/* ── BACK FACE: Premium Obsidian & Brass Studio Dossier ── */}
               {canFlipPhoto && (
                 <div
-                  className={`absolute inset-0 w-full h-full rounded-2xl bg-[#fffdfa] dark:bg-[#13141b] border-2 sm:border-3 border-black dark:border-white shadow-[8px_8px_0_#000] dark:shadow-[8px_8px_0_#fff] p-4 sm:p-5 flex flex-col justify-between overflow-hidden [backface-visibility:hidden] ${
+                  className={`absolute inset-0 w-full h-full rounded-2xl bg-gradient-to-br from-[#161821] via-[#11131a] to-[#0a0b10] text-[#f5f2eb] border-2 sm:border-3 border-black dark:border-white/80 shadow-[8px_8px_0_#000] dark:shadow-[8px_8px_0_#fff] p-4 sm:p-5 flex flex-col justify-between overflow-hidden [backface-visibility:hidden] ${
                     isFlipped ? "pointer-events-auto" : "pointer-events-none"
                   }`}
-                  style={{
-                    transform: "rotateY(180deg)",
-                    backgroundImage:
-                      "radial-gradient(rgba(15, 23, 42, 0.065) 1px, transparent 1px)",
-                    backgroundSize: "14px 14px",
-                  }}
+                  style={{ transform: "rotateY(180deg)" }}
                 >
+                  {/* Subtle Ambient Luxury Glows + Archival Brass Inner Frame */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -top-12 -right-12 w-40 h-40 rounded-full bg-emerald-500/10 blur-2xl"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -bottom-12 -left-12 w-40 h-40 rounded-full bg-indigo-500/10 blur-2xl"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-2.5 rounded-xl border border-[#c9a96e]/20"
+                  />
+
                   {/* Back Header with Mini Avatar */}
-                  <div className="flex items-center justify-between gap-2 pb-2.5 border-b-2 border-dashed border-stone-300 dark:border-stone-700/80">
+                  <div className="relative z-10 flex items-center justify-between gap-2 pb-2.5 border-b border-white/10">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="relative w-9 h-9 rounded-full overflow-hidden border-[1.5px] border-black dark:border-white/75 shadow-[1.5px_1.5px_0_#000] bg-stone-200 shrink-0">
+                      <div className="relative w-9 h-9 rounded-full overflow-hidden border border-[#c9a96e]/60 ring-2 ring-white/5 bg-stone-800 shrink-0">
                         <Image
                           src={aboutPhotoSrc}
                           alt={personal.name || "Harsh Aryan"}
@@ -1301,59 +1310,59 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                         />
                       </div>
                       <div className="min-w-0">
-                        <h4 className="font-signature text-xl sm:text-2xl font-bold text-black dark:text-white leading-none truncate">
+                        <h4 className="font-signature text-xl sm:text-2xl font-bold text-[#f7f4ec] leading-none truncate">
                           {personal.name || "Harsh Aryan"}
                         </h4>
                       </div>
                     </div>
 
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black text-white dark:bg-white dark:text-black border border-black dark:border-white shadow-[2px_2px_0_#f59e0b] font-mono text-[9.5px] font-black uppercase shrink-0">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 font-mono text-[9px] font-bold uppercase tracking-wider text-[#d8ba84] shrink-0 transition-colors">
                       <RotateCw className="w-2.5 h-2.5" />
                       <span>Front</span>
                     </span>
                   </div>
 
-                  {/* Back Cards Body (Fills vertical space cleanly) */}
-                  <div className="flex-1 flex flex-col justify-between gap-2.5 py-2.5 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                  {/* Back Cards Body (Rich Frosted Insets) */}
+                  <div className="relative z-10 flex-1 flex flex-col justify-evenly gap-2.5 py-2.5 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                     <div className="space-y-2.5">
-                      {/* 1. Current Job Details Card */}
+                      {/* 1. Current Job Details Inset */}
                       {showFlipJob && (Boolean(flipJobTitle) || Boolean(flipJobOrg) || Boolean(flipJobSummary)) && (
-                        <div className="rounded-xl border-2 border-black dark:border-emerald-400/75 border-l-4 border-l-emerald-500 bg-gradient-to-br from-emerald-50/90 via-teal-50/40 to-white dark:from-emerald-950/35 dark:via-[#111c19] dark:to-[#13141b] p-3 shadow-[3px_3px_0_#000] dark:shadow-[3px_3px_0_#10b981] space-y-1.5">
-                          <div className="flex items-center justify-between gap-2 pb-1 border-b border-black/10 dark:border-emerald-400/20 font-mono">
-                            <span className="inline-flex items-center gap-1.5 text-[9px] font-black uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
-                              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                        <div className="rounded-xl border border-emerald-400/25 bg-gradient-to-br from-emerald-500/[0.11] via-emerald-950/20 to-white/[0.02] p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] space-y-1.5">
+                          <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-white/[0.08] font-mono">
+                            <span className="inline-flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.14em] text-emerald-300">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                               <span>Current Job</span>
                             </span>
                             {flipJobPeriod && (
-                              <span className="px-2 py-0.5 rounded-full bg-emerald-200/90 dark:bg-emerald-900/70 border border-black/25 dark:border-emerald-400/35 text-[8.5px] font-black text-emerald-950 dark:text-emerald-200">
+                              <span className="px-2 py-0.5 rounded-full bg-emerald-400/15 border border-emerald-400/30 text-[8.5px] font-bold text-emerald-200">
                                 {flipJobPeriod}
                               </span>
                             )}
                           </div>
 
-                          <div className="space-y-1">
+                          <div className="space-y-1 pt-0.5">
                             <div className="flex flex-wrap items-center gap-1.5">
                               {flipJobTitle && (
-                                <span className="font-['Space_Grotesk'] text-[13.5px] sm:text-sm font-black uppercase tracking-tight text-black dark:text-white leading-snug">
+                                <span className="font-['Space_Grotesk'] text-[13.5px] sm:text-sm font-bold uppercase tracking-tight text-white leading-snug">
                                   {flipJobTitle}
                                 </span>
                               )}
                               {flipJobOrg && (
-                                <span className="px-2 py-0.5 rounded-md bg-white dark:bg-emerald-900/60 border border-black/25 dark:border-emerald-400/40 font-mono text-[9.5px] font-black text-emerald-900 dark:text-emerald-200">
+                                <span className="px-2 py-0.5 rounded-md bg-white/[0.07] border border-emerald-400/25 font-mono text-[9.5px] font-semibold text-emerald-200">
                                   @{flipJobOrg}
                                 </span>
                               )}
                             </div>
 
                             {flipJobLocation && (
-                              <div className="flex items-center gap-1 font-mono text-[9.5px] text-stone-600 dark:text-stone-400">
-                                <MapPin className="w-2.5 h-2.5 text-rose-500 shrink-0" />
+                              <div className="flex items-center gap-1 font-mono text-[9.5px] text-stone-400">
+                                <MapPin className="w-2.5 h-2.5 text-[#c9a96e] shrink-0" />
                                 <span>{flipJobLocation}</span>
                               </div>
                             )}
 
                             {flipJobSummary && (
-                              <p className="text-[11px] text-stone-700 dark:text-stone-300 leading-snug line-clamp-3">
+                              <p className="text-[11px] text-stone-300/90 leading-relaxed line-clamp-3">
                                 {flipJobSummary}
                               </p>
                             )}
@@ -1361,43 +1370,43 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                         </div>
                       )}
 
-                      {/* 2. Current Education Details Card */}
+                      {/* 2. Current Education Details Inset */}
                       {showFlipEdu && (Boolean(flipEduDegree) || Boolean(flipEduCollege) || Boolean(flipEduSummary)) && (
-                        <div className="rounded-xl border-2 border-black dark:border-indigo-400/75 border-l-4 border-l-indigo-500 bg-gradient-to-br from-sky-50/95 via-indigo-50/45 to-white dark:from-indigo-950/35 dark:via-[#14172a] dark:to-[#13141b] p-3 shadow-[3px_3px_0_#000] dark:shadow-[3px_3px_0_#6366f1] space-y-1.5">
-                          <div className="flex items-center justify-between gap-2 pb-1 border-b border-black/10 dark:border-indigo-400/20 font-mono">
-                            <span className="inline-flex items-center gap-1.5 text-[9px] font-black uppercase tracking-wider text-indigo-800 dark:text-indigo-300">
-                              <GraduationCap className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                        <div className="rounded-xl border border-indigo-400/25 bg-gradient-to-br from-indigo-500/[0.11] via-indigo-950/20 to-white/[0.02] p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] space-y-1.5">
+                          <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-white/[0.08] font-mono">
+                            <span className="inline-flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.14em] text-indigo-300">
+                              <GraduationCap className="w-3.5 h-3.5 text-indigo-300" />
                               <span>Current Education</span>
                             </span>
                             {(flipEduPeriod || flipEduStatus) && (
-                              <span className="px-2 py-0.5 rounded-full bg-sky-200/85 dark:bg-indigo-900/70 border border-black/25 dark:border-indigo-400/35 text-[8.5px] font-black text-indigo-950 dark:text-indigo-200">
+                              <span className="px-2 py-0.5 rounded-full bg-indigo-400/15 border border-indigo-400/30 text-[8.5px] font-bold text-indigo-200">
                                 {flipEduPeriod || flipEduStatus}
                               </span>
                             )}
                           </div>
 
-                          <div className="space-y-1">
+                          <div className="space-y-1 pt-0.5">
                             <div className="flex flex-wrap items-center gap-1.5">
                               {flipEduDegree && (
-                                <span className="font-['Space_Grotesk'] text-[13.5px] sm:text-sm font-black uppercase tracking-tight text-black dark:text-white leading-snug">
+                                <span className="font-['Space_Grotesk'] text-[13.5px] sm:text-sm font-bold uppercase tracking-tight text-white leading-snug">
                                   {flipEduDegree}
                                 </span>
                               )}
                               {flipEduCollege && (
-                                <span className="px-2 py-0.5 rounded-md bg-white dark:bg-indigo-900/60 border border-black/25 dark:border-indigo-400/40 font-mono text-[9.5px] font-black text-indigo-900 dark:text-indigo-200">
+                                <span className="px-2 py-0.5 rounded-md bg-white/[0.07] border border-indigo-400/25 font-mono text-[9.5px] font-semibold text-indigo-200">
                                   @{flipEduCollege}
                                 </span>
                               )}
                             </div>
 
                             {flipEduStatus && flipEduPeriod && (
-                              <div className="font-mono text-[9.5px] font-semibold text-indigo-700/85 dark:text-indigo-300/85">
+                              <div className="font-mono text-[9.5px] font-medium text-indigo-300/85">
                                 {flipEduStatus}
                               </div>
                             )}
 
                             {flipEduSummary && (
-                              <p className="text-[11px] text-stone-700 dark:text-stone-300 leading-snug line-clamp-3">
+                              <p className="text-[11px] text-stone-300/90 leading-relaxed line-clamp-3">
                                 {flipEduSummary}
                               </p>
                             )}
@@ -1407,20 +1416,20 @@ export function AboutSection({ id = "about" }: { id?: string }) {
 
                       {/* Fallback if both Job & Education hidden */}
                       {!showFlipJob && !showFlipEdu && (
-                        <div className="flex flex-col items-center justify-center text-center p-4 rounded-xl border border-dashed border-stone-300 dark:border-stone-700 space-y-2">
-                          <Sparkles className="w-5 h-5 text-amber-500" />
-                          <p className="font-mono text-xs text-stone-500 dark:text-stone-400">
+                        <div className="flex flex-col items-center justify-center text-center p-4 rounded-xl border border-dashed border-white/15 space-y-2">
+                          <Sparkles className="w-5 h-5 text-[#c9a96e]" />
+                          <p className="font-mono text-xs text-stone-400">
                             {personal.headline || "Profile details can be customized from the Admin Panel."}
                           </p>
                         </div>
                       )}
                     </div>
 
-                    {/* 3. Provided Social Media Icons Strip (Fills the lower space cleanly) */}
+                    {/* 3. Sleek Brass-Rim Social Connect Dock */}
                     {showFlipSocials && providedFlipSocials.length > 0 && (
-                      <div className="rounded-xl border-2 border-dashed border-black/25 dark:border-white/20 bg-amber-50/75 dark:bg-white/[0.04] px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                      <div className="rounded-xl border border-[#c9a96e]/25 bg-white/[0.04] px-3 py-2 flex flex-wrap items-center justify-between gap-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
                         <span
-                          className="text-xs sm:text-sm font-bold text-stone-700 dark:text-stone-200 shrink-0"
+                          className="text-xs sm:text-sm font-bold text-[#d8ba84] shrink-0"
                           style={{ fontFamily: "'Patrick Hand', cursive" }}
                         >
                           connect ✦
@@ -1436,7 +1445,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                               onClick={(e) => e.stopPropagation()}
                               title={item.label}
                               aria-label={item.label}
-                              className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg border-[1.5px] border-black dark:border-white/75 bg-white dark:bg-stone-900 text-black dark:text-white shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_#6366f1] flex items-center justify-center transition-all duration-150 hover:-translate-y-0.5 ${item.hoverClass}`}
+                              className="w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-white/15 bg-white/[0.07] text-stone-200 hover:bg-[#c9a96e] hover:text-black hover:border-[#c9a96e] flex items-center justify-center transition-all duration-150 hover:-translate-y-0.5"
                             >
                               {item.icon}
                             </a>
@@ -1447,13 +1456,13 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                   </div>
 
                   {/* Back Footer */}
-                  <div className="pt-2 border-t border-stone-200 dark:border-stone-800/80 flex items-center justify-between gap-2 text-[10px] font-mono text-stone-500 dark:text-stone-400">
+                  <div className="relative z-10 pt-2 border-t border-white/10 flex items-center justify-between gap-2 text-[10px] font-mono text-stone-400">
                     <span className="truncate flex items-center gap-1">
-                      <MapPin className="w-3 h-3 text-rose-500 shrink-0" />
+                      <MapPin className="w-3 h-3 text-[#c9a96e] shrink-0" />
                       <span>{personal.location || "India"}</span>
                     </span>
-                    <span className="shrink-0 uppercase tracking-wider text-[9px] font-bold">
-                      Tap to flip back ↻
+                    <span className="shrink-0 uppercase tracking-widest text-[8.5px] font-semibold text-stone-400">
+                      Tap to flip back ↺
                     </span>
                   </div>
                 </div>
