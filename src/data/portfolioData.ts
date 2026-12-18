@@ -110,6 +110,10 @@ export interface CustomSection {
   accentColor?: "indigo" | "emerald" | "amber" | "rose" | "cyan" | "violet" | string;
   layout?: "cards" | "timeline";
   isVisible?: boolean;
+  showBookmarkRibbon?: boolean;
+  bookmarkNumber?: string;
+  bookmarkTitle?: string;
+  bookmarkColor?: string;
   items: CustomSectionItem[];
 }
 

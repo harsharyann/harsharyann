@@ -182,17 +182,27 @@ export default function Home() {
         </Scroll3DSection>
 
         {/* ── DYNAMIC CUSTOM PORTFOLIO SECTIONS ── */}
-        {visibleCustomSections.map((sec, idx) => (
-          <Scroll3DSection
-            key={sec.id}
-            id={`custom-${sec.id}`}
-            chapterNumber={String(4 + idx).padStart(2, "0")}
-            chapterName={sec.chapterTitle}
-            accentColor={resolveCustomSectionHex(sec.accentColor)}
-          >
-            <CustomSectionsRenderer section={sec} />
-          </Scroll3DSection>
-        ))}
+        {visibleCustomSections.map((sec, idx) => {
+          const showRibbon = sec.showBookmarkRibbon !== false;
+          const resolvedNumber = (
+            sec.bookmarkNumber !== undefined ? sec.bookmarkNumber : String(4 + idx).padStart(2, "0")
+          ).trim();
+          const resolvedTitle = (
+            sec.bookmarkTitle !== undefined ? sec.bookmarkTitle : sec.chapterTitle
+          ).trim();
+          const resolvedColor = (sec.bookmarkColor || "").trim() || resolveCustomSectionHex(sec.accentColor);
+          return (
+            <Scroll3DSection
+              key={sec.id}
+              id={`custom-${sec.id}`}
+              chapterNumber={showRibbon && resolvedNumber ? resolvedNumber : undefined}
+              chapterName={showRibbon && resolvedTitle ? resolvedTitle : undefined}
+              accentColor={resolvedColor}
+            >
+              <CustomSectionsRenderer section={sec} />
+            </Scroll3DSection>
+          );
+        })}
 
         {/* ── CONTACT & DISPATCH (3D Scroll Perspective) ── */}
         <Scroll3DSection

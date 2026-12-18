@@ -180,6 +180,7 @@ const SIDEBAR_ITEM_THEMES: Record<AdminTab, SidebarTheme> = {
 };
 
 interface NavGroup {
+  chapterNum?: string;
   groupLabel: string;
   items: {
     id: AdminTab;
@@ -622,11 +623,12 @@ export default function AdminPage() {
   }
 
   // ═══════════════════════════════════════════════════════════════════
-  // ── GROUPED NAVIGATION STATIONS ──
+  // ── CHAPTER-WISE NAVIGATION STATIONS (01 -> 04 + CUSTOM & BOOKMARKS) ──
   // ═══════════════════════════════════════════════════════════════════
   const navGroups: NavGroup[] = [
     {
-      groupLabel: "COVER & STAGE",
+      chapterNum: "COVER",
+      groupLabel: "STAGE",
       items: [
         {
           id: "desktop-cover",
@@ -638,7 +640,8 @@ export default function AdminPage() {
       ],
     },
     {
-      groupLabel: "PORTFOLIO CHAPTERS",
+      chapterNum: "01",
+      groupLabel: "ABOUT & WORK",
       items: [
         {
           id: "about",
@@ -654,6 +657,12 @@ export default function AdminPage() {
           badge: `${(portfolio.experiences || []).length} Stops`,
           accentBg: "bg-sky-600 text-white",
         },
+      ],
+    },
+    {
+      chapterNum: "02",
+      groupLabel: "PROJECTS",
+      items: [
         {
           id: "projects",
           label: "Projects Lab",
@@ -661,6 +670,12 @@ export default function AdminPage() {
           badge: `${(portfolio.projects || []).length} Builds`,
           accentBg: "bg-cyan-600 text-white",
         },
+      ],
+    },
+    {
+      chapterNum: "03",
+      groupLabel: "CREDENTIALS",
+      items: [
         {
           id: "certificates",
           label: "Certificates & Laurels",
@@ -675,17 +690,11 @@ export default function AdminPage() {
           badge: `${(portfolio.skills || []).length} Stacks`,
           accentBg: "bg-fuchsia-600 text-white",
         },
-        {
-          id: "custom-sections",
-          label: "Custom Sections",
-          shortLabel: "Custom",
-          badge: `${(portfolio.customSections || []).length} Custom`,
-          accentBg: "bg-amber-500 text-white",
-        },
       ],
     },
     {
-      groupLabel: "COMMS & DISPATCH",
+      chapterNum: "04",
+      groupLabel: "CONTACT & INBOX",
       items: [
         {
           id: "contact",
@@ -703,10 +712,23 @@ export default function AdminPage() {
         },
       ],
     },
+    {
+      chapterNum: "✦",
+      groupLabel: "CUSTOM & BOOKMARKS",
+      items: [
+        {
+          id: "custom-sections",
+          label: "Custom Sections & Bookmarks",
+          shortLabel: "Custom",
+          badge: `${(portfolio.customSections || []).length} Custom`,
+          accentBg: "bg-amber-500 text-white",
+        },
+      ],
+    },
   ];
 
   const flatTabs = navGroups.flatMap((g) =>
-    g.items.map((item) => ({ ...item, groupLabel: g.groupLabel }))
+    g.items.map((item) => ({ ...item, groupLabel: g.groupLabel, chapterNum: g.chapterNum }))
   );
   const currentTabMeta = flatTabs.find((t) => t.id === activeTab) || flatTabs[0];
 
@@ -741,14 +763,21 @@ export default function AdminPage() {
       )}
 
       {/* ── MOBILE TOP HEADER (Right-side Drawer Trigger) ── */}
-      <div className="md:hidden sticky top-0 z-40 flex items-center justify-between px-4 py-3 bg-white/70 dark:bg-[#0b0e17]/75 backdrop-blur-2xl border-b border-white/80 dark:border-white/15">
-        <div>
+      <div className="md:hidden sticky top-0 z-40 flex items-center justify-between px-4 py-3 bg-white/75 dark:bg-[#0b0e17]/80 backdrop-blur-2xl border-b border-white/80 dark:border-white/15">
+        <div className="min-w-0 pr-2">
           <span className="font-['Space_Grotesk'] text-sm font-black uppercase tracking-tight text-slate-900 dark:text-white block leading-none">
             Socius Studio
           </span>
-          <span className="font-mono text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase">
-            {currentTabMeta.label}
-          </span>
+          <div className="mt-1 flex items-center gap-1.5 min-w-0">
+            {currentTabMeta.chapterNum && (
+              <span className="px-1.5 py-[1px] rounded-full bg-slate-900/[0.07] dark:bg-white/12 font-mono text-[8px] font-black uppercase tracking-wider text-slate-700 dark:text-slate-200 shrink-0">
+                {currentTabMeta.chapterNum}
+              </span>
+            )}
+            <span className="font-mono text-[9.5px] font-bold text-slate-500 dark:text-slate-400 uppercase truncate">
+              {currentTabMeta.label}
+            </span>
+          </div>
         </div>
 
         <div className="flex items-center gap-2">
@@ -797,10 +826,10 @@ export default function AdminPage() {
       {/* ── RIGHT-SIDE iOS LIQUID GLASS SIDEBAR DOCK (ZERO ICONS / LOGOS) ── */}
       {/* ═══════════════════════════════════════════════════════════════════ */}
       <aside
-        className={`fixed z-50 inset-y-0 right-0 md:inset-y-auto md:top-3.5 md:bottom-3.5 md:right-3.5 md:rounded-[30px] overflow-hidden bg-white/55 dark:bg-[#0f131f]/62 backdrop-blur-[34px] backdrop-saturate-[185%] text-slate-900 dark:text-slate-100 border-l md:border border-white/85 dark:border-white/[0.16] flex flex-col justify-between transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] shadow-[-12px_20px_55px_-12px_rgba(15,23,42,0.18),inset_0_1.5px_1px_rgba(255,255,255,0.95),inset_0_-1px_1px_rgba(255,255,255,0.35)] dark:shadow-[-12px_24px_60px_-12px_rgba(0,0,0,0.82),inset_0_1px_1px_rgba(255,255,255,0.18),inset_0_-1px_1px_rgba(255,255,255,0.06)] ${
-          isSidebarCollapsed ? "md:w-[82px]" : "md:w-[272px]"
-        } w-72 ${
-          isMobileMenuOpen ? "translate-x-0 shadow-2xl" : "translate-x-full md:translate-x-0"
+        className={`fixed z-50 top-2.5 bottom-2.5 right-2.5 rounded-[28px] md:top-3.5 md:bottom-3.5 md:right-3.5 md:rounded-[30px] overflow-hidden bg-white/60 dark:bg-[#0f131f]/68 backdrop-blur-[34px] backdrop-saturate-[185%] text-slate-900 dark:text-slate-100 border border-white/85 dark:border-white/[0.16] flex flex-col justify-between transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] shadow-[-12px_20px_55px_-12px_rgba(15,23,42,0.18),inset_0_1.5px_1px_rgba(255,255,255,0.95),inset_0_-1px_1px_rgba(255,255,255,0.35)] dark:shadow-[-12px_24px_60px_-12px_rgba(0,0,0,0.82),inset_0_1px_1px_rgba(255,255,255,0.18),inset_0_-1px_1px_rgba(255,255,255,0.06)] ${
+          isSidebarCollapsed ? "md:w-[82px]" : "md:w-[274px]"
+        } w-[286px] ${
+          isMobileMenuOpen ? "translate-x-0 shadow-2xl" : "translate-x-[calc(100%+20px)] md:translate-x-0"
         }`}
       >
         {/* Optical Liquid Glass Specular Sheen Overlay */}
@@ -812,6 +841,24 @@ export default function AdminPage() {
           }}
           aria-hidden="true"
         />
+
+        {/* Mobile Floating Drawer Header (Zero Icons / Logos) */}
+        <div className="relative z-10 md:hidden flex items-center justify-between px-4 pt-3.5 pb-2.5 border-b border-slate-900/[0.06] dark:border-white/[0.08] shrink-0">
+          <div className="flex items-center gap-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-indigo-500" aria-hidden="true" />
+            <span className="font-mono text-[10px] font-black uppercase tracking-[0.2em] text-slate-600 dark:text-slate-300">
+              Chapters
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen(false)}
+            className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-white/80 dark:bg-white/[0.1] border border-white dark:border-white/20 text-slate-800 dark:text-white cursor-pointer shadow-xs"
+            aria-label="Close navigation menu"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
 
         {/* Minimal Collapse Toggle Row (Desktop Only — Zero Brand / Status Text) */}
         <div
@@ -830,15 +877,25 @@ export default function AdminPage() {
           </button>
         </div>
 
-        {/* Pure iOS Liquid Glass Typographic Navigation Pills (Zero Icons) */}
-        <nav className="relative z-10 px-3 py-3 space-y-3.5 flex-1 overflow-y-auto [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-400/30 dark:[&::-webkit-scrollbar-thumb]:bg-white/15 [&::-webkit-scrollbar-track]:bg-transparent">
-          {navGroups.map((group) => (
+        {/* Pure iOS Liquid Glass Chapter-Wise Navigation Pills (Zero Icons) */}
+        <nav className="relative z-10 px-3 py-2.5 space-y-3 flex-1 overflow-y-auto [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-400/30 dark:[&::-webkit-scrollbar-thumb]:bg-white/15 [&::-webkit-scrollbar-track]:bg-transparent">
+          {navGroups.map((group, groupIdx) => (
             <div key={group.groupLabel} className="space-y-1">
-              {!isSidebarCollapsed && (
-                <div className="px-2.5 pb-0.5 flex items-center gap-2">
-                  <span className="font-mono text-[8.5px] font-black uppercase tracking-[0.18em] text-slate-500/80 dark:text-slate-400/80">
+              {isSidebarCollapsed ? (
+                groupIdx > 0 && (
+                  <div className="mx-auto my-1.5 w-7 h-px bg-slate-900/[0.08] dark:bg-white/[0.1]" aria-hidden="true" />
+                )
+              ) : (
+                <div className="px-2 pb-0.5 flex items-center gap-1.5">
+                  {group.chapterNum && (
+                    <span className="px-1.5 py-[1px] rounded-full bg-slate-900/[0.06] dark:bg-white/[0.09] font-mono text-[8px] font-black tracking-wider text-slate-700 dark:text-slate-200 shrink-0">
+                      {group.chapterNum}
+                    </span>
+                  )}
+                  <span className="font-mono text-[8.5px] font-black uppercase tracking-[0.16em] text-slate-500/85 dark:text-slate-400/85 truncate">
                     {group.groupLabel}
                   </span>
+                  <span className="h-px flex-1 bg-slate-900/[0.06] dark:bg-white/[0.08]" aria-hidden="true" />
                 </div>
               )}
 
@@ -855,8 +912,8 @@ export default function AdminPage() {
                       setIsMobileMenuOpen(false);
                     }}
                     className={`relative w-full flex items-center ${
-                      isSidebarCollapsed ? "justify-center px-1.5 py-2" : "justify-between px-3.5 py-2"
-                    } rounded-[18px] font-mono text-[11.5px] border transition-all duration-200 cursor-pointer group ${
+                      isSidebarCollapsed ? "justify-center px-1.5 py-2" : "justify-between px-3 py-2"
+                    } rounded-[16px] font-mono text-[11px] border transition-all duration-200 cursor-pointer group ${
                       isActive
                         ? "text-slate-950 dark:text-white font-black border-transparent"
                         : "bg-white/35 dark:bg-white/[0.03] hover:bg-white/70 dark:hover:bg-white/[0.09] border-white/60 dark:border-white/[0.08] text-slate-700 dark:text-slate-200 font-semibold"
@@ -866,7 +923,7 @@ export default function AdminPage() {
                       <motion.span
                         layoutId="adminSidebarActivePill"
                         transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                        className="absolute inset-0 rounded-[18px] bg-white/92 dark:bg-white/[0.16] border border-white dark:border-white/25 shadow-[0_8px_22px_-6px_rgba(15,23,42,0.14),inset_0_1.5px_1px_rgba(255,255,255,1)] dark:shadow-[0_8px_24px_-6px_rgba(0,0,0,0.65),inset_0_1px_1px_rgba(255,255,255,0.22)] pointer-events-none"
+                        className="absolute inset-0 rounded-[16px] bg-white/95 dark:bg-white/[0.16] border border-white dark:border-white/25 shadow-[0_8px_22px_-6px_rgba(15,23,42,0.14),inset_0_1.5px_1px_rgba(255,255,255,1)] dark:shadow-[0_8px_24px_-6px_rgba(0,0,0,0.65),inset_0_1px_1px_rgba(255,255,255,0.22)] pointer-events-none"
                       />
                     )}
 

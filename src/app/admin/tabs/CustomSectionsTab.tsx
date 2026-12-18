@@ -16,6 +16,8 @@ import {
 } from "lucide-react";
 import {
   BaseTabProps,
+  ChapterRibbonEditor,
+  ColorPickerField,
   INK_CARD_CLASS,
   INK_INPUT_CLASS,
   INK_BUTTON_PRIMARY,
@@ -31,6 +33,13 @@ const SECTION_ACCENTS = [
   { id: "violet", label: "Violet", hex: "#8b5cf6" },
   { id: "rose", label: "Rose", hex: "#f43f5e" },
 ];
+
+function resolveSectionAccentHex(accentColor?: string) {
+  const found = SECTION_ACCENTS.find((c) => c.id === accentColor);
+  if (found) return found.hex;
+  if (accentColor && accentColor.startsWith("#")) return accentColor;
+  return "#6366f1";
+}
 
 export function CustomSectionsTab({
   portfolio,
@@ -50,6 +59,10 @@ export function CustomSectionsTab({
     accentColor: "indigo",
     layout: "cards",
     isVisible: true,
+    showBookmarkRibbon: true,
+    bookmarkNumber: "",
+    bookmarkTitle: "",
+    bookmarkColor: "",
     items: [],
   });
 
@@ -81,6 +94,10 @@ export function CustomSectionsTab({
       accentColor: "indigo",
       layout: "cards",
       isVisible: true,
+      showBookmarkRibbon: true,
+      bookmarkNumber: String(4 + sections.length).padStart(2, "0"),
+      bookmarkTitle: "",
+      bookmarkColor: "#6366f1",
       items: [],
     });
     setIsSectionModalOpen(true);
@@ -88,7 +105,13 @@ export function CustomSectionsTab({
 
   const openEditSectionModal = (sec: CustomSection) => {
     setEditingSectionId(sec.id);
-    setSectionForm({ ...sec });
+    setSectionForm({
+      ...sec,
+      showBookmarkRibbon: sec.showBookmarkRibbon !== false,
+      bookmarkNumber: sec.bookmarkNumber ?? "",
+      bookmarkTitle: sec.bookmarkTitle ?? "",
+      bookmarkColor: sec.bookmarkColor || resolveSectionAccentHex(sec.accentColor),
+    });
     setIsSectionModalOpen(true);
   };
 
@@ -266,6 +289,25 @@ export function CustomSectionsTab({
                 <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-slate-900/10">
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
+                      {sec.showBookmarkRibbon !== false && (
+                        <span
+                          className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border-[1.5px] border-black font-mono text-[9.5px] font-black uppercase text-slate-900"
+                          style={{
+                            boxShadow: `2px 2px 0 ${(sec.bookmarkColor || "").trim() || resolveSectionAccentHex(sec.accentColor)}`,
+                          }}
+                        >
+                          <span
+                            className="px-1.5 py-0.2 rounded-full text-[8.5px] text-white"
+                            style={{
+                              backgroundColor:
+                                (sec.bookmarkColor || "").trim() || resolveSectionAccentHex(sec.accentColor),
+                            }}
+                          >
+                            #{(sec.bookmarkNumber !== undefined ? sec.bookmarkNumber : String(4 + sIdx).padStart(2, "0")).trim() || "✦"}
+                          </span>
+                          <span>{(sec.bookmarkTitle !== undefined ? sec.bookmarkTitle : sec.chapterTitle).trim()}</span>
+                        </span>
+                      )}
                       {sec.badgeTag && (
                         <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 font-mono text-[10px] font-black uppercase text-indigo-800">
                           {sec.badgeTag}
@@ -423,10 +465,101 @@ export function CustomSectionsTab({
         </div>
       )}
 
+      {/* ── CHAPTER BOOKMARKS STUDIO (#01 - #04) ── */}
+      <div className={`${INK_CARD_CLASS} space-y-4`}>
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-900/10">
+          <div>
+            <h3 className="font-['Space_Grotesk'] text-lg font-black uppercase text-slate-900">
+              Chapter Bookmarks Studio (#01 – #04)
+            </h3>
+            <p className="font-mono text-[11px] text-stone-600 mt-0.5">
+              Customize or toggle every built-in website chapter bookmark pill here alongside your custom section bookmarks.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => void saveInstantly(portfolio, "Chapter bookmarks updated!")}
+            className={INK_BUTTON_PRIMARY}
+          >
+            Save Bookmarks
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+          <div className="space-y-1.5">
+            <span className="font-mono text-[10px] font-black uppercase tracking-wider text-violet-700">
+              Chapter 01 · About &amp; Work
+            </span>
+            <ChapterRibbonEditor
+              portfolio={portfolio}
+              setPortfolio={setPortfolio}
+              showKey="showAboutChapterRibbon"
+              numberKey="aboutChapterNumber"
+              titleKey="aboutChapterTitle"
+              colorKey="aboutChapterColor"
+              defaultNumber="01"
+              defaultTitle="About Me"
+              defaultColor="#8b5cf6"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <span className="font-mono text-[10px] font-black uppercase tracking-wider text-indigo-700">
+              Chapter 02 · Projects Lab
+            </span>
+            <ChapterRibbonEditor
+              portfolio={portfolio}
+              setPortfolio={setPortfolio}
+              showKey="showProjectsChapterRibbon"
+              numberKey="projectsChapterNumber"
+              titleKey="projectsChapterTitle"
+              colorKey="projectsChapterColor"
+              defaultNumber="02"
+              defaultTitle="Projects"
+              defaultColor="#6366f1"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <span className="font-mono text-[10px] font-black uppercase tracking-wider text-emerald-700">
+              Chapter 03 · Credentials &amp; Skills
+            </span>
+            <ChapterRibbonEditor
+              portfolio={portfolio}
+              setPortfolio={setPortfolio}
+              showKey="showCertificatesChapterRibbon"
+              numberKey="certificatesChapterNumber"
+              titleKey="certificatesChapterTitle"
+              colorKey="certificatesChapterColor"
+              defaultNumber="03"
+              defaultTitle="Credentials"
+              defaultColor="#10b981"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <span className="font-mono text-[10px] font-black uppercase tracking-wider text-pink-700">
+              Chapter 04 · Contact &amp; Dispatch
+            </span>
+            <ChapterRibbonEditor
+              portfolio={portfolio}
+              setPortfolio={setPortfolio}
+              showKey="showContactChapterRibbon"
+              numberKey="contactChapterNumber"
+              titleKey="contactChapterTitle"
+              colorKey="contactChapterColor"
+              defaultNumber="04"
+              defaultTitle="Contact"
+              defaultColor="#ec4899"
+            />
+          </div>
+        </div>
+      </div>
+
       {/* ── SECTION CREATE/EDIT MODAL ── */}
       {isSectionModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="relative w-full max-w-lg bg-[#fffdf8] rounded-3xl border-2 border-black shadow-[8px_8px_0_#000] p-6 space-y-4">
+          <div className="relative w-full max-w-lg bg-[#fffdf8] rounded-3xl border-2 border-black shadow-[8px_8px_0_#000] p-6 space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b-2 border-black/10">
               <h3 className="font-['Space_Grotesk'] text-lg font-black uppercase text-stone-900">
                 {editingSectionId ? "Edit Custom Section" : "New Custom Section"}
@@ -499,7 +632,13 @@ export function CustomSectionsTab({
                     <button
                       key={col.id}
                       type="button"
-                      onClick={() => setSectionForm({ ...sectionForm, accentColor: col.id })}
+                      onClick={() =>
+                        setSectionForm({
+                          ...sectionForm,
+                          accentColor: col.id,
+                          bookmarkColor: col.hex,
+                        })
+                      }
                       className={`px-2.5 py-1 rounded-full border font-mono text-[10px] font-bold flex items-center gap-1.5 cursor-pointer ${
                         (sectionForm.accentColor || "indigo") === col.id
                           ? "bg-slate-900 text-white border-slate-900"
@@ -510,6 +649,100 @@ export function CustomSectionsTab({
                       <span>{col.label}</span>
                     </button>
                   ))}
+                </div>
+              </div>
+
+              {/* Custom Bookmark Ribbon Controls */}
+              <div className="p-3.5 rounded-2xl bg-slate-50/90 border-[1.5px] border-black/15 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="font-mono text-[10px] font-black uppercase tracking-wider text-slate-700">
+                      Custom Bookmark Pill:
+                    </span>
+                    {sectionForm.showBookmarkRibbon !== false && (
+                      <span
+                        className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border-[1.5px] border-black text-[9.5px] font-black uppercase truncate"
+                        style={{
+                          boxShadow: `2px 2px 0 ${(sectionForm.bookmarkColor || "").trim() || resolveSectionAccentHex(sectionForm.accentColor)}`,
+                        }}
+                      >
+                        {(sectionForm.bookmarkNumber || "").trim() && (
+                          <span
+                            className="px-1.5 py-0.2 rounded-full text-[8px] text-white"
+                            style={{
+                              backgroundColor:
+                                (sectionForm.bookmarkColor || "").trim() ||
+                                resolveSectionAccentHex(sectionForm.accentColor),
+                            }}
+                          >
+                            #{(sectionForm.bookmarkNumber || "").trim()}
+                          </span>
+                        )}
+                        <span className="truncate">
+                          {(sectionForm.bookmarkTitle || sectionForm.chapterTitle || "Custom Chapter").trim()}
+                        </span>
+                      </span>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSectionForm({
+                        ...sectionForm,
+                        showBookmarkRibbon: sectionForm.showBookmarkRibbon === false,
+                      })
+                    }
+                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border font-mono text-[9.5px] font-bold cursor-pointer transition-colors ${
+                      sectionForm.showBookmarkRibbon !== false
+                        ? "bg-emerald-50 border-emerald-400 text-emerald-800"
+                        : "bg-rose-50 border-rose-300 text-rose-700"
+                    }`}
+                  >
+                    {sectionForm.showBookmarkRibbon !== false ? (
+                      <Eye className="w-3 h-3" />
+                    ) : (
+                      <EyeOff className="w-3 h-3" />
+                    )}
+                    <span>{sectionForm.showBookmarkRibbon !== false ? "Pill Shown" : "Pill Hidden"}</span>
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+                  <div className="sm:col-span-3">
+                    <label className="block font-mono text-[10px] font-bold text-stone-700 mb-1">
+                      Bookmark #
+                    </label>
+                    <input
+                      type="text"
+                      value={sectionForm.bookmarkNumber ?? ""}
+                      onChange={(e) => setSectionForm({ ...sectionForm, bookmarkNumber: e.target.value })}
+                      placeholder="05"
+                      className={INK_INPUT_CLASS}
+                    />
+                  </div>
+                  <div className="sm:col-span-5">
+                    <label className="block font-mono text-[10px] font-bold text-stone-700 mb-1">
+                      Bookmark Title
+                    </label>
+                    <input
+                      type="text"
+                      value={sectionForm.bookmarkTitle ?? ""}
+                      onChange={(e) => setSectionForm({ ...sectionForm, bookmarkTitle: e.target.value })}
+                      placeholder={sectionForm.chapterTitle || "Uses Chapter Title"}
+                      className={INK_INPUT_CLASS}
+                    />
+                  </div>
+                  <div className="sm:col-span-4">
+                    <ColorPickerField
+                      label="Pill Color"
+                      value={
+                        (sectionForm.bookmarkColor || "").trim() ||
+                        resolveSectionAccentHex(sectionForm.accentColor)
+                      }
+                      onChange={(hex) => setSectionForm({ ...sectionForm, bookmarkColor: hex })}
+                    />
+                  </div>
                 </div>
               </div>
             </div>
