@@ -525,98 +525,250 @@ export function ContactSection({ id = "contact" }: { id?: string }) {
             </div>
           </div>
 
-          {/* Redesigned Live Coordinates & Active Station Telemetry Card */}
-          <div className="relative overflow-hidden rounded-[26px] border-2 border-slate-900 dark:border-white/75 bg-white/95 dark:bg-[#0e1118]/95 backdrop-blur-xl shadow-[5px_5px_0_#0f172a] dark:shadow-[5px_5px_0_#6366f1]">
-            {/* Sleek Gradient Top Stripe */}
+          {/* Doodles Pinboard — Live Coordinates & Active Station Telemetry Board */}
+          <div className="relative pt-3 group/board">
+            {/* Corner Washi Tape Strips pinning the board */}
             <div
-              className="h-1.5 w-full bg-gradient-to-r from-indigo-500 via-cyan-500 to-emerald-500"
+              className="pointer-events-none select-none absolute -top-0.5 left-6 z-20 w-16 h-5 rounded-[2px] bg-amber-200/90 dark:bg-amber-400/80 border border-dashed border-black/45 dark:border-black/60 -rotate-[14deg] shadow-[1px_1px_0_rgba(0,0,0,0.2)] transition-transform duration-300 group-hover/board:-rotate-[18deg]"
+              aria-hidden="true"
+            />
+            <div
+              className="pointer-events-none select-none absolute -top-0.5 right-6 z-20 w-16 h-5 rounded-[2px] bg-sky-200/90 dark:bg-cyan-400/80 border border-dashed border-black/45 dark:border-black/60 rotate-[14deg] shadow-[1px_1px_0_rgba(0,0,0,0.2)] transition-transform duration-300 group-hover/board:rotate-[18deg]"
               aria-hidden="true"
             />
 
-            <div className="p-5 sm:p-6 space-y-4">
-              {/* Header Row */}
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-dashed border-stone-300 dark:border-stone-800">
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-950/70 border-[1.5px] border-slate-900 dark:border-indigo-400/50 text-indigo-600 dark:text-indigo-300">
-                    <MapPin className="w-4 h-4" />
-                  </span>
-                  <span className="font-mono text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white">
-                    {personal?.contactCoordinatesTitle || "CURRENT COORDINATES"}
-                  </span>
-                </div>
+            {/* Cute Top-Center Doodle Pushpin */}
+            <div
+              className="pointer-events-none select-none absolute -top-1.5 left-1/2 -translate-x-1/2 z-20 drop-shadow-[1.5px_2px_0_rgba(0,0,0,0.3)]"
+              aria-hidden="true"
+            >
+              <svg viewBox="0 0 32 34" className="w-7 h-7 overflow-visible" fill="none">
+                <path d="M 16 20 L 16 31" stroke="#334155" strokeWidth="2.4" strokeLinecap="round" />
+                <ellipse cx="16" cy="18" rx="9" ry="4" fill="#f43f5e" stroke="#000000" strokeWidth="2" />
+                <path d="M 11 16 L 12 8 L 20 8 L 21 16 Z" fill="#fb7185" stroke="#000000" strokeWidth="2" strokeLinejoin="round" />
+                <ellipse cx="16" cy="7.5" rx="6.5" ry="3.2" fill="#f43f5e" stroke="#000000" strokeWidth="2" />
+                <circle cx="14" cy="7" r="1.3" fill="#ffe4e6" />
+              </svg>
+            </div>
 
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 font-mono text-[10px] font-black uppercase tracking-wider border-[1.5px] border-emerald-600 dark:border-emerald-500 shadow-[2px_2px_0_#059669]">
-                  <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-                  </span>
-                  <span>{personal?.currentStationBadge || "LIVE STATION"}</span>
-                </span>
-              </div>
+            <div
+              className="relative overflow-hidden rounded-[24px] border-[2.5px] border-black dark:border-white/85 bg-[#fffdf6] dark:bg-[#0f121b] shadow-[6px_6px_0_#000] dark:shadow-[6px_6px_0_#6366f1] transition-transform duration-300"
+              style={{
+                backgroundImage:
+                  "radial-gradient(rgba(15, 23, 42, 0.085) 1.25px, transparent 1.25px)",
+                backgroundSize: "16px 16px",
+              }}
+            >
+              {/* Dark mode blueprint dot overlay */}
+              <div
+                className="pointer-events-none absolute inset-0 hidden dark:block"
+                style={{
+                  backgroundImage:
+                    "radial-gradient(rgba(129, 140, 248, 0.16) 1.25px, transparent 1.25px)",
+                  backgroundSize: "16px 16px",
+                }}
+                aria-hidden="true"
+              />
 
-              {/* 2-Column Telemetry Tiles: Location + Active Station */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono">
-                <div className="p-3 rounded-2xl bg-slate-50 dark:bg-stone-900/70 border border-stone-200 dark:border-stone-800 space-y-1">
-                  <span className="block text-[9.5px] font-black uppercase tracking-wider text-stone-400 dark:text-stone-500">
-                    Location
-                  </span>
-                  <div className="text-xs font-black text-slate-900 dark:text-white flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />
-                    <span className="truncate">{formattedLocation}</span>
+              {/* 4 Corner Board Tack Rivets */}
+              <span className="pointer-events-none absolute top-2.5 left-2.5 w-2 h-2 rounded-full border-[1.5px] border-black dark:border-white/80 bg-amber-300 dark:bg-indigo-400" aria-hidden="true" />
+              <span className="pointer-events-none absolute top-2.5 right-2.5 w-2 h-2 rounded-full border-[1.5px] border-black dark:border-white/80 bg-emerald-300 dark:bg-cyan-400" aria-hidden="true" />
+              <span className="pointer-events-none absolute bottom-2.5 left-2.5 w-2 h-2 rounded-full border-[1.5px] border-black dark:border-white/80 bg-rose-300 dark:bg-pink-400" aria-hidden="true" />
+              <span className="pointer-events-none absolute bottom-2.5 right-2.5 w-2 h-2 rounded-full border-[1.5px] border-black dark:border-white/80 bg-sky-300 dark:bg-emerald-400" aria-hidden="true" />
+
+              {/* Sketch Marker Top Accent Strip */}
+              <div
+                className="h-2 w-full bg-gradient-to-r from-amber-300 via-rose-400 to-cyan-400 border-b-2 border-black dark:border-white/75"
+                aria-hidden="true"
+              />
+
+              <div className="relative z-10 p-5 sm:p-6 space-y-4">
+                {/* Header Row */}
+                <div className="flex flex-wrap items-center justify-between gap-2.5 pb-1">
+                  <div className="flex items-center gap-2.5">
+                    <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-amber-200 dark:bg-amber-400/20 border-2 border-black dark:border-amber-300 text-black dark:text-amber-200 shadow-[2.5px_2.5px_0_#000] dark:shadow-[2.5px_2.5px_0_#f59e0b] -rotate-3 transition-transform duration-200 group-hover/board:rotate-0">
+                      <MapPin className="w-4 h-4" />
+                    </span>
+                    <div className="relative">
+                      <span className="font-mono text-xs sm:text-[13px] font-black uppercase tracking-wider text-black dark:text-white">
+                        {personal?.contactCoordinatesTitle || "CURRENT COORDINATES"}
+                      </span>
+                      {/* Hand-drawn highlighter underline */}
+                      <svg
+                        viewBox="0 0 180 8"
+                        className="w-36 h-2 text-amber-400 dark:text-cyan-400 -mt-0.5 overflow-visible"
+                        fill="none"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M 2 5 Q 45 1 90 5 Q 135 8 178 3"
+                          stroke="currentColor"
+                          strokeWidth="3"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                    </div>
                   </div>
+
+                  {/* Pinned Live Station Sticker Stamp */}
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-200 dark:bg-emerald-950/85 text-emerald-950 dark:text-emerald-300 font-mono text-[10px] font-black uppercase tracking-wider border-2 border-black dark:border-emerald-400 shadow-[2.5px_2.5px_0_#000] dark:shadow-[2.5px_2.5px_0_#10b981] rotate-[2deg] hover:rotate-0 transition-transform">
+                    <span className="relative flex h-2 w-2">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75" />
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-600 dark:bg-emerald-400" />
+                    </span>
+                    <span>{personal?.currentStationBadge || "LIVE STATION"}</span>
+                  </span>
                 </div>
 
-                <div className="p-3 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/80 dark:border-indigo-900/60 space-y-1">
-                  <span className="block text-[9.5px] font-black uppercase tracking-wider text-indigo-500 dark:text-indigo-400">
-                    Station / Role
-                  </span>
-                  <div className="text-xs font-black text-indigo-950 dark:text-indigo-100 flex items-center gap-1.5 flex-wrap">
-                    {stationRole ? (
-                      <>
-                        <span>{stationRole}</span>
-                        {stationOrg && (
-                          <span className="px-2 py-0.5 rounded-full bg-white dark:bg-indigo-900/60 border border-indigo-300 dark:border-indigo-500/50 text-indigo-700 dark:text-indigo-200 text-[10px] font-black">
-                            @{stationOrg}
-                          </span>
+                {/* Hand-drawn Squiggly Divider */}
+                <svg
+                  viewBox="0 0 360 10"
+                  className="w-full h-2.5 text-stone-400 dark:text-stone-600 overflow-visible"
+                  fill="none"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M 0 5 Q 15 1 30 5 T 60 5 T 90 5 T 120 5 T 150 5 T 180 5 T 210 5 T 240 5 T 270 5 T 300 5 T 330 5 T 360 5"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeDasharray="4 4"
+                    strokeLinecap="round"
+                  />
+                </svg>
+
+                {/* 2-Column Pinned Sticky Notes: Location + Station / Role */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                  {/* Sticky Note 1: Location */}
+                  <div className="relative pt-1.5">
+                    {/* Tiny Pin Dot on Sticky Note */}
+                    <span
+                      className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 z-10 w-3.5 h-3.5 rounded-full bg-rose-500 border-2 border-black shadow-[1px_1.5px_0_#000]"
+                      aria-hidden="true"
+                    />
+                    <div className="h-full p-3.5 pt-4 rounded-2xl bg-[#fef9c3] dark:bg-[#1e1a12] border-2 border-black dark:border-amber-400/75 shadow-[3.5px_3.5px_0_#000] dark:shadow-[3.5px_3.5px_0_#f59e0b] -rotate-[1.2deg] hover:rotate-0 hover:-translate-y-0.5 transition-all duration-200 space-y-1.5">
+                      <span
+                        className="block text-xs font-bold uppercase tracking-wider text-amber-900/80 dark:text-amber-300"
+                        style={{ fontFamily: "'Patrick Hand', cursive" }}
+                      >
+                        📍 Location
+                      </span>
+                      <div className="font-mono text-xs sm:text-[13px] font-black text-black dark:text-white flex items-center gap-1.5">
+                        <span className="w-2 h-2 rounded-full bg-rose-500 border border-black shrink-0" />
+                        <span className="truncate">{formattedLocation}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Sticky Note 2: Station / Role */}
+                  <div className="relative pt-1.5">
+                    {/* Mini Washi Tape Strip */}
+                    <span
+                      className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 z-10 w-12 h-3 rounded-[2px] bg-indigo-200/95 dark:bg-indigo-400/75 border border-dashed border-black/45 rotate-[2deg]"
+                      aria-hidden="true"
+                    />
+                    <div className="h-full p-3.5 pt-4 rounded-2xl bg-[#e0f2fe] dark:bg-[#11192e] border-2 border-black dark:border-indigo-400/75 shadow-[3.5px_3.5px_0_#000] dark:shadow-[3.5px_3.5px_0_#6366f1] rotate-[1.2deg] hover:rotate-0 hover:-translate-y-0.5 transition-all duration-200 space-y-1.5">
+                      <span
+                        className="block text-xs font-bold uppercase tracking-wider text-indigo-900/85 dark:text-indigo-300"
+                        style={{ fontFamily: "'Patrick Hand', cursive" }}
+                      >
+                        ⚡ Station / Role
+                      </span>
+                      <div className="font-mono text-xs font-black text-slate-950 dark:text-indigo-100 flex items-center gap-1.5 flex-wrap">
+                        {stationRole ? (
+                          <>
+                            <span>{stationRole}</span>
+                            {stationOrg && (
+                              <span className="px-2 py-0.5 rounded-full bg-white dark:bg-indigo-900/80 border-[1.5px] border-black dark:border-indigo-300 shadow-[1.5px_1.5px_0_#000] dark:shadow-[1.5px_1.5px_0_#818cf8] text-indigo-700 dark:text-indigo-200 text-[10px] font-black -rotate-1">
+                                @{stationOrg}
+                              </span>
+                            )}
+                          </>
+                        ) : (
+                          <span>{personal?.currentWork || "Teaching Assistant @ IIT Madras"}</span>
                         )}
-                      </>
-                    ) : (
-                      <span>{personal?.currentWork || "Teaching Assistant @ IIT Madras"}</span>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              {/* Live Digital Clock & Date Module */}
-              <div className="p-3.5 rounded-2xl bg-slate-900 dark:bg-black/60 text-white border border-slate-800 flex flex-wrap items-center justify-between gap-2 font-mono">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center shrink-0">
-                    <Clock className="w-4 h-4 text-cyan-300 animate-spin" style={{ animationDuration: "16s" }} />
-                  </div>
-                  <div>
-                    <div className="text-base font-black tracking-wider text-cyan-300 leading-none">
-                      {liveTime.time || "12:00:00 PM"}
-                    </div>
-                    <div className="text-[10px] text-slate-400 mt-1">
-                      {personal?.currentTimezone || "Asia/Kolkata (UTC+5:30 IST)"}
+                      </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="text-right font-mono text-[11px] text-slate-300 flex items-center gap-1.5 bg-white/5 px-2.5 py-1 rounded-xl border border-white/10">
-                  <Calendar className="w-3 h-3 text-indigo-300 shrink-0" />
-                  <span>{liveTime.day ? `${liveTime.day}, ` : ""}{liveTime.date || "Dec 17, 2026"}</span>
-                </div>
-              </div>
+                {/* Pinned Retro Sketch-Clock Board */}
+                <div className="relative pt-2">
+                  {/* Handwritten Sticker Tag on Clock Top-Left */}
+                  <span
+                    className="inline-flex items-center gap-1 absolute -top-0.5 left-4 z-10 px-2.5 py-0.5 rounded-md bg-rose-200 dark:bg-rose-900/90 text-black dark:text-rose-100 border-[1.5px] border-black dark:border-rose-400 shadow-[2px_2px_0_#000] text-[11px] font-bold -rotate-2"
+                    style={{ fontFamily: "'Patrick Hand', cursive" }}
+                  >
+                    <span>local clock ⏰</span>
+                  </span>
 
-              {/* Status Note Strip */}
-              <div className="flex items-center justify-between gap-2 pt-2 border-t border-dashed border-stone-200 dark:border-stone-800 font-mono text-xs">
-                <span className="text-[10px] font-black uppercase tracking-wider text-stone-400 dark:text-stone-500 shrink-0">
-                  Status:
-                </span>
-                <span className="text-slate-700 dark:text-slate-300 font-bold text-right truncate">
-                  {personal?.currentStatusNote || "Open for Opportunities & Collaborations"}
-                </span>
+                  <div className="p-4 pt-5 rounded-2xl bg-[#141722] dark:bg-[#07090f] text-white border-2 border-black dark:border-cyan-400/75 shadow-[4px_4px_0_#06b6d4] dark:shadow-[4px_4px_0_#22d3ee] flex flex-wrap items-center justify-between gap-3 font-mono relative overflow-hidden">
+                    {/* Subtle doodle star in clock corner */}
+                    <span className="pointer-events-none absolute right-2 top-1.5 text-[10px] text-cyan-400/40 select-none" aria-hidden="true">
+                      ✦
+                    </span>
+
+                    <div className="flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-xl bg-cyan-400/15 border-[1.5px] border-cyan-300/50 flex items-center justify-center shrink-0">
+                        <Clock className="w-4 h-4 text-cyan-300 animate-spin" style={{ animationDuration: "16s" }} />
+                      </div>
+                      <div>
+                        <div className="text-lg font-black tracking-wider text-cyan-300 leading-none">
+                          {liveTime.time || "12:00:00 PM"}
+                        </div>
+                        <div className="text-[10px] text-slate-300/80 mt-1">
+                          {personal?.currentTimezone || "Asia/Kolkata (UTC+5:30 IST)"}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Mini Tear-Off Calendar Doodle Card */}
+                    <div className="relative rounded-xl bg-white/10 border-[1.5px] border-white/25 overflow-hidden shadow-[2px_2px_0_rgba(0,0,0,0.45)] rotate-[1deg] hover:rotate-0 transition-transform">
+                      <div className="h-1.5 w-full bg-rose-400 flex items-center justify-around px-2" aria-hidden="true">
+                        <span className="w-1 h-1 rounded-full bg-black/50" />
+                        <span className="w-1 h-1 rounded-full bg-black/50" />
+                      </div>
+                      <div className="px-2.5 py-1.5 font-mono text-[11px] text-slate-100 flex items-center gap-1.5">
+                        <Calendar className="w-3 h-3 text-amber-300 shrink-0" />
+                        <span>{liveTime.day ? `${liveTime.day}, ` : ""}{liveTime.date || "Dec 17, 2026"}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Hand-drawn Dashed Divider */}
+                <svg
+                  viewBox="0 0 360 8"
+                  className="w-full h-2 text-stone-300 dark:text-stone-700 overflow-visible"
+                  fill="none"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M 0 4 L 360 4"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeDasharray="6 5"
+                    strokeLinecap="round"
+                  />
+                </svg>
+
+                {/* Status Note Strip */}
+                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+                  <span
+                    className="inline-flex items-center gap-1 text-sm font-bold text-stone-600 dark:text-stone-300 shrink-0"
+                    style={{ fontFamily: "'Patrick Hand', cursive" }}
+                  >
+                    <span>STATUS</span>
+                    <svg viewBox="0 0 24 12" className="w-5 h-3 text-rose-500" fill="none" aria-hidden="true">
+                      <path d="M 1 6 Q 10 3 19 6 M 15 2 L 21 6 L 15 10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100/95 dark:bg-emerald-950/75 border-[1.5px] border-black dark:border-emerald-400/75 shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_#10b981] text-black dark:text-emerald-200 font-bold text-xs -rotate-[0.5deg] max-w-full">
+                    <span className="text-amber-500 dark:text-amber-300 shrink-0" aria-hidden="true">✦</span>
+                    <span className="truncate">{personal?.currentStatusNote || "Open for Opportunities & Collaborations"}</span>
+                  </span>
+                </div>
               </div>
             </div>
           </div>

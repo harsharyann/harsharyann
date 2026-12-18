@@ -544,53 +544,72 @@ export function ContactTab({
                 </p>
               </div>
 
-              {/* Mirrored Redesigned Current Coordinates Card */}
-              <div className="rounded-2xl bg-white border-2 border-slate-900 shadow-[3px_3px_0_#0f172a] overflow-hidden font-mono text-xs">
-                <div className="h-1 w-full bg-gradient-to-r from-indigo-500 via-cyan-500 to-emerald-500" />
-                <div className="p-3 space-y-2.5">
-                  <div className="flex items-center justify-between gap-2 pb-2 border-b border-dashed border-stone-200">
-                    <span className="text-[9.5px] font-black uppercase text-slate-900 flex items-center gap-1 truncate">
-                      <MapPin className="w-3 h-3 text-indigo-600 shrink-0" />
-                      <span className="truncate">
-                        {portfolio.personal?.contactCoordinatesTitle || "CURRENT COORDINATES"}
+              {/* Mirrored Doodles Pinboard Current Coordinates Card */}
+              <div className="relative pt-2">
+                <div
+                  className="pointer-events-none absolute -top-0.5 left-4 z-10 w-10 h-3 rounded-[2px] bg-amber-200/90 border border-dashed border-black/45 -rotate-12"
+                  aria-hidden="true"
+                />
+                <div
+                  className="pointer-events-none absolute -top-0.5 right-4 z-10 w-10 h-3 rounded-[2px] bg-sky-200/90 border border-dashed border-black/45 rotate-12"
+                  aria-hidden="true"
+                />
+                <div
+                  className="rounded-2xl bg-[#fffdf6] border-2 border-black shadow-[4px_4px_0_#000] overflow-hidden font-mono text-xs"
+                  style={{
+                    backgroundImage: "radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px)",
+                    backgroundSize: "12px 12px",
+                  }}
+                >
+                  <div className="h-1.5 w-full bg-gradient-to-r from-amber-300 via-rose-400 to-cyan-400 border-b-[1.5px] border-black" />
+                  <div className="p-3 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-dashed border-stone-300">
+                      <span className="text-[9.5px] font-black uppercase text-black flex items-center gap-1 truncate">
+                        <MapPin className="w-3 h-3 text-amber-600 shrink-0" />
+                        <span className="truncate">
+                          {portfolio.personal?.contactCoordinatesTitle || "CURRENT COORDINATES"}
+                        </span>
                       </span>
-                    </span>
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-600 text-emerald-800 text-[8.5px] font-black shrink-0">
-                      ● {portfolio.personal?.currentStationBadge || "LIVE STATION"}
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2">
-                    <div className="p-2 rounded-xl bg-slate-50 border border-stone-200">
-                      <span className="block text-[8px] font-black uppercase text-stone-400">Location</span>
-                      <span className="text-[10px] font-black text-slate-900 truncate block">
-                        {portfolio.personal.location || portfolio.personal.currentCity || "Chennai, India"}
-                      </span>
-                    </div>
-                    <div className="p-2 rounded-xl bg-indigo-50 border border-indigo-200">
-                      <span className="block text-[8px] font-black uppercase text-indigo-500">Station / Role</span>
-                      <span className="text-[10px] font-black text-indigo-950 truncate block">
-                        {(portfolio.personal.contactStationRole !== undefined
-                          ? portfolio.personal.contactStationRole
-                          : portfolio.personal.aboutCurrentWork || portfolio.personal.role || "AI Scientist")}
-                        {(portfolio.personal.contactStationOrg !== undefined
-                          ? portfolio.personal.contactStationOrg
-                          : portfolio.personal.aboutWorkPlace)
-                          ? ` @${portfolio.personal.contactStationOrg !== undefined ? portfolio.personal.contactStationOrg : portfolio.personal.aboutWorkPlace}`
-                          : ""}
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-200 border border-black shadow-[1.5px_1.5px_0_#000] text-emerald-950 text-[8.5px] font-black shrink-0 rotate-1">
+                        ● {portfolio.personal?.currentStationBadge || "LIVE STATION"}
                       </span>
                     </div>
-                  </div>
 
-                  <div className="p-2 rounded-xl bg-slate-900 text-white flex items-center justify-between text-[10px]">
-                    <span className="text-cyan-300 font-black">{currentTime || "12:00:00 PM"}</span>
-                    <span className="text-slate-400 text-[8.5px] truncate max-w-[120px]">
-                      {portfolio.personal.currentTimezone || "IST"}
-                    </span>
-                  </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div className="p-2 rounded-xl bg-[#fef9c3] border-[1.5px] border-black shadow-[2px_2px_0_#000] -rotate-1">
+                        <span className="block text-[8px] font-black uppercase text-amber-900">📍 Location</span>
+                        <span className="text-[10px] font-black text-black truncate block">
+                          {portfolio.personal.location || portfolio.personal.currentCity || "Chennai, India"}
+                        </span>
+                      </div>
+                      <div className="p-2 rounded-xl bg-[#e0f2fe] border-[1.5px] border-black shadow-[2px_2px_0_#000] rotate-1">
+                        <span className="block text-[8px] font-black uppercase text-indigo-800">⚡ Station / Role</span>
+                        <span className="text-[10px] font-black text-slate-950 truncate block">
+                          {(portfolio.personal.contactStationRole !== undefined
+                            ? portfolio.personal.contactStationRole
+                            : portfolio.personal.aboutCurrentWork || portfolio.personal.role || "AI Scientist")}
+                          {(portfolio.personal.contactStationOrg !== undefined
+                            ? portfolio.personal.contactStationOrg
+                            : portfolio.personal.aboutWorkPlace)
+                            ? ` @${portfolio.personal.contactStationOrg !== undefined ? portfolio.personal.contactStationOrg : portfolio.personal.aboutWorkPlace}`
+                            : ""}
+                        </span>
+                      </div>
+                    </div>
 
-                  <div className="text-[9.5px] text-slate-600 font-bold truncate pt-0.5">
-                    {portfolio.personal.currentStatusNote || "Active & Open for Opportunities"}
+                    <div className="p-2 rounded-xl bg-[#141722] text-white border-[1.5px] border-black shadow-[2.5px_2.5px_0_#06b6d4] flex items-center justify-between text-[10px]">
+                      <span className="text-cyan-300 font-black">{currentTime || "12:00:00 PM"}</span>
+                      <span className="text-slate-300 text-[8.5px] truncate max-w-[120px]">
+                        {portfolio.personal.currentTimezone || "IST"}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 pt-0.5">
+                      <span className="text-[9px] font-black text-stone-500 uppercase">Status →</span>
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-100 border border-black text-[9.5px] text-black font-bold truncate">
+                        ✦ {portfolio.personal.currentStatusNote || "Active & Open for Opportunities"}
+                      </span>
+                    </div>
                   </div>
                 </div>
               </div>
