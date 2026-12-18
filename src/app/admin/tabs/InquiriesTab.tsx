@@ -13,6 +13,9 @@ import {
   ArrowUpDown,
   Send,
   Hash,
+  Eye,
+  MailOpen,
+  CheckCheck,
 } from "lucide-react";
 import {
   BaseTabProps,
@@ -67,13 +70,24 @@ const STAMP_ACCENTS = [
   "bg-emerald-300 text-emerald-950",
 ];
 
-export function InquiriesTab(_props: BaseTabProps) {
-  void _props;
+interface InquiriesTabProps extends BaseTabProps {
+  onMessagesSync?: (messages: ContactMessage[]) => void;
+}
+
+export function InquiriesTab({ onMessagesSync }: InquiriesTabProps) {
   const [messages, setMessages] = useState<ContactMessage[]>([]);
   const [isLoadingMessages, setIsLoadingMessages] = useState(true);
   const [inquiriesSearchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"all" | "unseen" | "seen">("all");
   const [sortOrder, setSortOrder] = useState<"newest" | "oldest">("newest");
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const syncUp = useCallback(
+    (nextList: ContactMessage[]) => {
+      onMessagesSync?.(nextList);
+    },
+    [onMessagesSync]
+  );
 
   const fetchMessages = useCallback(async () => {
     setIsLoadingMessages(true);
@@ -84,18 +98,20 @@ export function InquiriesTab(_props: BaseTabProps) {
       });
       if (!res.ok) {
         setMessages([]);
+        syncUp([]);
         return;
       }
       const json = await res.json();
       if (Array.isArray(json.messages)) {
         setMessages(json.messages);
+        syncUp(json.messages);
       }
     } catch (err) {
       console.error("Failed to load messages", err);
     } finally {
       setIsLoadingMessages(false);
     }
-  }, []);
+  }, [syncUp]);
 
   useEffect(() => {
     let active = true;
@@ -113,6 +129,7 @@ export function InquiriesTab(_props: BaseTabProps) {
         const json = await res.json();
         if (active && Array.isArray(json.messages)) {
           setMessages(json.messages);
+          syncUp(json.messages);
         }
       } catch (err) {
         console.error("Failed to load messages", err);
@@ -123,7 +140,29 @@ export function InquiriesTab(_props: BaseTabProps) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [syncUp]);
+
+  const handleToggleRead = async (id: string, nextRead: boolean) => {
+    setMessages((prev) => {
+      const next =
+        id === "all"
+          ? prev.map((m) => ({ ...m, read: nextRead }))
+          : prev.map((m) => (m.id === id ? { ...m, read: nextRead } : m));
+      syncUp(next);
+      return next;
+    });
+
+    try {
+      await fetch("/api/contact", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ id, read: nextRead }),
+      });
+    } catch (err) {
+      console.error("Failed to update read status", err);
+    }
+  };
 
   const handleDeleteMessage = async (id: string) => {
     if (!confirm("Are you sure you want to delete this inquiry?")) return;
@@ -133,7 +172,11 @@ export function InquiriesTab(_props: BaseTabProps) {
         credentials: "include",
       });
       if (res.ok) {
-        setMessages((prev) => prev.filter((m) => m.id !== id));
+        setMessages((prev) => {
+          const next = prev.filter((m) => m.id !== id);
+          syncUp(next);
+          return next;
+        });
       } else {
         alert("Unauthorized or failed to delete inquiry.");
       }
@@ -152,6 +195,7 @@ export function InquiriesTab(_props: BaseTabProps) {
       });
       if (res.ok) {
         setMessages([]);
+        syncUp([]);
       } else {
         alert("Unauthorized or failed to clear inquiries.");
       }
@@ -173,9 +217,14 @@ export function InquiriesTab(_props: BaseTabProps) {
     }
   };
 
+  const unseenCount = useMemo(() => messages.filter((m) => !m.read).length, [messages]);
+  const seenCount = messages.length - unseenCount;
+
   const filteredMessages = useMemo(() => {
     const q = inquiriesSearchQuery.trim().toLowerCase();
     const list = messages.filter((msg) => {
+      if (statusFilter === "unseen" && msg.read) return false;
+      if (statusFilter === "seen" && !msg.read) return false;
       if (!q) return true;
       return (
         msg.name?.toLowerCase().includes(q) ||
@@ -190,63 +239,104 @@ export function InquiriesTab(_props: BaseTabProps) {
       const tb = new Date(b.timestamp).getTime() || 0;
       return sortOrder === "newest" ? tb - ta : ta - tb;
     });
-  }, [messages, inquiriesSearchQuery, sortOrder]);
+  }, [messages, inquiriesSearchQuery, statusFilter, sortOrder]);
 
   return (
     <div className="space-y-5">
-      {/* ── SEARCH, COUNT & ACTIONS BAR ── */}
-      <div className="p-4 rounded-2xl bg-[#fffdf8] border-2 border-black shadow-[3px_3px_0_#000] flex flex-wrap items-center justify-between gap-3">
-        <div className="relative flex-1 min-w-[220px]">
-          <Search className="absolute left-3 top-2.5 w-4 h-4 text-stone-400" />
-          <input
-            type="text"
-            value={inquiriesSearchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search by sender, email, subject, or message..."
-            className={`${INK_INPUT_CLASS} pl-9`}
-          />
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="px-3 py-1.5 rounded-full border-2 border-black bg-teal-300 font-mono text-[11px] font-black text-black shadow-[2px_2px_0_#000]">
-            {filteredMessages.length}{" "}
-            {filteredMessages.length === 1 ? "Dispatch" : "Dispatches"}
-          </span>
-
-          <button
-            type="button"
-            onClick={() =>
-              setSortOrder((prev) => (prev === "newest" ? "oldest" : "newest"))
-            }
-            className={INK_BUTTON_SECONDARY}
-            title="Toggle chronological order"
-          >
-            <ArrowUpDown className="w-3.5 h-3.5" />
-            <span>{sortOrder === "newest" ? "Newest" : "Oldest"}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => void fetchMessages()}
-            disabled={isLoadingMessages}
-            className={INK_BUTTON_SECONDARY}
-          >
-            <RefreshCw
-              className={`w-3.5 h-3.5 ${isLoadingMessages ? "animate-spin" : ""}`}
+      {/* ── SEARCH, SEEN/UNSEEN FILTERS & ACTIONS BAR ── */}
+      <div className="p-4 rounded-2xl bg-[#fffdf8] border border-slate-900/15 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="relative flex-1 min-w-[220px]">
+            <Search className="absolute left-3 top-2.5 w-4 h-4 text-stone-400" />
+            <input
+              type="text"
+              value={inquiriesSearchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search by sender, email, subject, or message..."
+              className={`${INK_INPUT_CLASS} pl-9`}
             />
-            <span>Refresh</span>
-          </button>
+          </div>
 
-          {messages.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
+            {unseenCount > 0 && (
+              <button
+                type="button"
+                onClick={() => void handleToggleRead("all", true)}
+                className="px-3.5 py-2 rounded-xl border border-emerald-500/35 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-800 dark:text-emerald-200 font-mono text-xs font-black flex items-center gap-1.5 cursor-pointer transition-colors"
+              >
+                <CheckCheck className="w-3.5 h-3.5" />
+                <span>Mark All Seen</span>
+              </button>
+            )}
+
             <button
               type="button"
-              onClick={handleClearAllMessages}
-              className="px-3.5 py-2 rounded-xl border-2 border-black bg-rose-200 hover:bg-rose-300 text-black font-mono text-xs font-black flex items-center gap-1.5 cursor-pointer shadow-[2px_2px_0_#000]"
+              onClick={() =>
+                setSortOrder((prev) => (prev === "newest" ? "oldest" : "newest"))
+              }
+              className={INK_BUTTON_SECONDARY}
+              title="Toggle chronological order"
             >
-              <Trash2 className="w-3.5 h-3.5" />
-              <span>Clear All</span>
+              <ArrowUpDown className="w-3.5 h-3.5" />
+              <span>{sortOrder === "newest" ? "Newest" : "Oldest"}</span>
             </button>
-          )}
+
+            <button
+              type="button"
+              onClick={() => void fetchMessages()}
+              disabled={isLoadingMessages}
+              className={INK_BUTTON_SECONDARY}
+            >
+              <RefreshCw
+                className={`w-3.5 h-3.5 ${isLoadingMessages ? "animate-spin" : ""}`}
+              />
+              <span>Refresh</span>
+            </button>
+
+            {messages.length > 0 && (
+              <button
+                type="button"
+                onClick={handleClearAllMessages}
+                className="px-3.5 py-2 rounded-xl border border-rose-500/35 bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 dark:text-rose-200 font-mono text-xs font-black flex items-center gap-1.5 cursor-pointer transition-colors"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Clear All</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Seen / Unseen Status Filter Pills */}
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-900/10">
+          <div className="inline-flex p-1 rounded-2xl bg-slate-100/90 dark:bg-white/[0.05] border border-slate-900/10 gap-1 font-mono text-[11px]">
+            {[
+              { id: "all" as const, label: `All (${messages.length})` },
+              { id: "unseen" as const, label: `Unseen (${unseenCount})` },
+              { id: "seen" as const, label: `Seen (${seenCount})` },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setStatusFilter(tab.id)}
+                className={`px-3 py-1 rounded-xl font-black uppercase tracking-wider transition-all cursor-pointer inline-flex items-center gap-1.5 ${
+                  statusFilter === tab.id
+                    ? tab.id === "unseen"
+                      ? "bg-rose-600 text-white shadow-xs"
+                      : "bg-slate-900 text-white dark:bg-white dark:text-slate-950 shadow-xs"
+                    : "text-slate-600 dark:text-slate-300 hover:text-slate-950"
+                }`}
+              >
+                {tab.id === "unseen" && unseenCount > 0 && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
+                )}
+                <span>{tab.label}</span>
+              </button>
+            ))}
+          </div>
+
+          <span className="font-mono text-[10.5px] font-bold text-stone-500">
+            Showing {filteredMessages.length} {filteredMessages.length === 1 ? "mail" : "mails"}
+          </span>
         </div>
       </div>
 
@@ -282,10 +372,16 @@ export function InquiriesTab(_props: BaseTabProps) {
             const stampStyle = STAMP_ACCENTS[idx % STAMP_ACCENTS.length];
             const dispatchNum = String(filteredMessages.length - idx).padStart(2, "0");
 
+            const isUnseen = !msg.read;
+
             return (
               <article
                 key={msg.id}
-                className="group rounded-[22px] bg-[#fffdf8] border-2 border-black shadow-[4px_4px_0_#000] hover:shadow-[5px_5px_0_#000] hover:-translate-y-0.5 transition-all overflow-hidden"
+                className={`group rounded-[22px] bg-[#fffdf8] border transition-all overflow-hidden ${
+                  isUnseen
+                    ? "border-rose-400/70 ring-2 ring-rose-500/15 shadow-[0_14px_32px_-12px_rgba(244,63,94,0.2)]"
+                    : "border-slate-900/15 shadow-sm opacity-95"
+                }`}
               >
                 {/* Classic Airmail Barber Stripe */}
                 <div
@@ -309,6 +405,25 @@ export function InquiriesTab(_props: BaseTabProps) {
 
                     <div className="min-w-0 space-y-1">
                       <div className="flex items-center gap-2 flex-wrap">
+                        <span
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-mono text-[9.5px] font-black uppercase ${
+                            isUnseen
+                              ? "bg-rose-500 text-white"
+                              : "bg-emerald-500/15 text-emerald-700 border border-emerald-500/30"
+                          }`}
+                        >
+                          {isUnseen ? (
+                            <>
+                              <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                              <span>UNSEEN</span>
+                            </>
+                          ) : (
+                            <>
+                              <Check className="w-2.5 h-2.5" />
+                              <span>SEEN</span>
+                            </>
+                          )}
+                        </span>
                         <h3 className="font-['Space_Grotesk'] text-base sm:text-[17px] font-black text-stone-950 truncate leading-none">
                           {msg.name || "Anonymous Sender"}
                         </h3>
@@ -360,13 +475,39 @@ export function InquiriesTab(_props: BaseTabProps) {
 
                   {/* Quick Dispatch Controls */}
                   <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => void handleToggleRead(msg.id, isUnseen)}
+                      className={`px-2.5 py-1.5 rounded-xl border font-mono text-[10.5px] font-black inline-flex items-center gap-1 cursor-pointer transition-colors ${
+                        isUnseen
+                          ? "bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-500/40 text-emerald-800 dark:text-emerald-200"
+                          : "bg-slate-900/5 hover:bg-slate-900/10 border-slate-900/15 text-slate-600 dark:text-slate-300"
+                      }`}
+                      title={isUnseen ? "Mark as Seen" : "Mark as Unseen"}
+                    >
+                      {isUnseen ? (
+                        <>
+                          <Eye className="w-3 h-3" />
+                          <span>Mark Seen</span>
+                        </>
+                      ) : (
+                        <>
+                          <MailOpen className="w-3 h-3" />
+                          <span>Unseen</span>
+                        </>
+                      )}
+                    </button>
+
                     <a
                       href={`mailto:${msg.email}?subject=${encodeURIComponent(
                         `Re: ${subjectText}`
                       )}&body=${encodeURIComponent(
                         `\n\n--- Original Message from ${msg.name} ---\n${msg.message}`
                       )}`}
-                      className="px-3 py-1.5 rounded-xl bg-teal-300 hover:bg-teal-400 border-2 border-black font-mono text-[11px] font-black text-black inline-flex items-center gap-1.5 shadow-[2px_2px_0_#000] active:translate-y-0.5 transition-all"
+                      onClick={() => {
+                        if (isUnseen) void handleToggleRead(msg.id, true);
+                      }}
+                      className="px-3 py-1.5 rounded-xl bg-teal-300 hover:bg-teal-400 border border-black font-mono text-[11px] font-black text-black inline-flex items-center gap-1.5 transition-all"
                     >
                       <Send className="w-3 h-3" />
                       <span>Reply</span>
@@ -375,7 +516,7 @@ export function InquiriesTab(_props: BaseTabProps) {
                     <button
                       type="button"
                       onClick={() => handleDeleteMessage(msg.id)}
-                      className="p-2 rounded-xl bg-rose-100 hover:bg-rose-300 border-2 border-black text-black cursor-pointer shadow-[2px_2px_0_#000] active:translate-y-0.5 transition-all"
+                      className="p-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-700 dark:text-rose-200 cursor-pointer transition-colors"
                       title="Delete Dispatch"
                       aria-label="Delete Dispatch"
                     >

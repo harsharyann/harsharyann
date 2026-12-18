@@ -1,5 +1,11 @@
 import { NextResponse } from "next/server";
-import { getStoredMessages, saveStoredMessage, deleteStoredMessage, clearAllStoredMessages } from "@/lib/portfolioStore";
+import {
+  getStoredMessages,
+  saveStoredMessage,
+  markStoredMessageRead,
+  deleteStoredMessage,
+  clearAllStoredMessages,
+} from "@/lib/portfolioStore";
 import { isAuthenticated } from "@/lib/auth";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 
@@ -109,6 +115,39 @@ export async function DELETE(req: Request) {
 
     const ok = deleteStoredMessage(id);
     return NextResponse.json({ success: ok });
+  } catch {
+    return NextResponse.json({ error: "Server error" }, { status: 500 });
+  }
+}
+
+export async function PATCH(req: Request) {
+  const authed = await isAuthenticated();
+  if (!authed) {
+    return NextResponse.json({ error: "Unauthorized access" }, { status: 401 });
+  }
+
+  try {
+    const body = await req.json();
+    const id = typeof body?.id === "string" ? body.id.trim() : "";
+    const read = typeof body?.read === "boolean" ? body.read : true;
+    if (!id) {
+      return NextResponse.json({ error: "Message id is required" }, { status: 400 });
+    }
+
+    if (isSupabaseConfigured && supabase) {
+      try {
+        if (id === "all") {
+          await supabase.from("contact_messages").update({ read }).neq("id", "");
+        } else {
+          await supabase.from("contact_messages").update({ read }).eq("id", id);
+        }
+      } catch (sbErr) {
+        console.error("Supabase mark read error:", sbErr);
+      }
+    }
+
+    const ok = markStoredMessageRead(id, read);
+    return NextResponse.json({ success: ok, id, read });
   } catch {
     return NextResponse.json({ error: "Server error" }, { status: 500 });
   }

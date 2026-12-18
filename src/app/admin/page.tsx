@@ -14,10 +14,17 @@ import {
   Clock,
   Sun,
   Moon,
+  Mail,
+  MailOpen,
+  Check,
+  CheckCheck,
+  Eye,
+  ChevronUp,
 } from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { PortfolioData } from "@/data/portfolioData";
 import { useTheme } from "@/components/ThemeProvider";
+import type { ContactMessage } from "./shared";
 import { SocialPlatformIcon } from "@/components/SocialIcons";
 import { resolveVisibleSocialLinks } from "@/lib/socialLinks";
 
@@ -260,6 +267,9 @@ export default function AdminPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [saveError, setSaveError] = useState("");
+  const [inboxMessages, setInboxMessages] = useState<ContactMessage[]>([]);
+  const [isMailTrayOpen, setIsMailTrayOpen] = useState(false);
+  const [expandedMailId, setExpandedMailId] = useState<string | null>(null);
   const saveInFlightRef = useRef(false);
   const queuedSaveRef = useRef<{ data: PortfolioData; msg: string } | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -289,6 +299,76 @@ export default function AdminPage() {
       active = false;
     };
   }, []);
+
+  // Poll / Sync Inquiries Mailbox summary for Bottom Mail Notification Pill
+  const fetchInboxSummary = useCallback(async () => {
+    try {
+      const res = await fetch("/api/contact", {
+        cache: "no-store",
+        credentials: "include",
+      });
+      if (!res.ok) return;
+      const json = await res.json();
+      if (Array.isArray(json.messages)) {
+        setInboxMessages(json.messages);
+      }
+    } catch {
+      // ignore transient network check
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    queueMicrotask(() => {
+      void fetchInboxSummary();
+    });
+    const timer = setInterval(() => {
+      void fetchInboxSummary();
+    }, 30000);
+    const onFocus = () => {
+      void fetchInboxSummary();
+    };
+    window.addEventListener("focus", onFocus);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", onFocus);
+    };
+  }, [isAuthenticated, fetchInboxSummary]);
+
+  const markInboxRead = useCallback(async (id: string, read: boolean) => {
+    setInboxMessages((prev) =>
+      id === "all"
+        ? prev.map((m) => ({ ...m, read }))
+        : prev.map((m) => (m.id === id ? { ...m, read } : m))
+    );
+    try {
+      await fetch("/api/contact", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ id, read }),
+      });
+    } catch {
+      // ignore offline update error
+    }
+  }, []);
+
+  const sortedInbox = React.useMemo(() => {
+    return [...inboxMessages].sort((a, b) => {
+      const ta = new Date(a.timestamp).getTime() || 0;
+      const tb = new Date(b.timestamp).getTime() || 0;
+      return tb - ta;
+    });
+  }, [inboxMessages]);
+
+  const unseenMailCount = React.useMemo(
+    () => sortedInbox.filter((m) => !m.read).length,
+    [sortedInbox]
+  );
+  const latestUnseenMail = React.useMemo(
+    () => sortedInbox.find((m) => !m.read) || sortedInbox[0] || null,
+    [sortedInbox]
+  );
 
   // Google OAuth Credential Handler
   const handleGoogleCredentialResponse = useCallback(
@@ -992,13 +1072,20 @@ export default function AdminPage() {
                         {tab.shortLabel}
                       </span>
                     ) : (
-                      <div className="relative z-10 flex items-center gap-2 min-w-0">
-                        <span
-                          className={`w-1.5 h-1.5 rounded-full shrink-0 transition-transform duration-200 ${
-                            isActive ? `${themeStyles.dotBg} scale-125` : "bg-slate-400/70 dark:bg-white/30"
-                          }`}
-                        />
-                        <span className="truncate tracking-tight">{tab.label}</span>
+                      <div className="relative z-10 flex items-center justify-between gap-2 w-full min-w-0">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full shrink-0 transition-transform duration-200 ${
+                              isActive ? `${themeStyles.dotBg} scale-125` : "bg-slate-400/70 dark:bg-white/30"
+                            }`}
+                          />
+                          <span className="truncate tracking-tight">{tab.label}</span>
+                        </div>
+                        {tab.id === "inquiries" && unseenMailCount > 0 && (
+                          <span className="px-1.5 py-0.2 rounded-full bg-rose-500 text-white font-mono text-[9px] font-black shrink-0">
+                            {unseenMailCount}
+                          </span>
+                        )}
                       </div>
                     )}
                   </button>
@@ -1188,7 +1275,7 @@ export default function AdminPage() {
         }`}
       >
         {/* Active Station Content */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 pb-24 max-w-[1440px] w-full">
           <AnimatePresence mode="wait">
             <motion.div
               key={activeTab}
@@ -1277,11 +1364,242 @@ export default function AdminPage() {
                   portfolio={portfolio}
                   setPortfolio={setPortfolio}
                   saveInstantly={saveInstantly}
+                  onMessagesSync={setInboxMessages}
                 />
               )}
             </motion.div>
           </AnimatePresence>
         </main>
+      </div>
+
+      {/* ═══════════════════════════════════════════════════════════════════ */}
+      {/* ── BOTTOM FLOATING MAIL NOTIFICATION PILL & SEEN/UNSEEN DRAWER ── */}
+      {/* ═══════════════════════════════════════════════════════════════════ */}
+      <div className="fixed bottom-4 left-4 z-40 flex flex-col items-start gap-2.5 max-w-[calc(100vw-2rem)]">
+        <AnimatePresence>
+          {isMailTrayOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: 12, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 10, scale: 0.97 }}
+              transition={{ duration: 0.18 }}
+              className="w-[calc(100vw-2rem)] sm:w-[390px] max-h-[62vh] rounded-[26px] bg-[#ffffffeb] dark:bg-[#0e1320f2] backdrop-blur-2xl border border-slate-900/12 dark:border-white/18 shadow-[0_24px_60px_-14px_rgba(15,23,42,0.28)] dark:shadow-[0_26px_64px_-12px_rgba(0,0,0,0.88)] overflow-hidden flex flex-col"
+            >
+              {/* Tray Header */}
+              <div className="px-4 py-3 border-b border-slate-900/10 dark:border-white/10 flex items-center justify-between gap-2 shrink-0">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Mail className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" />
+                  <span className="font-['Space_Grotesk'] text-sm font-black uppercase tracking-tight text-slate-900 dark:text-white truncate">
+                    Mail Notifications
+                  </span>
+                  <span
+                    className={`px-2 py-0.5 rounded-full font-mono text-[9px] font-black uppercase shrink-0 ${
+                      unseenMailCount > 0
+                        ? "bg-rose-500 text-white"
+                        : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                    }`}
+                  >
+                    {unseenMailCount > 0 ? `${unseenMailCount} Unseen` : "All Seen"}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-1 shrink-0">
+                  {unseenMailCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => void markInboxRead("all", true)}
+                      className="px-2 py-1 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-800 dark:text-emerald-200 font-mono text-[9px] font-black uppercase inline-flex items-center gap-1 cursor-pointer transition-colors"
+                      title="Mark all as seen"
+                    >
+                      <CheckCheck className="w-3 h-3" />
+                      <span>All Seen</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab("inquiries");
+                      setIsMailTrayOpen(false);
+                    }}
+                    className="px-2.5 py-1 rounded-full bg-slate-900 text-white dark:bg-white dark:text-slate-950 font-mono text-[9px] font-black uppercase cursor-pointer hover:opacity-90 transition-opacity"
+                  >
+                    Inbox ↗
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsMailTrayOpen(false)}
+                    className="w-6 h-6 rounded-full bg-slate-900/5 dark:bg-white/10 text-slate-700 dark:text-slate-200 inline-flex items-center justify-center cursor-pointer hover:bg-slate-900/10"
+                    aria-label="Close mail notifications"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Scrollable Mail Notification Items */}
+              <div className="p-2.5 space-y-2 overflow-y-auto admin-sidebar-nav flex-1">
+                {sortedInbox.length === 0 ? (
+                  <div className="p-6 text-center font-mono text-xs text-slate-500 dark:text-slate-400">
+                    No inquiry mails yet. New submissions will appear here with Unseen status.
+                  </div>
+                ) : (
+                  sortedInbox.map((msg) => {
+                    const isUnseen = !msg.read;
+                    const isExpanded = expandedMailId === msg.id;
+                    const dateLabel = new Date(msg.timestamp).toLocaleString(undefined, {
+                      month: "short",
+                      day: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    });
+
+                    return (
+                      <div
+                        key={msg.id}
+                        className={`rounded-2xl border transition-all overflow-hidden ${
+                          isUnseen
+                            ? "bg-rose-500/[0.06] dark:bg-rose-500/[0.1] border-rose-500/35"
+                            : "bg-slate-900/[0.02] dark:bg-white/[0.03] border-slate-900/10 dark:border-white/10 opacity-85"
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setExpandedMailId((prev) => (prev === msg.id ? null : msg.id));
+                            if (isUnseen) {
+                              void markInboxRead(msg.id, true);
+                            }
+                          }}
+                          className="w-full p-3 text-left flex items-start justify-between gap-2.5 cursor-pointer"
+                        >
+                          <div className="min-w-0 flex-1 space-y-1">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span
+                                className={`w-2 h-2 rounded-full shrink-0 ${
+                                  isUnseen ? "bg-rose-500 animate-pulse" : "bg-emerald-500"
+                                }`}
+                              />
+                              <span className="font-['Space_Grotesk'] text-xs font-black text-slate-900 dark:text-white truncate">
+                                {msg.name || "Anonymous"}
+                              </span>
+                              <span
+                                className={`px-1.5 py-0.2 rounded-full font-mono text-[8px] font-black uppercase ${
+                                  isUnseen
+                                    ? "bg-rose-500 text-white"
+                                    : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                                }`}
+                              >
+                                {isUnseen ? "Unseen" : "Seen"}
+                              </span>
+                            </div>
+                            <p className="font-mono text-[10px] font-bold text-indigo-700 dark:text-cyan-300 truncate">
+                              {msg.category || "General Inquiry"}
+                            </p>
+                            {!isExpanded && (
+                              <p className="font-mono text-[10px] text-slate-600 dark:text-slate-400 line-clamp-1">
+                                {msg.message}
+                              </p>
+                            )}
+                          </div>
+                          <span className="font-mono text-[9px] text-slate-500 dark:text-slate-400 shrink-0">
+                            {dateLabel}
+                          </span>
+                        </button>
+
+                        {isExpanded && (
+                          <div className="px-3 pb-3 pt-1 border-t border-slate-900/10 dark:border-white/10 space-y-2.5">
+                            <p className="font-mono text-[11px] text-slate-800 dark:text-slate-200 whitespace-pre-wrap leading-relaxed">
+                              {msg.message}
+                            </p>
+                            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[9.5px]">
+                              <span className="text-slate-500 dark:text-slate-400 truncate">
+                                {msg.email}
+                              </span>
+                              <div className="flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => void markInboxRead(msg.id, isUnseen)}
+                                  className="px-2 py-1 rounded-lg bg-slate-900/5 dark:bg-white/10 hover:bg-slate-900/10 text-slate-700 dark:text-slate-200 font-bold inline-flex items-center gap-1 cursor-pointer"
+                                >
+                                  {isUnseen ? (
+                                    <>
+                                      <Eye className="w-2.5 h-2.5" />
+                                      <span>Seen</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <MailOpen className="w-2.5 h-2.5" />
+                                      <span>Unseen</span>
+                                    </>
+                                  )}
+                                </button>
+                                <a
+                                  href={`mailto:${msg.email}?subject=${encodeURIComponent(
+                                    `Re: ${msg.category || "Inquiry"}`
+                                  )}`}
+                                  className="px-2.5 py-1 rounded-lg bg-teal-600 text-white font-black inline-flex items-center gap-1 hover:bg-teal-700"
+                                >
+                                  <span>Reply ↗</span>
+                                </a>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Bottom Notification Trigger Pill */}
+        <button
+          type="button"
+          onClick={() => setIsMailTrayOpen((prev) => !prev)}
+          className={`inline-flex items-center gap-2.5 px-3.5 py-2 rounded-full border backdrop-blur-2xl transition-all cursor-pointer shadow-[0_12px_28px_-8px_rgba(15,23,42,0.2)] dark:shadow-[0_14px_32px_-8px_rgba(0,0,0,0.8)] font-mono text-[11px] ${
+            unseenMailCount > 0
+              ? "bg-[#fffffff2] dark:bg-[#131828f2] border-rose-500/45 text-slate-900 dark:text-white hover:-translate-y-0.5"
+              : "bg-[#ffffffe0] dark:bg-[#0e1320eb] border-slate-900/12 dark:border-white/16 text-slate-800 dark:text-slate-200 hover:-translate-y-0.5"
+          }`}
+          title="Open Mail Notifications"
+        >
+          <span className="relative inline-flex items-center justify-center">
+            {unseenMailCount > 0 ? (
+              <Mail className="w-4 h-4 text-rose-500" />
+            ) : (
+              <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+            )}
+            {unseenMailCount > 0 && (
+              <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-rose-500 animate-ping" />
+            )}
+          </span>
+
+          <span
+            className={`px-2 py-0.5 rounded-full text-[9.5px] font-black uppercase ${
+              unseenMailCount > 0
+                ? "bg-rose-500 text-white"
+                : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+            }`}
+          >
+            {unseenMailCount > 0 ? `${unseenMailCount} Unseen` : "All Seen"}
+          </span>
+
+          {latestUnseenMail && (
+            <span className="hidden sm:inline max-w-[170px] truncate text-[10.5px] font-semibold text-slate-600 dark:text-slate-300">
+              {unseenMailCount > 0
+                ? `${latestUnseenMail.name} · ${latestUnseenMail.category || "Mail"}`
+                : `${inboxMessages.length} total`}
+            </span>
+          )}
+
+          <ChevronUp
+            className={`w-3.5 h-3.5 text-slate-500 transition-transform ${
+              isMailTrayOpen ? "rotate-180" : ""
+            }`}
+          />
+        </button>
       </div>
     </div>
   );

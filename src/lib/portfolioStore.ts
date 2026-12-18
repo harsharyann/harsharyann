@@ -204,6 +204,25 @@ export function saveStoredMessage(msg: Omit<ContactMessage, "id" | "timestamp" |
   return newMsg;
 }
 
+export function markStoredMessageRead(id: string, read: boolean): boolean {
+  const current = getStoredMessages();
+  const updated =
+    id === "all"
+      ? current.map((m) => ({ ...m, read }))
+      : current.map((m) => (m.id === id ? { ...m, read } : m));
+  memoryMessagesCache = updated;
+
+  const serialized = JSON.stringify(updated);
+  try {
+    fs.writeFileSync(TMP_MESSAGES_PATH, serialized, "utf8");
+  } catch {}
+  try {
+    fs.writeFileSync(MESSAGES_PATH, serialized, "utf8");
+  } catch {}
+
+  return true;
+}
+
 export function deleteStoredMessage(id: string): boolean {
   const current = getStoredMessages();
   const updated = current.filter((m) => m.id !== id);
