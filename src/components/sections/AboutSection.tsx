@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from "framer-motion"
 import { buildPhotoFallbackChain, getPhotoFramingStyle } from "@/lib/photoFraming"
 import { resolveRoleTrack } from "@/lib/roleTrack"
 import LanyardBadge from "@/components/ui/lanyard-badge"
+import { WorkPassBackFace } from "@/components/WorkPassBackFace"
 import {
   Brain,
   Code2,
@@ -1714,7 +1715,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                         inkColor={isCurr ? "#a7f3d0" : "#a89f91"}
                         cardColor="#f7f4ec"
                         flipButton={false}
-                        flipOnClick={isSelected}
+                        flipOnClick={isSelected && personal?.enableWorkPassFlip !== false}
                         onSelect={() => selectWorkPass(stopId, false)}
                         front={
                           <div className="relative h-full w-full bg-[#f7f4ec] text-[#141312] flex flex-col justify-between p-4 pt-6 select-none">
@@ -1789,75 +1790,25 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                                   {personal?.name || "Harsh Aryan"}
                                 </div>
                                 <div className="font-mono text-[7px] uppercase tracking-[0.18em] text-stone-400 mt-1">
-                                  {isSelected ? "Tap to flip" : "Tap to select"}
+                                  {personal?.enableWorkPassFlip === false
+                                    ? isSelected
+                                      ? "Selected"
+                                      : "Tap to select"
+                                    : isSelected
+                                    ? "Tap to flip"
+                                    : "Tap to select"}
                                 </div>
                               </div>
                             </div>
                           </div>
                         }
                         back={
-                          <div className="relative h-full w-full bg-[#141519] text-[#f5f2eb] flex flex-col justify-between p-4 pt-6 select-none">
-                            <div
-                              aria-hidden="true"
-                              className="pointer-events-none absolute inset-2.5 rounded-[8px] border border-white/[0.08]"
-                            />
-
-                            <div className="relative space-y-2.5 pt-1">
-                              <div className="flex items-center justify-between gap-2 font-mono text-[8px] uppercase tracking-[0.18em] text-[#c9a96e] border-b border-white/10 pb-2">
-                                <span>{passDistinctHighlights.length > 0 ? "Impact" : "Overview"}</span>
-                                <span className="text-stone-400 truncate max-w-[95px]">
-                                  {exp.company}
-                                </span>
-                              </div>
-
-                              {passDistinctHighlights.length > 0 ? (
-                                <ul className="space-y-1.5">
-                                  {passDistinctHighlights.slice(0, 2).map((h, i) => (
-                                    <li
-                                      key={i}
-                                      className="text-[9.5px] leading-relaxed text-stone-300 line-clamp-3"
-                                    >
-                                      — {h}
-                                    </li>
-                                  ))}
-                                </ul>
-                              ) : (
-                                <p className="text-[9.5px] leading-relaxed text-stone-300 line-clamp-6">
-                                  {exp.description || "Details coming soon."}
-                                </p>
-                              )}
-                            </div>
-
-                            <div className="relative space-y-2 pt-2 border-t border-white/10">
-                              {passSkills.length > 0 && (
-                                <p className="font-mono text-[8px] text-stone-400 truncate">
-                                  {passSkills.slice(0, 4).join("  ·  ")}
-                                </p>
-                              )}
-
-                              <div className="flex items-center justify-between gap-2 font-mono text-[8px] uppercase tracking-wider">
-                                {exp.companyUrl ? (
-                                  <a
-                                    href={
-                                      exp.companyUrl.startsWith("http")
-                                        ? exp.companyUrl
-                                        : `https://${exp.companyUrl}`
-                                    }
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    onPointerDown={(e) => e.stopPropagation()}
-                                    className="inline-flex items-center gap-1 text-[#c9a96e] hover:underline"
-                                  >
-                                    <span>Visit</span>
-                                    <ArrowUpRight className="w-2.5 h-2.5" />
-                                  </a>
-                                ) : (
-                                  <span className="text-stone-500">{exp.period}</span>
-                                )}
-                                <span className="text-stone-500">Tap to flip</span>
-                              </div>
-                            </div>
-                          </div>
+                          <WorkPassBackFace
+                            exp={exp}
+                            personal={personal}
+                            highlights={passDistinctHighlights}
+                            skills={passSkills}
+                          />
                         }
                       />
                     </div>

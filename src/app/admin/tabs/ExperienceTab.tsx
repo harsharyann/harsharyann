@@ -15,8 +15,11 @@ import {
   ExternalLink,
   ArrowRight,
   Sparkles,
+  Layers,
+  RotateCw,
 } from "lucide-react";
 import { Experience } from "@/data/portfolioData";
+import { WorkPassBackFace } from "@/components/WorkPassBackFace";
 import {
   BaseTabProps,
   INK_CARD_CLASS,
@@ -38,6 +41,8 @@ interface ExpFormState {
   description: string;
   highlightsText: string;
   skillsText: string;
+  backContentModeOverride: "inherit" | "auto" | "impact" | "overview" | "both" | "skills" | "custom";
+  backCustomNote: string;
 }
 
 const EMPTY_FORM: ExpFormState = {
@@ -52,6 +57,8 @@ const EMPTY_FORM: ExpFormState = {
   description: "",
   highlightsText: "",
   skillsText: "",
+  backContentModeOverride: "inherit",
+  backCustomNote: "",
 };
 
 const parseStartYear = (period?: string) => {
@@ -123,6 +130,8 @@ export function ExperienceTab({
       description: exp.description || "",
       highlightsText: (exp.highlights || []).join("\n"),
       skillsText: (exp.skillsUsed || []).join(", "),
+      backContentModeOverride: exp.backContentModeOverride || "inherit",
+      backCustomNote: exp.backCustomNote || "",
     });
     setIsModalOpen(true);
   };
@@ -148,6 +157,9 @@ export function ExperienceTab({
         .split(",")
         .map((s) => s.trim())
         .filter(Boolean),
+      backContentModeOverride:
+        form.backContentModeOverride !== "inherit" ? form.backContentModeOverride : undefined,
+      backCustomNote: form.backCustomNote.trim() || undefined,
     };
 
     const updatedExperiences = editingId
@@ -198,6 +210,33 @@ export function ExperienceTab({
 
   const activeCount = experiences.filter(isCurrentRole).length;
   const pastCount = experiences.length - activeCount;
+
+  const previewExp: Experience =
+    chronologicalList[chronologicalList.length - 1] ||
+    chronologicalList[0] || {
+      id: "preview",
+      role: "Data Science & AI Researcher",
+      company: "ICMR",
+      location: "Chennai, India",
+      period: "2026 – Present",
+      type: "Internship",
+      isCurrent: true,
+      description:
+        "Built interactive analytical dashboards and automated ETL cleaning pipelines for clinical study datasets.",
+      highlights: [
+        "Developed interactive analytical dashboards",
+        "Improved data quality through automated cleaning",
+      ],
+      skillsUsed: ["Python", "SQL", "Excel", "Power BI"],
+    };
+
+  const backMode = portfolio.personal?.workPassBackMode || "auto";
+  const backLayout = portfolio.personal?.workPassBackLayout || "editorial";
+  const backTheme = portfolio.personal?.workPassBackTheme || "obsidian";
+  const flipEnabled = portfolio.personal?.enableWorkPassFlip !== false;
+  const showBackHeader = portfolio.personal?.showWorkPassBackHeader !== false;
+  const showBackSkills = portfolio.personal?.showWorkPassBackSkills !== false;
+  const showBackFooter = portfolio.personal?.showWorkPassBackFooter !== false;
 
   return (
     <div className="space-y-6">
@@ -312,6 +351,263 @@ export function ExperienceTab({
             })}
           </div>
         )}
+      </div>
+
+      {/* ── WORK PASS BACKSIDE DESIGNER (WHAT TO SHOW & HOW TO SHOW) ── */}
+      <div className={`${INK_CARD_CLASS} space-y-5`}>
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-slate-900/10 dark:border-white/10">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-black flex items-center justify-center shadow-xs shrink-0">
+              <Layers className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="font-['Space_Grotesk'] text-base sm:text-lg font-black uppercase tracking-tight text-slate-900 dark:text-white">
+                Work Pass Backside Designer
+              </h3>
+              <p className="font-mono text-[11px] text-slate-600 dark:text-slate-400">
+                Choose what details appear on the back of every Lanyard Work Pass and how it is styled.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                const next = !flipEnabled;
+                const updated = {
+                  ...portfolio,
+                  personal: { ...portfolio.personal, enableWorkPassFlip: next },
+                };
+                setPortfolio(updated);
+                void saveInstantly(updated, next ? "Work pass flipping enabled!" : "Work pass flipping disabled.");
+              }}
+              className={`px-3 py-1.5 rounded-full font-mono text-[10.5px] font-black uppercase border transition-all cursor-pointer inline-flex items-center gap-1.5 ${
+                flipEnabled
+                  ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/40"
+                  : "bg-slate-200/80 dark:bg-white/10 text-slate-600 dark:text-slate-300 border-slate-400/30"
+              }`}
+            >
+              <RotateCw className="w-3 h-3" />
+              <span>Flip: {flipEnabled ? "ON" : "OFF"}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void saveInstantly(portfolio, "Work pass backside styling saved!")}
+              className={INK_BUTTON_SECONDARY}
+            >
+              <Check className="w-3.5 h-3.5 text-emerald-600" />
+              <span>Save Backside</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          {/* Controls Column (8 cols) */}
+          <div className="lg:col-span-8 space-y-4">
+            {/* 1. What to Show (Content Mode) */}
+            <div className="space-y-1.5">
+              <label className="block font-mono text-[11px] font-black uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                1. What to Show on Card Back (Content):
+              </label>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {[
+                  { id: "auto", label: "Auto Smart", desc: "Impact if set, else Overview" },
+                  { id: "impact", label: "Impact Bullets", desc: "Key highlights only" },
+                  { id: "overview", label: "Overview", desc: "Role summary paragraph" },
+                  { id: "both", label: "Brief + Impact", desc: "Summary + top bullets" },
+                  { id: "skills", label: "Skills Matrix", desc: "Tech stack badges focus" },
+                  { id: "custom", label: "Custom Note", desc: "Custom text / per-role note" },
+                ].map((opt) => {
+                  const active = backMode === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() =>
+                        setPortfolio((prev) => ({
+                          ...prev,
+                          personal: { ...prev.personal, workPassBackMode: opt.id },
+                        }))
+                      }
+                      className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                        active
+                          ? "bg-slate-900 text-white dark:bg-white dark:text-slate-950 border-slate-900 dark:border-white shadow-sm"
+                          : "bg-white/75 dark:bg-white/[0.04] hover:bg-white border-slate-900/15 dark:border-white/15 text-slate-800 dark:text-slate-200"
+                      }`}
+                    >
+                      <span className="block font-mono text-[11px] font-black leading-tight">
+                        {opt.label}
+                      </span>
+                      <span className={`block font-mono text-[9px] mt-0.5 ${active ? "opacity-80" : "opacity-65"}`}>
+                        {opt.desc}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {backMode === "custom" && (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 rounded-2xl bg-amber-500/10 border border-amber-500/25">
+                <div>
+                  <label className="block font-mono text-[10.5px] font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    Custom Section Heading:
+                  </label>
+                  <input
+                    type="text"
+                    value={portfolio.personal?.workPassBackCustomHeading ?? "KEY NOTE"}
+                    onChange={(e) =>
+                      setPortfolio((prev) => ({
+                        ...prev,
+                        personal: { ...prev.personal, workPassBackCustomHeading: e.target.value },
+                      }))
+                    }
+                    placeholder="KEY NOTE"
+                    className={INK_INPUT_CLASS}
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block font-mono text-[10.5px] font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    Default Back Note (Per-role override can be set inside each role):
+                  </label>
+                  <input
+                    type="text"
+                    value={portfolio.personal?.workPassBackCustomNote ?? ""}
+                    onChange={(e) =>
+                      setPortfolio((prev) => ({
+                        ...prev,
+                        personal: { ...prev.personal, workPassBackCustomNote: e.target.value },
+                      }))
+                    }
+                    placeholder="e.g. Verified credentials & key deliverables on request."
+                    className={INK_INPUT_CLASS}
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* 2. How to Show It (Layout + Surface Theme) */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label className="block font-mono text-[11px] font-black uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                  2. Layout Format (Kaise Show Ho):
+                </label>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {[
+                    { id: "editorial", label: "Editorial" },
+                    { id: "cards", label: "Mini Cards" },
+                    { id: "dossier", label: "Spec Sheet" },
+                  ].map((lay) => {
+                    const active = backLayout === lay.id;
+                    return (
+                      <button
+                        key={lay.id}
+                        type="button"
+                        onClick={() =>
+                          setPortfolio((prev) => ({
+                            ...prev,
+                            personal: { ...prev.personal, workPassBackLayout: lay.id },
+                          }))
+                        }
+                        className={`py-2 px-2 rounded-xl border font-mono text-[10.5px] font-black transition-all cursor-pointer ${
+                          active
+                            ? "bg-indigo-600 text-white border-indigo-600 shadow-xs"
+                            : "bg-white/75 dark:bg-white/[0.04] hover:bg-white border-slate-900/15 dark:border-white/15 text-slate-700 dark:text-slate-200"
+                        }`}
+                      >
+                        {lay.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block font-mono text-[11px] font-black uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                  3. Back Card Surface Theme:
+                </label>
+                <div className="grid grid-cols-4 gap-1.5">
+                  {[
+                    { id: "obsidian", label: "Dark", swatch: "bg-[#141519] text-[#c9a96e]" },
+                    { id: "paper", label: "Cream", swatch: "bg-[#f7f4ec] text-[#141312]" },
+                    { id: "emerald", label: "Green", swatch: "bg-[#08221b] text-[#6ee7b7]" },
+                    { id: "glass", label: "Slate", swatch: "bg-[#1b2236] text-sky-300" },
+                  ].map((th) => {
+                    const active = backTheme === th.id;
+                    return (
+                      <button
+                        key={th.id}
+                        type="button"
+                        onClick={() =>
+                          setPortfolio((prev) => ({
+                            ...prev,
+                            personal: { ...prev.personal, workPassBackTheme: th.id },
+                          }))
+                        }
+                        className={`py-2 px-1.5 rounded-xl border font-mono text-[10px] font-black transition-all cursor-pointer flex items-center justify-center gap-1 ${
+                          active
+                            ? "ring-2 ring-indigo-500 border-slate-900 dark:border-white"
+                            : "border-slate-900/20 dark:border-white/20 opacity-85 hover:opacity-100"
+                        } ${th.swatch}`}
+                      >
+                        <span>{th.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* 4. Element Toggles */}
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <span className="font-mono text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mr-1">
+                Show Elements:
+              </span>
+              {[
+                { key: "showWorkPassBackHeader" as const, label: "Top Label & Company", val: showBackHeader },
+                { key: "showWorkPassBackSkills" as const, label: "Skills Strip", val: showBackSkills },
+                { key: "showWorkPassBackFooter" as const, label: "Footer (Period / Visit Link)", val: showBackFooter },
+              ].map((tog) => (
+                <button
+                  key={tog.key}
+                  type="button"
+                  onClick={() =>
+                    setPortfolio((prev) => ({
+                      ...prev,
+                      personal: { ...prev.personal, [tog.key]: !tog.val },
+                    }))
+                  }
+                  className={`px-3 py-1 rounded-full font-mono text-[10px] font-bold border transition-all cursor-pointer inline-flex items-center gap-1.5 ${
+                    tog.val
+                      ? "bg-sky-500/15 text-sky-800 dark:text-sky-200 border-sky-500/40"
+                      : "bg-slate-100 dark:bg-white/[0.04] text-slate-500 border-slate-300 dark:border-white/15 line-through"
+                  }`}
+                >
+                  {tog.val ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
+                  <span>{tog.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Live 1:1 Back Pass Preview (4 cols) */}
+          <div className="lg:col-span-4 flex flex-col items-center justify-center p-4 rounded-2xl bg-slate-950/[0.04] dark:bg-white/[0.03] border border-slate-900/10 dark:border-white/10 space-y-2">
+            <span className="font-mono text-[9.5px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
+              Live Back Pass Preview
+            </span>
+            <div className="w-[206px] h-[309px] rounded-[12px] overflow-hidden shadow-[0_18px_40px_-12px_rgba(0,0,0,0.45)] border border-black/15 dark:border-white/15">
+              <WorkPassBackFace
+                exp={previewExp}
+                personal={portfolio.personal}
+                highlights={previewExp.highlights || []}
+                skills={previewExp.skillsUsed || []}
+                isPreview
+              />
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* ── FILTER & ROLE CARDS ── */}
@@ -622,6 +918,44 @@ export function ExperienceTab({
                   placeholder="Python, Pandas, Figma, Next.js"
                   className={INK_INPUT_CLASS}
                 />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-2xl bg-slate-500/5 border border-slate-900/10 dark:border-white/10">
+                <div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    Pass Back Mode (Override):
+                  </label>
+                  <select
+                    value={form.backContentModeOverride}
+                    onChange={(e) =>
+                      setForm((p) => ({
+                        ...p,
+                        backContentModeOverride: e.target.value as ExpFormState["backContentModeOverride"],
+                      }))
+                    }
+                    className={INK_INPUT_CLASS}
+                  >
+                    <option value="inherit">Use Global Backside Setting</option>
+                    <option value="auto">Auto Smart</option>
+                    <option value="impact">Impact Bullets Only</option>
+                    <option value="overview">Overview Summary Only</option>
+                    <option value="both">Overview + Impact</option>
+                    <option value="skills">Skills Matrix Focus</option>
+                    <option value="custom">Custom Note Below</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    Custom Pass Back Note (Optional):
+                  </label>
+                  <input
+                    type="text"
+                    value={form.backCustomNote}
+                    onChange={(e) => setForm((p) => ({ ...p, backCustomNote: e.target.value }))}
+                    placeholder="Specific note shown when mode is Custom..."
+                    className={INK_INPUT_CLASS}
+                  />
+                </div>
               </div>
             </div>
 

@@ -57,6 +57,8 @@ export interface Experience {
   highlights?: string[];
   skillsUsed?: string[];
   isCurrent?: boolean;
+  backCustomNote?: string;
+  backContentModeOverride?: "inherit" | "auto" | "impact" | "overview" | "both" | "skills" | "custom";
 }
 
 export interface TimelineMilestone {
@@ -319,6 +321,15 @@ export interface PortfolioData {
     skillsSubtitle?: string;
     experienceTitle?: string;
     experienceSubtitle?: string;
+    enableWorkPassFlip?: boolean;
+    workPassBackMode?: "auto" | "impact" | "overview" | "both" | "skills" | "custom" | string;
+    workPassBackLayout?: "editorial" | "cards" | "dossier" | string;
+    workPassBackTheme?: "obsidian" | "paper" | "emerald" | "glass" | string;
+    workPassBackCustomHeading?: string;
+    workPassBackCustomNote?: string;
+    showWorkPassBackHeader?: boolean;
+    showWorkPassBackSkills?: boolean;
+    showWorkPassBackFooter?: boolean;
     currentCountry?: string;
     currentCity?: string;
     currentWork?: string;
