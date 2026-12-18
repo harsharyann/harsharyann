@@ -203,6 +203,9 @@ export function CertificatesSection({ id = "certificates" }: { id?: string }) {
     : []).filter((c) => c.isVisible !== false)
   const [activeCategory, setActiveCategory] = useState("All")
   const [activeLaurelType, setActiveLaurelType] = useState<string>("all")
+  const [expandedLaurels, setExpandedLaurels] = useState<Record<string, boolean>>({})
+  const [activeLaurelMobileIdx, setActiveLaurelMobileIdx] = useState(0)
+  const laurelTrackRef = React.useRef<HTMLDivElement | null>(null)
 
   const showLaurelsSection = portfolio?.personal?.showLaurelsSection !== false
   const rawLaurelItems: LaurelItem[] = Array.isArray(portfolio?.laurelItems) ? portfolio.laurelItems : []
@@ -251,7 +254,7 @@ export function CertificatesSection({ id = "certificates" }: { id?: string }) {
       : certsList.filter((c) => c.category === effectiveCategory)
 
   return (
-    <section id={id} className="py-12 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-6xl xl:max-w-7xl mx-auto space-y-10 sm:space-y-12 scroll-mt-14">
+    <section id={id} className="overflow-x-clip py-12 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-6xl xl:max-w-7xl mx-auto space-y-10 sm:space-y-12 scroll-mt-14">
       {/* ── HEADER ── */}
       <div className="pb-6 border-b-2 border-black dark:border-stone-800 space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
@@ -423,165 +426,282 @@ export function CertificatesSection({ id = "certificates" }: { id?: string }) {
               })}
             </div>
 
-            {/* Items Bento Grid */}
+            {/* Responsive Honors Rack: Horizontal Swipe on Phone, Balanced Grid on Laptop */}
             {filteredLaurels.length === 0 ? (
               <div className="p-8 sm:p-12 text-center rounded-2xl bg-white/60 dark:bg-stone-900/40 border-2 border-dashed border-stone-300 dark:border-stone-700 font-mono space-y-1.5">
                 <p className="text-stone-800 dark:text-stone-200 font-bold text-sm">No items published in this category yet</p>
                 <p className="text-stone-500 text-xs">Switch filters or add new awards, research papers, and books via the Socius Admin Console.</p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch">
-                {filteredLaurels.map((item) => {
-                  const meta = getLaurelTypeMeta(item.type || "award");
+              <div className="space-y-3">
+                <div
+                  ref={laurelTrackRef}
+                  onScroll={() => {
+                    const el = laurelTrackRef.current;
+                    if (!el || filteredLaurels.length <= 1) return;
+                    const maxScroll = Math.max(1, el.scrollWidth - el.clientWidth);
+                    const ratio = Math.min(1, Math.max(0, el.scrollLeft / maxScroll));
+                    setActiveLaurelMobileIdx(Math.round(ratio * (filteredLaurels.length - 1)));
+                  }}
+                  className={`flex flex-nowrap overflow-x-auto snap-x snap-mandatory gap-4 px-4 -mx-4 pb-3 pt-2.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden md:overflow-visible md:px-0 md:mx-0 md:pb-0 md:grid md:gap-5 items-stretch ${
+                    filteredLaurels.length === 1
+                      ? "md:grid-cols-1 md:max-w-2xl"
+                      : filteredLaurels.length === 2
+                        ? "md:grid-cols-2"
+                        : "md:grid-cols-2 xl:grid-cols-3"
+                  }`}
+                >
+                  {filteredLaurels.map((item, idx) => {
+                    const meta = getLaurelTypeMeta(item.type || "award");
 
-                  const defaultTheme = {
-                    border: "border-black dark:border-amber-400/90",
-                    shadow: "shadow-[4px_4px_0_#f59e0b] dark:shadow-[4px_4px_0_#fbbf24,0_0_24px_rgba(251,191,36,0.18)]",
-                    cardBg: "bg-white dark:bg-gradient-to-br dark:from-[#1d170a]/90 dark:via-[#13141f]/90 dark:to-[#080911]/95",
-                    badge: "bg-amber-100 text-amber-950 border-amber-300 dark:bg-amber-950/80 dark:text-amber-200 dark:border-amber-500/60 dark:shadow-[0_0_12px_rgba(245,158,11,0.25)]",
-                    washi: "bg-amber-200/90 dark:bg-amber-400/40 dark:shadow-[0_0_10px_rgba(251,191,36,0.5)] dark:border-amber-300/40",
-                    icon: meta.icon,
-                    label: meta.label,
-                    btn: "bg-amber-400 hover:bg-amber-300 text-black border-2 border-black dark:border-amber-300 dark:shadow-[2px_2px_0_#fbbf24]",
-                  };
-
-                  const customColorKey = (item.color || "").toLowerCase().trim();
-                  const colorOverrideMap: Record<string, Partial<typeof defaultTheme>> = {
-                    amber: {
+                    const defaultTheme = {
                       border: "border-black dark:border-amber-400/90",
                       shadow: "shadow-[4px_4px_0_#f59e0b] dark:shadow-[4px_4px_0_#fbbf24,0_0_24px_rgba(251,191,36,0.18)]",
-                      badge: "bg-amber-100 text-amber-950 border-amber-300 dark:bg-amber-950/80 dark:text-amber-200 dark:border-amber-500/60",
-                      washi: "bg-amber-200/90 dark:bg-amber-400/40",
+                      cardBg: "bg-[#fffdf8] dark:bg-gradient-to-br dark:from-[#1d170a]/90 dark:via-[#13141f]/90 dark:to-[#080911]/95",
+                      badge: "bg-amber-100 text-amber-950 border-amber-400 dark:bg-amber-950/80 dark:text-amber-200 dark:border-amber-500/60",
+                      washi: "bg-amber-300/85 dark:bg-amber-400/40",
+                      strip: "bg-gradient-to-r from-amber-300 via-yellow-400 to-orange-400",
+                      medal: "bg-amber-200/90 text-amber-950 border-black/30 dark:bg-amber-500/20 dark:text-amber-200 dark:border-amber-400/40",
+                      icon: meta.icon,
+                      label: meta.label,
                       btn: "bg-amber-400 hover:bg-amber-300 text-black border-2 border-black dark:border-amber-300 dark:shadow-[2px_2px_0_#fbbf24]",
-                    },
-                    emerald: {
-                      border: "border-black dark:border-emerald-400/90",
-                      shadow: "shadow-[4px_4px_0_#10b981] dark:shadow-[4px_4px_0_#34d399,0_0_24px_rgba(16,185,129,0.18)]",
-                      badge: "bg-emerald-100 text-emerald-950 border-emerald-300 dark:bg-emerald-950/80 dark:text-emerald-200 dark:border-emerald-500/60",
-                      washi: "bg-emerald-200/90 dark:bg-emerald-400/40",
-                      btn: "bg-emerald-600 hover:bg-emerald-500 text-white border-2 border-black dark:border-emerald-300 dark:shadow-[2px_2px_0_#34d399]",
-                    },
-                    indigo: {
-                      border: "border-black dark:border-indigo-400/90",
-                      shadow: "shadow-[4px_4px_0_#6366f1] dark:shadow-[4px_4px_0_#818cf8,0_0_24px_rgba(129,140,248,0.2)]",
-                      badge: "bg-indigo-100 text-indigo-950 border-indigo-300 dark:bg-indigo-950/80 dark:text-indigo-200 dark:border-indigo-500/60",
-                      washi: "bg-indigo-200/90 dark:bg-indigo-400/40",
-                      btn: "bg-indigo-600 hover:bg-indigo-500 text-white border-2 border-black dark:border-indigo-300 dark:shadow-[2px_2px_0_#818cf8]",
-                    },
-                    cyan: {
-                      border: "border-black dark:border-cyan-400/90",
-                      shadow: "shadow-[4px_4px_0_#06b6d4] dark:shadow-[4px_4px_0_#38bdf8,0_0_24px_rgba(6,182,212,0.2)]",
-                      badge: "bg-cyan-100 text-cyan-950 border-cyan-300 dark:bg-cyan-950/80 dark:text-cyan-200 dark:border-cyan-500/60",
-                      washi: "bg-cyan-200/90 dark:bg-cyan-400/40",
-                      btn: "bg-sky-600 hover:bg-sky-500 text-white border-2 border-black dark:border-cyan-300 dark:shadow-[2px_2px_0_#38bdf8]",
-                    },
-                    rose: {
-                      border: "border-black dark:border-rose-400/90",
-                      shadow: "shadow-[4px_4px_0_#f43f5e] dark:shadow-[4px_4px_0_#fb7185,0_0_24px_rgba(251,113,133,0.2)]",
-                      badge: "bg-rose-100 text-rose-950 border-rose-300 dark:bg-rose-950/80 dark:text-rose-200 dark:border-rose-500/60",
-                      washi: "bg-rose-200/90 dark:bg-rose-400/40",
-                      btn: "bg-rose-600 hover:bg-rose-500 text-white border-2 border-black dark:border-rose-300 dark:shadow-[2px_2px_0_#fb7185]",
-                    },
-                    purple: {
-                      border: "border-black dark:border-purple-400/90",
-                      shadow: "shadow-[4px_4px_0_#8b5cf6] dark:shadow-[4px_4px_0_#c084fc,0_0_24px_rgba(139,92,246,0.2)]",
-                      badge: "bg-purple-100 text-purple-950 border-purple-300 dark:bg-purple-950/70 dark:text-purple-200 dark:border-purple-500/60",
-                      washi: "bg-purple-200/90 dark:bg-purple-400/40",
-                      btn: "bg-purple-600 hover:bg-purple-500 text-white border-2 border-black dark:border-purple-300 dark:shadow-[2px_2px_0_#c084fc]",
-                    },
-                    orange: {
-                      border: "border-black dark:border-orange-400/90",
-                      shadow: "shadow-[4px_4px_0_#f97316] dark:shadow-[4px_4px_0_#fb923c,0_0_24px_rgba(249,115,22,0.2)]",
-                      badge: "bg-orange-100 text-orange-950 border-orange-300 dark:bg-orange-950/80 dark:text-orange-200 dark:border-orange-500/60",
-                      washi: "bg-orange-200/90 dark:bg-orange-400/40",
-                      btn: "bg-orange-600 hover:bg-orange-500 text-white border-2 border-black dark:border-orange-300 dark:shadow-[2px_2px_0_#fb923c]",
-                    },
-                    teal: {
-                      border: "border-black dark:border-teal-400/90",
-                      shadow: "shadow-[4px_4px_0_#14b8a6] dark:shadow-[4px_4px_0_#2dd4bf,0_0_24px_rgba(20,184,166,0.2)]",
-                      badge: "bg-teal-100 text-teal-950 border-teal-300 dark:bg-teal-950/80 dark:text-teal-200 dark:border-teal-500/60",
-                      washi: "bg-teal-200/90 dark:bg-teal-400/40",
-                      btn: "bg-teal-600 hover:bg-teal-500 text-white border-2 border-black dark:border-teal-300 dark:shadow-[2px_2px_0_#2dd4bf]",
-                    },
-                  };
+                    };
 
-                  const theme = {
-                    ...defaultTheme,
-                    ...(colorOverrideMap[customColorKey] || {}),
-                  };
+                    const customColorKey = (item.color || "").toLowerCase().trim();
+                    const colorOverrideMap: Record<string, Partial<typeof defaultTheme>> = {
+                      amber: {
+                        border: "border-black dark:border-amber-400/90",
+                        shadow: "shadow-[4px_4px_0_#f59e0b] dark:shadow-[4px_4px_0_#fbbf24,0_0_24px_rgba(251,191,36,0.18)]",
+                        badge: "bg-amber-100 text-amber-950 border-amber-400 dark:bg-amber-950/80 dark:text-amber-200 dark:border-amber-500/60",
+                        washi: "bg-amber-300/85 dark:bg-amber-400/40",
+                        strip: "bg-gradient-to-r from-amber-300 via-yellow-400 to-orange-400",
+                        medal: "bg-amber-200/90 text-amber-950 border-black/30 dark:bg-amber-500/20 dark:text-amber-200 dark:border-amber-400/40",
+                        btn: "bg-amber-400 hover:bg-amber-300 text-black border-2 border-black dark:border-amber-300 dark:shadow-[2px_2px_0_#fbbf24]",
+                      },
+                      emerald: {
+                        border: "border-black dark:border-emerald-400/90",
+                        shadow: "shadow-[4px_4px_0_#10b981] dark:shadow-[4px_4px_0_#34d399,0_0_24px_rgba(16,185,129,0.18)]",
+                        badge: "bg-emerald-100 text-emerald-950 border-emerald-400 dark:bg-emerald-950/80 dark:text-emerald-200 dark:border-emerald-500/60",
+                        washi: "bg-emerald-300/85 dark:bg-emerald-400/40",
+                        strip: "bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400",
+                        medal: "bg-emerald-200/90 text-emerald-950 border-black/30 dark:bg-emerald-500/20 dark:text-emerald-200 dark:border-emerald-400/40",
+                        btn: "bg-emerald-600 hover:bg-emerald-500 text-white border-2 border-black dark:border-emerald-300 dark:shadow-[2px_2px_0_#34d399]",
+                      },
+                      indigo: {
+                        border: "border-black dark:border-indigo-400/90",
+                        shadow: "shadow-[4px_4px_0_#6366f1] dark:shadow-[4px_4px_0_#818cf8,0_0_24px_rgba(129,140,248,0.2)]",
+                        badge: "bg-indigo-100 text-indigo-950 border-indigo-400 dark:bg-indigo-950/80 dark:text-indigo-200 dark:border-indigo-500/60",
+                        washi: "bg-indigo-300/85 dark:bg-indigo-400/40",
+                        strip: "bg-gradient-to-r from-indigo-400 via-violet-400 to-purple-400",
+                        medal: "bg-indigo-200/90 text-indigo-950 border-black/30 dark:bg-indigo-500/20 dark:text-indigo-200 dark:border-indigo-400/40",
+                        btn: "bg-indigo-600 hover:bg-indigo-500 text-white border-2 border-black dark:border-indigo-300 dark:shadow-[2px_2px_0_#818cf8]",
+                      },
+                      cyan: {
+                        border: "border-black dark:border-cyan-400/90",
+                        shadow: "shadow-[4px_4px_0_#06b6d4] dark:shadow-[4px_4px_0_#38bdf8,0_0_24px_rgba(6,182,212,0.2)]",
+                        badge: "bg-cyan-100 text-cyan-950 border-cyan-400 dark:bg-cyan-950/80 dark:text-cyan-200 dark:border-cyan-500/60",
+                        washi: "bg-cyan-300/85 dark:bg-cyan-400/40",
+                        strip: "bg-gradient-to-r from-cyan-300 via-sky-400 to-blue-400",
+                        medal: "bg-cyan-200/90 text-cyan-950 border-black/30 dark:bg-cyan-500/20 dark:text-cyan-200 dark:border-cyan-400/40",
+                        btn: "bg-sky-600 hover:bg-sky-500 text-white border-2 border-black dark:border-cyan-300 dark:shadow-[2px_2px_0_#38bdf8]",
+                      },
+                      rose: {
+                        border: "border-black dark:border-rose-400/90",
+                        shadow: "shadow-[4px_4px_0_#f43f5e] dark:shadow-[4px_4px_0_#fb7185,0_0_24px_rgba(251,113,133,0.2)]",
+                        badge: "bg-rose-100 text-rose-950 border-rose-400 dark:bg-rose-950/80 dark:text-rose-200 dark:border-rose-500/60",
+                        washi: "bg-rose-300/85 dark:bg-rose-400/40",
+                        strip: "bg-gradient-to-r from-rose-400 via-pink-400 to-orange-400",
+                        medal: "bg-rose-200/90 text-rose-950 border-black/30 dark:bg-rose-500/20 dark:text-rose-200 dark:border-rose-400/40",
+                        btn: "bg-rose-600 hover:bg-rose-500 text-white border-2 border-black dark:border-rose-300 dark:shadow-[2px_2px_0_#fb7185]",
+                      },
+                      purple: {
+                        border: "border-black dark:border-purple-400/90",
+                        shadow: "shadow-[4px_4px_0_#8b5cf6] dark:shadow-[4px_4px_0_#c084fc,0_0_24px_rgba(139,92,246,0.2)]",
+                        badge: "bg-purple-100 text-purple-950 border-purple-400 dark:bg-purple-950/70 dark:text-purple-200 dark:border-purple-500/60",
+                        washi: "bg-purple-300/85 dark:bg-purple-400/40",
+                        strip: "bg-gradient-to-r from-purple-400 via-fuchsia-400 to-indigo-400",
+                        medal: "bg-purple-200/90 text-purple-950 border-black/30 dark:bg-purple-500/20 dark:text-purple-200 dark:border-purple-400/40",
+                        btn: "bg-purple-600 hover:bg-purple-500 text-white border-2 border-black dark:border-purple-300 dark:shadow-[2px_2px_0_#c084fc]",
+                      },
+                      orange: {
+                        border: "border-black dark:border-orange-400/90",
+                        shadow: "shadow-[4px_4px_0_#f97316] dark:shadow-[4px_4px_0_#fb923c,0_0_24px_rgba(249,115,22,0.2)]",
+                        badge: "bg-orange-100 text-orange-950 border-orange-400 dark:bg-orange-950/80 dark:text-orange-200 dark:border-orange-500/60",
+                        washi: "bg-orange-300/85 dark:bg-orange-400/40",
+                        strip: "bg-gradient-to-r from-orange-400 via-amber-400 to-yellow-400",
+                        medal: "bg-orange-200/90 text-orange-950 border-black/30 dark:bg-orange-500/20 dark:text-orange-200 dark:border-orange-400/40",
+                        btn: "bg-orange-600 hover:bg-orange-500 text-white border-2 border-black dark:border-orange-300 dark:shadow-[2px_2px_0_#fb923c]",
+                      },
+                      teal: {
+                        border: "border-black dark:border-teal-400/90",
+                        shadow: "shadow-[4px_4px_0_#14b8a6] dark:shadow-[4px_4px_0_#2dd4bf,0_0_24px_rgba(20,184,166,0.2)]",
+                        badge: "bg-teal-100 text-teal-950 border-teal-400 dark:bg-teal-950/80 dark:text-teal-200 dark:border-teal-500/60",
+                        washi: "bg-teal-300/85 dark:bg-teal-400/40",
+                        strip: "bg-gradient-to-r from-teal-400 via-emerald-400 to-cyan-400",
+                        medal: "bg-teal-200/90 text-teal-950 border-black/30 dark:bg-teal-500/20 dark:text-teal-200 dark:border-teal-400/40",
+                        btn: "bg-teal-600 hover:bg-teal-500 text-white border-2 border-black dark:border-teal-300 dark:shadow-[2px_2px_0_#2dd4bf]",
+                      },
+                    };
 
-                  return (
-                    <article
-                      key={item.id}
-                      className={`relative p-5 rounded-[24px] ${theme.cardBg} border-2 ${theme.border} ${theme.shadow} flex flex-col justify-between space-y-4 transition-all duration-200 hover:-translate-y-0.5`}
-                    >
-                      {/* Washi tape sticker */}
-                      <div
-                        className={`absolute -top-2.5 right-6 w-14 h-3.5 ${theme.washi} border border-black/30 rotate-2 rounded-xs pointer-events-none shadow-xs`}
-                        aria-hidden="true"
-                      />
+                    const theme = {
+                      ...defaultTheme,
+                      ...(colorOverrideMap[customColorKey] || {}),
+                    };
 
-                      <div className="space-y-3">
-                        {/* Card Header */}
-                        <div className="flex items-center justify-between gap-2 pb-2 border-b border-stone-200 dark:border-stone-800">
-                          <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-black uppercase border ${theme.badge}`}>
-                            {theme.icon}
-                            <span>{theme.label}</span>
-                          </span>
+                    const isExpanded = Boolean(expandedLaurels[item.id]);
+                    const hasLongDesc = Boolean(item.description && item.description.length > 130);
+                    const indexLabel = String(idx + 1).padStart(2, "0");
 
-                          <div className="flex items-center gap-1.5 font-mono text-[10px] text-stone-500 dark:text-stone-400 font-bold">
-                            <span>{item.date}</span>
-                            {item.badge && (
-                              <span className="px-1.5 py-0.5 rounded-md bg-stone-100 dark:bg-[#1a1b2b] text-stone-700 dark:text-stone-300 border border-stone-200 dark:border-stone-700">
-                                {item.badge}
-                              </span>
-                            )}
+                    return (
+                      <article
+                        key={item.id}
+                        className={`relative rounded-[24px] ${theme.cardBg} border-2 ${theme.border} ${theme.shadow} flex flex-col justify-between overflow-visible transition-all duration-200 hover:-translate-y-1 snap-center shrink-0 md:shrink md:w-auto md:max-w-none ${
+                          filteredLaurels.length === 1
+                            ? "w-full"
+                            : "w-[86vw] max-w-[350px]"
+                        }`}
+                      >
+                        {/* Washi tape sticker */}
+                        <div
+                          className={`absolute -top-2.5 right-6 z-20 w-14 h-3.5 ${theme.washi} border border-black/35 rotate-2 rounded-xs pointer-events-none shadow-xs`}
+                          aria-hidden="true"
+                        />
+
+                        {/* Inner Clipped Content Wrapper */}
+                        <div className="flex flex-col justify-between flex-1 rounded-[22px] overflow-hidden">
+                          {/* Top Chromatic Trophy Strip */}
+                          <div className={`h-1.5 w-full border-b border-black/15 dark:border-white/15 ${theme.strip}`} aria-hidden="true" />
+
+                          <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-4">
+                            <div className="space-y-3">
+                              {/* Top Meta Header */}
+                              <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-dashed border-stone-300 dark:border-stone-800">
+                                <div className="flex items-center gap-1.5 flex-wrap">
+                                  <span className="font-mono text-[10px] font-black text-stone-400 dark:text-stone-500">
+                                    #{indexLabel}
+                                  </span>
+                                  <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-black uppercase border ${theme.badge}`}>
+                                    {theme.icon}
+                                    <span>{theme.label}</span>
+                                  </span>
+                                </div>
+
+                                <div className="flex items-center gap-1.5 font-mono text-[10px] text-stone-600 dark:text-stone-300 font-bold">
+                                  {item.date && <span>{item.date}</span>}
+                                  {item.badge && (
+                                    <span className="px-2 py-0.5 rounded-md bg-stone-100 dark:bg-[#1a1b2b] text-stone-800 dark:text-stone-200 border border-black/15 dark:border-white/15">
+                                      {item.badge}
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+
+                              {/* Title + Highlighted Placement/Award Pill */}
+                              <div className="space-y-2">
+                                <h4 className="font-['Space_Grotesk'] font-black text-base sm:text-[18px] text-stone-950 dark:text-white leading-snug">
+                                  {item.title}
+                                </h4>
+
+                                {item.roleOrAward && (
+                                  <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg border font-mono text-[11px] font-black shadow-[1.5px_1.5px_0_rgba(0,0,0,0.18)] ${theme.medal}`}>
+                                    <span>✦</span>
+                                    <span>{item.roleOrAward}</span>
+                                  </span>
+                                )}
+                              </div>
+
+                              {/* Expandable Narrative Description */}
+                              {item.description && (
+                                <div className="space-y-1.5 pt-0.5">
+                                  <p
+                                    className={`font-mono text-xs text-stone-700 dark:text-stone-300 leading-relaxed ${
+                                      isExpanded ? "" : "line-clamp-3"
+                                    }`}
+                                  >
+                                    {item.description}
+                                  </p>
+                                  {hasLongDesc && (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setExpandedLaurels((prev) => ({
+                                          ...prev,
+                                          [item.id]: !isExpanded,
+                                        }))
+                                      }
+                                      className="font-mono text-[10.5px] font-black text-stone-900 dark:text-amber-300 underline decoration-dotted underline-offset-4 hover:opacity-75 cursor-pointer"
+                                    >
+                                      {isExpanded ? "Show less ↑" : "Read full note ↓"}
+                                    </button>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Bottom Issuer Bar + Optional Action CTA */}
+                            <div className="pt-3 border-t border-black/10 dark:border-white/10 space-y-2.5">
+                              {item.issuerOrPublisher && (
+                                <div className="flex items-center gap-1.5 font-mono text-[11px] font-bold text-stone-700 dark:text-stone-300">
+                                  <Bookmark className="w-3.5 h-3.5 text-stone-400 shrink-0" />
+                                  <span className="truncate">{item.issuerOrPublisher}</span>
+                                </div>
+                              )}
+
+                              {item.link && (
+                                <a
+                                  href={item.link}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className={`w-full py-2 px-3 rounded-xl font-mono text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-[2px_2px_0_#000] transition-all cursor-pointer ${theme.btn}`}
+                                >
+                                  <span>
+                                    {item.type === "award"
+                                      ? "View Award Credential"
+                                      : item.type === "paper"
+                                        ? "Read Research Paper"
+                                        : item.type === "book"
+                                          ? "View Publication / Book"
+                                          : `Explore ${meta.label}`}
+                                  </span>
+                                  <ArrowUpRight className="w-3.5 h-3.5" />
+                                </a>
+                              )}
+                            </div>
                           </div>
                         </div>
+                      </article>
+                    )
+                  })}
+                </div>
 
-                        {/* Title */}
-                        <h4 className="font-['Space_Grotesk'] font-black text-base text-stone-900 dark:text-stone-100 leading-snug">
-                          {item.title}
-                        </h4>
-
-                        {/* Issuer / Publisher */}
-                        <div className="space-y-1">
-                          <p className="font-mono text-xs font-bold text-stone-700 dark:text-stone-300 flex items-center gap-1.5">
-                            <Bookmark className="w-3.5 h-3.5 text-stone-400 shrink-0" />
-                            <span className="line-clamp-1">{item.issuerOrPublisher}</span>
-                          </p>
-                          {item.roleOrAward && (
-                            <p className="font-mono text-[11px] font-bold text-amber-700 dark:text-amber-400 line-clamp-1 pl-5">
-                              ✦ {item.roleOrAward}
-                            </p>
-                          )}
-                        </div>
-
-                        {/* Description */}
-                        {item.description && (
-                          <p className="font-mono text-xs text-stone-600 dark:text-stone-400 leading-relaxed line-clamp-3 pt-1">
-                            {item.description}
-                          </p>
-                        )}
-                      </div>
-
-                      {/* Footer Link */}
-                      {item.link ? (
-                        <div className="pt-2 border-t border-stone-100 dark:border-stone-800">
-                          <a
-                            href={item.link}
-                            target="_blank"
-                            rel="noreferrer"
-                            className={`w-full py-2 px-3 rounded-xl font-mono text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-[2px_2px_0_#000] transition-all cursor-pointer ${theme.btn}`}
-                          >
-                            <span>{item.type === "award" ? "View Award Credential" : item.type === "paper" ? "Read Research Paper" : item.type === "book" ? "View Publication / Book" : `Explore ${meta.label}`}</span>
-                            <ArrowUpRight className="w-3.5 h-3.5" />
-                          </a>
-                        </div>
-                      ) : null}
-                    </article>
-                  )
-                })}
+                {/* Mobile Swipe Indicators */}
+                {filteredLaurels.length > 1 && (
+                  <div className="flex md:hidden items-center justify-between gap-2 px-1 font-mono text-[10px] text-stone-500 dark:text-stone-400">
+                    <div className="flex items-center gap-1.5">
+                      {filteredLaurels.map((item, idx) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          aria-label={`View honor ${idx + 1}`}
+                          onClick={() => {
+                            const el = laurelTrackRef.current;
+                            if (!el) return;
+                            const targetLeft =
+                              ((el.scrollWidth - el.clientWidth) * idx) /
+                              Math.max(1, filteredLaurels.length - 1);
+                            el.scrollTo({ left: targetLeft, behavior: "smooth" });
+                          }}
+                          className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                            idx === activeLaurelMobileIdx
+                              ? "w-5 bg-black dark:bg-white"
+                              : "w-1.5 bg-black/20 dark:bg-white/25"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <span className="font-bold uppercase tracking-wider">← swipe honors →</span>
+                  </div>
+                )}
               </div>
             )}
           </div>
