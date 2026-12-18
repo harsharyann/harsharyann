@@ -1221,23 +1221,41 @@ export function AboutSection({ id = "about" }: { id?: string }) {
         )}
       </div>
 
-      {/* ── CAREER JOURNEY SUB-SECTION (Interactive Chronological Story Track: Pehle -> Phir -> Abhi) ── */}
+      {/* ── CAREER JOURNEY SUB-SECTION (Interactive Lanyard Pass + Chronological Story Track) ── */}
       {personal?.showExperienceSection !== false && (
-        <div className="space-y-6 pt-4">
+        <div className="space-y-7 pt-6">
           {/* Sub-section Header */}
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-3 border-b-2 border-black/15 dark:border-white/10">
-            <div className="space-y-1.5">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 pb-4 border-b-2 border-black/15 dark:border-white/10">
+            <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-2.5">
                 <span className="sketch-stamp bg-sky-600 text-white font-black">
                   CAREER JOURNEY
                 </span>
-                <span className="font-mono text-xs font-black uppercase text-stone-400 dark:text-stone-500">
-                  // PEHLE → PHIR → ABHI
+                <span
+                  className="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-xl bg-amber-100 dark:bg-stone-800 border-[1.5px] border-black dark:border-white/75 shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_#f59e0b] text-xs font-bold text-amber-950 dark:text-amber-200 rotate-[1.2deg]"
+                  style={{ fontFamily: "'Patrick Hand', cursive" }}
+                >
+                  <span>drag &amp; flip the pass! 🪪</span>
                 </span>
               </div>
-              <h3 className="font-hero-heading text-2xl sm:text-3xl font-black uppercase tracking-tight text-black dark:text-white leading-none pt-1">
-                {personal?.experienceTitle || "WORK & JOURNEY"}
-              </h3>
+              <div>
+                <h3 className="font-hero-heading text-2xl sm:text-4xl font-black uppercase tracking-tight text-black dark:text-white leading-none pt-1">
+                  {personal?.experienceTitle || "WORK & JOURNEY"}
+                </h3>
+                <svg
+                  className="w-40 sm:w-52 h-2.5 text-sky-500 dark:text-cyan-400 mt-1 overflow-visible"
+                  viewBox="0 0 200 10"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M 2 6 Q 35 1 70 6 Q 105 10 140 5 Q 170 1 198 6"
+                    stroke="currentColor"
+                    strokeWidth="2.8"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </div>
               <p className="text-xs sm:text-sm font-mono text-stone-600 dark:text-stone-400 max-w-2xl">
                 {personal?.experienceSubtitle ||
                   "Interactive chronological story track — click any milestone node to expand responsibilities, outcomes, and tech stack."}
@@ -1246,7 +1264,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
 
             {/* Interactive Controls: Filter Pills + Expand All Toggle */}
             {orderedJourneyStops.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2.5">
                 <div className="inline-flex p-1 rounded-2xl bg-white/95 dark:bg-[#0e1118]/95 border-2 border-black dark:border-white/75 shadow-[3px_3px_0_#000] dark:shadow-[3px_3px_0_#6366f1] gap-1 font-mono text-[11px] font-black uppercase">
                   <button
                     type="button"
@@ -1326,32 +1344,61 @@ export function AboutSection({ id = "about" }: { id?: string }) {
             </div>
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
-              {/* LEFT: Interactive Hanging Work Lanyard Pass */}
+              {/* LEFT: Interactive Hanging Work Lanyard Pass Stage */}
               {activeBadgeExp && (
-                <div className="lg:col-span-5 lg:sticky lg:top-20">
+                <div className="lg:col-span-5 lg:sticky lg:top-20 relative pt-2.5">
+                  {/* Top Corner Washi Tape Strips */}
                   <div
-                    className="rounded-[26px] border-[2.5px] border-black dark:border-white/80 bg-[#fffdf6] dark:bg-[#0f121b] shadow-[6px_6px_0_#000] dark:shadow-[6px_6px_0_#6366f1] overflow-hidden"
+                    className="pointer-events-none select-none absolute top-0 left-6 z-20 w-14 h-4 rounded-[2px] bg-amber-200/90 dark:bg-amber-400/80 border border-dashed border-black/45 -rotate-[12deg]"
+                    aria-hidden="true"
+                  />
+                  <div
+                    className="pointer-events-none select-none absolute top-0 right-6 z-20 w-14 h-4 rounded-[2px] bg-sky-200/90 dark:bg-cyan-400/80 border border-dashed border-black/45 rotate-[12deg]"
+                    aria-hidden="true"
+                  />
+
+                  <div
+                    className="relative rounded-[26px] border-[2.5px] border-black dark:border-white/85 bg-[#fffdf6] dark:bg-[#0f121b] shadow-[6px_6px_0_#000] dark:shadow-[6px_6px_0_#6366f1] overflow-hidden"
                     style={{
                       backgroundImage:
-                        "radial-gradient(rgba(15, 23, 42, 0.08) 1.2px, transparent 1.2px)",
+                        "radial-gradient(rgba(15, 23, 42, 0.085) 1.2px, transparent 1.2px)",
                       backgroundSize: "16px 16px",
                     }}
                   >
-                    {/* Stage Top Header */}
-                    <div className="px-4 py-2.5 bg-white/85 dark:bg-[#131724]/90 border-b-2 border-black/15 dark:border-white/10 flex items-center justify-between gap-2 font-mono">
+                    {/* Dark mode blueprint dot overlay + subtle studio spotlight */}
+                    <div
+                      className="pointer-events-none absolute inset-0 hidden dark:block"
+                      style={{
+                        backgroundImage:
+                          "radial-gradient(rgba(129, 140, 248, 0.16) 1.2px, transparent 1.2px)",
+                        backgroundSize: "16px 16px",
+                      }}
+                      aria-hidden="true"
+                    />
+                    <div
+                      className={`pointer-events-none absolute top-14 left-1/2 -translate-x-1/2 w-64 h-64 rounded-full blur-3xl opacity-25 dark:opacity-20 ${
+                        isActiveBadgeCurr
+                          ? "bg-emerald-400"
+                          : "bg-indigo-400"
+                      }`}
+                      aria-hidden="true"
+                    />
+
+                    {/* Stage Top Desk Bar */}
+                    <div className="relative z-10 px-4 py-2.5 bg-white/90 dark:bg-[#131724]/95 border-b-2 border-black/15 dark:border-white/10 flex items-center justify-between gap-2 font-mono">
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className="px-2 py-0.5 rounded-md bg-amber-200 dark:bg-amber-400/20 border border-black dark:border-amber-300 text-[10px] font-black uppercase text-black dark:text-amber-200 shrink-0">
+                        <span className="px-2 py-0.5 rounded-md bg-amber-200 dark:bg-amber-400/20 border-[1.5px] border-black dark:border-amber-300 shadow-[1.5px_1.5px_0_#000] text-[10px] font-black uppercase text-black dark:text-amber-200 shrink-0">
                           PASS #{String(activeBadgeIndex + 1).padStart(2, "0")}
                         </span>
-                        <span className="text-[10.5px] font-black uppercase tracking-wider text-stone-700 dark:text-stone-300 truncate">
+                        <span className="text-[11px] font-black uppercase tracking-wider text-stone-800 dark:text-stone-200 truncate">
                           {activeBadgeExp.company}
                         </span>
                       </div>
                       <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-[9.5px] font-black uppercase shrink-0 ${
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border-[1.5px] text-[9.5px] font-black uppercase shrink-0 ${
                           isActiveBadgeCurr
-                            ? "bg-emerald-200 dark:bg-emerald-950/80 border-black dark:border-emerald-400 text-emerald-950 dark:text-emerald-300"
-                            : "bg-sky-100 dark:bg-sky-950/70 border-black/60 dark:border-sky-400/60 text-sky-900 dark:text-sky-200"
+                            ? "bg-emerald-200 dark:bg-emerald-950/85 border-black dark:border-emerald-400 text-emerald-950 dark:text-emerald-300 shadow-[1.5px_1.5px_0_#000]"
+                            : "bg-sky-100 dark:bg-sky-950/75 border-black/70 dark:border-sky-400/60 text-sky-950 dark:text-sky-200"
                         }`}
                       >
                         {isActiveBadgeCurr && (
@@ -1364,102 +1411,131 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                     {/* Physics Lanyard Stage */}
                     <LanyardBadge
                       key={activeBadgeStopId}
-                      height="440px"
-                      cardWidth={224}
+                      height="435px"
+                      cardWidth={228}
                       strapLabel={activeBadgeExp.company.toUpperCase()}
                       strapText={`${(activeBadgeExp.type || "work & leadership").toLowerCase()} · ${activeBadgeExp.period}`}
                       strapColor={isActiveBadgeCurr ? "#0f172a" : "#1e1b4b"}
                       inkColor={isActiveBadgeCurr ? "#34d399" : "#fbbf24"}
                       cardColor="#fffdf6"
                       front={
-                        <div className="relative h-full w-full bg-[#fffdf6] text-slate-950 border-2 border-black rounded-[13px] overflow-hidden flex flex-col justify-between p-4 pt-6 select-none">
-                          {/* Top colored ribbon */}
+                        <div
+                          className="relative h-full w-full bg-[#fffdf6] text-slate-950 flex flex-col justify-between p-4 pt-6 select-none"
+                          style={{
+                            backgroundImage:
+                              "radial-gradient(rgba(15, 23, 42, 0.055) 1px, transparent 1px)",
+                            backgroundSize: "12px 12px",
+                          }}
+                        >
+                          {/* Top colored conference ribbon */}
                           <div
-                            className={`absolute top-0 inset-x-0 h-2 border-b-[1.5px] border-black ${
+                            className={`absolute top-0 inset-x-0 h-2.5 border-b border-black/80 ${
                               isActiveBadgeCurr
-                                ? "bg-gradient-to-r from-emerald-400 via-cyan-400 to-sky-400"
+                                ? "bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400"
                                 : "bg-gradient-to-r from-amber-300 via-rose-400 to-indigo-400"
                             }`}
                           />
 
+                          {/* Slot reinforcement ring */}
+                          <div
+                            aria-hidden="true"
+                            className="absolute top-[7px] left-1/2 -translate-x-1/2 w-12 h-3.5 rounded-full border border-black/20 bg-white/60 pointer-events-none"
+                          />
+
                           {/* Header: Company & Pass Status */}
-                          <div className="space-y-2.5">
+                          <div className="space-y-3 pt-1">
                             <div className="flex items-center justify-between gap-1.5 font-mono">
-                              <span className="px-2 py-0.5 rounded-full bg-amber-100 border border-black text-[9px] font-black uppercase tracking-wider truncate max-w-[125px]">
+                              <span className="px-2 py-0.5 rounded-full bg-amber-100 border-[1.5px] border-black shadow-[1.5px_1.5px_0_#000] text-[9px] font-black uppercase tracking-wider truncate max-w-[130px]">
                                 @{activeBadgeExp.company}
                               </span>
                               <span
-                                className={`px-1.5 py-0.5 rounded-md border border-black text-[8px] font-black uppercase shrink-0 ${
+                                className={`px-2 py-0.5 rounded-md border-[1.5px] border-black text-[8px] font-black uppercase shrink-0 ${
                                   isActiveBadgeCurr
                                     ? "bg-emerald-300 text-slate-950"
                                     : "bg-sky-200 text-slate-950"
                                 }`}
                               >
-                                {isActiveBadgeCurr ? "ACTIVE" : "PAST"}
+                                {isActiveBadgeCurr ? "● ACTIVE" : "PAST"}
                               </span>
                             </div>
 
                             <div className="space-y-1">
-                              <div className="font-mono text-[9px] font-bold uppercase tracking-widest text-stone-500">
+                              <div className="font-mono text-[8.5px] font-black uppercase tracking-widest text-stone-500">
                                 {activeBadgeExp.type || "Work Role"}
                               </div>
-                              <h4 className="font-['Space_Grotesk'] text-[19px] font-black uppercase leading-[1.08] tracking-tight text-black">
+                              <h4 className="font-['Space_Grotesk'] text-[20px] font-black uppercase leading-[1.06] tracking-tight text-black">
                                 {activeBadgeExp.role}
                               </h4>
                             </div>
 
-                            <div className="pt-1 border-t border-dashed border-stone-300 space-y-1 font-mono text-[9.5px] text-stone-700">
-                              <div className="flex items-center gap-1.5 font-bold">
-                                <Calendar className="w-3 h-3 text-sky-600 shrink-0" />
-                                <span className="truncate">{activeBadgeExp.period}</span>
-                              </div>
+                            {/* Period & Location Mini-Pills */}
+                            <div className="flex flex-wrap gap-1.5 pt-1 font-mono text-[9px]">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-sky-50 border border-sky-300/80 font-bold text-slate-800">
+                                <Calendar className="w-2.5 h-2.5 text-sky-600 shrink-0" />
+                                <span>{activeBadgeExp.period}</span>
+                              </span>
                               {activeBadgeExp.location && (
-                                <div className="flex items-center gap-1.5 font-bold">
-                                  <MapPin className="w-3 h-3 text-rose-500 shrink-0" />
-                                  <span className="truncate">{activeBadgeExp.location}</span>
-                                </div>
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-rose-50 border border-rose-300/80 font-bold text-slate-800">
+                                  <MapPin className="w-2.5 h-2.5 text-rose-500 shrink-0" />
+                                  <span className="truncate max-w-[115px]">{activeBadgeExp.location}</span>
+                                </span>
                               )}
                             </div>
                           </div>
 
-                          {/* Footer: Wearer Signature + Skills Preview */}
-                          <div className="space-y-2 pt-2 border-t border-dashed border-stone-300">
+                          {/* Footer: Skills + Wearer Signature + Mini Barcode */}
+                          <div className="space-y-2 pt-2.5 border-t border-dashed border-stone-300">
                             {activeBadgeExp.skillsUsed && activeBadgeExp.skillsUsed.length > 0 && (
                               <div className="flex flex-wrap gap-1">
                                 {activeBadgeExp.skillsUsed.slice(0, 3).map((sk) => (
                                   <span
                                     key={sk}
-                                    className="px-1.5 py-0.5 rounded-full bg-white border border-black/40 font-mono text-[8.5px] font-bold text-slate-900"
+                                    className="px-1.5 py-0.5 rounded-full bg-white border border-black/30 font-mono text-[8.5px] font-bold text-slate-900"
                                   >
                                     {sk}
                                   </span>
                                 ))}
                               </div>
                             )}
-                            <div className="flex items-end justify-between gap-2">
+
+                            <div className="flex items-end justify-between gap-2 pt-0.5">
                               <div>
                                 <div className="font-signature text-lg font-bold leading-none text-black">
                                   {personal?.name || "Harsh Aryan"}
                                 </div>
-                                <div className="font-mono text-[8px] uppercase tracking-widest text-stone-500 mt-0.5">
+                                <div className="font-mono text-[7.5px] uppercase tracking-widest text-stone-500 mt-0.5">
                                   Drag · Click to flip ↻
                                 </div>
                               </div>
-                              <span className="font-mono text-[9px] font-black text-stone-400">
-                                #{String(activeBadgeIndex + 1).padStart(2, "0")}
-                              </span>
+
+                              {/* Decorative ID Barcode */}
+                              <div className="flex items-end gap-[2px] h-5 opacity-75" aria-hidden="true">
+                                <span className="w-[2px] h-4 bg-black" />
+                                <span className="w-[1px] h-5 bg-black" />
+                                <span className="w-[2.5px] h-3.5 bg-black" />
+                                <span className="w-[1px] h-5 bg-black" />
+                                <span className="w-[2px] h-4 bg-black" />
+                                <span className="w-[1px] h-3 bg-black" />
+                                <span className="w-[2px] h-5 bg-black" />
+                              </div>
                             </div>
                           </div>
                         </div>
                       }
                       back={
-                        <div className="relative h-full w-full bg-[#111827] text-white border-2 border-black rounded-[13px] overflow-hidden flex flex-col justify-between p-4 pt-6 select-none">
-                          <div className="space-y-2.5">
-                            <div className="flex items-center justify-between gap-2 font-mono border-b border-white/15 pb-2">
+                        <div className="relative h-full w-full bg-[#0f172a] text-white flex flex-col justify-between p-4 pt-9 select-none">
+                          {/* Magnetic Security Stripe at Top */}
+                          <div className="absolute top-5 inset-x-0 h-5 bg-black/70 border-y border-white/10 flex items-center justify-between px-3 font-mono text-[7.5px] tracking-widest uppercase text-slate-400">
+                            <span>VERIFIED EXPERIENCE</span>
+                            <span>PASS #{String(activeBadgeIndex + 1).padStart(2, "0")}</span>
+                          </div>
+
+                          <div className="space-y-2.5 pt-2">
+                            <div className="flex items-center justify-between gap-2 font-mono border-b border-white/15 pb-1.5">
                               <span className="text-[9px] font-black uppercase tracking-widest text-emerald-300">
                                 IMPACT &amp; BUILD LOG
                               </span>
-                              <span className="text-[9px] font-bold text-slate-400">
+                              <span className="text-[9px] font-bold text-slate-400 truncate">
                                 @{activeBadgeExp.company}
                               </span>
                             </div>
@@ -1508,7 +1584,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   onPointerDown={(e) => e.stopPropagation()}
-                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-400 text-slate-950 text-[8.5px] font-black uppercase hover:bg-emerald-300 transition-colors"
+                                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-400 text-slate-950 text-[8.5px] font-black uppercase hover:bg-emerald-300 transition-colors"
                                 >
                                   <span>Visit @{activeBadgeExp.company}</span>
                                   <ArrowUpRight className="w-2.5 h-2.5" />
@@ -1519,7 +1595,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                                 </span>
                               )}
                               <span className="text-[8px] text-slate-400 uppercase">
-                                Click to flip ↻
+                                Flip ↻
                               </span>
                             </div>
                           </div>
@@ -1528,7 +1604,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                     />
 
                     {/* Bottom Pass Switcher Strip */}
-                    <div className="px-3.5 py-2.5 bg-white/85 dark:bg-[#131724]/90 border-t-2 border-black/15 dark:border-white/10 flex flex-wrap items-center justify-between gap-2 font-mono">
+                    <div className="relative z-10 px-3.5 py-2.5 bg-white/90 dark:bg-[#131724]/95 border-t-2 border-black/15 dark:border-white/10 flex flex-wrap items-center justify-between gap-2 font-mono">
                       <div className="flex flex-wrap items-center gap-1.5">
                         {filteredJourneyStops.map((stop, idx) => {
                           const sId = stop.id || `stop-${idx}`
@@ -1538,13 +1614,18 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                               key={sId}
                               type="button"
                               onClick={() => openSpecificJourneyStop(idx)}
-                              className={`px-2.5 py-1 rounded-full border text-[10px] font-black uppercase transition-all cursor-pointer ${
+                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border-[1.5px] text-[10px] font-black uppercase transition-all cursor-pointer ${
                                 isSelected
                                   ? "bg-black text-white border-black dark:bg-white dark:text-black dark:border-white shadow-[2px_2px_0_#10b981]"
                                   : "bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-300 border-black/25 dark:border-white/25 hover:border-black dark:hover:border-white"
                               }`}
                             >
-                              {String(idx + 1).padStart(2, "0")} · {stop.company}
+                              {isSelected && (
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 dark:bg-emerald-500" />
+                              )}
+                              <span>
+                                {String(idx + 1).padStart(2, "0")} · {stop.company}
+                              </span>
                             </button>
                           )
                         })}
@@ -1595,9 +1676,11 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                           className={`absolute -left-7 sm:-left-10 -translate-x-1/2 top-5 w-7 h-7 rounded-full border-2 flex items-center justify-center font-mono text-[10px] font-black transition-all cursor-pointer z-10 ${
                             isCurr
                               ? "bg-emerald-400 text-slate-950 border-black dark:border-white shadow-[0_0_14px_rgba(16,185,129,0.65)] scale-105"
-                              : isOpen
-                                ? "bg-sky-500 text-white border-black dark:border-white shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_#6366f1]"
-                                : "bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-200 border-black/80 dark:border-white/70 hover:scale-110"
+                              : isOnBadge
+                                ? "bg-amber-300 text-black border-black dark:border-white shadow-[2px_2px_0_#000] scale-105"
+                                : isOpen
+                                  ? "bg-sky-500 text-white border-black dark:border-white shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_#6366f1]"
+                                  : "bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-200 border-black/80 dark:border-white/70 hover:scale-110"
                           }`}
                         >
                           {isCurr ? (
@@ -1612,7 +1695,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                           className={`rounded-3xl border-2 transition-all duration-200 overflow-hidden backdrop-blur-xl ${
                             isCurr
                               ? "border-emerald-700 dark:border-emerald-400/80 bg-white/95 dark:bg-[#0e1415]/95 shadow-[5px_5px_0_#059669] dark:shadow-[5px_5px_0_#10b981]"
-                              : isOpen
+                              : isOnBadge || isOpen
                                 ? "border-black dark:border-white/80 bg-white/95 dark:bg-[#0f1118]/95 shadow-[5px_5px_0_#000] dark:shadow-[5px_5px_0_#6366f1]"
                                 : "border-black/75 dark:border-white/30 bg-white/85 dark:bg-[#0f1118]/80 shadow-[3px_3px_0_#000] dark:shadow-[3px_3px_0_#334155] hover:shadow-[4px_4px_0_#000] dark:hover:border-white/60"
                           }`}
@@ -1637,18 +1720,18 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                                 </span>
 
                                 {isOnBadge && (
-                                  <span className="px-2 py-0.5 rounded-full bg-amber-200 dark:bg-amber-400/20 text-black dark:text-amber-200 border border-black/40 dark:border-amber-300/50 text-[9px] font-black uppercase">
-                                    ✦ On Lanyard
+                                  <span className="px-2 py-0.5 rounded-full bg-amber-200 dark:bg-amber-400/20 text-black dark:text-amber-200 border border-black/50 dark:border-amber-300/50 text-[9px] font-black uppercase">
+                                    ✦ Active on Pass
                                   </span>
                                 )}
 
-                                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-stone-500 dark:text-stone-400">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-stone-100 dark:bg-stone-800/80 text-[10.5px] font-bold text-stone-600 dark:text-stone-300">
                                   <Calendar className="w-3 h-3 text-sky-500" />
                                   {exp.period}
                                 </span>
 
                                 {exp.type && (
-                                  <span className="px-2 py-0.5 rounded-md bg-stone-100 dark:bg-stone-800 text-[10px] font-bold text-stone-600 dark:text-stone-300">
+                                  <span className="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200/70 dark:border-indigo-700/50 text-[10px] font-bold text-indigo-700 dark:text-indigo-300">
                                     {exp.type}
                                   </span>
                                 )}
