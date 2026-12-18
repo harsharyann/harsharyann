@@ -9,6 +9,11 @@
     --text-secondary: #262626;
     --text-muted: #525252;
     --border-color: #000000;
+    --color-background: #faf8f3;
+    --color-foreground: #0f172a;
+    --color-border: rgba(15, 23, 42, 0.25);
+    --color-muted: #f1f5f9;
+    --color-primary: #4f46e5;
   }
 
   html.dark {
@@ -17,6 +22,11 @@
     --text-secondary: #e4e4e7;
     --text-muted: #a1a1aa;
     --border-color: #ffffff;
+    --color-background: #0f121b;
+    --color-foreground: #f8fafc;
+    --color-border: rgba(255, 255, 255, 0.22);
+    --color-muted: #1e293b;
+    --color-primary: #818cf8;
   }
 }
 
