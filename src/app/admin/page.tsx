@@ -795,30 +795,16 @@ export default function AdminPage() {
           aria-hidden="true"
         />
 
-        {/* Minimal Typographic Header (Zero Logo / Favicon) + Collapse Toggle */}
-        <div className="relative z-10 px-4 py-3.5 border-b border-slate-900/[0.07] dark:border-white/[0.09] flex items-center justify-between gap-2 bg-white/30 dark:bg-white/[0.02] shrink-0">
-          {!isSidebarCollapsed ? (
-            <Link
-              href="/"
-              className="flex flex-col min-w-0 group cursor-pointer"
-              title="Return to Live Portfolio"
-            >
-              <span className="font-['Space_Grotesk'] text-[13.5px] font-black tracking-tight text-slate-900 dark:text-white truncate leading-none group-hover:opacity-80 transition-opacity">
-                SOCIUS STUDIO
-              </span>
-              <span className="font-mono text-[9px] text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5 mt-1.5 font-bold tracking-widest uppercase">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                <span>{isDirty ? "DRAFT UNSAVED" : "LIVE SYNCED"}</span>
-              </span>
-            </Link>
-          ) : (
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse mx-auto" title={isDirty ? "Draft Unsaved" : "Live Synced"} />
-          )}
-
+        {/* Minimal Collapse Toggle Row (Desktop Only — Zero Brand / Status Text) */}
+        <div
+          className={`relative z-10 hidden md:flex items-center px-3.5 pt-3 pb-1 shrink-0 ${
+            isSidebarCollapsed ? "justify-center" : "justify-end"
+          }`}
+        >
           <button
             type="button"
             onClick={() => setIsSidebarCollapsed((prev) => !prev)}
-            className="hidden md:inline-flex items-center justify-center w-7 h-7 rounded-full bg-white/75 dark:bg-white/[0.1] hover:bg-white dark:hover:bg-white/[0.2] border border-white/90 dark:border-white/20 backdrop-blur-xl text-slate-800 dark:text-white cursor-pointer shrink-0 transition-all hover:scale-105 active:scale-95 shadow-[0_4px_12px_-4px_rgba(15,23,42,0.16),inset_0_1px_0_rgba(255,255,255,0.9)] font-mono text-sm font-black leading-none"
+            className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-white/75 dark:bg-white/[0.1] hover:bg-white dark:hover:bg-white/[0.2] border border-white/90 dark:border-white/20 backdrop-blur-xl text-slate-800 dark:text-white cursor-pointer shrink-0 transition-all hover:scale-105 active:scale-95 shadow-[0_4px_12px_-4px_rgba(15,23,42,0.16),inset_0_1px_0_rgba(255,255,255,0.9)] font-mono text-sm font-black leading-none"
             title={isSidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
             aria-label={isSidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
           >
