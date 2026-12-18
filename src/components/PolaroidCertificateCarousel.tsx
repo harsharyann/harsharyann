@@ -278,12 +278,15 @@ function SecurityWatermarkOverlay() {
   )
 }
 
-function getCertGradientPalette(category: string, color?: string): {
+interface CertPalette {
   id: number
   accent: string
-  colors: [string, string, string]
-  glow: string
-} {
+  accentEnd: string
+  badgeClass: string
+  textAccentClass: string
+}
+
+function getCertGradientPalette(category: string, color?: string): CertPalette {
   const normColor = (color || "").toLowerCase().trim()
   const cat = (category || "").toLowerCase()
 
@@ -291,16 +294,20 @@ function getCertGradientPalette(category: string, color?: string): {
     return {
       id: 1,
       accent: "#059669",
-      colors: ["#059669", "#a3e635", "#06b6d4"],
-      glow: "rgba(16, 185, 129, 0.28)",
+      accentEnd: "#0d9488",
+      badgeClass:
+        "bg-emerald-500/10 border-emerald-600/20 text-emerald-800 dark:bg-emerald-400/15 dark:border-emerald-300/30 dark:text-emerald-200",
+      textAccentClass: "text-emerald-700 dark:text-emerald-300",
     }
   }
   if (normColor.includes("cyan") || normColor === "#06b6d4" || cat.includes("program") || cat.includes("code") || cat.includes("web") || cat.includes("software")) {
     return {
       id: 2,
-      accent: "#1d4ed8",
-      colors: ["#1d4ed8", "#8b5cf6", "#2dd4bf"],
-      glow: "rgba(59, 130, 246, 0.28)",
+      accent: "#0284c7",
+      accentEnd: "#2563eb",
+      badgeClass:
+        "bg-sky-500/10 border-sky-600/20 text-sky-800 dark:bg-sky-400/15 dark:border-sky-300/30 dark:text-sky-200",
+      textAccentClass: "text-sky-700 dark:text-sky-300",
     }
   }
   if (
@@ -314,9 +321,11 @@ function getCertGradientPalette(category: string, color?: string): {
   ) {
     return {
       id: 3,
-      accent: "#be123c",
-      colors: ["#be123c", "#f43f5e", "#fb923c"],
-      glow: "rgba(225, 29, 72, 0.28)",
+      accent: "#e11d48",
+      accentEnd: "#ea580c",
+      badgeClass:
+        "bg-rose-500/10 border-rose-600/20 text-rose-800 dark:bg-rose-400/15 dark:border-rose-300/30 dark:text-rose-200",
+      textAccentClass: "text-rose-700 dark:text-rose-300",
     }
   }
   if (
@@ -328,42 +337,30 @@ function getCertGradientPalette(category: string, color?: string): {
   ) {
     return {
       id: 4,
-      accent: "#6d28d9",
-      colors: ["#6d28d9", "#ec4899", "#22d3ee"],
-      glow: "rgba(139, 92, 246, 0.3)",
+      accent: "#4f46e5",
+      accentEnd: "#7c3aed",
+      badgeClass:
+        "bg-indigo-500/10 border-indigo-600/20 text-indigo-800 dark:bg-indigo-400/15 dark:border-indigo-300/30 dark:text-indigo-200",
+      textAccentClass: "text-indigo-700 dark:text-indigo-300",
     }
   }
   return {
     id: 0,
-    accent: "#ea580c",
-    colors: ["#ea580c", "#f43f5e", "#facc15"],
-    glow: "rgba(234, 88, 12, 0.28)",
+    accent: "#d97706",
+    accentEnd: "#ea580c",
+    badgeClass:
+      "bg-amber-500/10 border-amber-600/20 text-amber-800 dark:bg-amber-400/15 dark:border-amber-300/30 dark:text-amber-200",
+    textAccentClass: "text-amber-700 dark:text-amber-300",
   }
 }
 
 const CERT_THEME_CSS = `
-.pf-cert-pal-0 { --pf-ct-grad: linear-gradient(100deg, #9a3412, #c2410c 34%, #b45309 64%, #9a3412); --pf-cbar: linear-gradient(90deg, #c2410c, #d97706); }
-.pf-cert-pal-1 { --pf-ct-grad: linear-gradient(100deg, #065f46, #047857 34%, #0f766e 64%, #065f46); --pf-cbar: linear-gradient(90deg, #059669, #0d9488); }
-.pf-cert-pal-2 { --pf-ct-grad: linear-gradient(100deg, #1e40af, #0369a1 34%, #0f766e 64%, #1e40af); --pf-cbar: linear-gradient(90deg, #2563eb, #0d9488); }
-.pf-cert-pal-3 { --pf-ct-grad: linear-gradient(100deg, #9f1239, #be123c 34%, #c2410c 64%, #9f1239); --pf-cbar: linear-gradient(90deg, #e11d48, #ea580c); }
-.pf-cert-pal-4 { --pf-ct-grad: linear-gradient(100deg, #3730a3, #6d28d9 34%, #be185d 64%, #3730a3); --pf-cbar: linear-gradient(90deg, #4f46e5, #db2777); }
-
-html.dark .pf-cert-pal-0 { --pf-ct-grad: linear-gradient(100deg, #fb923c, #f43f5e 32%, #facc15 58%, #fb923c); --pf-cbar: linear-gradient(90deg, #f97316, #facc15); }
-html.dark .pf-cert-pal-1 { --pf-ct-grad: linear-gradient(100deg, #34d399, #a3e635 32%, #22d3ee 58%, #34d399); --pf-cbar: linear-gradient(90deg, #22c55e, #22d3ee); }
-html.dark .pf-cert-pal-2 { --pf-ct-grad: linear-gradient(100deg, #60a5fa, #a78bfa 32%, #2dd4bf 58%, #60a5fa); --pf-cbar: linear-gradient(90deg, #3b82f6, #2dd4bf); }
-html.dark .pf-cert-pal-3 { --pf-ct-grad: linear-gradient(100deg, #fb7185, #f43f5e 32%, #fb923c 58%, #fb7185); --pf-cbar: linear-gradient(90deg, #f43f5e, #fb923c); }
-html.dark .pf-cert-pal-4 { --pf-ct-grad: linear-gradient(100deg, #a78bfa, #f472b6 32%, #22d3ee 58%, #a78bfa); --pf-cbar: linear-gradient(90deg, #a855f7, #ec4899); }
-
-.pf-cert-grad-title {
-  background-image: var(--pf-ct-grad);
-  background-size: 240% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
+.pf-cert-dot-grid {
+  background-image: radial-gradient(rgba(15, 23, 42, 0.1) 1px, transparent 1px);
+  background-size: 14px 14px;
 }
-.pf-cert-grad-bar {
-  background-image: var(--pf-cbar);
+html.dark .pf-cert-dot-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px);
 }
 `
 
@@ -391,26 +388,22 @@ function CertificateFlipCard({
   const pal = getCertGradientPalette(cert.category || "", cert.color)
   const skillsList = cert.skillsLearned || []
 
-  // Pointer-tracking 3D tilt + radial glare
+  // Calibrated pointer-tracking 3D tilt + specular glare
   const ptrX = useMotionValue(0)
   const ptrY = useMotionValue(0)
   const hovering = useMotionValue(0)
 
-  const smoothX = useSpring(ptrX, { stiffness: 180, damping: 18, mass: 0.5 })
-  const smoothY = useSpring(ptrY, { stiffness: 180, damping: 18, mass: 0.5 })
-  const smoothHov = useSpring(hovering, { stiffness: 200, damping: 24 })
+  const smoothX = useSpring(ptrX, { stiffness: 190, damping: 20, mass: 0.55 })
+  const smoothY = useSpring(ptrY, { stiffness: 190, damping: 20, mass: 0.55 })
+  const smoothHov = useSpring(hovering, { stiffness: 220, damping: 26 })
 
-  const tiltRx = useTransform(smoothY, [-1, 1], [8, -8])
-  const tiltRy = useTransform(smoothX, [-1, 1], [-10, 10])
-  const glareX = useTransform(smoothX, [-1, 1], [10, 90])
-  const glareY = useTransform(smoothY, [-1, 1], [10, 90])
-  const glareAngle = useTransform(smoothX, [-1, 1], [102, 142])
-  const titlePosX = useTransform(smoothX, [-1, 1], [0, 100])
-  const shadowX = useTransform(smoothX, [-1, 1], [16, -10])
-  const shadowY = useTransform(smoothY, [-1, 1], [18, 8])
+  const tiltRx = useTransform(smoothY, [-1, 1], [6, -6])
+  const tiltRy = useTransform(smoothX, [-1, 1], [-7, 7])
+  const glareX = useTransform(smoothX, [-1, 1], [12, 88])
+  const glareY = useTransform(smoothY, [-1, 1], [12, 88])
+  const glareAngle = useTransform(smoothX, [-1, 1], [105, 138])
 
-  const glareBg = useMotionTemplate`radial-gradient(circle at ${glareX}% ${glareY}%, rgba(255,255,255,0.28), rgba(255,255,255,0) 52%), linear-gradient(${glareAngle}deg, rgba(255,255,255,0) 30%, rgba(255,255,255,0.12) 48%, rgba(255,255,255,0) 64%)`
-  const titleBgPos = useMotionTemplate`${titlePosX}% 50%`
+  const glareBg = useMotionTemplate`radial-gradient(circle at ${glareX}% ${glareY}%, rgba(255,255,255,0.24), rgba(255,255,255,0) 48%), linear-gradient(${glareAngle}deg, rgba(255,255,255,0) 32%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0) 68%)`
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (prefersReducedMotion || isFlipped) return
@@ -434,30 +427,13 @@ function CertificateFlipCard({
       ref={setCardRef}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className={`pf-cert-pal-${pal.id} relative snap-center shrink-0 w-[84vw] max-w-[344px] md:w-auto md:max-w-none h-full flex flex-col`}
+      className="relative snap-center shrink-0 w-[86vw] max-w-[380px] md:w-auto md:max-w-none h-full flex flex-col"
       style={{
-        perspective: "1300px",
+        perspective: "1400px",
         zIndex: isFlipped ? 30 : 1,
       }}
     >
-      {/* Floating Soft Drop Shadow Layer (Theme-Adaptive) */}
-      {!prefersReducedMotion && (
-        <motion.div
-          aria-hidden="true"
-          style={{
-            x: isFlipped ? 8 : shadowX,
-            y: isFlipped ? 18 : shadowY,
-          }}
-          animate={{
-            scale: isFlipped ? 0.96 : 0.94,
-            opacity: isFlipped ? 0.36 : 0.2,
-          }}
-          transition={{ duration: 0.4 }}
-          className="pointer-events-none absolute inset-x-4 top-6 bottom-1 rounded-[30px] bg-slate-900/45 dark:bg-black/90 blur-2xl"
-        />
-      )}
-
-      {/* Outer Pointer-Tracking Tilt Shell */}
+      {/* Pointer-Tracking 3D Tilt Shell */}
       <motion.div
         style={{
           transformStyle: "preserve-3d",
@@ -466,19 +442,19 @@ function CertificateFlipCard({
         }}
         className="relative w-full h-full flex-1"
       >
-        {/* Inner 3D Flip Core — CSS Grid overlap auto-sizes to fit BOTH faces with ZERO scroll */}
+        {/* 3D Flip Core — CSS Grid overlap auto-sizes BOTH faces with zero scroll */}
         <motion.div
           initial={false}
           animate={{
             rotateY: isFlipped ? 180 : 0,
-            scale: prefersReducedMotion ? 1 : isFlipped ? 1.025 : 1,
-            y: prefersReducedMotion ? 0 : isFlipped ? -5 : 0,
+            scale: prefersReducedMotion ? 1 : isFlipped ? 1.018 : 1,
+            y: prefersReducedMotion ? 0 : isFlipped ? -4 : 0,
           }}
           transition={
             prefersReducedMotion
               ? { duration: 0.2 }
               : {
-                  rotateY: { type: "spring", stiffness: 195, damping: 21, mass: 0.92 },
+                  rotateY: { type: "spring", stiffness: 195, damping: 22, mass: 0.9 },
                   scale: { type: "spring", stiffness: 260, damping: 24 },
                   y: { type: "spring", stiffness: 260, damping: 24 },
                 }
@@ -487,7 +463,7 @@ function CertificateFlipCard({
           style={{ transformStyle: "preserve-3d" }}
         >
           {/* ══════════════════════════════════════════════════════
-              FRONT FACE — Theme-Adaptive Credential Card
+              FRONT FACE — Museum-Grade Archival Credential Card
           ══════════════════════════════════════════════════════ */}
           <div
             role="button"
@@ -505,101 +481,106 @@ function CertificateFlipCard({
               backfaceVisibility: "hidden",
               WebkitBackfaceVisibility: "hidden",
             }}
-            className={`group col-start-1 row-start-1 relative rounded-[24px] overflow-hidden bg-[#f7f4ec] dark:bg-[#10141f] text-[#141312] dark:text-[#f4f4f5] border border-black/[0.11] dark:border-white/[0.12] hover:border-black/[0.24] dark:hover:border-white/[0.26] shadow-[0_10px_28px_-14px_rgba(15,23,42,0.14)] dark:shadow-[0_12px_32px_-14px_rgba(0,0,0,0.72)] transition-[border-color,box-shadow] duration-300 cursor-pointer flex flex-col justify-between p-5 ${
+            className={`group col-start-1 row-start-1 relative rounded-[24px] overflow-hidden bg-[#f9f6ef] dark:bg-[#10141f] text-[#111318] dark:text-[#f8fafc] border border-black/[0.1] dark:border-white/[0.12] hover:border-black/[0.22] dark:hover:border-white/[0.25] shadow-[0_12px_30px_-18px_rgba(15,23,42,0.18),0_2px_6px_-2px_rgba(15,23,42,0.06)] hover:shadow-[0_22px_44px_-20px_rgba(15,23,42,0.24),0_4px_12px_-4px_rgba(15,23,42,0.08)] dark:shadow-[0_16px_38px_-18px_rgba(0,0,0,0.8)] transition-[border-color,box-shadow] duration-300 cursor-pointer flex flex-col justify-between ${
               isFlipped ? "pointer-events-none" : "pointer-events-auto"
             }`}
           >
-            {/* Subtle Inner Archival Hairline */}
+            {/* Razor-sharp 3.5px Gradient Top Edge */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-2.5 rounded-[16px] border border-black/[0.05] dark:border-white/[0.06]"
-            />
-
-            {/* Ambient 3-Color Aura Framing the Exhibit Window */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute left-1/2 top-[34%] -translate-x-1/2 -translate-y-1/2 w-56 h-40 rounded-full blur-3xl opacity-20 dark:opacity-35 group-hover:opacity-35 dark:group-hover:opacity-55 transition-opacity duration-500"
+              className="h-[3.5px] w-full shrink-0"
               style={{
-                background: `radial-gradient(circle, ${pal.colors[1]}, ${pal.colors[0]} 50%, ${pal.colors[2]} 85%, transparent 100%)`,
+                background: `linear-gradient(90deg, ${pal.accent}, ${pal.accentEnd})`,
               }}
             />
 
-            {/* Top Row: Category + Date & Circular Action Button */}
-            <div className="relative z-10 flex items-start justify-between gap-3">
-              <div className="min-w-0 space-y-0.5">
-                <div className="font-['Space_Grotesk'] text-[10px] font-bold uppercase tracking-[0.14em] leading-tight text-[#141312] dark:text-[#f4f4f5] truncate">
+            <div className="relative flex-1 flex flex-col justify-between p-5 gap-3.5">
+              {/* Top Row */}
+              <div className="flex items-center justify-between gap-2">
+                <span
+                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full border font-mono text-[9px] font-bold uppercase tracking-[0.12em] truncate ${pal.badgeClass}`}
+                >
                   {cert.category}
-                </div>
-                <div className="font-mono text-[9.5px] font-medium tracking-[0.03em] text-stone-500 dark:text-[#a1a1aa] truncate">
-                  {cert.issueDate || "Verified Credential"}
+                </span>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  {cert.issueDate && (
+                    <span className="font-mono text-[9.5px] font-semibold text-stone-500 dark:text-slate-400">
+                      {cert.issueDate}
+                    </span>
+                  )}
+                  <span
+                    aria-hidden="true"
+                    className="w-8 h-8 rounded-full border border-black/12 dark:border-white/15 bg-white/80 dark:bg-white/[0.06] group-hover:bg-black group-hover:text-white dark:group-hover:bg-white dark:group-hover:text-[#0f172a] transition-all duration-300 grid place-items-center shrink-0"
+                  >
+                    <RotateCw className="w-3.5 h-3.5 transition-transform duration-500 group-hover:rotate-180" />
+                  </span>
                 </div>
               </div>
 
-              <span
-                aria-hidden="true"
-                className="w-8 h-8 rounded-full border border-black/15 dark:border-white/20 bg-white/75 dark:bg-white/[0.07] group-hover:bg-white dark:group-hover:bg-white/[0.16] group-hover:scale-[1.08] transition-all duration-300 grid place-items-center shrink-0 shadow-[0_2px_8px_rgba(15,23,42,0.06)] dark:shadow-none"
-              >
-                <RotateCw className="w-3.5 h-3.5 text-[#141312] dark:text-[#f4f4f5] transition-transform duration-500 group-hover:rotate-180" />
-              </span>
-            </div>
+              {/* Double-Matted Exhibit Window Over Subtle Dot Grid */}
+              <div className="relative rounded-2xl p-2 bg-white/90 dark:bg-[#171c2b] border border-black/[0.08] dark:border-white/[0.09] shadow-[0_8px_22px_-14px_rgba(15,23,42,0.22)]">
+                <div
+                  aria-hidden="true"
+                  className="pf-cert-dot-grid pointer-events-none absolute inset-0 rounded-2xl opacity-50"
+                />
+                <div className="relative aspect-[16/10] rounded-xl overflow-hidden bg-[#0c1018] border border-black/10 dark:border-white/10">
+                  {cert.imageUrl ? (
+                    <img
+                      src={formatGoogleDriveImageUrl(cert.imageUrl)}
+                      alt={cert.title}
+                      draggable={false}
+                      onDragStart={(e) => e.preventDefault()}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover select-none pointer-events-none transition-transform duration-500 group-hover:scale-[1.035]"
+                      onError={(e) => {
+                        const target = e.currentTarget
+                        if (!target.dataset.triedFallback && isGoogleDriveUrl(cert.imageUrl)) {
+                          target.dataset.triedFallback = "true"
+                          target.src = formatGoogleDriveThumbnailUrl(cert.imageUrl)
+                        }
+                      }}
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center">
+                      <Award className="w-7 h-7" style={{ color: pal.accent }} />
+                    </div>
+                  )}
+                  <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/75 backdrop-blur-sm border border-white/10 font-mono text-[8px] font-bold uppercase tracking-wider text-emerald-300">
+                    <CheckCircle2 className="w-2.5 h-2.5" />
+                    <span>Verified</span>
+                  </span>
+                </div>
+              </div>
 
-            {/* Center Exhibit Window */}
-            <div className="relative z-10 my-3 aspect-[16/10] rounded-2xl overflow-hidden bg-[#14151a] border border-black/10 dark:border-white/10 shadow-[0_12px_26px_-14px_rgba(15,23,42,0.35)] dark:shadow-[0_14px_30px_-14px_rgba(0,0,0,0.85)]">
-              {cert.imageUrl ? (
-                <img
-                  src={formatGoogleDriveImageUrl(cert.imageUrl)}
-                  alt={cert.title}
-                  draggable={false}
-                  onDragStart={(e) => e.preventDefault()}
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover select-none pointer-events-none transition-transform duration-500 group-hover:scale-[1.04]"
-                  onError={(e) => {
-                    const target = e.currentTarget
-                    if (!target.dataset.triedFallback && isGoogleDriveUrl(cert.imageUrl)) {
-                      target.dataset.triedFallback = "true"
-                      target.src = formatGoogleDriveThumbnailUrl(cert.imageUrl)
-                    }
+              {/* Title + Accent Bar + Issuer */}
+              <div className="space-y-2 mt-auto">
+                <div
+                  aria-hidden="true"
+                  className="h-[2.5px] w-7 rounded-full transition-all duration-300 group-hover:w-12"
+                  style={{
+                    background: `linear-gradient(90deg, ${pal.accent}, ${pal.accentEnd})`,
                   }}
                 />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center">
-                  <Award className="w-7 h-7" style={{ color: pal.colors[1] }} />
+                <h4 className="font-['Space_Grotesk'] text-[17px] sm:text-[18px] font-bold tracking-[-0.02em] leading-[1.2] text-[#111318] dark:text-white">
+                  {cert.title}
+                </h4>
+
+                <div className="pt-2.5 border-t border-black/[0.08] dark:border-white/10 flex items-center justify-between gap-2 font-mono text-[9.5px]">
+                  <span className="truncate text-stone-600 dark:text-slate-300 font-medium">
+                    {cert.issuer}
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-1 text-[9.5px] font-bold uppercase tracking-[0.14em] shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 ${pal.textAccentClass}`}
+                  >
+                    <span>Details</span>
+                    <RotateCw className="w-3 h-3" />
+                  </span>
                 </div>
-              )}
-              <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/75 backdrop-blur-sm border border-white/10 font-mono text-[8px] font-bold uppercase tracking-wider text-emerald-300">
-                <CheckCircle2 className="w-2.5 h-2.5" />
-                <span>Verified</span>
-              </span>
-            </div>
-
-            {/* Bottom Block: Adaptive Gradient Title + 3px Bar + Issuer */}
-            <div className="relative z-10 space-y-2 mt-auto">
-              <motion.h4
-                style={{
-                  backgroundPosition: prefersReducedMotion ? "50% 50%" : titleBgPos,
-                }}
-                className="pf-cert-grad-title font-['Space_Grotesk'] text-[17px] sm:text-[18px] font-bold tracking-[-0.015em] leading-[1.2]"
-              >
-                {cert.title}
-              </motion.h4>
-
-              {/* Signature Rounded Gradient Bar */}
-              <div
-                aria-hidden="true"
-                className="pf-cert-grad-bar h-[3px] w-7 rounded-full transition-all duration-300 group-hover:w-12"
-              />
-
-              <div className="pt-2 border-t border-black/[0.08] dark:border-white/10 flex items-center justify-between gap-2 font-mono text-[9.5px]">
-                <span className="truncate text-stone-600 dark:text-[#a1a1aa] font-medium">
-                  {cert.issuer}
-                </span>
-                <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-stone-500 dark:text-[#a1a1aa] group-hover:text-black dark:group-hover:text-white transition-colors shrink-0">
-                  Flip ↻
-                </span>
               </div>
             </div>
 
-            {/* Interactive Pointer-Tracking Radial Glare */}
+            {/* Subtle Pointer-Tracking Glare */}
             {!prefersReducedMotion && (
               <motion.div
                 aria-hidden="true"
@@ -613,7 +594,7 @@ function CertificateFlipCard({
           </div>
 
           {/* ══════════════════════════════════════════════════════
-              BACK FACE — Theme-Adaptive No-Scroll Verification Dossier
+              BACK FACE — Clean Archival Verification Dossier (No Scroll)
               (Clicking anywhere non-interactive flips back!)
           ══════════════════════════════════════════════════════ */}
           <div
@@ -633,16 +614,16 @@ function CertificateFlipCard({
               backfaceVisibility: "hidden",
               WebkitBackfaceVisibility: "hidden",
             }}
-            className={`group/back col-start-1 row-start-1 relative rounded-[24px] overflow-hidden bg-[#fffdf8] dark:bg-[#0e121c] text-[#141312] dark:text-[#f4f4f5] border border-black/[0.14] dark:border-white/[0.16] shadow-[0_18px_44px_-18px_rgba(15,23,42,0.22)] dark:shadow-[0_24px_56px_-18px_rgba(0,0,0,0.88)] cursor-pointer flex flex-col justify-between p-4 sm:p-5 ${
+            className={`group/back col-start-1 row-start-1 relative rounded-[24px] overflow-hidden bg-[#fffef9] dark:bg-[#121622] text-[#111318] dark:text-[#f8fafc] border border-black/[0.14] dark:border-white/[0.16] shadow-[0_20px_48px_-20px_rgba(15,23,42,0.25)] dark:shadow-[0_26px_58px_-18px_rgba(0,0,0,0.88)] cursor-pointer flex flex-col justify-between ${
               isFlipped ? "pointer-events-auto" : "pointer-events-none"
             }`}
           >
-            {/* Subtle Ambient Corner Tint */}
+            {/* Top Matching 3.5px Gradient Edge */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -top-16 -left-16 w-48 h-48 rounded-full blur-3xl opacity-18 dark:opacity-30"
+              className="h-[3.5px] w-full shrink-0"
               style={{
-                background: `radial-gradient(circle, ${pal.colors[1]}, ${pal.colors[0]} 55%, transparent 100%)`,
+                background: `linear-gradient(90deg, ${pal.accent}, ${pal.accentEnd})`,
               }}
             />
 
@@ -652,7 +633,7 @@ function CertificateFlipCard({
                 aria-hidden="true"
                 initial={false}
                 animate={{
-                  x: isFlipped ? "290%" : "-120%",
+                  x: isFlipped ? "300%" : "-120%",
                   opacity: isFlipped ? [0, 0.45, 0] : 0,
                 }}
                 transition={{
@@ -662,120 +643,121 @@ function CertificateFlipCard({
                 className="pointer-events-none absolute -inset-y-12 left-0 w-1/3 rotate-[20deg] z-20"
                 style={{
                   background:
-                    "linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent)",
+                    "linear-gradient(90deg, transparent, rgba(255,255,255,0.32), transparent)",
                 }}
               />
             )}
 
-            {/* Top Header */}
-            <div className="relative z-10 flex items-center justify-between gap-2 pb-2.5 border-b border-black/[0.08] dark:border-white/10">
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/12 dark:bg-emerald-500/15 border border-emerald-600/25 dark:border-emerald-400/30 font-mono text-[8.5px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 truncate">
-                <CheckCircle2 className="w-2.5 h-2.5 shrink-0" />
-                <span className="truncate">{formatVerificationText(cert)}</span>
-              </span>
+            <div className="relative z-10 flex-1 flex flex-col justify-between p-5 gap-3.5">
+              {/* Top Header */}
+              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-black/[0.08] dark:border-white/10">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/12 dark:bg-emerald-500/15 border border-emerald-600/25 dark:border-emerald-400/30 font-mono text-[8.5px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 truncate">
+                  <CheckCircle2 className="w-2.5 h-2.5 shrink-0" />
+                  <span className="truncate">{formatVerificationText(cert)}</span>
+                </span>
 
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/[0.05] dark:bg-white/[0.08] group-hover/back:bg-black/[0.1] dark:group-hover/back:bg-white/[0.16] border border-black/10 dark:border-white/15 font-mono text-[8.5px] font-bold uppercase tracking-wider text-stone-700 dark:text-zinc-100 transition-colors shrink-0">
-                <RotateCcw className="w-2.5 h-2.5 transition-transform duration-300 group-hover/back:-rotate-180" />
-                <span>Front</span>
-              </span>
-            </div>
-
-            {/* Complete No-Scroll Dossier Body */}
-            <motion.div
-              initial={false}
-              animate={{
-                opacity: isFlipped ? 1 : 0,
-                y: prefersReducedMotion ? 0 : isFlipped ? 0 : 8,
-              }}
-              transition={{
-                duration: prefersReducedMotion ? 0.15 : 0.28,
-                delay: isFlipped && !prefersReducedMotion ? 0.15 : 0,
-              }}
-              className="relative z-10 flex-1 py-3 space-y-2.5"
-            >
-              <div className="space-y-1">
-                <div className="font-mono text-[8.5px] font-bold uppercase tracking-[0.16em] text-stone-500 dark:text-[#a1a1aa]">
-                  {cert.category}
-                </div>
-                <h4 className="pf-cert-grad-title font-['Space_Grotesk'] text-[16px] sm:text-[17px] font-bold leading-snug">
-                  {cert.title}
-                </h4>
-                <div aria-hidden="true" className="pf-cert-grad-bar h-[2.5px] w-6 rounded-full" />
-                <p className="font-mono text-[10px] text-stone-600 dark:text-[#a1a1aa] flex items-center gap-1.5 pt-0.5">
-                  <ShieldCheck className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  <span className="truncate">
-                    <strong className="text-stone-900 dark:text-zinc-200">{cert.issuer}</strong>
-                    {cert.issueDate ? ` · ${cert.issueDate}` : ""}
-                  </span>
-                </p>
-              </div>
-
-              {cert.description && (
-                <p className="text-[11.5px] leading-[1.48] text-stone-700 dark:text-zinc-300">
-                  {cert.description}
-                </p>
-              )}
-
-              {skillsList.length > 0 && (
-                <div className="space-y-1">
-                  <div className="font-mono text-[8px] font-bold uppercase tracking-[0.2em] text-stone-400 dark:text-zinc-400">
-                    Skills &amp; Knowledge
-                  </div>
-                  <div className="flex flex-wrap gap-1">
-                    {skillsList.map((skill) => (
-                      <span
-                        key={skill}
-                        className="px-1.5 py-0.5 rounded-md bg-black/[0.045] dark:bg-white/[0.07] border border-black/[0.07] dark:border-white/10 font-mono text-[8.5px] font-medium text-stone-700 dark:text-zinc-200"
-                      >
-                        {skill}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              <div className="pt-0.5 font-mono text-[9px] text-stone-500 dark:text-[#a1a1aa]">
-                ID:{" "}
-                <span className="font-bold text-stone-900 dark:text-zinc-100 break-all">
-                  {cert.credentialId || "VERIFIED-ON-FILE"}
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/[0.05] dark:bg-white/[0.08] group-hover/back:bg-black group-hover/back:text-white dark:group-hover/back:bg-white dark:group-hover/back:text-[#0f172a] border border-black/10 dark:border-white/15 font-mono text-[8.5px] font-bold uppercase tracking-wider transition-colors shrink-0">
+                  <RotateCcw className="w-2.5 h-2.5 transition-transform duration-300 group-hover/back:-rotate-180" />
+                  <span>Front</span>
                 </span>
               </div>
-            </motion.div>
 
-            {/* Footer Actions */}
-            <div className="relative z-10 pt-2.5 border-t border-black/[0.08] dark:border-white/10 flex items-center justify-between gap-2 font-mono">
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  tabIndex={isFlipped ? 0 : -1}
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    onInspect()
-                  }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#141312] text-white dark:bg-white dark:text-[#0b0b0c] text-[10px] font-bold hover:opacity-85 transition-opacity cursor-pointer"
-                >
-                  <ZoomIn className="w-3 h-3 text-amber-400 dark:text-amber-600" />
-                  <span>Inspect Full</span>
-                </button>
+              {/* Body */}
+              <motion.div
+                initial={false}
+                animate={{
+                  opacity: isFlipped ? 1 : 0,
+                  y: prefersReducedMotion ? 0 : isFlipped ? 0 : 8,
+                }}
+                transition={{
+                  duration: prefersReducedMotion ? 0.15 : 0.28,
+                  delay: isFlipped && !prefersReducedMotion ? 0.15 : 0,
+                }}
+                className="flex-1 space-y-3"
+              >
+                <div className="space-y-1.5">
+                  <span className={`font-mono text-[8.5px] font-bold uppercase tracking-[0.14em] ${pal.textAccentClass}`}>
+                    {cert.category}
+                  </span>
+                  <h4 className="font-['Space_Grotesk'] text-[17px] sm:text-[18px] font-bold tracking-[-0.02em] leading-snug text-[#111318] dark:text-white">
+                    {cert.title}
+                  </h4>
+                  <p className="font-mono text-[10px] text-stone-600 dark:text-slate-400 flex items-center gap-1.5">
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <span className="truncate">
+                      <strong className="text-stone-900 dark:text-slate-100">{cert.issuer}</strong>
+                      {cert.issueDate ? ` · ${cert.issueDate}` : ""}
+                    </span>
+                  </p>
+                </div>
 
-                {cert.credentialUrl && !isGoogleDriveUrl(cert.credentialUrl) && (
-                  <a
-                    href={cert.credentialUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    tabIndex={isFlipped ? 0 : -1}
-                    onClick={(e) => e.stopPropagation()}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-emerald-600/35 bg-emerald-500/12 text-emerald-800 dark:border-emerald-400/40 dark:bg-emerald-400/15 dark:text-emerald-200 text-[10px] font-bold hover:bg-emerald-500/20 dark:hover:bg-emerald-400/25 transition-colors"
-                  >
-                    <span>Verify</span>
-                    <ExternalLink className="w-2.5 h-2.5" />
-                  </a>
+                {cert.description && (
+                  <p className="text-[11.5px] leading-[1.5] text-stone-600 dark:text-slate-300">
+                    {cert.description}
+                  </p>
                 )}
-              </div>
 
-              <span className="text-[9px] font-semibold text-stone-400 dark:text-zinc-500 tabular-nums shrink-0">
-                {pad2(idx + 1)}/{pad2(total)}
-              </span>
+                {skillsList.length > 0 && (
+                  <div className="space-y-1.5">
+                    <div className="font-mono text-[8.5px] font-bold uppercase tracking-[0.18em] text-stone-400 dark:text-slate-400">
+                      Skills &amp; Knowledge
+                    </div>
+                    <div className="flex flex-wrap gap-1">
+                      {skillsList.map((skill) => (
+                        <span
+                          key={skill}
+                          className="px-2 py-0.5 rounded-md bg-black/[0.04] dark:bg-white/[0.06] border border-black/[0.07] dark:border-white/[0.1] font-mono text-[9px] font-medium text-stone-700 dark:text-slate-200"
+                        >
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="px-3 py-2 rounded-xl bg-black/[0.03] dark:bg-white/[0.04] border border-black/[0.07] dark:border-white/[0.08] font-mono text-[9.5px] text-stone-500 dark:text-slate-400 flex items-center justify-between gap-2">
+                  <span className="uppercase tracking-wider text-[8.5px] font-bold shrink-0">Credential ID</span>
+                  <span className="font-bold text-stone-900 dark:text-slate-100 truncate">
+                    {cert.credentialId || "VERIFIED-ON-FILE"}
+                  </span>
+                </div>
+              </motion.div>
+
+              {/* Footer Actions */}
+              <div className="pt-2.5 border-t border-black/[0.08] dark:border-white/10 flex items-center justify-between gap-2 font-mono">
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    tabIndex={isFlipped ? 0 : -1}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      onInspect()
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#111318] text-white dark:bg-white dark:text-[#0f172a] text-[10px] font-bold hover:opacity-85 transition-opacity cursor-pointer"
+                  >
+                    <ZoomIn className="w-3 h-3 text-amber-400 dark:text-amber-600" />
+                    <span>Inspect Full</span>
+                  </button>
+
+                  {cert.credentialUrl && !isGoogleDriveUrl(cert.credentialUrl) && (
+                    <a
+                      href={cert.credentialUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      tabIndex={isFlipped ? 0 : -1}
+                      onClick={(e) => e.stopPropagation()}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-emerald-600/30 bg-emerald-500/12 text-emerald-800 dark:border-emerald-400/35 dark:bg-emerald-400/15 dark:text-emerald-200 text-[10px] font-bold hover:bg-emerald-500/20 dark:hover:bg-emerald-400/25 transition-colors"
+                    >
+                      <span>Verify</span>
+                      <ExternalLink className="w-2.5 h-2.5" />
+                    </a>
+                  )}
+                </div>
+
+                <span className="text-[9px] font-semibold text-stone-400 dark:text-slate-500 tabular-nums shrink-0">
+                  {pad2(idx + 1)} / {pad2(total)}
+                </span>
+              </div>
             </div>
           </div>
         </motion.div>
@@ -1093,19 +1075,15 @@ export function PolaroidCertificateCarousel({
       )}
 
       {/* =========================================================================
-          THEME-ADAPTIVE 3D TILT + GLARE + NO-SCROLL FLIP CREDENTIAL CARDS
+          MUSEUM-GRADE 3D FLIP CREDENTIAL CARDS (LIGHT/DARK, NO SCROLL)
       ========================================================================= */}
-      <div className="max-w-5xl mx-auto space-y-5">
+      <div className="w-full space-y-5">
         <style>{CERT_THEME_CSS}</style>
         <div
           ref={rackRef}
           onScroll={handleRackScroll}
-          className={`flex flex-nowrap overflow-x-auto snap-x snap-mandatory gap-5 px-5 -mx-4 pb-8 pt-4 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden md:overflow-visible md:px-0 md:mx-0 md:pb-4 md:pt-3 md:grid md:gap-7 items-stretch ${
-            n === 1
-              ? "md:grid-cols-1 md:max-w-sm md:mx-auto"
-              : n === 2
-                ? "md:grid-cols-2 md:max-w-[740px] md:mx-auto"
-                : "md:grid-cols-2 lg:grid-cols-3"
+          className={`flex flex-nowrap overflow-x-auto snap-x snap-mandatory gap-5 px-5 -mx-4 pb-6 pt-3 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden md:overflow-visible md:px-0 md:mx-0 md:pb-2 md:pt-2 md:grid md:gap-6 items-stretch ${
+            n === 1 ? "md:grid-cols-1 md:max-w-md md:mx-auto" : "md:grid-cols-2"
           }`}
         >
           {certificates.map((cert, idx) => {
@@ -1128,10 +1106,10 @@ export function PolaroidCertificateCarousel({
           })}
         </div>
 
-        {/* Floating Mini-Card Dock (Mobile) */}
+        {/* Floating Dock Pill (Mobile) */}
         {n > 1 && (
           <div className="flex md:hidden justify-center">
-            <div className="inline-flex items-center gap-2 px-3 py-2 rounded-[24px] bg-[#fffdf8] dark:bg-[#141519] shadow-[0_12px_34px_rgba(0,0,0,0.08),inset_0_0_0_1px_rgba(0,0,0,0.08)] dark:shadow-[0_14px_34px_rgba(0,0,0,0.6),inset_0_0_0_1px_rgba(255,255,255,0.1)]">
+            <div className="inline-flex items-center gap-2 px-3 py-2 rounded-[22px] bg-[#fffef9] dark:bg-[#141824] shadow-[0_12px_30px_rgba(15,23,42,0.1),inset_0_0_0_1px_rgba(15,23,42,0.08)] dark:shadow-[0_14px_34px_rgba(0,0,0,0.6),inset_0_0_0_1px_rgba(255,255,255,0.1)]">
               <button
                 type="button"
                 onClick={() => scrollMobileTo(safeMobileIdx - 1)}
@@ -1151,32 +1129,18 @@ export function PolaroidCertificateCarousel({
                       onClick={() => selectCredential(idx, true, false)}
                       aria-label={`Select credential ${cert.title}`}
                       aria-pressed={isActive}
-                      className="relative flex flex-col items-center gap-1 p-1 rounded-lg transition-transform hover:-translate-y-0.5 active:scale-95 cursor-pointer"
+                      className="relative flex flex-col items-center gap-1 p-1 rounded-lg transition-transform active:scale-95 cursor-pointer"
                     >
                       <span
                         aria-hidden="true"
-                        className={`relative block w-6 h-8 rounded-[5px] overflow-hidden transition-colors duration-300 border ${
+                        className={`block h-1.5 rounded-full transition-all duration-300 ${
+                          isActive ? "w-6" : "w-1.5 bg-stone-300 dark:bg-zinc-600"
+                        }`}
+                        style={
                           isActive
-                            ? "bg-[#141312] dark:bg-[#0b0b0c] border-black/20 dark:border-white/25 shadow-[0_3px_8px_rgba(0,0,0,0.22)]"
-                            : "bg-stone-300 dark:bg-zinc-700 border-black/10 dark:border-white/10"
-                        }`}
-                      >
-                        <span className="absolute left-1 top-1 w-2.5 h-[2px] rounded-full bg-white/75" />
-                        <span
-                          className="absolute left-1 right-1 top-2.5 h-2.5 rounded-[2px] opacity-90"
-                          style={{
-                            background: `linear-gradient(135deg, ${pal.colors[1]}, ${pal.colors[0]})`,
-                          }}
-                        />
-                        <span
-                          className="absolute left-1 bottom-1.5 w-3.5 h-[2.5px] rounded-full"
-                          style={{ backgroundColor: pal.accent, opacity: isActive ? 1 : 0.6 }}
-                        />
-                      </span>
-                      <span
-                        className={`block h-[2.5px] rounded-full transition-all duration-300 ${
-                          isActive ? "w-3.5 bg-[#141312] dark:bg-white" : "w-1 bg-transparent"
-                        }`}
+                            ? { background: `linear-gradient(90deg, ${pal.accent}, ${pal.accentEnd})` }
+                            : undefined
+                        }
                       />
                     </button>
                   )
