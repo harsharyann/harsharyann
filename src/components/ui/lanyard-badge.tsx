@@ -319,6 +319,12 @@ export default function LanyardBadge({
     const arm = ringR * 2 + clipH + ch * 0.55 // ring to the card's centre of mass
     const N = 14
 
+    const STEP = 1 / 120
+    const GRAVITY = 2400
+    const ITER = 18
+    const PAD_X = 240
+    const PAD_B = 180
+
     let pts: Pt[] = []
     let links: Link[] = []
     let left: number[] = []
@@ -356,8 +362,8 @@ export default function LanyardBadge({
       dpr = Math.min(window.devicePixelRatio || 1, 2)
       W = Math.max(1, root.clientWidth)
       H = Math.max(1, root.clientHeight)
-      canvas.width = Math.round(W * dpr)
-      canvas.height = Math.round(H * dpr)
+      canvas.width = Math.round((W + PAD_X * 2) * dpr)
+      canvas.height = Math.round((H + PAD_B) * dpr)
 
       pts = []
       links = []
@@ -400,10 +406,6 @@ export default function LanyardBadge({
       }
     }
 
-    const STEP = 1 / 120
-    const GRAVITY = 2400
-    const ITER = 18
-
     // ---- drawing ---------------------------------------------------------
     const ribbon = (ids: number[], tex: HTMLCanvasElement, rest: number, light: number) => {
       const Wt = tex.width
@@ -421,7 +423,7 @@ export default function LanyardBadge({
         const v0 = i * rest * dpr
         const dv = rest * dpr
         const k = len / dv
-        ctx.setTransform(nx, ny, tx * k, ty * k, a.x * dpr - (nx * Wt) / 2 - tx * k * v0, a.y * dpr - (ny * Wt) / 2 - ty * k * v0)
+        ctx.setTransform(nx, ny, tx * k, ty * k, (a.x + PAD_X) * dpr - (nx * Wt) / 2 - tx * k * v0, a.y * dpr - (ny * Wt) / 2 - ty * k * v0)
         // +1.5 overlaps the next slice, so bends never show a hairline seam
         const src = Math.min(dv + 1.5, tex.height - v0)
         if (src > 0) ctx.drawImage(tex, 0, v0, Wt, src, 0, v0, Wt, src)
@@ -455,7 +457,7 @@ export default function LanyardBadge({
       const T = pts[iT]
       const ang = Math.atan2(T.x - B.x, T.y - B.y)
       const u = sw / 20
-      ctx.setTransform(dpr, 0, 0, dpr, B.x * dpr, B.y * dpr)
+      ctx.setTransform(dpr, 0, 0, dpr, (B.x + PAD_X) * dpr, B.y * dpr)
       ctx.rotate(-ang)
       ctx.shadowColor = "rgba(0,0,0,0.3)"
       ctx.shadowBlur = 6 * dpr
@@ -479,7 +481,7 @@ export default function LanyardBadge({
       ctx.stroke()
 
       // split ring
-      ctx.setTransform(dpr, 0, 0, dpr, T.x * dpr, (T.y + ringR * 0.8) * dpr)
+      ctx.setTransform(dpr, 0, 0, dpr, (T.x + PAD_X) * dpr, (T.y + ringR * 0.8) * dpr)
       ctx.lineWidth = Math.max(2.5, ringR * 0.38)
       ctx.strokeStyle = metal(-ringR, -ringR, ringR, ringR)
       ctx.beginPath()
@@ -520,6 +522,7 @@ export default function LanyardBadge({
       pts[iT].w = 0
       card.setPointerCapture(e.pointerId)
       card.style.cursor = "grabbing"
+      root.style.zIndex = "40"
     }
     const onMove = (e: PointerEvent) => {
       if (!drag || e.pointerId !== drag.id) return
@@ -536,6 +539,7 @@ export default function LanyardBadge({
       drag = null
       pts[iT].w = 0.8
       card.style.cursor = "grab"
+      root.style.zIndex = ""
     }
     card.addEventListener("pointerdown", onDown)
     card.addEventListener("pointermove", onMove)
@@ -672,13 +676,22 @@ export default function LanyardBadge({
   return (
     <section
       ref={rootRef}
-      className={"relative w-full overflow-hidden select-none " + className}
+      className={"relative w-full overflow-visible select-none " + className}
       style={{ height }}
     >
       <canvas
         ref={canvasRef}
         aria-hidden="true"
-        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", maxWidth: "none", display: "block", pointerEvents: "none" }}
+        style={{
+          position: "absolute",
+          top: 0,
+          left: -240,
+          width: "calc(100% + 480px)",
+          height: "calc(100% + 180px)",
+          maxWidth: "none",
+          display: "block",
+          pointerEvents: "none",
+        }}
       />
       <div
         ref={cardRef}

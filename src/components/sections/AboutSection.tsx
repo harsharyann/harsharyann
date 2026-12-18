@@ -883,7 +883,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
   const isActiveBadgeCurr = activeBadgeExp ? isCurrentRoleItem(activeBadgeExp) : false
 
   return (
-    <section id={id} className="py-12 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-6xl xl:max-w-7xl mx-auto space-y-12 sm:space-y-16 scroll-mt-14">
+    <section id={id} className="overflow-x-clip py-12 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-6xl xl:max-w-7xl mx-auto space-y-12 sm:space-y-16 scroll-mt-14">
       {/* ── HEADER ── */}
       <div className="pb-6 border-b-2 border-black dark:border-stone-800 space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
@@ -1760,7 +1760,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                 <div
                   ref={passRackRef}
                   onScroll={handlePassRackScroll}
-                  className={`flex flex-nowrap overflow-x-auto snap-x snap-mandatory gap-4 px-4 -mx-4 pb-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden md:overflow-visible md:px-0 md:mx-0 md:pb-0 md:grid md:gap-6 items-start ${
+                  className={`flex flex-nowrap overflow-x-auto snap-x snap-mandatory gap-4 px-6 -mx-4 pb-8 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden md:overflow-visible md:px-0 md:mx-0 md:pb-4 md:grid md:gap-6 items-start ${
                     orderedJourneyStops.length === 1
                       ? "md:grid-cols-1 md:max-w-sm md:mx-auto"
                       : orderedJourneyStops.length === 2
