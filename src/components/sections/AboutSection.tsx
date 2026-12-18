@@ -1268,202 +1268,246 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                 </div>
               </div>
 
-              {/* ── BACK FACE: Premium Obsidian & Brass Studio Dossier ── */}
+              {/* ── BACK FACE: Unique Theme-Adaptive Curated Specimen Ticket & Timeline Dossier ── */}
               {canFlipPhoto && (
                 <div
-                  className={`absolute inset-0 w-full h-full rounded-2xl bg-gradient-to-br from-[#161821] via-[#11131a] to-[#0a0b10] text-[#f5f2eb] border-2 sm:border-3 border-black dark:border-white/80 shadow-[8px_8px_0_#000] dark:shadow-[8px_8px_0_#fff] p-4 sm:p-5 flex flex-col justify-between overflow-hidden [backface-visibility:hidden] ${
+                  className={`absolute inset-0 w-full h-full rounded-2xl bg-gradient-to-br from-[#fffdf7] via-[#faf4e8] to-[#f4ecdd] dark:from-[#161822] dark:via-[#10121a] dark:to-[#0a0b10] text-stone-900 dark:text-[#f5f2eb] border-2 sm:border-3 border-black dark:border-white/85 shadow-[8px_8px_0_#000] dark:shadow-[8px_8px_0_#fff] flex flex-col justify-between overflow-hidden [backface-visibility:hidden] ${
                     isFlipped ? "pointer-events-auto" : "pointer-events-none"
                   }`}
                   style={{ transform: "rotateY(180deg)" }}
                 >
-                  {/* Subtle Ambient Luxury Glows + Archival Brass Inner Frame */}
+                  {/* Soft Adaptive Corner Washes & Architectural Registration Marks */}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute -top-12 -right-12 w-40 h-40 rounded-full bg-emerald-500/10 blur-2xl"
+                    className="pointer-events-none absolute -top-14 -right-14 w-44 h-44 rounded-full bg-amber-300/25 dark:bg-emerald-500/12 blur-2xl"
                   />
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute -bottom-12 -left-12 w-40 h-40 rounded-full bg-indigo-500/10 blur-2xl"
+                    className="pointer-events-none absolute -bottom-14 -left-14 w-44 h-44 rounded-full bg-emerald-300/20 dark:bg-indigo-500/12 blur-2xl"
                   />
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-2.5 rounded-xl border border-[#c9a96e]/20"
+                    className="pointer-events-none absolute inset-2.5 rounded-xl border border-black/[0.07] dark:border-[#c9a96e]/20"
                   />
 
-                  {/* Back Header with Mini Avatar */}
-                  <div className="relative z-10 flex items-center justify-between gap-2 pb-2.5 border-b border-white/10">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="relative w-9 h-9 rounded-full overflow-hidden border border-[#c9a96e]/60 ring-2 ring-white/5 bg-stone-800 shrink-0">
-                        <Image
-                          src={aboutPhotoSrc}
-                          alt={personal.name || "Harsh Aryan"}
-                          fill
-                          unoptimized
-                          sizes="36px"
-                          className="object-cover"
-                          style={getPhotoFramingStyle(
-                            personal.aboutPhotoZoom,
-                            personal.aboutPhotoPositionX,
-                            personal.aboutPhotoPositionY
-                          )}
-                          onError={markAboutPhotoFailed}
-                        />
+                  {/* Top Section: Masthead + Connected Timeline Track */}
+                  <div className="relative z-10 p-4 sm:p-5 pb-2 flex-1 flex flex-col justify-between min-h-0">
+                    {/* Header: Orbital Mini Portrait + Name + Minimal Flip Pill */}
+                    <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-black/10 dark:border-white/10">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="relative w-9 h-9 rounded-full overflow-hidden border-[1.5px] border-black dark:border-[#c9a96e]/70 ring-2 ring-amber-400/25 dark:ring-white/5 bg-stone-200 dark:bg-stone-800 shrink-0">
+                          <Image
+                            src={aboutPhotoSrc}
+                            alt={personal.name || "Harsh Aryan"}
+                            fill
+                            unoptimized
+                            sizes="36px"
+                            className="object-cover"
+                            style={getPhotoFramingStyle(
+                              personal.aboutPhotoZoom,
+                              personal.aboutPhotoPositionX,
+                              personal.aboutPhotoPositionY
+                            )}
+                            onError={markAboutPhotoFailed}
+                          />
+                        </div>
+                        <div className="min-w-0">
+                          <h4 className="font-signature text-xl sm:text-2xl font-bold text-black dark:text-[#f7f4ec] leading-none truncate">
+                            {personal.name || "Harsh Aryan"}
+                          </h4>
+                          <span className="font-mono text-[7.5px] font-bold uppercase tracking-[0.22em] text-amber-700/80 dark:text-[#c9a96e]/80 block mt-0.5">
+                            SPECIMEN · LIVE PROFILE
+                          </span>
+                        </div>
                       </div>
-                      <div className="min-w-0">
-                        <h4 className="font-signature text-xl sm:text-2xl font-bold text-[#f7f4ec] leading-none truncate">
-                          {personal.name || "Harsh Aryan"}
-                        </h4>
-                      </div>
+
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black text-white dark:bg-white/[0.1] dark:text-[#d8ba84] border border-black dark:border-white/20 shadow-[2px_2px_0_#f59e0b] dark:shadow-none font-mono text-[9px] font-black uppercase tracking-wider shrink-0">
+                        <RotateCw className="w-2.5 h-2.5" />
+                        <span>Front</span>
+                      </span>
                     </div>
 
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 font-mono text-[9px] font-bold uppercase tracking-wider text-[#d8ba84] shrink-0 transition-colors">
-                      <RotateCw className="w-2.5 h-2.5" />
-                      <span>Front</span>
-                    </span>
-                  </div>
+                    {/* Connected Vertical Timeline Track (Distinct from generic stacked boxes!) */}
+                    <div className="relative flex-1 flex flex-col justify-center py-2.5 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                      {(showFlipJob || showFlipEdu) ? (
+                        <div className="relative pl-5 space-y-4">
+                          {/* Vertical architectural spine connecting Job & Education */}
+                          {showFlipJob && showFlipEdu && (
+                            <div
+                              aria-hidden="true"
+                              className="absolute left-[6.5px] top-3 bottom-3 w-[1.5px] bg-gradient-to-b from-emerald-500/60 via-stone-300 dark:via-white/20 to-indigo-500/60"
+                            />
+                          )}
 
-                  {/* Back Cards Body (Rich Frosted Insets) */}
-                  <div className="relative z-10 flex-1 flex flex-col justify-evenly gap-2.5 py-2.5 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                    <div className="space-y-2.5">
-                      {/* 1. Current Job Details Inset */}
-                      {showFlipJob && (Boolean(flipJobTitle) || Boolean(flipJobOrg) || Boolean(flipJobSummary)) && (
-                        <div className="rounded-xl border border-emerald-400/25 bg-gradient-to-br from-emerald-500/[0.11] via-emerald-950/20 to-white/[0.02] p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] space-y-1.5">
-                          <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-white/[0.08] font-mono">
-                            <span className="inline-flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.14em] text-emerald-300">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                              <span>Current Job</span>
-                            </span>
-                            {flipJobPeriod && (
-                              <span className="px-2 py-0.5 rounded-full bg-emerald-400/15 border border-emerald-400/30 text-[8.5px] font-bold text-emerald-200">
-                                {flipJobPeriod}
+                          {/* Track Node 01: Current Job */}
+                          {showFlipJob && (Boolean(flipJobTitle) || Boolean(flipJobOrg) || Boolean(flipJobSummary)) && (
+                            <div className="relative space-y-1">
+                              {/* Glowing Live Node */}
+                              <span
+                                aria-hidden="true"
+                                className="absolute -left-5 top-1 w-3.5 h-3.5 rounded-full bg-emerald-100 dark:bg-emerald-950 border-2 border-emerald-600 dark:border-emerald-400 flex items-center justify-center"
+                              >
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 animate-pulse" />
                               </span>
-                            )}
-                          </div>
 
-                          <div className="space-y-1 pt-0.5">
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              {flipJobTitle && (
-                                <span className="font-['Space_Grotesk'] text-[13.5px] sm:text-sm font-bold uppercase tracking-tight text-white leading-snug">
-                                  {flipJobTitle}
+                              <div className="flex items-center justify-between gap-2 font-mono">
+                                <span className="text-[8.5px] font-black uppercase tracking-[0.16em] text-emerald-700 dark:text-emerald-300">
+                                  Current Role
                                 </span>
-                              )}
-                              {flipJobOrg && (
-                                <span className="px-2 py-0.5 rounded-md bg-white/[0.07] border border-emerald-400/25 font-mono text-[9.5px] font-semibold text-emerald-200">
-                                  @{flipJobOrg}
-                                </span>
-                              )}
-                            </div>
-
-                            {flipJobLocation && (
-                              <div className="flex items-center gap-1 font-mono text-[9.5px] text-stone-400">
-                                <MapPin className="w-2.5 h-2.5 text-[#c9a96e] shrink-0" />
-                                <span>{flipJobLocation}</span>
+                                {flipJobPeriod && (
+                                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 dark:bg-emerald-400/15 border border-emerald-600/30 dark:border-emerald-400/30 text-[8px] font-black text-emerald-800 dark:text-emerald-200">
+                                    {flipJobPeriod}
+                                  </span>
+                                )}
                               </div>
-                            )}
 
-                            {flipJobSummary && (
-                              <p className="text-[11px] text-stone-300/90 leading-relaxed line-clamp-3">
-                                {flipJobSummary}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                      )}
+                              <div className="rounded-xl bg-white/75 dark:bg-white/[0.04] border border-black/10 dark:border-white/10 border-l-3 border-l-emerald-500 px-3 py-2 space-y-1 shadow-2xs">
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  {flipJobTitle && (
+                                    <span className="font-['Space_Grotesk'] text-[13px] sm:text-[13.5px] font-black uppercase tracking-tight text-black dark:text-white leading-snug">
+                                      {flipJobTitle}
+                                    </span>
+                                  )}
+                                  {flipJobOrg && (
+                                    <span className="px-1.5 py-0.5 rounded bg-emerald-100/80 dark:bg-emerald-500/20 border border-emerald-600/25 dark:border-emerald-400/30 font-mono text-[9px] font-bold text-emerald-900 dark:text-emerald-200">
+                                      @{flipJobOrg}
+                                    </span>
+                                  )}
+                                </div>
 
-                      {/* 2. Current Education Details Inset */}
-                      {showFlipEdu && (Boolean(flipEduDegree) || Boolean(flipEduCollege) || Boolean(flipEduSummary)) && (
-                        <div className="rounded-xl border border-indigo-400/25 bg-gradient-to-br from-indigo-500/[0.11] via-indigo-950/20 to-white/[0.02] p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] space-y-1.5">
-                          <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-white/[0.08] font-mono">
-                            <span className="inline-flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.14em] text-indigo-300">
-                              <GraduationCap className="w-3.5 h-3.5 text-indigo-300" />
-                              <span>Current Education</span>
-                            </span>
-                            {(flipEduPeriod || flipEduStatus) && (
-                              <span className="px-2 py-0.5 rounded-full bg-indigo-400/15 border border-indigo-400/30 text-[8.5px] font-bold text-indigo-200">
-                                {flipEduPeriod || flipEduStatus}
+                                {flipJobLocation && (
+                                  <div className="flex items-center gap-1 font-mono text-[9px] text-stone-500 dark:text-stone-400">
+                                    <MapPin className="w-2.5 h-2.5 text-rose-500 dark:text-[#c9a96e] shrink-0" />
+                                    <span>{flipJobLocation}</span>
+                                  </div>
+                                )}
+
+                                {flipJobSummary && (
+                                  <p className="text-[10.5px] text-stone-700 dark:text-stone-300 leading-snug line-clamp-2">
+                                    {flipJobSummary}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Track Node 02: Current Education */}
+                          {showFlipEdu && (Boolean(flipEduDegree) || Boolean(flipEduCollege) || Boolean(flipEduSummary)) && (
+                            <div className="relative space-y-1">
+                              {/* Academic Node */}
+                              <span
+                                aria-hidden="true"
+                                className="absolute -left-5 top-1 w-3.5 h-3.5 rounded-full bg-indigo-100 dark:bg-indigo-950 border-2 border-indigo-600 dark:border-indigo-400 flex items-center justify-center"
+                              >
+                                <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 dark:bg-indigo-400" />
                               </span>
-                            )}
-                          </div>
 
-                          <div className="space-y-1 pt-0.5">
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              {flipEduDegree && (
-                                <span className="font-['Space_Grotesk'] text-[13.5px] sm:text-sm font-bold uppercase tracking-tight text-white leading-snug">
-                                  {flipEduDegree}
+                              <div className="flex items-center justify-between gap-2 font-mono">
+                                <span className="inline-flex items-center gap-1 text-[8.5px] font-black uppercase tracking-[0.16em] text-indigo-700 dark:text-indigo-300">
+                                  <GraduationCap className="w-3 h-3" />
+                                  <span>Education</span>
                                 </span>
-                              )}
-                              {flipEduCollege && (
-                                <span className="px-2 py-0.5 rounded-md bg-white/[0.07] border border-indigo-400/25 font-mono text-[9.5px] font-semibold text-indigo-200">
-                                  @{flipEduCollege}
-                                </span>
-                              )}
-                            </div>
-
-                            {flipEduStatus && flipEduPeriod && (
-                              <div className="font-mono text-[9.5px] font-medium text-indigo-300/85">
-                                {flipEduStatus}
+                                {(flipEduPeriod || flipEduStatus) && (
+                                  <span className="px-2 py-0.5 rounded-full bg-indigo-500/15 dark:bg-indigo-400/15 border border-indigo-600/30 dark:border-indigo-400/30 text-[8px] font-black text-indigo-800 dark:text-indigo-200">
+                                    {flipEduPeriod || flipEduStatus}
+                                  </span>
+                                )}
                               </div>
-                            )}
 
-                            {flipEduSummary && (
-                              <p className="text-[11px] text-stone-300/90 leading-relaxed line-clamp-3">
-                                {flipEduSummary}
-                              </p>
-                            )}
-                          </div>
+                              <div className="rounded-xl bg-white/75 dark:bg-white/[0.04] border border-black/10 dark:border-white/10 border-l-3 border-l-indigo-500 px-3 py-2 space-y-1 shadow-2xs">
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  {flipEduDegree && (
+                                    <span className="font-['Space_Grotesk'] text-[13px] sm:text-[13.5px] font-black uppercase tracking-tight text-black dark:text-white leading-snug">
+                                      {flipEduDegree}
+                                    </span>
+                                  )}
+                                  {flipEduCollege && (
+                                    <span className="px-1.5 py-0.5 rounded bg-indigo-100/80 dark:bg-indigo-500/20 border border-indigo-600/25 dark:border-indigo-400/30 font-mono text-[9px] font-bold text-indigo-900 dark:text-indigo-200">
+                                      @{flipEduCollege}
+                                    </span>
+                                  )}
+                                </div>
+
+                                {flipEduStatus && flipEduPeriod && (
+                                  <div className="font-mono text-[9px] font-semibold text-indigo-700 dark:text-indigo-300">
+                                    {flipEduStatus}
+                                  </div>
+                                )}
+
+                                {flipEduSummary && (
+                                  <p className="text-[10.5px] text-stone-700 dark:text-stone-300 leading-snug line-clamp-2">
+                                    {flipEduSummary}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+                          )}
                         </div>
-                      )}
-
-                      {/* Fallback if both Job & Education hidden */}
-                      {!showFlipJob && !showFlipEdu && (
-                        <div className="flex flex-col items-center justify-center text-center p-4 rounded-xl border border-dashed border-white/15 space-y-2">
-                          <Sparkles className="w-5 h-5 text-[#c9a96e]" />
-                          <p className="font-mono text-xs text-stone-400">
+                      ) : (
+                        <div className="flex flex-col items-center justify-center text-center p-4 rounded-xl border border-dashed border-stone-300 dark:border-white/15 space-y-2">
+                          <Sparkles className="w-5 h-5 text-amber-500 dark:text-[#c9a96e]" />
+                          <p className="font-mono text-xs text-stone-500 dark:text-stone-400">
                             {personal.headline || "Profile details can be customized from the Admin Panel."}
                           </p>
                         </div>
                       )}
                     </div>
-
-                    {/* 3. Sleek Brass-Rim Social Connect Dock */}
-                    {showFlipSocials && providedFlipSocials.length > 0 && (
-                      <div className="rounded-xl border border-[#c9a96e]/25 bg-white/[0.04] px-3 py-2 flex flex-wrap items-center justify-between gap-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
-                        <span
-                          className="text-xs sm:text-sm font-bold text-[#d8ba84] shrink-0"
-                          style={{ fontFamily: "'Patrick Hand', cursive" }}
-                        >
-                          connect ✦
-                        </span>
-
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          {providedFlipSocials.map((item) => (
-                            <a
-                              key={item.id}
-                              href={item.href}
-                              target={item.id === "email" ? undefined : "_blank"}
-                              rel={item.id === "email" ? undefined : "noopener noreferrer"}
-                              onClick={(e) => e.stopPropagation()}
-                              title={item.label}
-                              aria-label={item.label}
-                              className="w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-white/15 bg-white/[0.07] text-stone-200 hover:bg-[#c9a96e] hover:text-black hover:border-[#c9a96e] flex items-center justify-center transition-all duration-150 hover:-translate-y-0.5"
-                            >
-                              {item.icon}
-                            </a>
-                          ))}
-                        </div>
-                      </div>
-                    )}
                   </div>
 
-                  {/* Back Footer */}
-                  <div className="relative z-10 pt-2 border-t border-white/10 flex items-center justify-between gap-2 text-[10px] font-mono text-stone-400">
-                    <span className="truncate flex items-center gap-1">
-                      <MapPin className="w-3 h-3 text-[#c9a96e] shrink-0" />
-                      <span>{personal.location || "India"}</span>
-                    </span>
-                    <span className="shrink-0 uppercase tracking-widest text-[8.5px] font-semibold text-stone-400">
-                      Tap to flip back ↺
-                    </span>
+                  {/* Perforated Ticket Stub Seam with Physical Edge Punch Notches */}
+                  <div className="relative z-10 shrink-0">
+                    <div className="relative flex items-center">
+                      <span
+                        aria-hidden="true"
+                        className="w-3 h-5 -ml-[2px] rounded-r-full bg-[#faf8f3] dark:bg-[#07080d] border-y-2 border-r-2 border-black dark:border-white/85 shrink-0"
+                      />
+                      <div className="flex-1 border-t-2 border-dashed border-black/20 dark:border-white/20 mx-1" />
+                      <span
+                        aria-hidden="true"
+                        className="w-3 h-5 -mr-[2px] rounded-l-full bg-[#faf8f3] dark:bg-[#07080d] border-y-2 border-l-2 border-black dark:border-white/85 shrink-0"
+                      />
+                    </div>
+
+                    {/* Ticket Stub Bottom: Social Medallions & Footer */}
+                    <div className="px-4 sm:px-5 pt-2 pb-3.5 bg-amber-100/45 dark:bg-white/[0.03] space-y-2.5">
+                      {showFlipSocials && providedFlipSocials.length > 0 && (
+                        <div className="flex items-center justify-between gap-2">
+                          <span
+                            className="text-sm font-bold text-stone-800 dark:text-[#d8ba84] shrink-0"
+                            style={{ fontFamily: "'Patrick Hand', cursive" }}
+                          >
+                            connect ✦
+                          </span>
+
+                          <div className="flex flex-wrap items-center justify-end gap-1.5">
+                            {providedFlipSocials.map((item) => (
+                              <a
+                                key={item.id}
+                                href={item.href}
+                                target={item.id === "email" ? undefined : "_blank"}
+                                rel={item.id === "email" ? undefined : "noopener noreferrer"}
+                                onClick={(e) => e.stopPropagation()}
+                                title={item.label}
+                                aria-label={item.label}
+                                className="w-7 h-7 sm:w-8 sm:h-8 rounded-full border-[1.5px] border-black dark:border-white/20 bg-white dark:bg-white/[0.08] text-black dark:text-stone-100 shadow-[1.5px_1.5px_0_#000] dark:shadow-none hover:bg-amber-300 dark:hover:bg-[#c9a96e] dark:hover:text-black flex items-center justify-center transition-all duration-150 hover:-translate-y-0.5"
+                              >
+                                {item.icon}
+                              </a>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="flex items-center justify-between gap-2 text-[9.5px] font-mono text-stone-500 dark:text-stone-400">
+                        <span className="truncate flex items-center gap-1">
+                          <MapPin className="w-2.5 h-2.5 text-rose-500 dark:text-[#c9a96e] shrink-0" />
+                          <span>{personal.location || "India"}</span>
+                        </span>
+                        <span className="shrink-0 uppercase tracking-widest text-[8.5px] font-bold">
+                          Tap to flip back ↺
+                        </span>
+                      </div>
+                    </div>
                   </div>
                 </div>
               )}

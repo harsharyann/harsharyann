@@ -1114,12 +1114,14 @@ export function AboutTab({
                 </div>
 
                 <div
-                  className={`relative mx-auto w-full max-w-[260px] p-3.5 rounded-2xl border-2 space-y-2.5 ${
+                  className={`relative mx-auto w-full max-w-[260px] rounded-2xl border-2 ${
                     portfolio.personal?.enableAboutPhotoFlip !== false && previewFlipped
-                      ? "bg-gradient-to-br from-[#161821] via-[#11131a] to-[#0a0b10] text-[#f5f2eb] border-black dark:border-white/80 shadow-[5px_5px_0_#000] dark:shadow-[5px_5px_0_#fff]"
+                      ? previewDark
+                        ? "bg-gradient-to-br from-[#161822] via-[#10121a] to-[#0a0b10] text-[#f5f2eb] border-white/85 shadow-[5px_5px_0_#fff] overflow-hidden"
+                        : "bg-gradient-to-br from-[#fffdf7] via-[#faf4e8] to-[#f4ecdd] text-stone-900 border-black shadow-[5px_5px_0_#000] overflow-hidden"
                       : previewDark
-                      ? "bg-[#13141b] border-white shadow-[5px_5px_0_#fff]"
-                      : "bg-[#fffdfa] border-black shadow-[5px_5px_0_#000]"
+                      ? "p-3.5 space-y-2.5 bg-[#13141b] border-white shadow-[5px_5px_0_#fff]"
+                      : "p-3.5 space-y-2.5 bg-[#fffdfa] border-black shadow-[5px_5px_0_#000]"
                   }`}
                 >
                   {/* Signature Yellow Washi Tape */}
@@ -1191,108 +1193,139 @@ export function AboutTab({
                       </div>
                     </>
                   ) : (
-                    <div className="space-y-2.5 py-0.5 text-[#f5f2eb]">
-                      <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
-                        <span className="font-signature text-lg font-bold text-[#f7f4ec] truncate">
-                          {portfolio.personal.name || "Harsh Aryan"}
-                        </span>
-                        <span className="px-2 py-0.5 rounded-full bg-white/[0.08] border border-white/15 font-mono text-[8px] font-bold uppercase text-[#d8ba84]">
-                          Front ↻
-                        </span>
+                    <div className="space-y-2.5">
+                      <div className="p-3.5 pb-1.5 space-y-2.5">
+                        <div className={`flex items-center justify-between gap-2 pb-2 border-b ${previewDark ? "border-white/10" : "border-black/10"}`}>
+                          <div className="min-w-0">
+                            <span className={`font-signature text-lg font-bold truncate block leading-none ${previewDark ? "text-[#f7f4ec]" : "text-black"}`}>
+                              {portfolio.personal.name || "Harsh Aryan"}
+                            </span>
+                            <span className={`font-mono text-[7px] font-bold uppercase tracking-[0.2em] block mt-0.5 ${previewDark ? "text-[#c9a96e]/80" : "text-amber-700/80"}`}>
+                              SPECIMEN · PROFILE
+                            </span>
+                          </div>
+                          <span className={`px-2 py-0.5 rounded-full font-mono text-[8px] font-black uppercase border ${previewDark ? "bg-white/[0.1] border-white/20 text-[#d8ba84]" : "bg-black text-white border-black shadow-[1.5px_1.5px_0_#f59e0b]"}`}>
+                            Front ↻
+                          </span>
+                        </div>
+
+                        <div className="relative pl-4 space-y-2.5">
+                          {portfolio.personal?.showAboutFlipJob !== false &&
+                            portfolio.personal?.showAboutFlipEducation !== false && (
+                              <div className={`absolute left-[5px] top-2 bottom-2 w-[1.5px] ${previewDark ? "bg-white/20" : "bg-black/15"}`} />
+                            )}
+
+                          {portfolio.personal?.showAboutFlipJob !== false && (
+                            <div className="relative space-y-1">
+                              <span className={`absolute -left-4 top-1 w-2.5 h-2.5 rounded-full border-2 ${previewDark ? "bg-emerald-950 border-emerald-400" : "bg-emerald-100 border-emerald-600"}`} />
+                              <div className={`p-2 rounded-lg border border-l-3 border-l-emerald-500 ${previewDark ? "bg-white/[0.04] border-white/10" : "bg-white/80 border-black/10"} space-y-0.5`}>
+                                <div className={`flex items-center justify-between font-mono text-[7.5px] font-black uppercase ${previewDark ? "text-emerald-300" : "text-emerald-700"}`}>
+                                  <span>● Current Role</span>
+                                  <span>{portfolio.personal.aboutFlipJobPeriod || "Current"}</span>
+                                </div>
+                                <div className={`font-['Space_Grotesk'] text-[11.5px] font-black uppercase ${previewDark ? "text-white" : "text-black"}`}>
+                                  {portfolio.personal.aboutFlipJobTitle ||
+                                    portfolio.personal.aboutCurrentWork ||
+                                    portfolio.personal.role ||
+                                    "Teaching Assistant"}{" "}
+                                  <span className={`font-mono text-[9px] font-bold ${previewDark ? "text-emerald-200" : "text-emerald-800"}`}>
+                                    @
+                                    {portfolio.personal.aboutFlipJobOrg ||
+                                      portfolio.personal.aboutWorkPlace ||
+                                      "IIT Madras"}
+                                  </span>
+                                </div>
+                                {portfolio.personal.aboutFlipJobSummary && (
+                                  <p className={`text-[9.5px] leading-snug line-clamp-2 ${previewDark ? "text-stone-300" : "text-stone-700"}`}>
+                                    {portfolio.personal.aboutFlipJobSummary}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+                          )}
+
+                          {portfolio.personal?.showAboutFlipEducation !== false && (
+                            <div className="relative space-y-1">
+                              <span className={`absolute -left-4 top-1 w-2.5 h-2.5 rounded-full border-2 ${previewDark ? "bg-indigo-950 border-indigo-400" : "bg-indigo-100 border-indigo-600"}`} />
+                              <div className={`p-2 rounded-lg border border-l-3 border-l-indigo-500 ${previewDark ? "bg-white/[0.04] border-white/10" : "bg-white/80 border-black/10"} space-y-0.5`}>
+                                <div className={`flex items-center justify-between font-mono text-[7.5px] font-black uppercase ${previewDark ? "text-indigo-300" : "text-indigo-700"}`}>
+                                  <span>🎓 Education</span>
+                                  <span>
+                                    {portfolio.personal.aboutFlipEduPeriod ||
+                                      portfolio.personal.aboutFlipEduStatus ||
+                                      "2024 — 2028"}
+                                  </span>
+                                </div>
+                                <div className={`font-['Space_Grotesk'] text-[11.5px] font-black uppercase ${previewDark ? "text-white" : "text-black"}`}>
+                                  {portfolio.personal.aboutFlipEduDegree ||
+                                    portfolio.personal.aboutEducationDegree ||
+                                    portfolio.personal.degree ||
+                                    "Data Science"}{" "}
+                                  <span className={`font-mono text-[9px] font-bold ${previewDark ? "text-indigo-200" : "text-indigo-800"}`}>
+                                    @
+                                    {portfolio.personal.aboutFlipEduCollege ||
+                                      portfolio.personal.aboutEducationCollege ||
+                                      portfolio.personal.college ||
+                                      "IIT Madras"}
+                                  </span>
+                                </div>
+                                {portfolio.personal.aboutFlipEduSummary && (
+                                  <p className={`text-[9.5px] leading-snug line-clamp-2 ${previewDark ? "text-stone-300" : "text-stone-700"}`}>
+                                    {portfolio.personal.aboutFlipEduSummary}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+                          )}
+
+                          {portfolio.personal?.showAboutFlipJob === false &&
+                            portfolio.personal?.showAboutFlipEducation === false && (
+                              <div className="p-3 rounded-xl border border-dashed border-stone-400 text-center font-mono text-[9.5px] opacity-70">
+                                Both Job &amp; Education sections are hidden.
+                              </div>
+                            )}
+                        </div>
                       </div>
 
-                      {portfolio.personal?.showAboutFlipJob !== false && (
-                        <div className="p-2.5 rounded-xl border border-emerald-400/25 bg-gradient-to-br from-emerald-500/[0.11] via-emerald-950/20 to-white/[0.02] space-y-1">
-                          <div className="flex items-center justify-between font-mono text-[8px] font-bold uppercase text-emerald-300 pb-1 border-b border-white/[0.08]">
-                            <span>● Current Job</span>
-                            <span className="px-1.5 py-0.2 rounded-full bg-emerald-400/15 border border-emerald-400/30 text-emerald-200">
-                              {portfolio.personal.aboutFlipJobPeriod || "Current"}
-                            </span>
-                          </div>
-                          <div className="font-['Space_Grotesk'] text-xs font-bold uppercase text-white">
-                            {portfolio.personal.aboutFlipJobTitle ||
-                              portfolio.personal.aboutCurrentWork ||
-                              portfolio.personal.role ||
-                              "Teaching Assistant"}{" "}
-                            <span className="font-mono text-[9.5px] text-emerald-200 font-semibold">
-                              @
-                              {portfolio.personal.aboutFlipJobOrg ||
-                                portfolio.personal.aboutWorkPlace ||
-                                "IIT Madras"}
-                            </span>
-                          </div>
-                          {portfolio.personal.aboutFlipJobSummary && (
-                            <p className="text-[10px] text-stone-300 leading-snug">
-                              {portfolio.personal.aboutFlipJobSummary}
-                            </p>
-                          )}
+                      {/* Ticket Seam + Stub */}
+                      <div>
+                        <div className="flex items-center">
+                          <span className={`w-2.5 h-4 -ml-[2px] rounded-r-full border-y-2 border-r-2 ${previewDark ? "bg-[#09090f] border-white/85" : "bg-[#faf8f3] border-black"}`} />
+                          <div className={`flex-1 border-t-2 border-dashed mx-1 ${previewDark ? "border-white/20" : "border-black/20"}`} />
+                          <span className={`w-2.5 h-4 -mr-[2px] rounded-l-full border-y-2 border-l-2 ${previewDark ? "bg-[#09090f] border-white/85" : "bg-[#faf8f3] border-black"}`} />
                         </div>
-                      )}
 
-                      {portfolio.personal?.showAboutFlipEducation !== false && (
-                        <div className="p-2.5 rounded-xl border border-indigo-400/25 bg-gradient-to-br from-indigo-500/[0.11] via-indigo-950/20 to-white/[0.02] space-y-1">
-                          <div className="flex items-center justify-between font-mono text-[8px] font-bold uppercase text-indigo-300 pb-1 border-b border-white/[0.08]">
-                            <span>🎓 Current Education</span>
-                            <span className="px-1.5 py-0.2 rounded-full bg-indigo-400/15 border border-indigo-400/30 text-indigo-200">
-                              {portfolio.personal.aboutFlipEduPeriod ||
-                                portfolio.personal.aboutFlipEduStatus ||
-                                "2024 — 2028"}
-                            </span>
-                          </div>
-                          <div className="font-['Space_Grotesk'] text-xs font-bold uppercase text-white">
-                            {portfolio.personal.aboutFlipEduDegree ||
-                              portfolio.personal.aboutEducationDegree ||
-                              portfolio.personal.degree ||
-                              "Data Science"}{" "}
-                            <span className="font-mono text-[9.5px] text-indigo-200 font-semibold">
-                              @
-                              {portfolio.personal.aboutFlipEduCollege ||
-                                portfolio.personal.aboutEducationCollege ||
-                                portfolio.personal.college ||
-                                "IIT Madras"}
-                            </span>
-                          </div>
-                          {portfolio.personal.aboutFlipEduSummary && (
-                            <p className="text-[10px] text-stone-300 leading-snug">
-                              {portfolio.personal.aboutFlipEduSummary}
-                            </p>
-                          )}
-                        </div>
-                      )}
-
-                      {portfolio.personal?.showAboutFlipSocials !== false && (
-                        <div className="p-2 rounded-xl border border-[#c9a96e]/25 bg-white/[0.04] flex flex-wrap items-center justify-between gap-1.5 font-mono text-[9px]">
-                          <span className="font-bold text-[#d8ba84]">connect ✦</span>
-                          <div className="flex flex-wrap gap-1">
-                            {[
-                              { key: "GH", val: portfolio.socialLinks?.github },
-                              { key: "IN", val: portfolio.socialLinks?.linkedin },
-                              { key: "LC", val: portfolio.socialLinks?.leetcode },
-                              { key: "KG", val: portfolio.socialLinks?.kaggle },
-                              { key: "X", val: portfolio.socialLinks?.twitter },
-                              { key: "IG", val: portfolio.socialLinks?.instagram },
-                              { key: "WEB", val: portfolio.socialLinks?.website },
-                              { key: "MAIL", val: portfolio.socialLinks?.email || portfolio.personal?.email },
-                            ]
-                              .filter((item) => Boolean(item.val && item.val.trim()))
-                              .map((item) => (
-                                <span
-                                  key={item.key}
-                                  className="px-1.5 py-0.5 rounded-full bg-white/[0.08] border border-white/15 font-bold text-[8px] text-stone-200"
-                                >
-                                  {item.key}
-                                </span>
-                              ))}
-                          </div>
-                        </div>
-                      )}
-
-                      {portfolio.personal?.showAboutFlipJob === false &&
-                        portfolio.personal?.showAboutFlipEducation === false && (
-                          <div className="p-4 rounded-xl border border-dashed border-white/15 text-center font-mono text-[10px] text-stone-400">
-                            Both Job &amp; Education sections are hidden.
+                        {portfolio.personal?.showAboutFlipSocials !== false && (
+                          <div className={`px-3.5 py-2 flex flex-wrap items-center justify-between gap-1.5 font-mono text-[8.5px] ${previewDark ? "bg-white/[0.03]" : "bg-amber-100/45"}`}>
+                            <span className={`font-bold ${previewDark ? "text-[#d8ba84]" : "text-stone-800"}`}>connect ✦</span>
+                            <div className="flex flex-wrap gap-1">
+                              {[
+                                { key: "GH", val: portfolio.socialLinks?.github },
+                                { key: "IN", val: portfolio.socialLinks?.linkedin },
+                                { key: "LC", val: portfolio.socialLinks?.leetcode },
+                                { key: "KG", val: portfolio.socialLinks?.kaggle },
+                                { key: "X", val: portfolio.socialLinks?.twitter },
+                                { key: "IG", val: portfolio.socialLinks?.instagram },
+                                { key: "WEB", val: portfolio.socialLinks?.website },
+                                { key: "MAIL", val: portfolio.socialLinks?.email || portfolio.personal?.email },
+                              ]
+                                .filter((item) => Boolean(item.val && item.val.trim()))
+                                .map((item) => (
+                                  <span
+                                    key={item.key}
+                                    className={`px-1.5 py-0.5 rounded-full border font-bold text-[7.5px] ${
+                                      previewDark
+                                        ? "bg-white/[0.08] border-white/20 text-stone-200"
+                                        : "bg-white border-black text-black"
+                                    }`}
+                                  >
+                                    {item.key}
+                                  </span>
+                                ))}
+                            </div>
                           </div>
                         )}
+                      </div>
                     </div>
                   )}
                 </div>
