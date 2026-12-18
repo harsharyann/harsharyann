@@ -1073,16 +1073,6 @@ export function AboutTab({
                             <span className={`font-signature text-lg font-bold truncate block leading-none ${previewDark ? "text-[#f7f4ec]" : "text-black"}`}>
                               {portfolio.personal.name || "Harsh Aryan"}
                             </span>
-                            <div className="flex items-center gap-1 mt-1">
-                              <span className={`font-mono text-[6.5px] font-bold uppercase tracking-[0.18em] ${previewDark ? "text-stone-300" : "text-stone-600"}`}>
-                                SPECIMEN · PHOTO SYNCED
-                              </span>
-                              <span className="inline-flex items-center gap-0.5" aria-hidden="true">
-                                <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: previewPalette.dominant }} />
-                                <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: previewPalette.secondary }} />
-                                <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: previewPalette.accent }} />
-                              </span>
-                            </div>
                           </div>
                           <span
                             className={`px-2 py-0.5 rounded-full font-mono text-[8px] font-black uppercase border ${previewDark ? "bg-white/[0.1] border-white/20 text-white" : "bg-black text-white border-black"}`}

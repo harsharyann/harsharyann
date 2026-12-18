@@ -1251,25 +1251,6 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                           <h4 className="font-signature text-xl sm:text-2xl font-bold text-black dark:text-[#f7f4ec] leading-none truncate">
                             {personal.name || "Harsh Aryan"}
                           </h4>
-                          <div className="flex items-center gap-1.5 mt-1">
-                            <span className="font-mono text-[7px] font-black uppercase tracking-[0.2em] text-stone-600 dark:text-stone-300">
-                              SPECIMEN · PHOTO SYNCED
-                            </span>
-                            <span className="inline-flex items-center gap-0.5" aria-hidden="true">
-                              <span
-                                className="w-1.5 h-1.5 rounded-full border border-black/30"
-                                style={{ backgroundColor: aboutPalette.dominant }}
-                              />
-                              <span
-                                className="w-1.5 h-1.5 rounded-full border border-black/30"
-                                style={{ backgroundColor: aboutPalette.secondary }}
-                              />
-                              <span
-                                className="w-1.5 h-1.5 rounded-full border border-black/30"
-                                style={{ backgroundColor: aboutPalette.accent }}
-                              />
-                            </span>
-                          </div>
                         </div>
                       </div>
 
