@@ -695,7 +695,7 @@ export default function AdminPage() {
     },
     {
       chapterNum: "01",
-      groupLabel: "ABOUT & WORK",
+      groupLabel: "ABOUT, SKILLS & WORK",
       items: [
         {
           id: "about",
@@ -703,6 +703,13 @@ export default function AdminPage() {
           shortLabel: "About",
           badge: "Ch. 01",
           accentBg: "bg-violet-600 text-white",
+        },
+        {
+          id: "skills",
+          label: "Technical Arsenal",
+          shortLabel: "Skills",
+          badge: `${(portfolio.skills || []).length} Stacks`,
+          accentBg: "bg-fuchsia-600 text-white",
         },
         {
           id: "experience",
@@ -736,13 +743,6 @@ export default function AdminPage() {
           shortLabel: "Certs",
           badge: `${(portfolio.certificates || []).length} Certs`,
           accentBg: "bg-emerald-600 text-white",
-        },
-        {
-          id: "skills",
-          label: "Technical Arsenal",
-          shortLabel: "Skills",
-          badge: `${(portfolio.skills || []).length} Stacks`,
-          accentBg: "bg-fuchsia-600 text-white",
         },
       ],
     },
