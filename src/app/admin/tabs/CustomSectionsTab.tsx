@@ -95,7 +95,7 @@ export function CustomSectionsTab({
       layout: "cards",
       isVisible: true,
       showBookmarkRibbon: true,
-      bookmarkNumber: String(4 + sections.length).padStart(2, "0"),
+      bookmarkNumber: String(5 + sections.length).padStart(2, "0"),
       bookmarkTitle: "",
       bookmarkColor: "#6366f1",
       items: [],
@@ -153,6 +153,15 @@ export function CustomSectionsTab({
     };
     setPortfolio(updated);
     void saveInstantly(updated, "Section visibility updated.");
+  };
+
+  const updateSectionBookmark = (id: string, patch: Partial<CustomSection>) => {
+    setPortfolio((prev) => ({
+      ...prev,
+      customSections: (prev.customSections || []).map((s) =>
+        s.id === id ? { ...s, ...patch } : s
+      ),
+    }));
   };
 
   const handleMoveSection = (idx: number, dir: -1 | 1) => {
@@ -303,7 +312,7 @@ export function CustomSectionsTab({
                                 (sec.bookmarkColor || "").trim() || resolveSectionAccentHex(sec.accentColor),
                             }}
                           >
-                            #{(sec.bookmarkNumber !== undefined ? sec.bookmarkNumber : String(4 + sIdx).padStart(2, "0")).trim() || "✦"}
+                            #{(sec.bookmarkNumber !== undefined ? sec.bookmarkNumber : String(5 + sIdx).padStart(2, "0")).trim() || "✦"}
                           </span>
                           <span>{(sec.bookmarkTitle !== undefined ? sec.bookmarkTitle : sec.chapterTitle).trim()}</span>
                         </span>
@@ -465,24 +474,34 @@ export function CustomSectionsTab({
         </div>
       )}
 
-      {/* ── CHAPTER BOOKMARKS STUDIO (#01 - #04) ── */}
+      {/* ── CHAPTER BOOKMARKS STUDIO (#01 - #04 + CUSTOM CHAPTERS) ── */}
       <div className={`${INK_CARD_CLASS} space-y-4`}>
         <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-900/10">
           <div>
             <h3 className="font-['Space_Grotesk'] text-lg font-black uppercase text-slate-900">
-              Chapter Bookmarks Studio (#01 – #04)
+              Chapter Bookmarks Studio (#01 – #0{4 + sections.length})
             </h3>
             <p className="font-mono text-[11px] text-stone-600 mt-0.5">
-              Customize or toggle every built-in website chapter bookmark pill here alongside your custom section bookmarks.
+              Customize built-in chapter bookmark pills (#01–#04), edit custom section bookmarks, or add a brand new chapter directly here.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => void saveInstantly(portfolio, "Chapter bookmarks updated!")}
-            className={INK_BUTTON_PRIMARY}
-          >
-            Save Bookmarks
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={openNewSectionModal}
+              className={INK_BUTTON_SECONDARY}
+            >
+              <Plus className="w-3.5 h-3.5 stroke-[3]" />
+              <span>Add New Chapter</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => void saveInstantly(portfolio, "All chapter bookmarks updated!")}
+              className={INK_BUTTON_PRIMARY}
+            >
+              Save Bookmarks
+            </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
@@ -553,6 +572,125 @@ export function CustomSectionsTab({
               defaultColor="#ec4899"
             />
           </div>
+
+          {/* Dynamic Custom Chapter Bookmark Cards */}
+          {sections.map((sec, sIdx) => {
+            const defaultNum = String(5 + sIdx).padStart(2, "0");
+            const numVal = sec.bookmarkNumber !== undefined ? sec.bookmarkNumber : defaultNum;
+            const titleVal = sec.bookmarkTitle !== undefined ? sec.bookmarkTitle : sec.chapterTitle;
+            const colorVal = (sec.bookmarkColor || "").trim() || resolveSectionAccentHex(sec.accentColor);
+            const isShown = sec.showBookmarkRibbon !== false;
+
+            return (
+              <div key={sec.id} className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-[10px] font-black uppercase tracking-wider text-amber-700 truncate">
+                    Custom Chapter {defaultNum} · {sec.chapterTitle}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => openEditSectionModal(sec)}
+                    className="font-mono text-[9.5px] font-bold text-indigo-700 hover:underline cursor-pointer shrink-0"
+                  >
+                    Edit Section ↗
+                  </button>
+                </div>
+
+                <div className="p-3.5 rounded-2xl bg-amber-50/45 border-[1.5px] border-black/15 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="font-mono text-[10px] font-black uppercase tracking-wider text-slate-700">
+                        Top Bookmark Pill:
+                      </span>
+                      {isShown && (numVal.trim() || titleVal.trim()) ? (
+                        <span
+                          className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border-2 border-black text-[10px] font-black uppercase truncate"
+                          style={{ boxShadow: `2.5px 2.5px 0 ${colorVal}` }}
+                        >
+                          {numVal.trim() && (
+                            <span
+                              className="px-1.5 py-0.2 rounded-full text-[8.5px] text-white font-mono"
+                              style={{ backgroundColor: colorVal }}
+                            >
+                              #{numVal.trim()}
+                            </span>
+                          )}
+                          <span className="truncate">{titleVal.trim()}</span>
+                          <span style={{ color: colorVal }}>✦</span>
+                        </span>
+                      ) : (
+                        <span className="font-mono text-[10px] text-stone-500 italic">Hidden</span>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => updateSectionBookmark(sec.id, { showBookmarkRibbon: !isShown })}
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border font-mono text-[9.5px] font-bold cursor-pointer transition-colors ${
+                        isShown
+                          ? "bg-emerald-50 border-emerald-400 text-emerald-800 hover:bg-emerald-100"
+                          : "bg-rose-50 border-rose-300 text-rose-700 hover:bg-rose-100"
+                      }`}
+                    >
+                      {isShown ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
+                      <span>{isShown ? "Pill Shown" : "Pill Hidden"}</span>
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+                    <div className="sm:col-span-3">
+                      <label className="block font-mono text-[10px] font-bold text-stone-700 mb-1">
+                        Badge #
+                      </label>
+                      <input
+                        type="text"
+                        value={numVal}
+                        onChange={(e) => updateSectionBookmark(sec.id, { bookmarkNumber: e.target.value })}
+                        placeholder={defaultNum}
+                        className={INK_INPUT_CLASS}
+                      />
+                    </div>
+                    <div className="sm:col-span-5">
+                      <label className="block font-mono text-[10px] font-bold text-stone-700 mb-1">
+                        Pill Title
+                      </label>
+                      <input
+                        type="text"
+                        value={titleVal}
+                        onChange={(e) => updateSectionBookmark(sec.id, { bookmarkTitle: e.target.value })}
+                        placeholder={sec.chapterTitle}
+                        className={INK_INPUT_CLASS}
+                      />
+                    </div>
+                    <div className="sm:col-span-4">
+                      <ColorPickerField
+                        label="Accent Color"
+                        value={colorVal}
+                        onChange={(hex) => updateSectionBookmark(sec.id, { bookmarkColor: hex })}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+
+          {/* Quick Dashed "+ Add New Chapter" Tile inside the Bookmarks Grid */}
+          <button
+            type="button"
+            onClick={openNewSectionModal}
+            className="min-h-[152px] rounded-2xl border-2 border-dashed border-black/20 hover:border-indigo-500 bg-slate-50/50 hover:bg-indigo-50/45 p-5 flex flex-col items-center justify-center gap-2 text-center transition-all cursor-pointer group"
+          >
+            <span className="w-10 h-10 rounded-full bg-white border-2 border-black shadow-[2px_2px_0_#000] group-hover:bg-indigo-600 group-hover:text-white flex items-center justify-center transition-colors">
+              <Plus className="w-5 h-5 stroke-[2.6]" />
+            </span>
+            <span className="font-['Space_Grotesk'] text-sm font-black uppercase text-slate-900">
+              Add New Chapter (#0{5 + sections.length})
+            </span>
+            <span className="font-mono text-[10px] text-stone-500 max-w-xs">
+              Create a new portfolio section with its own custom top bookmark pill &amp; colorway.
+            </span>
+          </button>
         </div>
       </div>
 

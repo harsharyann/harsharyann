@@ -185,7 +185,7 @@ export default function Home() {
         {visibleCustomSections.map((sec, idx) => {
           const showRibbon = sec.showBookmarkRibbon !== false;
           const resolvedNumber = (
-            sec.bookmarkNumber !== undefined ? sec.bookmarkNumber : String(4 + idx).padStart(2, "0")
+            sec.bookmarkNumber !== undefined ? sec.bookmarkNumber : String(5 + idx).padStart(2, "0")
           ).trim();
           const resolvedTitle = (
             sec.bookmarkTitle !== undefined ? sec.bookmarkTitle : sec.chapterTitle
