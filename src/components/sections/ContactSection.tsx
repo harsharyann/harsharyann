@@ -416,8 +416,8 @@ export function ContactSection({ id = "contact" }: { id?: string }) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Form Column */}
         <div className="lg:col-span-7">
-          <div className="p-5 sm:p-7 rounded-[32px] liquid-bento-card space-y-5">
-            <div className="flex items-center justify-between pb-3 border-b-2 border-black/10 dark:border-white/10">
+          <div className="p-5 sm:p-7 rounded-[28px] border-2 border-black dark:border-white/25 bg-white/95 dark:bg-[#11121c]/95 backdrop-blur-xl shadow-[4px_4px_0_#000] dark:shadow-[5px_5px_0_rgba(99,102,241,0.5)] space-y-5">
+            <div className="flex items-center justify-between pb-3 border-b-2 border-dashed border-black/15 dark:border-white/15">
               <span className="font-mono text-xs font-black uppercase tracking-wider text-black dark:text-white flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-rose-500" />
                 <span>{personal?.contactFormTitle || "DIRECT INQUIRY DISPATCH"}</span>
@@ -437,7 +437,7 @@ export function ContactSection({ id = "contact" }: { id?: string }) {
                       required
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl border-2 border-black dark:border-stone-700 bg-stone-50 dark:bg-stone-800 text-black dark:text-white font-mono text-xs focus:outline-none focus:border-rose-500 transition-colors shadow-xs"
+                      className="w-full px-3.5 py-2.5 rounded-xl border-2 border-black dark:border-white/20 bg-stone-50 dark:bg-[#181a28] text-black dark:text-white font-mono text-xs focus:outline-none focus:border-rose-500 dark:focus:border-indigo-400 transition-colors shadow-xs"
                     />
                     <User className="w-4 h-4 text-stone-400 absolute right-3 top-3 pointer-events-none" />
                   </div>
@@ -453,7 +453,7 @@ export function ContactSection({ id = "contact" }: { id?: string }) {
                       required
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl border-2 border-black dark:border-stone-700 bg-stone-50 dark:bg-stone-800 text-black dark:text-white font-mono text-xs focus:outline-none focus:border-rose-500 transition-colors shadow-xs"
+                      className="w-full px-3.5 py-2.5 rounded-xl border-2 border-black dark:border-white/20 bg-stone-50 dark:bg-[#181a28] text-black dark:text-white font-mono text-xs focus:outline-none focus:border-rose-500 dark:focus:border-indigo-400 transition-colors shadow-xs"
                     />
                     <Mail className="w-4 h-4 text-stone-400 absolute right-3 top-3 pointer-events-none" />
                   </div>
@@ -470,7 +470,7 @@ export function ContactSection({ id = "contact" }: { id?: string }) {
                     required
                     value={formData.subject}
                     onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border-2 border-black dark:border-stone-700 bg-stone-50 dark:bg-stone-800 text-black dark:text-white font-mono text-xs focus:outline-none focus:border-rose-500 transition-colors shadow-xs"
+                    className="w-full px-3.5 py-2.5 rounded-xl border-2 border-black dark:border-white/20 bg-stone-50 dark:bg-[#181a28] text-black dark:text-white font-mono text-xs focus:outline-none focus:border-rose-500 dark:focus:border-indigo-400 transition-colors shadow-xs"
                   />
                   <Tag className="w-4 h-4 text-stone-400 absolute right-3 top-3 pointer-events-none" />
                 </div>
@@ -486,7 +486,7 @@ export function ContactSection({ id = "contact" }: { id?: string }) {
                     rows={4}
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border-2 border-black dark:border-stone-700 bg-stone-50 dark:bg-stone-800 text-black dark:text-white font-mono text-xs focus:outline-none focus:border-rose-500 transition-colors shadow-xs resize-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl border-2 border-black dark:border-white/20 bg-stone-50 dark:bg-[#181a28] text-black dark:text-white font-mono text-xs focus:outline-none focus:border-rose-500 dark:focus:border-indigo-400 transition-colors shadow-xs resize-none"
                   />
                   <MessageSquare className="w-4 h-4 text-stone-400 absolute right-3 top-3 pointer-events-none" />
                 </div>
@@ -531,19 +531,19 @@ export function ContactSection({ id = "contact" }: { id?: string }) {
         {/* Coordinates Column */}
         <div className="lg:col-span-5 space-y-4">
           {/* Direct Electronic Mail Card */}
-          <div className="p-5 rounded-[28px] liquid-bento-card space-y-3">
+          <div className="p-5 rounded-[24px] border-2 border-black dark:border-white/25 bg-white/95 dark:bg-[#11121c]/95 backdrop-blur-xl shadow-[4px_4px_0_#000] dark:shadow-[4px_4px_0_rgba(245,158,11,0.55)] space-y-3">
             <span className="font-mono text-xs font-black uppercase text-amber-900 dark:text-amber-300 flex items-center gap-1.5">
-              <Mail className="w-4 h-4 text-amber-600" />
+              <Mail className="w-4 h-4 text-amber-600 dark:text-amber-400" />
               <span>{personal?.contactEmailLabel || "ELECTRONIC MAIL"}</span>
             </span>
-            <div className="flex items-center justify-between p-2.5 rounded-xl border border-amber-300 dark:border-amber-700 bg-white/80 dark:bg-stone-800/80">
+            <div className="flex items-center justify-between p-2.5 rounded-xl border-2 border-amber-300 dark:border-amber-400/40 bg-white/90 dark:bg-[#181a28]">
               <span className="font-mono text-xs font-bold text-black dark:text-white truncate">
                 {emailToUse}
               </span>
               <button
                 type="button"
                 onClick={handleCopy}
-                className="p-1.5 rounded-md hover:bg-stone-100 dark:hover:bg-stone-700 text-stone-600 dark:text-stone-300 transition-colors cursor-pointer"
+                className="p-1.5 rounded-md hover:bg-stone-100 dark:hover:bg-white/10 text-stone-600 dark:text-stone-300 transition-colors cursor-pointer"
                 title="Copy electronic mail"
               >
                 {copied ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}

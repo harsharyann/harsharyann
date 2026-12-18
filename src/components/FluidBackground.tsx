@@ -1,7 +1,88 @@
 "use client";
 
-import React, { useEffect, useSyncExternalStore } from "react";
+import React, { useEffect, useRef, useSyncExternalStore } from "react";
 import { useTheme } from "./ThemeProvider";
+import { drawCrimsonPlate, VIEW_H, VIEW_W } from "@/components/ui/engraved-ticket";
+
+/**
+ * Full-viewport mirrored engraving layer rendered strictly in Dark Mode.
+ * Uses pure black ground + `mix-blend-mode: screen` so ONLY the crimson/plum
+ * ornament scrolls, rosettes, vines, and diagonal hatching appear cleanly
+ * over the ambient aurora and blueprint grid.
+ */
+function DarkModeEngravingLayer() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    let raf = 0;
+
+    const paint = () => {
+      raf = 0;
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (!w || !h) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+
+      // Clear to pure black so `mix-blend-mode: screen` keeps only the ink lines
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Cover viewport proportionally while keeping the mirrored plate centered
+      const scale = Math.max((w * dpr) / VIEW_W, (h * dpr) / VIEW_H);
+      const ox = (w * dpr - VIEW_W * scale) / 2;
+      const oy = (h * dpr - VIEW_H * scale) / 2;
+      ctx.setTransform(scale, 0, 0, scale, ox, oy);
+
+      drawCrimsonPlate(ctx, 19, {
+        accent: "#6366f1",
+        ink: "#6366f1",
+        ground: "#000000",
+        type: "#f1eee8",
+      });
+    };
+
+    const ro = new ResizeObserver(() => {
+      if (!raf) raf = requestAnimationFrame(paint);
+    });
+    ro.observe(canvas);
+    paint();
+
+    return () => {
+      ro.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  return (
+    <div
+      className="absolute inset-0 pointer-events-none overflow-hidden"
+      style={{
+        WebkitMaskImage:
+          "radial-gradient(ellipse 68% 72% at 50% 50%, rgba(0,0,0,0.22) 0%, rgba(0,0,0,0.72) 60%, rgba(0,0,0,1) 100%)",
+        maskImage:
+          "radial-gradient(ellipse 68% 72% at 50% 50%, rgba(0,0,0,0.22) 0%, rgba(0,0,0,0.72) 60%, rgba(0,0,0,1) 100%)",
+      }}
+      aria-hidden="true"
+    >
+      <canvas
+        ref={canvasRef}
+        className="w-full h-full block"
+        style={{
+          opacity: 0.28,
+          mixBlendMode: "screen",
+        }}
+      />
+    </div>
+  );
+}
 
 const emptySubscribe = () => () => {};
 
@@ -156,6 +237,9 @@ export function FluidBackground() {
         }}
         aria-hidden="true"
       />
+
+      {/* ── 5b. Dark Mode Full-Viewport Mirrored Crimson Engraving Plate (Option B) ── */}
+      {isDark && <DarkModeEngravingLayer />}
 
       {/* ── 6. Subtle Edge Drafting Border Vignette ── */}
       <div

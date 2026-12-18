@@ -8,12 +8,102 @@ import { ArrowLeft, ArrowRight, FolderGit2 } from "lucide-react"
 import { ProjectTicketCard } from "@/components/ProjectTicketCard"
 import {
   contrastInk,
-  hexToRgba,
+  resolveTicketAccent,
   StockPreference,
   TicketBarcode,
   TicketFrameCard,
   useEffectiveStock,
 } from "@/components/ui/ticket-plate"
+
+/** Hand-drawn Computer & Code Doodle matching the portfolio's sketchbook theme */
+function ProjectHeaderDoodle({ accent = "#6366f1" }: { accent?: string }) {
+  return (
+    <div className="relative inline-flex items-center shrink-0" aria-hidden="true">
+      <svg
+        viewBox="0 0 120 105"
+        className="w-20 h-20 sm:w-24 sm:h-24 drop-shadow-[2.5px_2.5px_0_rgba(0,0,0,0.16)] overflow-visible animate-doodle-float"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        {/* Floating sketchbook sparkles, bolt & dots */}
+        <path d="M 16 18 L 18 11 L 20 18 L 27 20 L 20 22 L 18 29 L 16 22 L 9 20 Z" fill={accent} stroke="none" />
+        <path d="M 60 6 L 55 15 L 61 15 L 57 24" stroke="#f59e0b" strokeWidth="2.4" />
+        <circle cx="96" cy="14" r="3.8" fill="#06b6d4" stroke="#000000" className="dark:stroke-white" strokeWidth="1.5" />
+        <path d="M 103 30 Q 108 26 113 30" stroke="#ec4899" strokeWidth="2.4" />
+        <circle cx="11" cy="48" r="2.6" fill="#10b981" stroke="none" />
+
+        {/* Outer Monitor Frame */}
+        <rect
+          x="18"
+          y="26"
+          width="84"
+          height="54"
+          rx="8"
+          fill="#ffffff"
+          stroke="#000000"
+          className="dark:fill-stone-900 dark:stroke-white"
+          strokeWidth="2.8"
+        />
+
+        {/* Window Dots */}
+        <circle cx="27" cy="33" r="1.8" fill="#f43f5e" stroke="none" />
+        <circle cx="33" cy="33" r="1.8" fill="#6366f1" stroke="none" />
+        <circle cx="39" cy="33" r="1.8" fill="#10b981" stroke="none" />
+
+        {/* Screen Surface */}
+        <rect
+          x="24"
+          y="38"
+          width="72"
+          height="36"
+          rx="4"
+          fill="#eef2ff"
+          stroke={accent}
+          className="dark:fill-indigo-950/75"
+          strokeWidth="2"
+        />
+
+        {/* Code Brackets & Lines */}
+        <path d="M 35 49 L 30 55 L 35 61" stroke={accent} className="dark:stroke-cyan-300" strokeWidth="2.3" />
+        <path d="M 46 49 L 51 55 L 46 61" stroke={accent} className="dark:stroke-cyan-300" strokeWidth="2.3" />
+        <line x1="43" y1="48" x2="38" y2="62" stroke="#ec4899" strokeWidth="2.2" />
+        <line x1="58" y1="48" x2="86" y2="48" stroke="#6366f1" strokeWidth="2.5" />
+        <line x1="58" y1="55" x2="80" y2="55" stroke="#10b981" strokeWidth="2.5" />
+        <line x1="58" y1="62" x2="73" y2="62" stroke="#a855f7" strokeWidth="2.5" />
+
+        {/* Stand & Keyboard Base */}
+        <path d="M 52 80 L 49 90 M 68 80 L 71 90" stroke="#000000" className="dark:stroke-white" strokeWidth="2.6" />
+        <rect
+          x="29"
+          y="90"
+          width="62"
+          height="8"
+          rx="4"
+          fill="#c7d2fe"
+          stroke="#000000"
+          className="dark:fill-indigo-800 dark:stroke-white"
+          strokeWidth="2.4"
+        />
+        <line x1="40" y1="94" x2="50" y2="94" stroke="#312e81" className="dark:stroke-indigo-200" strokeWidth="1.6" />
+        <line x1="55" y1="94" x2="67" y2="94" stroke="#312e81" className="dark:stroke-indigo-200" strokeWidth="1.6" />
+        <line x1="72" y1="94" x2="80" y2="94" stroke="#312e81" className="dark:stroke-indigo-200" strokeWidth="1.6" />
+      </svg>
+
+      <div
+        className="hidden sm:block ml-2 px-3 py-1.5 bg-indigo-100 dark:bg-stone-800 border-2 border-black dark:border-white rounded-xl shadow-[3px_3px_0_#000] dark:shadow-[3px_3px_0_#fff] text-xs font-bold rotate-[2deg] animate-doodle-float-reverse transition-all duration-300 hover:rotate-0 hover:scale-105 cursor-default"
+        style={{ fontFamily: "'Patrick Hand', cursive" }}
+      >
+        <span className="text-indigo-950 dark:text-indigo-200 text-sm inline-flex items-center gap-1.5">
+          <span>algorithms in code</span>
+          <span className="animate-spark-glow">💻</span>
+        </span>
+      </div>
+    </div>
+  )
+}
 
 export function ProjectsSection({ id = "projects" }: { id?: string }) {
   const { data: portfolio } = usePortfolio()
@@ -33,8 +123,6 @@ export function ProjectsSection({ id = "projects" }: { id?: string }) {
   const isCrimson = effectiveStock === "crimson"
   const sectionAccent = (p?.projectsAccentColor || p?.projectsChapterColor || "#6366f1").trim()
   const accentFg = contrastInk(sectionAccent)
-  const editionLabel = p?.projectsEditionLabel ?? "PRESS EDITION · 02"
-  const eyebrowNote = p?.projectsEyebrowNote ?? "ADMIT ONE · PROJECT LAB"
   const showBarcode = p?.projectsShowBarcode !== false
   const showSplats = p?.projectsShowSplats === true
   const tilt = typeof p?.projectsTilt === "number" ? p.projectsTilt : 3.5
@@ -89,32 +177,28 @@ export function ProjectsSection({ id = "projects" }: { id?: string }) {
       id={id}
       className="py-12 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-6xl xl:max-w-7xl mx-auto space-y-8 sm:space-y-10 scroll-mt-14"
     >
-      {/* ── ENGRAVED PRESS MASTHEAD HEADER ── */}
-      <div
-        className="pb-6 border-b space-y-5"
-        style={{
-          borderColor: hexToRgba(sectionAccent, isCrimson ? 0.4 : 0.25),
-        }}
-      >
+      {/* ── SKETCHBOOK HEADER WITH HAND-DRAWN WAVY UNDERLINE ── */}
+      <div className="pb-6 border-b-2 border-dashed border-black/25 dark:border-white/20 space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-2.5 max-w-2xl">
-            <div className="flex items-center gap-3 font-mono text-[10.5px] font-black uppercase tracking-[0.2em] flex-wrap">
-              <span className="px-2 py-0.5" style={{ backgroundColor: sectionAccent, color: accentFg }}>
-                {editionLabel}
-              </span>
-              <span className="text-[#151413]/60 dark:text-[#f4f0e8]/60">{eyebrowNote}</span>
-            </div>
-
-            <h2 className="relative inline-block text-3xl sm:text-5xl font-black uppercase tracking-[-0.025em] text-[#151413] dark:text-[#f4f0e8] font-hero-heading">
-              <span
-                aria-hidden="true"
-                className="pointer-events-none select-none absolute inset-0 opacity-22 dark:opacity-42 translate-x-[2.5px] translate-y-[2px]"
-                style={{ color: sectionAccent }}
-              >
-                {p?.projectsHeading || "Projects and Builds"}
-              </span>
-              <span className="relative">{p?.projectsHeading || "Projects and Builds"}</span>
+            <h2 className="text-3xl sm:text-5xl font-black uppercase tracking-tight text-black dark:text-white font-hero-heading inline-flex items-center gap-2.5 flex-wrap">
+              <span>{p?.projectsHeading || "Projects and Builds"}</span>
             </h2>
+
+            <svg
+              className="w-48 sm:w-64 h-3 overflow-visible"
+              style={{ color: sectionAccent }}
+              viewBox="0 0 240 10"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M 2 6 Q 40 1 80 6 Q 120 11 160 5 Q 200 1 238 6"
+                stroke="currentColor"
+                strokeWidth="3.2"
+                strokeLinecap="round"
+              />
+            </svg>
 
             <p className="text-xs sm:text-sm font-mono text-stone-700 dark:text-stone-300 leading-relaxed">
               {p?.projectsSubtitle ||
@@ -122,27 +206,14 @@ export function ProjectsSection({ id = "projects" }: { id?: string }) {
             </p>
           </div>
 
-          {showBarcode && (
-            <div className="self-start lg:self-end flex flex-col items-start lg:items-end gap-2 shrink-0">
-              <div className="w-[168px] text-[#151413] dark:text-[#f4f0e8]">
-                <TicketBarcode
-                  code={`PROJECTS-${projectsList.length}-${effectiveCategory}`}
-                  width={168}
-                  height={16}
-                  accent={sectionAccent}
-                  active={projectsList.length > 0}
-                />
-              </div>
-              <div className="flex items-center gap-2.5 font-mono text-[10px] font-black uppercase tracking-[0.16em] text-[#151413]/70 dark:text-[#f4f0e8]/70">
-                <span>{String(filtered.length).padStart(2, "0")} STUBS PRINTED</span>
-              </div>
-            </div>
-          )}
+          <div className="hidden lg:block self-start lg:self-end">
+            <ProjectHeaderDoodle accent={sectionAccent} />
+          </div>
         </div>
 
-        {/* ── CLEAN VISITOR CATEGORY FILTERS (No editor/theme switches on public site) ── */}
+        {/* ── CLEAN NEO-BRUTALIST FILTER PILLS ── */}
         {projectsList.length > 0 && categories.length > 2 && (
-          <div className="pt-2 flex flex-wrap items-center gap-1.5 font-mono text-[10.5px] uppercase">
+          <div className="pt-2 flex flex-wrap items-center gap-2 font-mono text-xs uppercase">
             {categories.map((cat) => {
               const count =
                 cat.label === "All"
@@ -158,28 +229,23 @@ export function ProjectsSection({ id = "projects" }: { id?: string }) {
                     setActiveCategory(cat.label)
                     setDeckIndex(0)
                   }}
-                  className={`px-3 py-1 border font-black tracking-[0.12em] transition-all duration-150 cursor-pointer inline-flex items-center gap-1.5 ${
+                  className={`px-3.5 py-1 rounded-full border-2 border-black dark:border-white font-black tracking-wider transition-all duration-150 cursor-pointer inline-flex items-center gap-1.5 ${
                     isActive
-                      ? "bg-[#151413] text-[#f6f2ea] border-[#151413] dark:text-[#0e0f15]"
-                      : "bg-[#f6f2ea]/80 text-[#151413] border-[#151413]/25 hover:border-[#151413] dark:bg-[#0e0f15]/80 dark:text-[#f4f0e8]/80 dark:border-[#f4f0e8]/20 dark:hover:border-[#f4f0e8]/55"
+                      ? "-translate-y-[1px]"
+                      : "bg-white text-black dark:bg-[#11121c] dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_rgba(255,255,255,0.4)]"
                   }`}
                   style={
                     isActive
-                      ? isCrimson
-                        ? {
-                            backgroundColor: sectionAccent,
-                            borderColor: sectionAccent,
-                            color: accentFg,
-                            boxShadow: "2px 2px 0 rgba(244,240,232,0.8)",
-                          }
-                        : {
-                            boxShadow: `2px 2px 0 ${sectionAccent}`,
-                          }
+                      ? {
+                          backgroundColor: sectionAccent,
+                          color: accentFg,
+                          boxShadow: isCrimson ? "2.5px 2.5px 0 #fff" : "2.5px 2.5px 0 #000",
+                        }
                       : undefined
                   }
                 >
                   <span>{cat.name}</span>
-                  <span className="opacity-70">[{count}]</span>
+                  <span className="text-[10px] opacity-80 font-bold">({count})</span>
                 </button>
               )
             })}
@@ -200,13 +266,10 @@ export function ProjectsSection({ id = "projects" }: { id?: string }) {
           contentClassName="px-6 py-14 sm:py-16 flex flex-col items-center text-center gap-4"
         >
           <div
-            className="w-12 h-12 flex items-center justify-center border"
-            style={{
-              borderColor: sectionAccent,
-              backgroundColor: hexToRgba(sectionAccent, 0.1),
-            }}
+            className="w-12 h-12 flex items-center justify-center border-2 border-black dark:border-white rounded-xl"
+            style={{ backgroundColor: sectionAccent, color: accentFg }}
           >
-            <FolderGit2 className="w-6 h-6" style={{ color: sectionAccent }} />
+            <FolderGit2 className="w-6 h-6" />
           </div>
           <div className="space-y-1.5 max-w-md">
             <p className="font-mono text-[10px] font-black uppercase tracking-[0.22em]" style={{ color: sectionAccent }}>
@@ -259,20 +322,26 @@ export function ProjectsSection({ id = "projects" }: { id?: string }) {
               <div className="flex items-center gap-1.5 flex-wrap">
                 {filtered.map((proj, idx) => {
                   const active = idx === safeIdx
+                  const projAccent = resolveTicketAccent(proj.category, proj.color, effectiveStock, idx, sectionAccent)
+                  const projFg = contrastInk(projAccent)
                   return (
                     <button
                       key={proj.id}
                       type="button"
                       onClick={() => setDeckIndex(idx)}
                       aria-label={`View project ${idx + 1}: ${proj.title}`}
-                      className={`px-2.5 py-1 font-mono text-[10.5px] font-black uppercase tracking-[0.12em] border transition-all cursor-pointer ${
+                      className={`px-3 py-1 rounded-full font-mono text-[11px] font-black uppercase border-2 border-black dark:border-white transition-all cursor-pointer ${
                         active
                           ? ""
-                          : "border-[#151413]/25 text-[#151413]/65 hover:border-[#151413] hover:text-[#151413] dark:border-[#f4f0e8]/20 dark:text-[#f4f0e8]/65 dark:hover:border-[#f4f0e8]/60 dark:hover:text-[#f4f0e8]"
+                          : "bg-white text-black dark:bg-[#11121c] dark:text-stone-300 shadow-[1.5px_1.5px_0_#000] dark:shadow-[1.5px_1.5px_0_rgba(255,255,255,0.4)] hover:-translate-y-0.5"
                       }`}
                       style={
                         active
-                          ? { backgroundColor: sectionAccent, borderColor: sectionAccent, color: accentFg }
+                          ? {
+                              backgroundColor: projAccent,
+                              color: projFg,
+                              boxShadow: isCrimson ? "2px 2px 0 #fff" : "2px 2px 0 #000",
+                            }
                           : undefined
                       }
                     >
@@ -280,7 +349,7 @@ export function ProjectsSection({ id = "projects" }: { id?: string }) {
                     </button>
                   )
                 })}
-                <span className="ml-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#151413]/55 dark:text-[#f4f0e8]/55 hidden md:inline truncate max-w-[260px]">
+                <span className="ml-2 font-mono text-[10px] uppercase tracking-[0.1em] text-stone-500 dark:text-stone-400 hidden md:inline truncate max-w-[260px]">
                   {currentProject.title}
                 </span>
               </div>
@@ -290,7 +359,7 @@ export function ProjectsSection({ id = "projects" }: { id?: string }) {
                   type="button"
                   onClick={goPrev}
                   aria-label="Previous project ticket"
-                  className="px-3 py-1.5 border border-[#151413]/30 dark:border-[#f4f0e8]/25 bg-[#f6f2ea]/85 dark:bg-[#0e0f15]/85 text-[#151413] dark:text-[#f4f0e8] hover:bg-[#151413] hover:text-[#f6f2ea] dark:hover:bg-[#f4f0e8] dark:hover:text-[#0e0f15] font-mono text-[10.5px] font-black uppercase tracking-[0.12em] inline-flex items-center gap-1.5 transition-all cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-full border-2 border-black dark:border-white bg-white dark:bg-[#11121c] text-black dark:text-white shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_rgba(255,255,255,0.5)] hover:-translate-y-0.5 active:translate-y-0 font-mono text-[10.5px] font-black uppercase inline-flex items-center gap-1.5 transition-all cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>Prev</span>
@@ -299,7 +368,7 @@ export function ProjectsSection({ id = "projects" }: { id?: string }) {
                   type="button"
                   onClick={goNext}
                   aria-label="Next project ticket"
-                  className="px-3 py-1.5 border border-[#151413]/30 dark:border-[#f4f0e8]/25 bg-[#f6f2ea]/85 dark:bg-[#0e0f15]/85 text-[#151413] dark:text-[#f4f0e8] hover:bg-[#151413] hover:text-[#f6f2ea] dark:hover:bg-[#f4f0e8] dark:hover:text-[#0e0f15] font-mono text-[10.5px] font-black uppercase tracking-[0.12em] inline-flex items-center gap-1.5 transition-all cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-full border-2 border-black dark:border-white bg-white dark:bg-[#11121c] text-black dark:text-white shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_rgba(255,255,255,0.5)] hover:-translate-y-0.5 active:translate-y-0 font-mono text-[10.5px] font-black uppercase inline-flex items-center gap-1.5 transition-all cursor-pointer"
                 >
                   <span>Next</span>
                   <ArrowRight className="w-3.5 h-3.5" />

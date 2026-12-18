@@ -118,15 +118,13 @@ function EngravedSealPreview({
   return (
     <div
       className="relative w-full h-full flex flex-col items-center justify-center p-5 text-center select-none overflow-hidden"
-      style={{
-        backgroundColor: isCrimson ? "rgba(14,15,21,0.72)" : "rgba(246,242,234,0.78)",
-      }}
+      style={{ backgroundColor: isCrimson ? "#151624" : "#f8fafc" }}
     >
       <div
         className="w-24 h-24 rounded-full flex items-center justify-center relative"
         style={{
-          border: `1.5px solid ${accent}`,
-          boxShadow: `inset 0 0 0 5px ${isCrimson ? "#0e0f15" : "#f6f2ea"}, inset 0 0 0 6px ${accent}`,
+          border: `2px solid ${accent}`,
+          boxShadow: `inset 0 0 0 5px ${isCrimson ? "#151624" : "#f8fafc"}, inset 0 0 0 6px ${accent}`,
         }}
       >
         <Award className="w-9 h-9" style={{ color: accent }} />
@@ -137,7 +135,7 @@ function EngravedSealPreview({
         </div>
         <div
           className={`font-mono text-[10px] font-bold uppercase tracking-[0.08em] line-clamp-1 ${
-            isCrimson ? "text-[#f4f0e8]/70" : "text-[#151413]/70"
+            isCrimson ? "text-stone-300" : "text-stone-700"
           }`}
         >
           {cert.issuer}
@@ -184,290 +182,396 @@ export function CertificateTicketCard({
   const totalStr = total ? String(total).padStart(2, "0") : ""
   const barcodeText = certificate.credentialId || `${certificate.id}-${num}`
 
-  const textPrimary = isCrimson ? "text-[#f4f0e8]" : "text-[#151413]"
-  const textMuted = isCrimson ? "text-[#f4f0e8]/72" : "text-[#151413]/72"
-  const textFaint = isCrimson ? "text-[#f4f0e8]/52" : "text-[#151413]/52"
+  const textPrimary = isCrimson ? "text-white" : "text-black"
+  const textMuted = isCrimson ? "text-stone-300" : "text-stone-700"
+  const textFaint = isCrimson ? "text-stone-400" : "text-stone-500"
+  const borderInk = isCrimson ? "border-white/80" : "border-black"
   const ruleStyle: React.CSSProperties = {
-    borderColor: isCrimson ? hexToRgba(accent, 0.32) : "rgba(21,20,19,0.2)",
+    borderColor: isCrimson ? hexToRgba(accent, 0.4) : "rgba(0,0,0,0.22)",
   }
 
   const skills = certificate.skillsLearned || []
 
   if (layout === "featured") {
     return (
-      <TicketFrameCard
-        id={certificate.id}
-        variant={variant}
-        seedKey={`cert-${certificate.id}-${certificate.title}`}
-        accent={accent}
-        cornerRadius={28}
-        plateMask="left"
-        plateOpacity={isCrimson ? 0.56 : 0.42}
-        splats={showSplats ? (isCrimson ? 1 : 2) : 0}
-        tilt={tilt}
-        onHoverChange={setHovered}
-        className={`w-full ${className}`}
-        contentClassName="flex flex-col lg:flex-row min-h-[340px]"
-      >
-        {/* LEFT PLATE ZONE */}
+      <div className="relative pt-2">
+        {/* Tilted washi tape sticker */}
         <div
-          className="relative lg:w-[44%] shrink-0 p-5 sm:p-7 flex flex-col justify-between gap-4 border-b lg:border-b-0 lg:border-r border-dashed"
-          style={ruleStyle}
+          aria-hidden="true"
+          className="pointer-events-none select-none absolute -top-0.5 left-12 z-30 w-20 h-4.5 rounded-[2px] border border-dashed border-black/45 dark:border-white/45 -rotate-[2deg] shadow-[1.5px_1.5px_0_rgba(0,0,0,0.18)]"
+          style={{
+            background: `repeating-linear-gradient(-45deg, ${hexToRgba(accent, 0.48)}, ${hexToRgba(accent, 0.48)} 5px, ${hexToRgba(accent, 0.25)} 5px, ${hexToRgba(accent, 0.25)} 10px)`,
+          }}
+        />
+
+        <TicketFrameCard
+          id={certificate.id}
+          variant={variant}
+          seedKey={`cert-${certificate.id}-${certificate.title}`}
+          accent={accent}
+          cornerRadius={28}
+          plateMask="left"
+          plateOpacity={isCrimson ? 0.34 : 0.22}
+          splats={showSplats ? (isCrimson ? 1 : 2) : 0}
+          tilt={tilt}
+          onHoverChange={setHovered}
+          className={`w-full ${className}`}
+          contentClassName="flex flex-col lg:flex-row min-h-[340px]"
         >
-          <span
-            aria-hidden="true"
-            className="hidden lg:block absolute top-0 -right-[5px] w-[9px] h-[2px] pointer-events-none"
-            style={{ backgroundColor: accent }}
-          />
-          <span
-            aria-hidden="true"
-            className="hidden lg:block absolute bottom-0 -right-[5px] w-[9px] h-[2px] pointer-events-none"
-            style={{ backgroundColor: accent }}
-          />
-
-          <button
-            type="button"
-            onClick={() => onInspect(certificate, index)}
-            className="group/preview relative w-full aspect-[16/10] overflow-hidden cursor-pointer border text-left transition-transform duration-300 hover:scale-[1.01]"
-            style={{
-              borderColor: isCrimson ? "rgba(244,240,232,0.22)" : "rgba(21,20,19,0.24)",
-              boxShadow: isCrimson
-                ? "0 8px 20px rgba(0,0,0,0.45)"
-                : "4px 4px 0 rgba(21,20,19,0.12)",
-            }}
-            aria-label={`Inspect certificate: ${certificate.title}`}
-          >
-            {src ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={src}
-                alt={certificate.title}
-                onError={onError}
-                className="w-full h-full object-cover transition-transform duration-500 group-hover/preview:scale-105"
-              />
-            ) : (
-              <EngravedSealPreview cert={certificate} index={index} accent={accent} isCrimson={isCrimson} />
-            )}
-
-            <div className="absolute inset-0 bg-black/55 opacity-0 group-hover/preview:opacity-100 transition-opacity duration-200 flex items-center justify-center">
-              <span className="px-3.5 py-1.5 bg-[#f6f2ea] text-[#151413] font-mono text-[10.5px] font-black uppercase tracking-[0.16em] inline-flex items-center gap-1.5">
-                <ZoomIn className="w-3.5 h-3.5" />
-                <span>Inspect Print</span>
-              </span>
-            </div>
-          </button>
-
-          <div className={`flex items-center justify-between gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.14em] ${textMuted}`}>
-            <span className="inline-flex items-center gap-1.5 truncate">
-              <ShieldCheck className="w-3.5 h-3.5 shrink-0" style={{ color: accent }} />
-              <span className="truncate">{formatVerificationText(certificate)}</span>
-            </span>
-            <span className={`shrink-0 ${textFaint}`}>{certificate.issueDate}</span>
-          </div>
-        </div>
-
-        {/* RIGHT TYPE BLOCK */}
-        <div className="flex-1 p-5 sm:p-7 flex flex-col justify-between gap-5">
-          <div className="flex flex-wrap items-start justify-between gap-4 pb-3.5 border-b" style={ruleStyle}>
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span
-                  className="px-2 py-0.5 font-mono text-[10px] font-black uppercase tracking-[0.16em]"
-                  style={{ backgroundColor: accent, color: badgeFg }}
-                >
-                  CRED · Nº {num}
-                </span>
-                <span className={`font-mono text-[10px] font-bold uppercase tracking-[0.14em] ${textMuted}`}>
-                  {certificate.category}
-                </span>
-              </div>
-              {certificate.credentialId && (
-                <div className={`font-mono text-[10px] tracking-[0.06em] ${textFaint}`}>
-                  ID: {certificate.credentialId}
-                </div>
-              )}
-            </div>
-
-            {showBarcode && (
-              <div className="w-[132px] shrink-0">
-                <div className={textPrimary}>
-                  <TicketBarcode code={barcodeText} width={132} height={13} accent={accent} active={hovered} />
-                </div>
-                <div className={`mt-1 flex justify-between font-mono text-[8.5px] font-black uppercase tracking-[0.12em] ${textFaint}`}>
-                  <span>{hovered ? "VERIFIED" : "ISSUED"}</span>
-                  <span>{totalStr ? `${num}/${totalStr}` : `Nº ${num}`}</span>
-                </div>
-              </div>
-            )}
-          </div>
-
-          <div className="space-y-2.5">
-            <h3 className={`text-2xl sm:text-3xl font-black uppercase tracking-[-0.025em] leading-[1.02] ${textPrimary}`}>
-              {certificate.title}
-            </h3>
-            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.08em]" style={{ color: accent }}>
-              ISSUED BY {certificate.issuer}
-            </p>
-            {certificate.description && (
-              <p className={`text-xs sm:text-[13px] leading-relaxed ${textMuted} line-clamp-3`}>
-                {certificate.description}
-              </p>
-            )}
-          </div>
-
+          {/* LEFT PREVIEW ZONE — pinned polaroid/sketchbook framed certificate */}
           <div
-            className="pt-4 border-t border-dashed flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+            className="relative lg:w-[44%] shrink-0 p-5 sm:p-7 flex flex-col justify-between gap-4 border-b-2 lg:border-b-0 lg:border-r-2 border-dashed"
             style={ruleStyle}
           >
-            <div className="flex flex-wrap gap-1.5">
-              {skills.slice(0, 4).map((skill) => (
+            <span
+              aria-hidden="true"
+              className="hidden lg:block absolute top-3 -right-[5px] w-2 h-2 rounded-full pointer-events-none border border-black"
+              style={{ backgroundColor: accent }}
+            />
+            <span
+              aria-hidden="true"
+              className="hidden lg:block absolute bottom-3 -right-[5px] w-2 h-2 rounded-full pointer-events-none border border-black"
+              style={{ backgroundColor: accent }}
+            />
+
+            <button
+              type="button"
+              onClick={() => onInspect(certificate, index)}
+              className={`group/preview relative w-full aspect-[16/10] p-2 rounded-2xl border-2 ${borderInk} cursor-pointer text-left transition-all duration-300 ease-out hover:-translate-y-1 hover:-rotate-[0.6deg] ${
+                isCrimson ? "bg-[#181a28]" : "bg-white"
+              }`}
+              style={{
+                boxShadow: isCrimson ? `5px 5px 0 ${accent}` : "5px 5px 0 #000000",
+              }}
+              aria-label={`Inspect certificate: ${certificate.title}`}
+            >
+              {/* Vintage photo-album corner mount brackets */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1 left-1 w-3.5 h-3.5 border-t-[2.5px] border-l-[2.5px] rounded-tl-md z-20 transition-all duration-300 group-hover/preview:w-4.5 group-hover/preview:h-4.5"
+                style={{ borderColor: accent }}
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1 right-1 w-3.5 h-3.5 border-t-[2.5px] border-r-[2.5px] rounded-tr-md z-20 transition-all duration-300 group-hover/preview:w-4.5 group-hover/preview:h-4.5"
+                style={{ borderColor: accent }}
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-1 left-1 w-3.5 h-3.5 border-b-[2.5px] border-l-[2.5px] rounded-bl-md z-20 transition-all duration-300 group-hover/preview:w-4.5 group-hover/preview:h-4.5"
+                style={{ borderColor: accent }}
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-1 right-1 w-3.5 h-3.5 border-b-[2.5px] border-r-[2.5px] rounded-br-md z-20 transition-all duration-300 group-hover/preview:w-4.5 group-hover/preview:h-4.5"
+                style={{ borderColor: accent }}
+              />
+
+              <div className="relative w-full h-full overflow-hidden rounded-xl border border-black/15 dark:border-white/15 bg-white dark:bg-[#0e0f15]">
+                {src ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={src}
+                    alt={certificate.title}
+                    onError={onError}
+                    className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover/preview:scale-[1.04]"
+                  />
+                ) : (
+                  <EngravedSealPreview cert={certificate} index={index} accent={accent} isCrimson={isCrimson} />
+                )}
+
+                {/* Glossy diagonal lamination sheen sweep on hover (never dims the certificate!) */}
                 <span
-                  key={skill}
-                  className={`px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.06em] border ${
-                    isCrimson
-                      ? "border-[#f4f0e8]/20 text-[#f4f0e8]/80"
-                      : "border-[#151413]/22 text-[#151413]/80"
-                  }`}
-                >
-                  {skill}
-                </span>
-              ))}
-              {skills.length > 4 && (
-                <span className={`px-1 py-0.5 font-mono text-[10px] font-bold ${textFaint}`}>
-                  +{skills.length - 4}
-                </span>
-              )}
-            </div>
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 -translate-x-full group-hover/preview:translate-x-full transition-transform duration-700 ease-out"
+                  style={{
+                    background:
+                      "linear-gradient(115deg, rgba(255,255,255,0) 25%, rgba(255,255,255,0.34) 50%, rgba(255,255,255,0) 75%)",
+                  }}
+                />
 
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => onInspect(certificate, index)}
-                className={`px-3.5 py-2 font-mono text-[10.5px] font-black uppercase tracking-[0.14em] inline-flex items-center gap-1.5 border transition-all hover:-translate-y-0.5 cursor-pointer ${
-                  isCrimson
-                    ? "bg-[#f4f0e8] text-[#0e0f15] border-[#f4f0e8] hover:bg-white"
-                    : "bg-[#151413] text-[#f6f2ea] border-[#151413] hover:bg-black"
-                }`}
-              >
-                <ZoomIn className="w-3.5 h-3.5" />
-                <span>Inspect</span>
-              </button>
-
-              {certificate.credentialUrl && (
-                <a
-                  href={certificate.credentialUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="px-3.5 py-2 font-mono text-[10.5px] font-black uppercase tracking-[0.14em] inline-flex items-center gap-1 border transition-all hover:-translate-y-0.5"
-                  style={{ backgroundColor: accent, borderColor: accent, color: badgeFg }}
+                {/* Sleek bottom-right floating loupe pill (keeps center & name 100% unobstructed!) */}
+                <span
+                  className={`absolute bottom-2.5 right-2.5 z-10 px-3 py-1 rounded-full border-2 ${borderInk} font-mono text-[9.5px] font-black uppercase tracking-[0.1em] inline-flex items-center gap-1.5 transition-all duration-200 translate-y-1 opacity-90 group-hover/preview:translate-y-0 group-hover/preview:opacity-100 group-hover/preview:scale-105`}
+                  style={{
+                    backgroundColor: isCrimson ? "#11121c" : "#ffffff",
+                    color: isCrimson ? "#f8fafc" : "#000000",
+                    boxShadow: isCrimson ? `2px 2px 0 ${accent}` : "2px 2px 0 #000000",
+                  }}
                 >
-                  <span>Verify</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </a>
-              )}
+                  <ZoomIn className="w-3 h-3" style={{ color: accent }} />
+                  <span>Zoom</span>
+                </span>
+              </div>
+            </button>
+
+            <div className={`flex items-center justify-between gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.1em] ${textMuted}`}>
+              <span className="inline-flex items-center gap-1.5 truncate">
+                <ShieldCheck className="w-3.5 h-3.5 shrink-0" style={{ color: accent }} />
+                <span className="truncate">{formatVerificationText(certificate)}</span>
+              </span>
+              <span className={`shrink-0 ${textFaint}`}>{certificate.issueDate}</span>
             </div>
           </div>
-        </div>
-      </TicketFrameCard>
+
+          {/* RIGHT BLOCK */}
+          <div className="flex-1 p-5 sm:p-7 flex flex-col justify-between gap-5">
+            <div className="flex flex-wrap items-start justify-between gap-4 pb-3.5 border-b-2 border-dashed" style={ruleStyle}>
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span
+                    className={`px-2.5 py-0.5 rounded-full border-2 ${borderInk} font-mono text-[10px] font-black uppercase tracking-[0.1em]`}
+                    style={{
+                      backgroundColor: accent,
+                      color: badgeFg,
+                      boxShadow: isCrimson ? "2px 2px 0 #fff" : "2px 2px 0 #000",
+                    }}
+                  >
+                    CRED · Nº {num}
+                  </span>
+                  <span className={`font-mono text-[10px] font-bold uppercase tracking-[0.1em] ${textMuted}`}>
+                    {certificate.category}
+                  </span>
+                </div>
+                {certificate.credentialId && (
+                  <div className={`font-mono text-[10px] tracking-[0.04em] ${textFaint}`}>
+                    ID: {certificate.credentialId}
+                  </div>
+                )}
+              </div>
+
+              {showBarcode && (
+                <div className="w-[132px] shrink-0">
+                  <div className={textPrimary}>
+                    <TicketBarcode code={barcodeText} width={132} height={13} accent={accent} active={hovered} />
+                  </div>
+                  <div className={`mt-1 flex justify-between font-mono text-[8.5px] font-black uppercase tracking-[0.12em] ${textFaint}`}>
+                    <span>{hovered ? "VERIFIED" : "ISSUED"}</span>
+                    <span>{totalStr ? `${num}/${totalStr}` : `Nº ${num}`}</span>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-2.5">
+              <h3 className={`text-2xl sm:text-3xl font-black uppercase tracking-[-0.02em] leading-[1.04] ${textPrimary}`}>
+                {certificate.title}
+              </h3>
+              <p className="font-mono text-[11px] font-bold uppercase tracking-[0.06em]" style={{ color: accent }}>
+                ISSUED BY {certificate.issuer}
+              </p>
+              {certificate.description && (
+                <p className={`text-xs sm:text-[13px] leading-relaxed ${textMuted} line-clamp-3`}>
+                  {certificate.description}
+                </p>
+              )}
+            </div>
+
+            <div
+              className="pt-4 border-t-2 border-dashed flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              style={ruleStyle}
+            >
+              <div className="flex flex-wrap gap-1.5">
+                {skills.slice(0, 4).map((skill) => (
+                  <span
+                    key={skill}
+                    className={`px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase border-[1.5px] ${
+                      isCrimson
+                        ? "border-white/30 text-stone-200 bg-white/[0.06]"
+                        : "border-black/80 text-black bg-white shadow-[1.5px_1.5px_0_rgba(0,0,0,0.85)]"
+                    }`}
+                  >
+                    {skill}
+                  </span>
+                ))}
+                {skills.length > 4 && (
+                  <span className={`px-1 py-0.5 font-mono text-[10px] font-black ${textFaint}`}>
+                    +{skills.length - 4}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => onInspect(certificate, index)}
+                  className={`px-3.5 py-2 rounded-xl font-mono text-[10.5px] font-black uppercase tracking-[0.08em] inline-flex items-center gap-1.5 border-2 transition-all hover:-translate-y-0.5 cursor-pointer ${
+                    isCrimson
+                      ? "bg-white text-black border-white shadow-[3px_3px_0_rgba(255,255,255,0.4)]"
+                      : "bg-black text-white border-black"
+                  }`}
+                  style={!isCrimson ? { boxShadow: `3px 3px 0 ${accent}` } : undefined}
+                >
+                  <ZoomIn className="w-3.5 h-3.5" />
+                  <span>Inspect</span>
+                </button>
+
+                {certificate.credentialUrl && (
+                  <a
+                    href={certificate.credentialUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={`px-3.5 py-2 rounded-xl font-mono text-[10.5px] font-black uppercase tracking-[0.08em] inline-flex items-center gap-1 border-2 ${borderInk} transition-all hover:-translate-y-0.5`}
+                    style={{
+                      backgroundColor: accent,
+                      color: badgeFg,
+                      boxShadow: isCrimson ? "3px 3px 0 #fff" : "3px 3px 0 #000",
+                    }}
+                  >
+                    <span>Verify</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
+        </TicketFrameCard>
+      </div>
     )
   }
 
   // GRID LAYOUT
   return (
-    <TicketFrameCard
-      id={certificate.id}
-      variant={variant}
-      seedKey={`cert-${certificate.id}-${certificate.title}`}
-      accent={accent}
-      cornerRadius={18}
-      plateMask="edges"
-      plateOpacity={isCrimson ? 0.48 : 0.34}
-      splats={showSplats ? 1 : 0}
-      tilt={tilt}
-      onHoverChange={setHovered}
-      className={`h-full ${className}`}
-      contentClassName="p-4 sm:p-5 flex flex-col justify-between gap-4"
-    >
-      <div className="space-y-3.5">
-        <div className="flex items-center justify-between gap-2 pb-2.5 border-b" style={ruleStyle}>
-          <span
-            className="px-2 py-0.5 font-mono text-[9.5px] font-black uppercase tracking-[0.14em]"
-            style={{ backgroundColor: accent, color: badgeFg }}
-          >
-            Nº {num}
-          </span>
-          {showBarcode && (
-            <div className="w-[82px]">
-              <div className={textPrimary}>
-                <TicketBarcode code={barcodeText} width={82} height={10} accent={accent} active={hovered} />
-              </div>
-            </div>
-          )}
-        </div>
+    <div className="relative pt-2 h-full">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute -top-0.5 right-7 z-30 w-14 h-3.5 rounded-[2px] border border-dashed border-black/45 dark:border-white/45 rotate-[2.5deg]"
+        style={{
+          background: `repeating-linear-gradient(-45deg, ${hexToRgba(accent, 0.45)}, ${hexToRgba(accent, 0.45)} 4px, ${hexToRgba(accent, 0.2)} 4px, ${hexToRgba(accent, 0.2)} 8px)`,
+        }}
+      />
 
-        <button
-          type="button"
-          onClick={() => onInspect(certificate, index)}
-          className="group/preview relative w-full aspect-[16/10] overflow-hidden cursor-pointer border block"
-          style={{ borderColor: isCrimson ? "rgba(244,240,232,0.2)" : "rgba(21,20,19,0.22)" }}
-          aria-label={`Inspect certificate: ${certificate.title}`}
-        >
-          {src ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={src}
-              alt={certificate.title}
-              onError={onError}
-              className="w-full h-full object-cover transition-transform duration-500 group-hover/preview:scale-105"
-            />
-          ) : (
-            <EngravedSealPreview cert={certificate} index={index} accent={accent} isCrimson={isCrimson} />
-          )}
-          <div className="absolute inset-0 bg-black/50 opacity-0 group-hover/preview:opacity-100 transition-opacity flex items-center justify-center">
-            <span className="px-2.5 py-1 bg-[#f6f2ea] text-[#151413] font-mono text-[9.5px] font-black uppercase tracking-[0.14em] inline-flex items-center gap-1">
-              <ZoomIn className="w-3 h-3" />
-              <span>Inspect</span>
+      <TicketFrameCard
+        id={certificate.id}
+        variant={variant}
+        seedKey={`cert-${certificate.id}-${certificate.title}`}
+        accent={accent}
+        cornerRadius={18}
+        plateMask="edges"
+        plateOpacity={isCrimson ? 0.3 : 0.2}
+        splats={showSplats ? 1 : 0}
+        tilt={tilt}
+        onHoverChange={setHovered}
+        className={`h-full ${className}`}
+        contentClassName="p-4 sm:p-5 flex flex-col justify-between gap-4"
+      >
+        <div className="space-y-3.5">
+          <div className="flex items-center justify-between gap-2 pb-2.5 border-b-2 border-dashed" style={ruleStyle}>
+            <span
+              className={`px-2 py-0.5 rounded-full border-2 ${borderInk} font-mono text-[9.5px] font-black uppercase tracking-[0.1em]`}
+              style={{ backgroundColor: accent, color: badgeFg }}
+            >
+              Nº {num}
             </span>
+            {showBarcode && (
+              <div className="w-[82px]">
+                <div className={textPrimary}>
+                  <TicketBarcode code={barcodeText} width={82} height={10} accent={accent} active={hovered} />
+                </div>
+              </div>
+            )}
           </div>
-        </button>
 
-        <div className="space-y-1">
-          <div className={`font-mono text-[9.5px] font-bold uppercase tracking-[0.12em] ${textFaint}`}>
-            {certificate.category} · {certificate.issueDate}
-          </div>
-          <h4 className={`text-base sm:text-lg font-black uppercase tracking-[-0.02em] leading-snug line-clamp-2 ${textPrimary}`}>
-            {certificate.title}
-          </h4>
-          <div className="font-mono text-[10.5px] font-bold truncate" style={{ color: accent }}>
-            {certificate.issuer}
+          <button
+            type="button"
+            onClick={() => onInspect(certificate, index)}
+            className={`group/preview relative w-full aspect-[16/10] p-1.5 cursor-pointer rounded-xl border-2 ${borderInk} block transition-all duration-300 hover:-translate-y-0.5 hover:-rotate-[0.5deg] ${
+              isCrimson ? "bg-[#181a28]" : "bg-white"
+            }`}
+            style={{ boxShadow: isCrimson ? `3px 3px 0 ${accent}` : "3px 3px 0 #000" }}
+            aria-label={`Inspect certificate: ${certificate.title}`}
+          >
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0.5 left-0.5 w-2.5 h-2.5 border-t-2 border-l-2 rounded-tl-sm z-20"
+              style={{ borderColor: accent }}
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0.5 right-0.5 w-2.5 h-2.5 border-t-2 border-r-2 rounded-tr-sm z-20"
+              style={{ borderColor: accent }}
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-0.5 left-0.5 w-2.5 h-2.5 border-b-2 border-l-2 rounded-bl-sm z-20"
+              style={{ borderColor: accent }}
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-0.5 right-0.5 w-2.5 h-2.5 border-b-2 border-r-2 rounded-br-sm z-20"
+              style={{ borderColor: accent }}
+            />
+            <div className="relative w-full h-full overflow-hidden rounded-lg border border-black/15 dark:border-white/15 bg-white dark:bg-[#0e0f15]">
+              {src ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={src}
+                  alt={certificate.title}
+                  onError={onError}
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover/preview:scale-[1.04]"
+                />
+              ) : (
+                <EngravedSealPreview cert={certificate} index={index} accent={accent} isCrimson={isCrimson} />
+              )}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 -translate-x-full group-hover/preview:translate-x-full transition-transform duration-700 ease-out"
+                style={{
+                  background:
+                    "linear-gradient(115deg, rgba(255,255,255,0) 25%, rgba(255,255,255,0.34) 50%, rgba(255,255,255,0) 75%)",
+                }}
+              />
+              <span
+                className={`absolute bottom-2 right-2 z-10 px-2 py-0.5 rounded-full border-[1.5px] ${borderInk} font-mono text-[8.5px] font-black uppercase inline-flex items-center gap-1 transition-all duration-200 group-hover/preview:scale-105`}
+                style={{
+                  backgroundColor: isCrimson ? "#11121c" : "#ffffff",
+                  color: isCrimson ? "#f8fafc" : "#000000",
+                }}
+              >
+                <ZoomIn className="w-2.5 h-2.5" style={{ color: accent }} />
+                <span>Zoom</span>
+              </span>
+            </div>
+          </button>
+
+          <div className="space-y-1">
+            <div className={`font-mono text-[9.5px] font-bold uppercase tracking-[0.08em] ${textFaint}`}>
+              {certificate.category} · {certificate.issueDate}
+            </div>
+            <h4 className={`text-base sm:text-lg font-black uppercase tracking-[-0.02em] leading-snug line-clamp-2 ${textPrimary}`}>
+              {certificate.title}
+            </h4>
+            <div className="font-mono text-[10.5px] font-bold truncate" style={{ color: accent }}>
+              {certificate.issuer}
+            </div>
           </div>
         </div>
-      </div>
 
-      <div className="pt-3 border-t border-dashed flex items-center justify-between gap-2" style={ruleStyle}>
-        <button
-          type="button"
-          onClick={() => onInspect(certificate, index)}
-          className={`font-mono text-[10px] font-black uppercase tracking-[0.14em] inline-flex items-center gap-1 cursor-pointer hover:underline ${textPrimary}`}
-        >
-          <ZoomIn className="w-3 h-3" style={{ color: accent }} />
-          <span>Inspect</span>
-        </button>
-
-        {certificate.credentialUrl && (
-          <a
-            href={certificate.credentialUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="font-mono text-[10px] font-black uppercase tracking-[0.14em] inline-flex items-center gap-1 hover:underline"
-            style={{ color: accent }}
+        <div className="pt-3 border-t-2 border-dashed flex items-center justify-between gap-2" style={ruleStyle}>
+          <button
+            type="button"
+            onClick={() => onInspect(certificate, index)}
+            className={`font-mono text-[10px] font-black uppercase tracking-[0.08em] inline-flex items-center gap-1 cursor-pointer hover:underline ${textPrimary}`}
           >
-            <span>Verify</span>
-            <ArrowUpRight className="w-3 h-3" />
-          </a>
-        )}
-      </div>
-    </TicketFrameCard>
+            <ZoomIn className="w-3 h-3" style={{ color: accent }} />
+            <span>Inspect</span>
+          </button>
+
+          {certificate.credentialUrl && (
+            <a
+              href={certificate.credentialUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="font-mono text-[10px] font-black uppercase tracking-[0.08em] inline-flex items-center gap-1 hover:underline"
+              style={{ color: accent }}
+            >
+              <span>Verify</span>
+              <ArrowUpRight className="w-3 h-3" />
+            </a>
+          )}
+        </div>
+      </TicketFrameCard>
+    </div>
   )
 }
 
@@ -503,136 +607,153 @@ export function LaurelTicketCard({
   const barcodeText = `${item.id}-${item.date || num}`
   const hasLongDesc = Boolean(item.description && item.description.length > 130)
 
-  const textPrimary = isCrimson ? "text-[#f4f0e8]" : "text-[#151413]"
-  const textMuted = isCrimson ? "text-[#f4f0e8]/74" : "text-[#151413]/72"
-  const textFaint = isCrimson ? "text-[#f4f0e8]/52" : "text-[#151413]/52"
+  const textPrimary = isCrimson ? "text-white" : "text-black"
+  const textMuted = isCrimson ? "text-stone-300" : "text-stone-700"
+  const textFaint = isCrimson ? "text-stone-400" : "text-stone-500"
+  const borderInk = isCrimson ? "border-white/80" : "border-black"
   const ruleStyle: React.CSSProperties = {
-    borderColor: isCrimson ? hexToRgba(accent, 0.32) : "rgba(21,20,19,0.2)",
+    borderColor: isCrimson ? hexToRgba(accent, 0.4) : "rgba(0,0,0,0.22)",
   }
 
   return (
-    <TicketFrameCard
-      variant={variant}
-      seedKey={`laurel-${item.id}-${item.title}`}
-      accent={accent}
-      cornerRadius={18}
-      plateMask="corners"
-      plateOpacity={isCrimson ? 0.52 : 0.34}
-      splats={showSplats ? 1 : 0}
-      tilt={tilt}
-      onHoverChange={setHovered}
-      className={`h-full ${className}`}
-      contentClassName="p-5 flex flex-col justify-between gap-4"
-    >
-      <div className="space-y-3.5">
-        <div className="flex items-start justify-between gap-3 pb-3 border-b" style={ruleStyle}>
-          <div className="space-y-1 min-w-0">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span className={`font-mono text-[10px] font-black tracking-[0.14em] ${textFaint}`}>
-                Nº {num}
-              </span>
+    <div className="relative pt-2 h-full">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute -top-0.5 right-6 z-30 w-14 h-3.5 rounded-[2px] border border-dashed border-black/45 dark:border-white/45 rotate-[2deg]"
+        style={{
+          background: `repeating-linear-gradient(-45deg, ${hexToRgba(accent, 0.45)}, ${hexToRgba(accent, 0.45)} 4px, ${hexToRgba(accent, 0.2)} 4px, ${hexToRgba(accent, 0.2)} 8px)`,
+        }}
+      />
+
+      <TicketFrameCard
+        variant={variant}
+        seedKey={`laurel-${item.id}-${item.title}`}
+        accent={accent}
+        cornerRadius={18}
+        plateMask="corners"
+        plateOpacity={isCrimson ? 0.34 : 0.22}
+        splats={showSplats ? 1 : 0}
+        tilt={tilt}
+        onHoverChange={setHovered}
+        className={`h-full ${className}`}
+        contentClassName="p-5 flex flex-col justify-between gap-4"
+      >
+        <div className="space-y-3.5">
+          <div className="flex items-start justify-between gap-3 pb-3 border-b-2 border-dashed" style={ruleStyle}>
+            <div className="space-y-1 min-w-0">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className={`font-mono text-[10px] font-black ${textFaint}`}>#{num}</span>
+                <span
+                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-mono text-[9.5px] font-black uppercase border-[1.5px]"
+                  style={{
+                    borderColor: accent,
+                    color: accent,
+                    backgroundColor: hexToRgba(accent, isCrimson ? 0.14 : 0.08),
+                  }}
+                >
+                  {meta.icon}
+                  <span>{meta.label}</span>
+                </span>
+              </div>
+              {(item.date || item.badge) && (
+                <div className={`font-mono text-[9.5px] font-bold uppercase flex items-center gap-2 flex-wrap ${textFaint}`}>
+                  {item.date && <span>{item.date}</span>}
+                  {item.badge && (
+                    <span
+                      className={`px-2 py-0.5 rounded-full border ${
+                        isCrimson ? "border-white/25 text-stone-200" : "border-black/25 text-stone-800"
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {showBarcode && (
+              <div className="w-[70px] shrink-0 pt-0.5">
+                <div className={textPrimary}>
+                  <TicketBarcode code={barcodeText} width={70} height={11} accent={accent} active={hovered} />
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <h4 className={`text-base sm:text-[18px] font-black uppercase tracking-[-0.02em] leading-snug ${textPrimary}`}>
+              {item.title}
+            </h4>
+
+            {item.roleOrAward && (
               <span
-                className="inline-flex items-center gap-1 px-2 py-0.5 font-mono text-[9.5px] font-black uppercase tracking-[0.12em] border"
+                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg border-2 ${borderInk} font-mono text-[10.5px] font-black uppercase`}
                 style={{
-                  borderColor: accent,
-                  color: accent,
-                  backgroundColor: hexToRgba(accent, isCrimson ? 0.1 : 0.05),
+                  backgroundColor: accent,
+                  color: badgeFg,
+                  boxShadow: isCrimson ? "1.5px 1.5px 0 #fff" : "1.5px 1.5px 0 #000",
                 }}
               >
-                {meta.icon}
-                <span>{meta.label}</span>
+                <span>✦</span>
+                <span>{item.roleOrAward}</span>
               </span>
-            </div>
-            {(item.date || item.badge) && (
-              <div className={`font-mono text-[9.5px] font-bold uppercase tracking-[0.1em] flex items-center gap-2 flex-wrap ${textFaint}`}>
-                {item.date && <span>{item.date}</span>}
-                {item.badge && (
-                  <span
-                    className={`px-1.5 py-0.5 border ${
-                      isCrimson ? "border-[#f4f0e8]/20 text-[#f4f0e8]/80" : "border-[#151413]/22 text-[#151413]/80"
-                    }`}
-                  >
-                    {item.badge}
-                  </span>
-                )}
-              </div>
             )}
           </div>
 
-          {showBarcode && (
-            <div className="w-[70px] shrink-0 pt-0.5">
-              <div className={textPrimary}>
-                <TicketBarcode code={barcodeText} width={70} height={11} accent={accent} active={hovered} />
-              </div>
+          {item.description && (
+            <div className="space-y-1.5">
+              <p className={`font-mono text-xs leading-relaxed ${textMuted} ${isExpanded ? "" : "line-clamp-3"}`}>
+                {item.description}
+              </p>
+              {hasLongDesc && (
+                <button
+                  type="button"
+                  onClick={onToggleExpand}
+                  className="font-mono text-[10px] font-black uppercase underline decoration-dotted underline-offset-4 hover:opacity-75 cursor-pointer"
+                  style={{ color: accent }}
+                >
+                  {isExpanded ? "Show less ↑" : "Read full note ↓"}
+                </button>
+              )}
             </div>
           )}
         </div>
 
-        <div className="space-y-2">
-          <h4 className={`text-base sm:text-[18px] font-black uppercase tracking-[-0.02em] leading-snug ${textPrimary}`}>
-            {item.title}
-          </h4>
+        <div className="pt-3 border-t-2 border-dashed space-y-2.5" style={ruleStyle}>
+          {item.issuerOrPublisher && (
+            <div className={`flex items-center gap-1.5 font-mono text-[10.5px] font-bold ${textMuted}`}>
+              <Bookmark className="w-3 h-3 shrink-0" style={{ color: accent }} />
+              <span className="truncate">{item.issuerOrPublisher}</span>
+            </div>
+          )}
 
-          {item.roleOrAward && (
-            <span
-              className="inline-flex items-center gap-1.5 px-2.5 py-0.5 font-mono text-[10.5px] font-black uppercase tracking-[0.08em]"
-              style={{ backgroundColor: accent, color: badgeFg }}
+          {item.link && (
+            <a
+              href={item.link}
+              target="_blank"
+              rel="noreferrer"
+              className={`w-full py-2 px-3 rounded-xl font-mono text-[10.5px] font-black uppercase tracking-[0.08em] flex items-center justify-center gap-1.5 border-2 ${borderInk} transition-all hover:-translate-y-0.5`}
+              style={{
+                backgroundColor: accent,
+                color: badgeFg,
+                boxShadow: isCrimson ? "2.5px 2.5px 0 #fff" : "2.5px 2.5px 0 #000",
+              }}
             >
-              <span>✦</span>
-              <span>{item.roleOrAward}</span>
-            </span>
+              <span>
+                {item.type === "award"
+                  ? "View Award Credential"
+                  : item.type === "paper"
+                    ? "Read Research Paper"
+                    : item.type === "book"
+                      ? "View Publication / Book"
+                      : `Explore ${meta.label}`}
+              </span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </a>
           )}
         </div>
-
-        {item.description && (
-          <div className="space-y-1.5">
-            <p className={`font-mono text-xs leading-relaxed ${textMuted} ${isExpanded ? "" : "line-clamp-3"}`}>
-              {item.description}
-            </p>
-            {hasLongDesc && (
-              <button
-                type="button"
-                onClick={onToggleExpand}
-                className="font-mono text-[10px] font-black uppercase tracking-[0.12em] underline decoration-dotted underline-offset-4 hover:opacity-75 cursor-pointer"
-                style={{ color: accent }}
-              >
-                {isExpanded ? "Show less ↑" : "Read full note ↓"}
-              </button>
-            )}
-          </div>
-        )}
-      </div>
-
-      <div className="pt-3 border-t border-dashed space-y-2.5" style={ruleStyle}>
-        {item.issuerOrPublisher && (
-          <div className={`flex items-center gap-1.5 font-mono text-[10.5px] font-bold ${textMuted}`}>
-            <Bookmark className="w-3 h-3 shrink-0" style={{ color: accent }} />
-            <span className="truncate">{item.issuerOrPublisher}</span>
-          </div>
-        )}
-
-        {item.link && (
-          <a
-            href={item.link}
-            target="_blank"
-            rel="noreferrer"
-            className="w-full py-2 px-3 font-mono text-[10.5px] font-black uppercase tracking-[0.14em] flex items-center justify-center gap-1.5 border transition-all hover:-translate-y-0.5"
-            style={{ backgroundColor: accent, borderColor: accent, color: badgeFg }}
-          >
-            <span>
-              {item.type === "award"
-                ? "View Award Credential"
-                : item.type === "paper"
-                  ? "Read Research Paper"
-                  : item.type === "book"
-                    ? "View Publication / Book"
-                    : `Explore ${meta.label}`}
-            </span>
-            <ArrowUpRight className="w-3.5 h-3.5" />
-          </a>
-        )}
-      </div>
-    </TicketFrameCard>
+      </TicketFrameCard>
+    </div>
   )
 }
 
@@ -677,6 +798,7 @@ export function CertificateLightboxModal({
   const accent = resolveTicketAccent(certificate.category, certificate.color, variant, index, sectionAccent)
   const badgeFg = contrastInk(accent)
   const num = String(index + 1).padStart(2, "0")
+  const borderInk = isCrimson ? "border-white/80" : "border-black"
 
   const handleCopyId = async () => {
     if (!certificate.credentialId) return
@@ -704,25 +826,25 @@ export function CertificateLightboxModal({
           accent={accent}
           cornerRadius={24}
           plateMask="edges"
-          plateOpacity={isCrimson ? 0.42 : 0.28}
+          plateOpacity={isCrimson ? 0.28 : 0.18}
           splats={0}
           tilt={0}
           contentClassName="p-5 sm:p-8 space-y-5"
         >
           <div
-            className="flex items-start justify-between gap-4 pb-4 border-b"
-            style={{ borderColor: isCrimson ? hexToRgba(accent, 0.32) : "rgba(21,20,19,0.2)" }}
+            className="flex items-start justify-between gap-4 pb-4 border-b-2 border-dashed"
+            style={{ borderColor: isCrimson ? hexToRgba(accent, 0.4) : "rgba(0,0,0,0.22)" }}
           >
             <div className="space-y-1">
-              <div className="flex items-center gap-2 font-mono text-[10px] font-black uppercase tracking-[0.18em]">
-                <span style={{ color: accent }}>ARCHIVAL PROOF · Nº {num}</span>
+              <div className="flex items-center gap-2 font-mono text-[10px] font-black uppercase tracking-[0.14em]">
+                <span style={{ color: accent }}>CREDENTIAL · Nº {num}</span>
                 <span className="opacity-45">|</span>
                 <span className="opacity-70">{certificate.category}</span>
               </div>
               <h3 className="text-xl sm:text-3xl font-black uppercase tracking-tight leading-tight">
                 {certificate.title}
               </h3>
-              <p className="font-mono text-xs font-bold uppercase tracking-[0.06em] opacity-75">
+              <p className="font-mono text-xs font-bold uppercase tracking-[0.04em] opacity-75">
                 {certificate.issuer} · {certificate.issueDate}
               </p>
             </div>
@@ -731,10 +853,10 @@ export function CertificateLightboxModal({
               type="button"
               onClick={onClose}
               aria-label="Close inspection modal"
-              className={`p-2 border transition-colors cursor-pointer shrink-0 ${
+              className={`p-2 rounded-xl border-2 transition-colors cursor-pointer shrink-0 ${
                 isCrimson
-                  ? "border-[#f4f0e8]/25 text-[#f4f0e8] hover:bg-[#f4f0e8] hover:text-[#0e0f15]"
-                  : "border-[#151413]/30 text-[#151413] hover:bg-[#151413] hover:text-[#f6f2ea]"
+                  ? "border-white/50 text-white hover:bg-white hover:text-black"
+                  : "border-black text-black hover:bg-black hover:text-white"
               }`}
             >
               <X className="w-4 h-4" />
@@ -742,11 +864,8 @@ export function CertificateLightboxModal({
           </div>
 
           <div
-            className="w-full max-h-[55vh] overflow-hidden border flex items-center justify-center"
-            style={{
-              borderColor: isCrimson ? "rgba(244,240,232,0.2)" : "rgba(21,20,19,0.22)",
-              backgroundColor: isCrimson ? "#08090d" : "#ebe6dc",
-            }}
+            className={`w-full max-h-[55vh] overflow-hidden rounded-xl border-2 ${borderInk} flex items-center justify-center`}
+            style={{ backgroundColor: isCrimson ? "#090a10" : "#f1f5f9" }}
           >
             {src ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -766,15 +885,15 @@ export function CertificateLightboxModal({
           <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-5 items-end">
             <div className="space-y-2.5">
               {certificate.description && (
-                <p className="text-xs sm:text-sm leading-relaxed opacity-80">{certificate.description}</p>
+                <p className="text-xs sm:text-sm leading-relaxed opacity-85">{certificate.description}</p>
               )}
               {certificate.skillsLearned && certificate.skillsLearned.length > 0 && (
                 <div className="flex flex-wrap gap-1.5">
                   {certificate.skillsLearned.map((s) => (
                     <span
                       key={s}
-                      className={`px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.06em] border ${
-                        isCrimson ? "border-[#f4f0e8]/20 opacity-85" : "border-[#151413]/22 opacity-85"
+                      className={`px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase border-[1.5px] ${
+                        isCrimson ? "border-white/30" : "border-black/80 bg-white shadow-[1px_1px_0_#000]"
                       }`}
                     >
                       {s}
@@ -789,10 +908,8 @@ export function CertificateLightboxModal({
                 <button
                   type="button"
                   onClick={handleCopyId}
-                  className={`px-3 py-2 font-mono text-[10.5px] font-black uppercase tracking-[0.12em] inline-flex items-center gap-1.5 border cursor-pointer transition-all ${
-                    isCrimson
-                      ? "border-[#f4f0e8]/25 hover:border-[#f4f0e8]"
-                      : "border-[#151413]/30 hover:border-[#151413]"
+                  className={`px-3 py-2 rounded-xl font-mono text-[10.5px] font-black uppercase inline-flex items-center gap-1.5 border-2 cursor-pointer transition-all ${
+                    isCrimson ? "border-white/40 hover:border-white" : "border-black hover:bg-stone-100"
                   }`}
                 >
                   {copied ? <Check className="w-3.5 h-3.5" style={{ color: accent }} /> : <Copy className="w-3.5 h-3.5" />}
@@ -804,8 +921,12 @@ export function CertificateLightboxModal({
                   href={certificate.credentialUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="px-4 py-2 font-mono text-[10.5px] font-black uppercase tracking-[0.14em] inline-flex items-center gap-1.5 border transition-all hover:-translate-y-0.5"
-                  style={{ backgroundColor: accent, borderColor: accent, color: badgeFg }}
+                  className={`px-4 py-2 rounded-xl font-mono text-[10.5px] font-black uppercase tracking-[0.08em] inline-flex items-center gap-1.5 border-2 ${borderInk} transition-all hover:-translate-y-0.5`}
+                  style={{
+                    backgroundColor: accent,
+                    color: badgeFg,
+                    boxShadow: isCrimson ? "3px 3px 0 #fff" : "3px 3px 0 #000",
+                  }}
                 >
                   <span>Open Verification</span>
                   <ExternalLink className="w-3.5 h-3.5" />

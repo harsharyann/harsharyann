@@ -1644,14 +1644,30 @@ export function AboutSection({ id = "about" }: { id?: string }) {
         {/* Right Column: Statement, Bio with Live Highlighter, and Quick Stats */}
         <div className="lg:col-span-7 space-y-6">
           <div className="space-y-4 text-sm sm:text-base text-stone-800 dark:text-stone-200 leading-relaxed font-sans">
-            <div className="flex items-center gap-3 pb-0.5">
-              <span className="font-hero-heading text-2xl sm:text-3xl font-black uppercase tracking-tight text-amber-600 dark:text-amber-400">
-                Persona
-              </span>
-              <span className="px-2.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950/70 border-2 border-black dark:border-amber-400/80 text-black dark:text-amber-200 font-mono text-[10px] font-black uppercase shadow-[1.5px_1.5px_0_#000] dark:shadow-[1.5px_1.5px_0_#fbbf24]">
-                STATEMENT
-              </span>
-            </div>
+            {(() => {
+              const pColor = (personal.aboutPersonaColor || "#f59e0b").trim();
+              return (
+                <div className="flex items-center gap-3 pb-0.5">
+                  <span
+                    className="font-hero-heading text-2xl sm:text-3xl font-black uppercase tracking-tight"
+                    style={{ color: pColor }}
+                  >
+                    Persona
+                  </span>
+                  <span
+                    className="px-2.5 py-0.5 rounded-md border-2 border-black dark:border-white/85 font-mono text-[10px] font-black uppercase"
+                    style={{
+                      backgroundColor: hexToRgba(pColor, 0.16),
+                      borderColor: pColor,
+                      color: pColor,
+                      boxShadow: `2px 2px 0 ${pColor}`,
+                    }}
+                  >
+                    STATEMENT
+                  </span>
+                </div>
+              );
+            })()}
             <div className="font-semibold text-lg sm:text-xl text-black dark:text-white leading-snug">
               <FormattedHighlightedText
                 text={personal.headline}
@@ -1803,7 +1819,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                   {group.items?.map((item) => (
                     <span
                       key={item}
-                      className={`px-3 py-1.5 rounded-xl border border-black/20 dark:border-white/20 bg-white/95 dark:bg-stone-900/90 text-stone-900 dark:text-stone-100 font-bold shadow-xs hover:scale-105 hover:-translate-y-0.5 hover:shadow-[2px_2px_0_#000] dark:hover:shadow-[2px_2px_0_#fff] transition-all duration-150 flex items-center gap-1.5 select-none ${t.chipHover}`}
+                      className={`px-3 py-1.5 rounded-xl border border-black/20 dark:border-white/18 bg-white/95 dark:bg-[#181a28] text-stone-900 dark:text-stone-100 font-bold shadow-xs hover:scale-105 hover:-translate-y-0.5 hover:shadow-[2px_2px_0_#000] dark:hover:shadow-[2px_2px_0_rgba(129,140,248,0.85)] transition-all duration-150 flex items-center gap-1.5 select-none ${t.chipHover}`}
                     >
                       <span className={`${t.starColor} text-[10px]`}>✦</span>
                       <span>{item}</span>
@@ -1931,11 +1947,11 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                         flipOnClick={isSelected && passCanFlip}
                         onSelect={() => selectWorkPass(stopId, false)}
                         front={
-                          <div className="relative h-full w-full bg-[#f7f4ec] text-[#141312] flex flex-col justify-between p-4 pt-6 select-none">
+                          <div className="relative h-full w-full bg-[#f7f4ec] dark:bg-[#11121c] text-[#141312] dark:text-[#f8fafc] flex flex-col justify-between p-4 pt-6 select-none transition-colors duration-300">
                             {/* Subtle archival hairline inner frame */}
                             <div
                               aria-hidden="true"
-                              className="pointer-events-none absolute inset-2.5 rounded-[8px] border border-black/[0.08]"
+                              className="pointer-events-none absolute inset-2.5 rounded-[8px] border border-black/[0.08] dark:border-white/[0.14] border-dashed"
                             />
 
                             {/* Top ribbon band (Custom Ribbon Color or Green Present / Classic Brass Past) */}
@@ -1950,7 +1966,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
 
                             {/* Top Meta Row */}
                             <div className="relative space-y-3.5 pt-1">
-                              <div className="flex items-center justify-between gap-2 font-mono text-[8px] uppercase tracking-[0.18em] text-stone-500">
+                              <div className="flex items-center justify-between gap-2 font-mono text-[8px] uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400">
                                 <span className="inline-flex items-center gap-1.5 font-semibold">
                                   {isCurr && (
                                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -1961,7 +1977,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
 
                               {/* Wearer Portrait + Organization */}
                               <div className="flex items-center gap-2.5">
-                                <div className="relative w-9 h-9 rounded-full overflow-hidden border border-black/15 bg-stone-200 shrink-0">
+                                <div className="relative w-9 h-9 rounded-full overflow-hidden border border-black/15 dark:border-white/25 bg-stone-200 dark:bg-[#181a28] shrink-0">
                                   <Image
                                     src={aboutPhotoSrc}
                                     alt={personal?.name || "Harsh Aryan"}
@@ -1978,10 +1994,10 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                                   />
                                 </div>
                                 <div className="min-w-0">
-                                  <div className="font-mono text-[8.5px] font-semibold uppercase tracking-[0.14em] text-[#8c7144] truncate">
+                                  <div className="font-mono text-[8.5px] font-semibold uppercase tracking-[0.14em] text-[#8c7144] dark:text-[#d4b886] truncate">
                                     {exp.company}
                                   </div>
-                                  <div className="font-mono text-[8px] uppercase tracking-wider text-stone-500 truncate">
+                                  <div className="font-mono text-[8px] uppercase tracking-wider text-stone-500 dark:text-stone-400 truncate">
                                     {exp.type || "Experience"}
                                   </div>
                                 </div>
@@ -1989,23 +2005,30 @@ export function AboutSection({ id = "about" }: { id?: string }) {
 
                               {/* Role Heading */}
                               <div className="space-y-2 pt-0.5">
-                                <div className="w-6 h-[1.5px] bg-[#b59a6c]" />
-                                <h4 className="font-['Space_Grotesk'] text-[18px] font-bold tracking-tight leading-[1.12] text-[#111318] line-clamp-2">
+                                <div
+                                  className="w-6 h-[1.5px]"
+                                  style={{
+                                    backgroundColor:
+                                      (exp.ribbonColor || "").trim() ||
+                                      (isCurr ? "#10b981" : "#b59a6c"),
+                                  }}
+                                />
+                                <h4 className="font-['Space_Grotesk'] text-[18px] font-bold tracking-tight leading-[1.12] text-[#111318] dark:text-white line-clamp-2">
                                   {exp.role}
                                 </h4>
-                                <p className="font-mono text-[8.5px] text-stone-500 tracking-wide">
+                                <p className="font-mono text-[8.5px] text-stone-500 dark:text-stone-400 tracking-wide">
                                   {[exp.period, exp.location].filter(Boolean).join("  ·  ")}
                                 </p>
                               </div>
                             </div>
 
                             {/* Classic Signature Footer */}
-                            <div className="relative pt-2.5 border-t border-black/10 flex items-end justify-between gap-2">
+                            <div className="relative pt-2.5 border-t border-black/10 dark:border-white/15 flex items-end justify-between gap-2">
                               <div>
-                                <div className="font-signature text-lg leading-none text-[#141312]">
+                                <div className="font-signature text-lg leading-none text-[#141312] dark:text-white">
                                   {personal?.name || "Harsh Aryan"}
                                 </div>
-                                <div className="font-mono text-[7px] uppercase tracking-[0.18em] text-stone-400 mt-1">
+                                <div className="font-mono text-[7px] uppercase tracking-[0.18em] text-stone-400 dark:text-stone-500 mt-1">
                                   {!passCanFlip
                                     ? isSelected
                                       ? "Selected"
@@ -2105,10 +2128,10 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -6 }}
                         transition={{ duration: 0.22, ease: "easeOut" }}
-                        className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0d1017]/80 backdrop-blur-xl shadow-[0_24px_60px_-24px_rgba(0,0,0,0.12)] dark:shadow-[0_28px_70px_-24px_rgba(0,0,0,0.75)] p-6 sm:p-8 space-y-6"
+                        className="rounded-3xl border-2 border-black/15 dark:border-white/20 bg-white/90 dark:bg-[#11121c]/95 backdrop-blur-xl shadow-[0_24px_60px_-24px_rgba(0,0,0,0.12)] dark:shadow-[5px_5px_0_rgba(99,102,241,0.5)] p-6 sm:p-8 space-y-6"
                       >
                         {/* Sheet Header */}
-                        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-black/10 dark:border-white/10">
+                        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b-2 border-dashed border-black/10 dark:border-white/15">
                           <div className="space-y-2">
                             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[10.5px] uppercase tracking-[0.16em] text-stone-500 dark:text-stone-400">
                               <span className="inline-flex items-center gap-1.5 text-black dark:text-white font-semibold">
@@ -2217,12 +2240,12 @@ export function AboutSection({ id = "about" }: { id?: string }) {
 
                         {/* Sheet Footer: Skills + Pass Switcher */}
                         {(cleanSkills.length > 0 || orderedJourneyStops.length > 1) && (
-                          <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-black/10 dark:border-white/10 font-mono">
+                          <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t-2 border-dashed border-black/10 dark:border-white/15 font-mono">
                             <div className="flex flex-wrap items-center gap-1.5">
                               {cleanSkills.map((skill) => (
                                 <span
                                   key={skill}
-                                  className="px-2.5 py-1 rounded-md bg-black/[0.03] dark:bg-white/[0.04] border border-black/10 dark:border-white/10 text-[11px] font-medium text-stone-700 dark:text-stone-300"
+                                  className="px-2.5 py-1 rounded-full bg-black/[0.03] dark:bg-[#181a28] border border-black/15 dark:border-white/18 text-[11px] font-medium text-stone-700 dark:text-stone-200"
                                 >
                                   {skill}
                                 </span>

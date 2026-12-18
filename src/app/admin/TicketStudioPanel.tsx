@@ -4,14 +4,14 @@ import * as React from "react"
 import { Eye, LayoutGrid, Moon, Save, Sparkles, Sun, Ticket } from "lucide-react"
 import { Certificate, LaurelItem, PortfolioData, Project } from "@/data/portfolioData"
 import { ProjectTicketCard } from "@/components/ProjectTicketCard"
-import { CertificateTicketCard, LaurelTicketCard } from "@/components/CertificateTicketCard"
+import { CertificateTicketCard } from "@/components/CertificateTicketCard"
+import { LaurelHonorCard } from "@/components/LaurelHonorCard"
 import {
-  contrastInk,
   StockPreference,
   TicketBarcode,
   useEffectiveStock,
 } from "@/components/ui/ticket-plate"
-import { INK_CARD_CLASS, INK_INPUT_CLASS } from "./shared"
+import { INK_CARD_CLASS } from "./shared"
 
 const ACCENT_PRESETS = [
   { label: "Indigo", hex: "#6366f1" },
@@ -110,15 +110,6 @@ export function TicketStudioPanel({
 
   const customAccent = isProjects ? p.projectsAccentColor || "" : p.certificatesAccentColor || ""
   const effectiveAccent = (customAccent || defaultAccent).trim()
-  const accentFg = contrastInk(effectiveAccent)
-
-  const editionLabel = isProjects
-    ? p.projectsEditionLabel ?? "PRESS EDITION · 02"
-    : p.certificatesEditionLabel ?? "PRESS EDITION · 03"
-
-  const eyebrowNote = isProjects
-    ? p.projectsEyebrowNote ?? "ADMIT ONE · PROJECT LAB"
-    : p.certificatesEyebrowNote ?? "VERIFIED ARCHIVE · CREDENTIALS"
 
   const showBarcode = isProjects
     ? p.projectsShowBarcode !== false
@@ -141,7 +132,6 @@ export function TicketStudioPanel({
     : p.certificatesHeading || "Certifications and Laurels"
 
   const effectivePreviewVariant = useEffectiveStock(stockPref, previewDark)
-  const effectiveLaurelPreviewVariant = useEffectiveStock(laurelsStockPref, previewDark)
 
   const sampleProject =
     (portfolio.projects || []).find((item) => item.isVisible !== false) || SAMPLE_PROJECT
@@ -340,48 +330,8 @@ export function TicketStudioPanel({
           </div>
         </div>
 
-        {/* 4. Masthead Edition Tag */}
-        <div className="space-y-1">
-          <label className="block font-mono text-[10.5px] font-black uppercase tracking-wider text-stone-700">
-            Edition Tag
-          </label>
-          <input
-            type="text"
-            value={editionLabel}
-            onChange={(e) =>
-              updatePersonal(
-                isProjects
-                  ? { projectsEditionLabel: e.target.value }
-                  : { certificatesEditionLabel: e.target.value },
-              )
-            }
-            placeholder={isProjects ? "PRESS EDITION · 02" : "PRESS EDITION · 03"}
-            className={INK_INPUT_CLASS}
-          />
-        </div>
-
-        {/* 5. Eyebrow Note */}
-        <div className="space-y-1">
-          <label className="block font-mono text-[10.5px] font-black uppercase tracking-wider text-stone-700">
-            Eyebrow Note
-          </label>
-          <input
-            type="text"
-            value={eyebrowNote}
-            onChange={(e) =>
-              updatePersonal(
-                isProjects
-                  ? { projectsEyebrowNote: e.target.value }
-                  : { certificatesEyebrowNote: e.target.value },
-              )
-            }
-            placeholder={isProjects ? "ADMIT ONE · PROJECT LAB" : "VERIFIED ARCHIVE · CREDENTIALS"}
-            className={INK_INPUT_CLASS}
-          />
-        </div>
-
-        {/* 6. Effects & Tilt */}
-        <div className="space-y-2">
+        {/* 4. Effects & Tilt */}
+        <div className="space-y-2 md:col-span-2 lg:col-span-3 pt-1 border-t border-black/10">
           <label className="block font-mono text-[10.5px] font-black uppercase tracking-wider text-stone-700">
             Engraving Effects
           </label>
@@ -511,16 +461,8 @@ export function TicketStudioPanel({
         >
           {/* Mini Masthead Preview */}
           <div className="flex flex-wrap items-end justify-between gap-3 pb-3 border-b border-current/15">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 font-mono text-[9.5px] font-black uppercase tracking-[0.18em]">
-                <span className="px-2 py-0.5" style={{ backgroundColor: effectiveAccent, color: accentFg }}>
-                  {editionLabel}
-                </span>
-                <span className="opacity-60">{eyebrowNote}</span>
-              </div>
-              <div className="text-xl sm:text-2xl font-black uppercase tracking-tight font-hero-heading">
-                {heading}
-              </div>
+            <div className="text-xl sm:text-2xl font-black uppercase tracking-tight font-hero-heading">
+              {heading}
             </div>
             {showBarcode && (
               <div className="w-[116px] shrink-0">
@@ -551,15 +493,11 @@ export function TicketStudioPanel({
               />
             </div>
           ) : previewTab === "laurel" ? (
-            <div className="max-w-sm">
-              <LaurelTicketCard
+            <div className="max-w-md">
+              <LaurelHonorCard
                 item={sampleLaurel}
                 index={0}
-                variant={effectiveLaurelPreviewVariant}
-                sectionAccent={effectiveAccent}
-                showBarcode={showBarcode}
-                showSplats={showSplats}
-                tilt={tilt}
+                forceDark={previewDark}
                 isExpanded={false}
                 onToggleExpand={() => {}}
               />

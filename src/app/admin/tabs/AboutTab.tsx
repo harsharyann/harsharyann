@@ -906,6 +906,16 @@ export function AboutTab({
                   }))
                 }
               />
+              <ColorPickerField
+                label="Persona Statement Color"
+                value={portfolio.personal.aboutPersonaColor || "#f59e0b"}
+                onChange={(val) =>
+                  setPortfolio((prev) => ({
+                    ...prev,
+                    personal: { ...prev.personal, aboutPersonaColor: val },
+                  }))
+                }
+              />
             </div>
           </div>
 

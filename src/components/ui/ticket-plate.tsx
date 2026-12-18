@@ -276,10 +276,11 @@ export function TicketFrameCard({
   const uid = React.useId().replace(/:/g, "")
   const seed = React.useMemo(() => Math.max(1, (hashString(seedKey || "ticket") % 99991) + 1), [seedKey])
   const isCrimson = variant === "crimson"
-  // Harmonized with the portfolio canvas: warm ivory stock in Light Mode (#faf8f3)
-  // and rich obsidian plate in Dark Mode (#07080d).
-  const ground = isCrimson ? "#0e0f15" : "#f6f2ea"
-  const ink = isCrimson ? "#f4f0e8" : "#151413"
+  // Sketchbook / Neo-Brutalist theme-matched ticket stocks:
+  // Light Mode = crisp white notebook stock with bold black ink + hard offset shadow
+  // Dark Mode  = sleek obsidian midnight card with glowing accent ink + offset shadow
+  const ground = isCrimson ? "#11121c" : "#ffffff"
+  const ink = isCrimson ? "#f8fafc" : "#0a0a0a"
   const resolvedAccent = accent || (isCrimson ? "#818cf8" : "#4f46e5")
   const splatCount = splats ?? 0
 
@@ -392,48 +393,48 @@ export function TicketFrameCard({
     ? `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${size.w}' height='${size.h}' viewBox='0 0 ${size.w} ${size.h}'><path d='${outlineD}'/></svg>`)}")`
     : undefined
 
-  // Choose subtle radial/linear veil over the engraving so card copy stays crisp
+  // Subtle radial/linear sketchbook veil so typography pops cleanly over the hatching
   const plateVeilStyle: React.CSSProperties = React.useMemo(() => {
     if (plateMask === "left") {
       return isCrimson
         ? {
             background:
-              "linear-gradient(105deg, rgba(14,15,21,0.52) 0%, rgba(14,15,21,0.84) 48%, rgba(14,15,21,0.92) 100%)",
+              "linear-gradient(108deg, rgba(17,18,28,0.58) 0%, rgba(17,18,28,0.88) 46%, rgba(17,18,28,0.95) 100%)",
           }
         : {
             background:
-              "linear-gradient(105deg, rgba(246,242,234,0.34) 0%, rgba(246,242,234,0.86) 44%, rgba(246,242,234,0.95) 100%)",
+              "linear-gradient(108deg, rgba(255,255,255,0.48) 0%, rgba(255,255,255,0.9) 42%, rgba(255,255,255,0.97) 100%)",
           }
     }
     if (plateMask === "edges") {
       return isCrimson
         ? {
             background:
-              "radial-gradient(ellipse 84% 78% at 50% 50%, rgba(14,15,21,0.92) 0%, rgba(14,15,21,0.74) 62%, rgba(14,15,21,0.36) 100%)",
+              "radial-gradient(ellipse 84% 78% at 50% 50%, rgba(17,18,28,0.94) 0%, rgba(17,18,28,0.78) 62%, rgba(17,18,28,0.42) 100%)",
           }
         : {
             background:
-              "radial-gradient(ellipse 86% 80% at 50% 50%, rgba(246,242,234,0.93) 0%, rgba(246,242,234,0.78) 64%, rgba(246,242,234,0.34) 100%)",
+              "radial-gradient(ellipse 86% 80% at 50% 50%, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.84) 64%, rgba(255,255,255,0.44) 100%)",
           }
     }
     if (plateMask === "corners") {
       return isCrimson
         ? {
             background:
-              "radial-gradient(circle at 50% 50%, rgba(14,15,21,0.93) 25%, rgba(14,15,21,0.68) 72%, rgba(14,15,21,0.38) 100%)",
+              "radial-gradient(circle at 50% 50%, rgba(17,18,28,0.94) 25%, rgba(17,18,28,0.72) 72%, rgba(17,18,28,0.44) 100%)",
           }
         : {
             background:
-              "radial-gradient(circle at 50% 50%, rgba(246,242,234,0.94) 25%, rgba(246,242,234,0.72) 72%, rgba(246,242,234,0.38) 100%)",
+              "radial-gradient(circle at 50% 50%, rgba(255,255,255,0.95) 25%, rgba(255,255,255,0.78) 72%, rgba(255,255,255,0.46) 100%)",
           }
     }
     return isCrimson
-      ? { background: "rgba(14,15,21,0.8)" }
-      : { background: "rgba(246,242,234,0.82)" }
+      ? { background: "rgba(17,18,28,0.84)" }
+      : { background: "rgba(255,255,255,0.86)" }
   }, [plateMask, isCrimson])
 
-  const defaultPlateOpacity = isCrimson ? 0.56 : 0.42
-  const frameStroke = isCrimson ? resolvedAccent : "#151413"
+  const defaultPlateOpacity = isCrimson ? 0.36 : 0.24
+  const frameStroke = isCrimson ? resolvedAccent : "#000000"
 
   return (
     <div
@@ -443,15 +444,15 @@ export function TicketFrameCard({
       onPointerEnter={handlePointerEnter}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className={`relative transition-[transform,filter] duration-300 ease-out will-change-transform ${className}`}
+      className={`relative transition-[transform,filter] duration-200 ease-out will-change-transform ${className}`}
       style={{
         filter: hovered
           ? isCrimson
-            ? `drop-shadow(0 18px 28px rgba(0,0,0,0.62)) drop-shadow(0 2px 8px ${hexToRgba(resolvedAccent, 0.22)})`
-            : "drop-shadow(0 16px 22px rgba(21,20,19,0.18)) drop-shadow(0 2px 4px rgba(21,20,19,0.1))"
+            ? `drop-shadow(7px 7px 0 ${resolvedAccent}) drop-shadow(0 12px 26px ${hexToRgba(resolvedAccent, 0.24)})`
+            : "drop-shadow(7px 7px 0 #000000)"
           : isCrimson
-            ? "drop-shadow(0 12px 20px rgba(0,0,0,0.52))"
-            : "drop-shadow(0 10px 18px rgba(21,20,19,0.12))",
+            ? `drop-shadow(5px 5px 0 ${hexToRgba(resolvedAccent, 0.9)})`
+            : "drop-shadow(5px 5px 0 #000000)",
       }}
     >
       <style>{SPLAT_CSS}</style>
@@ -534,48 +535,28 @@ export function TicketFrameCard({
         <div className={`relative z-10 h-full ${contentClassName}`}>{children}</div>
       </div>
 
-      {/* Exact Parallel Double-Line Printed Frame */}
+      {/* Bold Sketchbook Die-Cut Outer Ink Frame + Inner Dashed Stitch Line */}
       {size.w > 0 && size.h > 0 && (
         <svg
           aria-hidden="true"
           viewBox={`0 0 ${size.w} ${size.h}`}
           className="pointer-events-none absolute inset-0 h-full w-full overflow-visible z-20"
         >
-          {isCrimson ? (
-            <>
-              <path
-                d={ticketPath(size.w, size.h, effectiveR, 5)}
-                fill="none"
-                stroke={frameStroke}
-                strokeWidth={2.2}
-                strokeOpacity={hovered ? 1 : 0.88}
-              />
-              <path
-                d={ticketPath(size.w, size.h, effectiveR, 10)}
-                fill="none"
-                stroke={frameStroke}
-                strokeWidth={0.75}
-                strokeOpacity={hovered ? 0.85 : 0.58}
-              />
-            </>
-          ) : (
-            <>
-              <path
-                d={ticketPath(size.w, size.h, effectiveR, 5)}
-                fill="none"
-                stroke={frameStroke}
-                strokeWidth={1.3}
-                strokeOpacity={hovered ? 1 : 0.9}
-              />
-              <path
-                d={ticketPath(size.w, size.h, effectiveR, 9)}
-                fill="none"
-                stroke={frameStroke}
-                strokeWidth={0.55}
-                strokeOpacity={hovered ? 0.78 : 0.52}
-              />
-            </>
-          )}
+          <path
+            d={ticketPath(size.w, size.h, effectiveR, 1.5)}
+            fill="none"
+            stroke={frameStroke}
+            strokeWidth={isCrimson ? 2.4 : 2.6}
+            strokeOpacity={1}
+          />
+          <path
+            d={ticketPath(size.w, size.h, effectiveR, 8)}
+            fill="none"
+            stroke={isCrimson ? "#f8fafc" : resolvedAccent}
+            strokeWidth={1.15}
+            strokeDasharray="6 5"
+            strokeOpacity={hovered ? (isCrimson ? 0.45 : 0.72) : isCrimson ? 0.22 : 0.42}
+          />
         </svg>
       )}
     </div>
