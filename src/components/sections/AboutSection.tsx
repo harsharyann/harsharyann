@@ -1330,35 +1330,27 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                             : "w-[82vw] max-w-[300px]"
                         }`}
                       >
-                      {/* Open-Air Hanging Lanyard Pass (Green for Present, Classic for Past) */}
+                      {/* Open-Air Hanging Lanyard Pass (Green Ribbon for Present, Classic for Past) */}
                       <LanyardBadge
                         height="410px"
                         cardWidth={206}
                         strapLabel={exp.company.toUpperCase()}
                         strapText={`${(exp.type || "experience").toLowerCase()} · ${exp.period}`}
-                        strapColor={isCurr ? "#064e3b" : "#1c1e24"}
-                        inkColor={isCurr ? "#6ee7b7" : "#a89f91"}
-                        cardColor={isCurr ? "#eefaf3" : "#f7f4ec"}
+                        strapColor={isCurr ? "#065f46" : "#1c1e24"}
+                        inkColor={isCurr ? "#a7f3d0" : "#a89f91"}
+                        cardColor="#f7f4ec"
                         flipButton={false}
                         flipOnClick={isSelected}
                         onSelect={() => selectWorkPass(stopId, false)}
                         front={
-                          <div
-                            className={`relative h-full w-full flex flex-col justify-between p-4 pt-6 select-none ${
-                              isCurr
-                                ? "bg-[#eefaf3] text-[#052e16]"
-                                : "bg-[#f7f4ec] text-[#141312]"
-                            }`}
-                          >
+                          <div className="relative h-full w-full bg-[#f7f4ec] text-[#141312] flex flex-col justify-between p-4 pt-6 select-none">
                             {/* Subtle archival hairline inner frame */}
                             <div
                               aria-hidden="true"
-                              className={`pointer-events-none absolute inset-2.5 rounded-[8px] border ${
-                                isCurr ? "border-emerald-900/15" : "border-black/[0.08]"
-                              }`}
+                              className="pointer-events-none absolute inset-2.5 rounded-[8px] border border-black/[0.08]"
                             />
 
-                            {/* Top subtle accent band */}
+                            {/* Top ribbon band (Green for Present, Classic Brass for Past) */}
                             <div
                               className={`absolute top-0 inset-x-0 h-1.5 ${
                                 isCurr ? "bg-emerald-600" : "bg-[#b59a6c]/65"
@@ -1367,11 +1359,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
 
                             {/* Top Meta Row */}
                             <div className="relative space-y-3.5 pt-1">
-                              <div
-                                className={`flex items-center justify-between gap-2 font-mono text-[8px] uppercase tracking-[0.18em] ${
-                                  isCurr ? "text-emerald-800" : "text-stone-500"
-                                }`}
-                              >
+                              <div className="flex items-center justify-between gap-2 font-mono text-[8px] uppercase tracking-[0.18em] text-stone-500">
                                 <span className="inline-flex items-center gap-1.5 font-semibold">
                                   {isCurr && (
                                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -1383,11 +1371,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
 
                               {/* Wearer Portrait + Organization */}
                               <div className="flex items-center gap-2.5">
-                                <div
-                                  className={`relative w-9 h-9 rounded-full overflow-hidden border bg-stone-200 shrink-0 ${
-                                    isCurr ? "border-emerald-700/35" : "border-black/15"
-                                  }`}
-                                >
+                                <div className="relative w-9 h-9 rounded-full overflow-hidden border border-black/15 bg-stone-200 shrink-0">
                                   <Image
                                     src={aboutPhotoSrc}
                                     alt={personal?.name || "Harsh Aryan"}
@@ -1403,18 +1387,10 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                                   />
                                 </div>
                                 <div className="min-w-0">
-                                  <div
-                                    className={`font-mono text-[8.5px] font-semibold uppercase tracking-[0.14em] truncate ${
-                                      isCurr ? "text-emerald-700" : "text-[#8c7144]"
-                                    }`}
-                                  >
+                                  <div className="font-mono text-[8.5px] font-semibold uppercase tracking-[0.14em] text-[#8c7144] truncate">
                                     {exp.company}
                                   </div>
-                                  <div
-                                    className={`font-mono text-[8px] uppercase tracking-wider truncate ${
-                                      isCurr ? "text-emerald-900/65" : "text-stone-500"
-                                    }`}
-                                  >
+                                  <div className="font-mono text-[8px] uppercase tracking-wider text-stone-500 truncate">
                                     {exp.type || "Experience"}
                                   </div>
                                 </div>
@@ -1422,89 +1398,43 @@ export function AboutSection({ id = "about" }: { id?: string }) {
 
                               {/* Role Heading */}
                               <div className="space-y-2 pt-0.5">
-                                <div
-                                  className={`w-6 h-[1.5px] ${
-                                    isCurr ? "bg-emerald-600" : "bg-[#b59a6c]"
-                                  }`}
-                                />
-                                <h4
-                                  className={`font-['Space_Grotesk'] text-[18px] font-bold tracking-tight leading-[1.12] line-clamp-2 ${
-                                    isCurr ? "text-emerald-950" : "text-[#111318]"
-                                  }`}
-                                >
+                                <div className="w-6 h-[1.5px] bg-[#b59a6c]" />
+                                <h4 className="font-['Space_Grotesk'] text-[18px] font-bold tracking-tight leading-[1.12] text-[#111318] line-clamp-2">
                                   {exp.role}
                                 </h4>
-                                <p
-                                  className={`font-mono text-[8.5px] tracking-wide ${
-                                    isCurr ? "text-emerald-900/75" : "text-stone-500"
-                                  }`}
-                                >
+                                <p className="font-mono text-[8.5px] text-stone-500 tracking-wide">
                                   {[exp.period, exp.location].filter(Boolean).join("  ·  ")}
                                 </p>
                               </div>
                             </div>
 
                             {/* Classic Signature Footer */}
-                            <div
-                              className={`relative pt-2.5 border-t flex items-end justify-between gap-2 ${
-                                isCurr ? "border-emerald-900/15" : "border-black/10"
-                              }`}
-                            >
+                            <div className="relative pt-2.5 border-t border-black/10 flex items-end justify-between gap-2">
                               <div>
-                                <div
-                                  className={`font-signature text-lg leading-none ${
-                                    isCurr ? "text-emerald-950" : "text-[#141312]"
-                                  }`}
-                                >
+                                <div className="font-signature text-lg leading-none text-[#141312]">
                                   {personal?.name || "Harsh Aryan"}
                                 </div>
-                                <div
-                                  className={`font-mono text-[7px] uppercase tracking-[0.18em] mt-1 ${
-                                    isCurr ? "text-emerald-800/70" : "text-stone-400"
-                                  }`}
-                                >
+                                <div className="font-mono text-[7px] uppercase tracking-[0.18em] text-stone-400 mt-1">
                                   {isSelected ? "Tap to flip" : "Tap to select"}
                                 </div>
                               </div>
-                              <span
-                                className={`font-editorial-italic text-xs ${
-                                  isCurr ? "text-emerald-700" : "text-[#8c7144]"
-                                }`}
-                              >
+                              <span className="font-editorial-italic text-xs text-[#8c7144]">
                                 {String(idx + 1).padStart(2, "0")}
                               </span>
                             </div>
                           </div>
                         }
                         back={
-                          <div
-                            className={`relative h-full w-full flex flex-col justify-between p-4 pt-6 select-none ${
-                              isCurr
-                                ? "bg-[#06241a] text-emerald-50"
-                                : "bg-[#141519] text-[#f5f2eb]"
-                            }`}
-                          >
+                          <div className="relative h-full w-full bg-[#141519] text-[#f5f2eb] flex flex-col justify-between p-4 pt-6 select-none">
                             <div
                               aria-hidden="true"
-                              className={`pointer-events-none absolute inset-2.5 rounded-[8px] border ${
-                                isCurr ? "border-emerald-400/15" : "border-white/[0.08]"
-                              }`}
+                              className="pointer-events-none absolute inset-2.5 rounded-[8px] border border-white/[0.08]"
                             />
 
                             <div className="relative space-y-2.5 pt-1">
-                              <div
-                                className={`flex items-center justify-between gap-2 font-mono text-[8px] uppercase tracking-[0.18em] border-b pb-2 ${
-                                  isCurr
-                                    ? "text-emerald-300 border-emerald-400/20"
-                                    : "text-[#c9a96e] border-white/10"
-                                }`}
-                              >
+                              <div className="flex items-center justify-between gap-2 font-mono text-[8px] uppercase tracking-[0.18em] text-[#c9a96e] border-b border-white/10 pb-2">
                                 <span>{passDistinctHighlights.length > 0 ? "Impact" : "Overview"}</span>
-                                <span
-                                  className={`truncate max-w-[95px] ${
-                                    isCurr ? "text-emerald-200/75" : "text-stone-400"
-                                  }`}
-                                >
+                                <span className="text-stone-400 truncate max-w-[95px]">
                                   {exp.company}
                                 </span>
                               </div>
@@ -1514,36 +1444,22 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                                   {passDistinctHighlights.slice(0, 2).map((h, i) => (
                                     <li
                                       key={i}
-                                      className={`text-[9.5px] leading-relaxed line-clamp-3 ${
-                                        isCurr ? "text-emerald-100/85" : "text-stone-300"
-                                      }`}
+                                      className="text-[9.5px] leading-relaxed text-stone-300 line-clamp-3"
                                     >
                                       — {h}
                                     </li>
                                   ))}
                                 </ul>
                               ) : (
-                                <p
-                                  className={`text-[9.5px] leading-relaxed line-clamp-6 ${
-                                    isCurr ? "text-emerald-100/85" : "text-stone-300"
-                                  }`}
-                                >
+                                <p className="text-[9.5px] leading-relaxed text-stone-300 line-clamp-6">
                                   {exp.description || "Details coming soon."}
                                 </p>
                               )}
                             </div>
 
-                            <div
-                              className={`relative space-y-2 pt-2 border-t ${
-                                isCurr ? "border-emerald-400/20" : "border-white/10"
-                              }`}
-                            >
+                            <div className="relative space-y-2 pt-2 border-t border-white/10">
                               {passSkills.length > 0 && (
-                                <p
-                                  className={`font-mono text-[8px] truncate ${
-                                    isCurr ? "text-emerald-200/70" : "text-stone-400"
-                                  }`}
-                                >
+                                <p className="font-mono text-[8px] text-stone-400 truncate">
                                   {passSkills.slice(0, 4).join("  ·  ")}
                                 </p>
                               )}
@@ -1559,9 +1475,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     onPointerDown={(e) => e.stopPropagation()}
-                                    className={`inline-flex items-center gap-1 hover:underline ${
-                                      isCurr ? "text-emerald-300" : "text-[#c9a96e]"
-                                    }`}
+                                    className="inline-flex items-center gap-1 text-[#c9a96e] hover:underline"
                                   >
                                     <span>Visit</span>
                                     <ArrowUpRight className="w-2.5 h-2.5" />
@@ -1569,11 +1483,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                                 ) : (
                                   <span className="text-stone-500">{exp.period}</span>
                                 )}
-                                <span
-                                  className={isCurr ? "text-emerald-300/60" : "text-stone-500"}
-                                >
-                                  Tap to flip
-                                </span>
+                                <span className="text-stone-500">Tap to flip</span>
                               </div>
                             </div>
                           </div>
