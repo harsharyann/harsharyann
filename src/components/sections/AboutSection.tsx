@@ -718,6 +718,9 @@ export function AboutSection({ id = "about" }: { id?: string }) {
   const [journeyFilter, setJourneyFilter] = React.useState<"all" | "active" | "completed">("all")
   const [selectedBadgeStopId, setSelectedBadgeStopId] = React.useState<string>("")
   const detailsPanelRef = React.useRef<HTMLDivElement | null>(null)
+  const passRackRef = React.useRef<HTMLDivElement | null>(null)
+  const passItemRefs = React.useRef<Record<string, HTMLDivElement | null>>({})
+  const swipeTimerRef = React.useRef<number | null>(null)
 
   const isCurrentRoleItem = React.useCallback((exp: { isCurrent?: boolean; period?: string }) => {
     if (exp.isCurrent === true) return true
@@ -784,6 +787,13 @@ export function AboutSection({ id = "about" }: { id?: string }) {
 
   const selectWorkPass = React.useCallback((stopId: string, scrollToDetails = false) => {
     setSelectedBadgeStopId(stopId)
+    if (typeof window !== "undefined" && window.innerWidth < 768) {
+      passItemRefs.current[stopId]?.scrollIntoView({
+        behavior: "smooth",
+        inline: "center",
+        block: "nearest",
+      })
+    }
     if (scrollToDetails) {
       detailsPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" })
     }
@@ -796,6 +806,37 @@ export function AboutSection({ id = "about" }: { id?: string }) {
     const targetId = target.id || `stop-${idx}`
     selectWorkPass(targetId, true)
   }
+
+  const handlePassRackScroll = React.useCallback(() => {
+    if (typeof window === "undefined" || window.innerWidth >= 768) return
+    if (swipeTimerRef.current) window.clearTimeout(swipeTimerRef.current)
+    swipeTimerRef.current = window.setTimeout(() => {
+      const rack = passRackRef.current
+      if (!rack) return
+      const rackRect = rack.getBoundingClientRect()
+      const centerX = rackRect.left + rackRect.width / 2
+      let bestId = ""
+      let bestDist = Infinity
+      filteredJourneyStops.forEach((exp, idx) => {
+        const sId = exp.id || `stop-${idx}`
+        const el = passItemRefs.current[sId]
+        if (!el) return
+        const r = el.getBoundingClientRect()
+        const d = Math.abs(r.left + r.width / 2 - centerX)
+        if (d < bestDist) {
+          bestDist = d
+          bestId = sId
+        }
+      })
+      if (bestId) setSelectedBadgeStopId(bestId)
+    }, 110)
+  }, [filteredJourneyStops])
+
+  React.useEffect(() => {
+    return () => {
+      if (swipeTimerRef.current) window.clearTimeout(swipeTimerRef.current)
+    }
+  }, [])
 
   const activeBadgeIndex = React.useMemo(() => {
     if (filteredJourneyStops.length === 0) return -1
@@ -1319,28 +1360,41 @@ export function AboutSection({ id = "about" }: { id?: string }) {
             </div>
           ) : (
             <div className="space-y-8">
-              {/* ── TOP: OPEN-AIR CLASSIC HANGING LANYARD PASSES (Present First) ── */}
-              <div
-                className={`grid gap-2 sm:gap-6 items-start ${
-                  filteredJourneyStops.length === 1
-                    ? "grid-cols-1 max-w-sm mx-auto"
-                    : filteredJourneyStops.length === 2
-                      ? "grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto"
-                      : "grid-cols-1 md:grid-cols-2 xl:grid-cols-3"
-                }`}
-              >
-                {filteredJourneyStops.map((exp, idx) => {
-                  const stopId = exp.id || `stop-${idx}`
-                  const isCurr = isCurrentRoleItem(exp)
-                  const isSelected = stopId === activeBadgeStopId
-                  const passSkills = getCleanSkillChips(exp.skillsUsed)
-                  const passDistinctHighlights = getDistinctHighlights(
-                    exp.description || "",
-                    exp.highlights
-                  )
+              {/* ── TOP: OPEN-AIR CLASSIC HANGING LANYARD PASSES (Horizontal Swipe on Mobile, Grid on Desktop) ── */}
+              <div className="space-y-3">
+                <div
+                  ref={passRackRef}
+                  onScroll={handlePassRackScroll}
+                  className={`flex flex-nowrap overflow-x-auto snap-x snap-mandatory gap-4 px-4 -mx-4 pb-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden md:overflow-visible md:px-0 md:mx-0 md:pb-0 md:grid md:gap-6 items-start ${
+                    filteredJourneyStops.length === 1
+                      ? "md:grid-cols-1 md:max-w-sm md:mx-auto"
+                      : filteredJourneyStops.length === 2
+                        ? "md:grid-cols-2 md:max-w-4xl md:mx-auto"
+                        : "md:grid-cols-2 xl:grid-cols-3"
+                  }`}
+                >
+                  {filteredJourneyStops.map((exp, idx) => {
+                    const stopId = exp.id || `stop-${idx}`
+                    const isCurr = isCurrentRoleItem(exp)
+                    const isSelected = stopId === activeBadgeStopId
+                    const passSkills = getCleanSkillChips(exp.skillsUsed)
+                    const passDistinctHighlights = getDistinctHighlights(
+                      exp.description || "",
+                      exp.highlights
+                    )
 
-                  return (
-                    <div key={stopId} className="relative flex flex-col items-center">
+                    return (
+                      <div
+                        key={stopId}
+                        ref={(el) => {
+                          passItemRefs.current[stopId] = el
+                        }}
+                        className={`relative flex flex-col items-center snap-center shrink-0 md:shrink md:w-auto md:max-w-none ${
+                          filteredJourneyStops.length === 1
+                            ? "w-full max-w-[320px] mx-auto"
+                            : "w-[82vw] max-w-[300px]"
+                        }`}
+                      >
                       {/* Open-Air Hanging Lanyard Pass (No Boxes, No Floating Buttons) */}
                       <LanyardBadge
                         height="410px"
@@ -1522,6 +1576,58 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                     </div>
                   )
                 })}
+                </div>
+
+                {/* Mobile Horizontal Swipe Dots & Arrows */}
+                {filteredJourneyStops.length > 1 && (
+                  <div className="flex md:hidden items-center justify-center gap-3 pt-1 font-mono">
+                    <button
+                      type="button"
+                      disabled={activeBadgeIndex <= 0}
+                      onClick={() => {
+                        const prev = filteredJourneyStops[activeBadgeIndex - 1]
+                        if (prev) selectWorkPass(prev.id || `stop-${activeBadgeIndex - 1}`, false)
+                      }}
+                      aria-label="Previous work pass"
+                      className="p-1.5 rounded-full border border-black/15 dark:border-white/15 text-stone-700 dark:text-stone-300 disabled:opacity-30 cursor-pointer"
+                    >
+                      <ArrowLeft className="w-3.5 h-3.5" />
+                    </button>
+
+                    <div className="flex items-center gap-1.5">
+                      {filteredJourneyStops.map((stop, idx) => {
+                        const sId = stop.id || `stop-${idx}`
+                        const active = sId === activeBadgeStopId
+                        return (
+                          <button
+                            key={sId}
+                            type="button"
+                            onClick={() => selectWorkPass(sId, false)}
+                            aria-label={`Select pass ${idx + 1}: ${stop.company}`}
+                            className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                              active
+                                ? "w-5 bg-black dark:bg-white"
+                                : "w-1.5 bg-black/20 dark:bg-white/25"
+                            }`}
+                          />
+                        )
+                      })}
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={activeBadgeIndex >= filteredJourneyStops.length - 1}
+                      onClick={() => {
+                        const next = filteredJourneyStops[activeBadgeIndex + 1]
+                        if (next) selectWorkPass(next.id || `stop-${activeBadgeIndex + 1}`, false)
+                      }}
+                      aria-label="Next work pass"
+                      className="p-1.5 rounded-full border border-black/15 dark:border-white/15 text-stone-700 dark:text-stone-300 disabled:opacity-30 cursor-pointer"
+                    >
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
               </div>
 
               {/* ── BOTTOM: CLASSIC EDITORIAL DETAILS SHEET ── */}
