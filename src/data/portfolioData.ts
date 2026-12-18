@@ -342,6 +342,7 @@ export interface PortfolioData {
     certificatesSubtitle?: string;
     skillsHeading?: string;
     skillsSubtitle?: string;
+    experienceEyebrow?: string;
     experienceTitle?: string;
     experienceSubtitle?: string;
     enableWorkPassFlip?: boolean;

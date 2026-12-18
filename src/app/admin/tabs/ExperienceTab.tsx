@@ -355,22 +355,40 @@ export function ExperienceTab({
           </div>
         </div>
 
-        {/* Sub-section Heading & Subtitle */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* Sub-section Eyebrow, Heading & Subtitle */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label className="block font-mono text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+              Top Eyebrow Label (Leave blank to hide):
+            </label>
+            <input
+              type="text"
+              value={portfolio.personal?.experienceEyebrow ?? "Experience & Credentials"}
+              onChange={(e) =>
+                setPortfolio((prev) => ({
+                  ...prev,
+                  personal: { ...prev.personal, experienceEyebrow: e.target.value },
+                }))
+              }
+              placeholder="Experience & Credentials"
+              className={INK_INPUT_CLASS}
+            />
+          </div>
+
           <div>
             <label className="block font-mono text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1.5">
               Sub-Section Title (About Page):
             </label>
             <input
               type="text"
-              value={portfolio.personal?.experienceTitle ?? "CAREER JOURNEY"}
+              value={portfolio.personal?.experienceTitle ?? "WORK & JOURNEY"}
               onChange={(e) =>
                 setPortfolio((prev) => ({
                   ...prev,
                   personal: { ...prev.personal, experienceTitle: e.target.value },
                 }))
               }
-              placeholder="CAREER JOURNEY"
+              placeholder="WORK & JOURNEY"
               className={INK_INPUT_CLASS}
             />
           </div>
@@ -383,7 +401,7 @@ export function ExperienceTab({
               type="text"
               value={
                 portfolio.personal?.experienceSubtitle ??
-                "Chronological story track from earliest roles to what I am building today."
+                "Select any hanging pass to view role details, impact, and key tools."
               }
               onChange={(e) =>
                 setPortfolio((prev) => ({
@@ -391,7 +409,7 @@ export function ExperienceTab({
                   personal: { ...prev.personal, experienceSubtitle: e.target.value },
                 }))
               }
-              placeholder="Chronological track from start to now..."
+              placeholder="Select any hanging pass..."
               className={INK_INPUT_CLASS}
             />
           </div>

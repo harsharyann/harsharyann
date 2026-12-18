@@ -1815,20 +1815,47 @@ export function AboutSection({ id = "about" }: { id?: string }) {
       {personal?.showExperienceSection !== false && (
         <div className="space-y-10 pt-8">
           {/* Classic Editorial Header */}
-          <div className="pb-5 border-b border-black/10 dark:border-white/10">
-            <div className="space-y-2">
-              <div className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.22em] text-stone-500 dark:text-stone-400">
-                Experience &amp; Credentials
+          {(() => {
+            const expEyebrow = (
+              personal?.experienceEyebrow !== undefined
+                ? personal.experienceEyebrow
+                : "Experience & Credentials"
+            ).trim();
+            const expTitle = (
+              personal?.experienceTitle !== undefined
+                ? personal.experienceTitle
+                : "WORK & JOURNEY"
+            ).trim();
+            const expSubtitle = (
+              personal?.experienceSubtitle !== undefined
+                ? personal.experienceSubtitle
+                : "Select any hanging pass to view role details, impact, and key tools."
+            ).trim();
+
+            if (!expEyebrow && !expTitle && !expSubtitle) return null;
+
+            return (
+              <div className="pb-5 border-b border-black/10 dark:border-white/10">
+                <div className="space-y-2">
+                  {expEyebrow && (
+                    <div className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.22em] text-stone-500 dark:text-stone-400">
+                      {expEyebrow}
+                    </div>
+                  )}
+                  {expTitle && (
+                    <h3 className="font-hero-heading text-2xl sm:text-4xl font-black uppercase tracking-tight text-black dark:text-white leading-none">
+                      {expTitle}
+                    </h3>
+                  )}
+                  {expSubtitle && (
+                    <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 max-w-2xl leading-relaxed">
+                      {expSubtitle}
+                    </p>
+                  )}
+                </div>
               </div>
-              <h3 className="font-hero-heading text-2xl sm:text-4xl font-black uppercase tracking-tight text-black dark:text-white leading-none">
-                {personal?.experienceTitle || "WORK & JOURNEY"}
-              </h3>
-              <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 max-w-2xl leading-relaxed">
-                {personal?.experienceSubtitle ||
-                  "Select any hanging pass to view role details, impact, and key tools."}
-              </p>
-            </div>
-          </div>
+            );
+          })()}
 
           {/* Empty State */}
           {orderedJourneyStops.length === 0 ? (
