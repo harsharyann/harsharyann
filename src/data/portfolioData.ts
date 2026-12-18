@@ -58,7 +58,16 @@ export interface Experience {
   skillsUsed?: string[];
   isCurrent?: boolean;
   backCustomNote?: string;
+  backCustomHeading?: string;
   backContentModeOverride?: "inherit" | "auto" | "impact" | "overview" | "both" | "skills" | "custom";
+  backLayoutOverride?: "inherit" | "editorial" | "cards" | "dossier";
+  backThemeOverride?: "inherit" | "obsidian" | "paper" | "emerald" | "glass";
+  enableFlipOverride?: boolean;
+  showBackHeaderOverride?: boolean;
+  showBackSkillsOverride?: boolean;
+  showBackFooterOverride?: boolean;
+  ribbonColor?: string;
+  ribbonInkColor?: string;
 }
 
 export interface TimelineMilestone {

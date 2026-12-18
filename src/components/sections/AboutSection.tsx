@@ -1693,6 +1693,13 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                       exp.highlights
                     )
 
+                    const passCanFlip =
+                      exp.enableFlipOverride ?? (personal?.enableWorkPassFlip !== false)
+                    const passStrapColor =
+                      (exp.ribbonColor || "").trim() || (isCurr ? "#065f46" : "#1c1e24")
+                    const passInkColor =
+                      (exp.ribbonInkColor || "").trim() || (isCurr ? "#a7f3d0" : "#a89f91")
+
                     return (
                       <div
                         key={stopId}
@@ -1705,17 +1712,17 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                             : "w-[82vw] max-w-[300px]"
                         }`}
                       >
-                      {/* Open-Air Hanging Lanyard Pass (Green Ribbon for Present, Classic for Past) */}
+                      {/* Open-Air Hanging Lanyard Pass (Custom Ribbon Color or Green Present / Classic Archive) */}
                       <LanyardBadge
                         height="410px"
                         cardWidth={206}
                         strapLabel={exp.company.toUpperCase()}
                         strapText={`${(exp.type || "experience").toLowerCase()} · ${exp.period}`}
-                        strapColor={isCurr ? "#065f46" : "#1c1e24"}
-                        inkColor={isCurr ? "#a7f3d0" : "#a89f91"}
+                        strapColor={passStrapColor}
+                        inkColor={passInkColor}
                         cardColor="#f7f4ec"
                         flipButton={false}
-                        flipOnClick={isSelected && personal?.enableWorkPassFlip !== false}
+                        flipOnClick={isSelected && passCanFlip}
                         onSelect={() => selectWorkPass(stopId, false)}
                         front={
                           <div className="relative h-full w-full bg-[#f7f4ec] text-[#141312] flex flex-col justify-between p-4 pt-6 select-none">
@@ -1725,11 +1732,14 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                               className="pointer-events-none absolute inset-2.5 rounded-[8px] border border-black/[0.08]"
                             />
 
-                            {/* Top ribbon band (Green for Present, Classic Brass for Past) */}
+                            {/* Top ribbon band (Custom Ribbon Color or Green Present / Classic Brass Past) */}
                             <div
-                              className={`absolute top-0 inset-x-0 h-1.5 ${
-                                isCurr ? "bg-emerald-600" : "bg-[#b59a6c]/65"
-                              }`}
+                              className="absolute top-0 inset-x-0 h-1.5"
+                              style={{
+                                backgroundColor:
+                                  (exp.ribbonColor || "").trim() ||
+                                  (isCurr ? "#059669" : "rgba(181, 154, 108, 0.65)"),
+                              }}
                             />
 
                             {/* Top Meta Row */}
@@ -1790,7 +1800,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                                   {personal?.name || "Harsh Aryan"}
                                 </div>
                                 <div className="font-mono text-[7px] uppercase tracking-[0.18em] text-stone-400 mt-1">
-                                  {personal?.enableWorkPassFlip === false
+                                  {!passCanFlip
                                     ? isSelected
                                       ? "Selected"
                                       : "Tap to select"

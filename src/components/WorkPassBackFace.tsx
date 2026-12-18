@@ -86,21 +86,27 @@ export function WorkPassBackFace({
     ? modeRaw
     : "auto") as WorkPassBackMode
 
-  const layoutRaw = personal?.workPassBackLayout || "editorial"
+  const layoutRaw =
+    exp.backLayoutOverride && exp.backLayoutOverride !== "inherit"
+      ? exp.backLayoutOverride
+      : personal?.workPassBackLayout || "editorial"
   const layout = (["editorial", "cards", "dossier"].includes(layoutRaw)
     ? layoutRaw
     : "editorial") as WorkPassBackLayout
 
-  const themeRaw = personal?.workPassBackTheme || "obsidian"
+  const themeRaw =
+    exp.backThemeOverride && exp.backThemeOverride !== "inherit"
+      ? exp.backThemeOverride
+      : personal?.workPassBackTheme || "obsidian"
   const themeKey = (["obsidian", "paper", "emerald", "glass"].includes(themeRaw)
     ? themeRaw
     : "obsidian") as WorkPassBackTheme
   const t = THEME_CLASSES[themeKey]
 
-  const showHeader = personal?.showWorkPassBackHeader !== false
-  const showSkills = personal?.showWorkPassBackSkills !== false
-  const showFooter = personal?.showWorkPassBackFooter !== false
-  const canFlip = personal?.enableWorkPassFlip !== false
+  const showHeader = exp.showBackHeaderOverride ?? (personal?.showWorkPassBackHeader !== false)
+  const showSkills = exp.showBackSkillsOverride ?? (personal?.showWorkPassBackSkills !== false)
+  const showFooter = exp.showBackFooterOverride ?? (personal?.showWorkPassBackFooter !== false)
+  const canFlip = exp.enableFlipOverride ?? (personal?.enableWorkPassFlip !== false)
 
   const resolvedMode: Exclude<WorkPassBackMode, "auto"> =
     mode === "auto" ? (highlights.length > 0 ? "impact" : "overview") : mode
@@ -111,6 +117,11 @@ export function WorkPassBackFace({
     exp.description ||
     "Details coming soon."
 
+  const customHeading =
+    (exp.backCustomHeading || "").trim() ||
+    (personal?.workPassBackCustomHeading || "Note").trim() ||
+    "Note"
+
   const headerLabel =
     resolvedMode === "impact"
       ? "Impact"
@@ -120,7 +131,7 @@ export function WorkPassBackFace({
       ? "Role Brief"
       : resolvedMode === "skills"
       ? "Tech Stack"
-      : (personal?.workPassBackCustomHeading || "Note").trim() || "Note"
+      : customHeading
 
   const renderContent = () => {
     // ── DOSSIER SPEC SHEET LAYOUT ──

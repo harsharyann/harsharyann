@@ -42,8 +42,22 @@ interface ExpFormState {
   highlightsText: string;
   skillsText: string;
   backContentModeOverride: "inherit" | "auto" | "impact" | "overview" | "both" | "skills" | "custom";
+  backLayoutOverride: "inherit" | "editorial" | "cards" | "dossier";
+  backThemeOverride: "inherit" | "obsidian" | "paper" | "emerald" | "glass";
   backCustomNote: string;
+  ribbonColor: string;
+  ribbonInkColor: string;
 }
+
+const RIBBON_PRESETS = [
+  { id: "auto", label: "Auto", strap: "", ink: "" },
+  { id: "emerald", label: "Emerald", strap: "#065f46", ink: "#a7f3d0" },
+  { id: "obsidian", label: "Obsidian", strap: "#1c1e24", ink: "#c9a96e" },
+  { id: "navy", label: "Navy", strap: "#1e3a8a", ink: "#bfdbfe" },
+  { id: "burgundy", label: "Burgundy", strap: "#7f1d1d", ink: "#fecaca" },
+  { id: "violet", label: "Violet", strap: "#4c1d95", ink: "#ddd6fe" },
+  { id: "copper", label: "Copper", strap: "#78350f", ink: "#fde68a" },
+];
 
 const EMPTY_FORM: ExpFormState = {
   id: "",
@@ -58,7 +72,11 @@ const EMPTY_FORM: ExpFormState = {
   highlightsText: "",
   skillsText: "",
   backContentModeOverride: "inherit",
+  backLayoutOverride: "inherit",
+  backThemeOverride: "inherit",
   backCustomNote: "",
+  ribbonColor: "",
+  ribbonInkColor: "",
 };
 
 const parseStartYear = (period?: string) => {
@@ -79,6 +97,7 @@ export function ExperienceTab({
   saveInstantly,
 }: BaseTabProps) {
   const [filterMode, setFilterMode] = useState<"all" | "current" | "past">("all");
+  const [designerTargetId, setDesignerTargetId] = useState<string>("__global__");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<ExpFormState>(EMPTY_FORM);
@@ -131,7 +150,11 @@ export function ExperienceTab({
       highlightsText: (exp.highlights || []).join("\n"),
       skillsText: (exp.skillsUsed || []).join(", "),
       backContentModeOverride: exp.backContentModeOverride || "inherit",
+      backLayoutOverride: exp.backLayoutOverride || "inherit",
+      backThemeOverride: exp.backThemeOverride || "inherit",
       backCustomNote: exp.backCustomNote || "",
+      ribbonColor: exp.ribbonColor || "",
+      ribbonInkColor: exp.ribbonInkColor || "",
     });
     setIsModalOpen(true);
   };
@@ -159,7 +182,13 @@ export function ExperienceTab({
         .filter(Boolean),
       backContentModeOverride:
         form.backContentModeOverride !== "inherit" ? form.backContentModeOverride : undefined,
+      backLayoutOverride:
+        form.backLayoutOverride !== "inherit" ? form.backLayoutOverride : undefined,
+      backThemeOverride:
+        form.backThemeOverride !== "inherit" ? form.backThemeOverride : undefined,
       backCustomNote: form.backCustomNote.trim() || undefined,
+      ribbonColor: form.ribbonColor.trim() || undefined,
+      ribbonInkColor: form.ribbonInkColor.trim() || undefined,
     };
 
     const updatedExperiences = editingId
@@ -211,7 +240,13 @@ export function ExperienceTab({
   const activeCount = experiences.filter(isCurrentRole).length;
   const pastCount = experiences.length - activeCount;
 
+  const selectedExp =
+    designerTargetId !== "__global__"
+      ? chronologicalList.find((e) => e.id === designerTargetId) || null
+      : null;
+
   const previewExp: Experience =
+    selectedExp ||
     chronologicalList[chronologicalList.length - 1] ||
     chronologicalList[0] || {
       id: "preview",
@@ -230,13 +265,55 @@ export function ExperienceTab({
       skillsUsed: ["Python", "SQL", "Excel", "Power BI"],
     };
 
-  const backMode = portfolio.personal?.workPassBackMode || "auto";
-  const backLayout = portfolio.personal?.workPassBackLayout || "editorial";
-  const backTheme = portfolio.personal?.workPassBackTheme || "obsidian";
-  const flipEnabled = portfolio.personal?.enableWorkPassFlip !== false;
-  const showBackHeader = portfolio.personal?.showWorkPassBackHeader !== false;
-  const showBackSkills = portfolio.personal?.showWorkPassBackSkills !== false;
-  const showBackFooter = portfolio.personal?.showWorkPassBackFooter !== false;
+  const updateSelectedExp = (updates: Partial<Experience>) => {
+    if (!selectedExp) return;
+    setPortfolio((prev) => ({
+      ...prev,
+      experiences: (prev.experiences || []).map((item) =>
+        item.id === selectedExp.id ? { ...item, ...updates } : item
+      ),
+    }));
+  };
+
+  const backMode = selectedExp
+    ? selectedExp.backContentModeOverride && selectedExp.backContentModeOverride !== "inherit"
+      ? selectedExp.backContentModeOverride
+      : portfolio.personal?.workPassBackMode || "auto"
+    : portfolio.personal?.workPassBackMode || "auto";
+
+  const backLayout = selectedExp
+    ? selectedExp.backLayoutOverride && selectedExp.backLayoutOverride !== "inherit"
+      ? selectedExp.backLayoutOverride
+      : portfolio.personal?.workPassBackLayout || "editorial"
+    : portfolio.personal?.workPassBackLayout || "editorial";
+
+  const backTheme = selectedExp
+    ? selectedExp.backThemeOverride && selectedExp.backThemeOverride !== "inherit"
+      ? selectedExp.backThemeOverride
+      : portfolio.personal?.workPassBackTheme || "obsidian"
+    : portfolio.personal?.workPassBackTheme || "obsidian";
+
+  const flipEnabled = selectedExp
+    ? selectedExp.enableFlipOverride ?? (portfolio.personal?.enableWorkPassFlip !== false)
+    : portfolio.personal?.enableWorkPassFlip !== false;
+
+  const showBackHeader = selectedExp
+    ? selectedExp.showBackHeaderOverride ?? (portfolio.personal?.showWorkPassBackHeader !== false)
+    : portfolio.personal?.showWorkPassBackHeader !== false;
+
+  const showBackSkills = selectedExp
+    ? selectedExp.showBackSkillsOverride ?? (portfolio.personal?.showWorkPassBackSkills !== false)
+    : portfolio.personal?.showWorkPassBackSkills !== false;
+
+  const showBackFooter = selectedExp
+    ? selectedExp.showBackFooterOverride ?? (portfolio.personal?.showWorkPassBackFooter !== false)
+    : portfolio.personal?.showWorkPassBackFooter !== false;
+
+  const previewIsCurr = isCurrentRole(previewExp);
+  const previewStrapColor =
+    (previewExp.ribbonColor || "").trim() || (previewIsCurr ? "#065f46" : "#1c1e24");
+  const previewInkColor =
+    (previewExp.ribbonInkColor || "").trim() || (previewIsCurr ? "#a7f3d0" : "#a89f91");
 
   return (
     <div className="space-y-6">
@@ -362,25 +439,56 @@ export function ExperienceTab({
             </div>
             <div>
               <h3 className="font-['Space_Grotesk'] text-base sm:text-lg font-black uppercase tracking-tight text-slate-900 dark:text-white">
-                Work Pass Backside Designer
+                Work Pass Backside &amp; Ribbon Designer
               </h3>
               <p className="font-mono text-[11px] text-slate-600 dark:text-slate-400">
-                Choose what details appear on the back of every Lanyard Work Pass and how it is styled.
+                Customize globally OR select any individual work card to set its own back content, layout, theme &amp; ribbon color.
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {selectedExp && (
+              <button
+                type="button"
+                onClick={() =>
+                  updateSelectedExp({
+                    backContentModeOverride: undefined,
+                    backLayoutOverride: undefined,
+                    backThemeOverride: undefined,
+                    backCustomHeading: undefined,
+                    backCustomNote: undefined,
+                    enableFlipOverride: undefined,
+                    showBackHeaderOverride: undefined,
+                    showBackSkillsOverride: undefined,
+                    showBackFooterOverride: undefined,
+                    ribbonColor: undefined,
+                    ribbonInkColor: undefined,
+                  })
+                }
+                className="px-3 py-1.5 rounded-full font-mono text-[10px] font-black uppercase border border-amber-500/40 bg-amber-500/15 text-amber-800 dark:text-amber-200 cursor-pointer"
+              >
+                Reset Card to Global
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => {
                 const next = !flipEnabled;
-                const updated = {
-                  ...portfolio,
-                  personal: { ...portfolio.personal, enableWorkPassFlip: next },
-                };
-                setPortfolio(updated);
-                void saveInstantly(updated, next ? "Work pass flipping enabled!" : "Work pass flipping disabled.");
+                if (selectedExp) {
+                  updateSelectedExp({ enableFlipOverride: next });
+                } else {
+                  const updated = {
+                    ...portfolio,
+                    personal: { ...portfolio.personal, enableWorkPassFlip: next },
+                  };
+                  setPortfolio(updated);
+                  void saveInstantly(
+                    updated,
+                    next ? "Work pass flipping enabled!" : "Work pass flipping disabled."
+                  );
+                }
               }}
               className={`px-3 py-1.5 rounded-full font-mono text-[10.5px] font-black uppercase border transition-all cursor-pointer inline-flex items-center gap-1.5 ${
                 flipEnabled
@@ -394,13 +502,68 @@ export function ExperienceTab({
 
             <button
               type="button"
-              onClick={() => void saveInstantly(portfolio, "Work pass backside styling saved!")}
+              onClick={() => void saveInstantly(portfolio, "Work pass styling saved!")}
               className={INK_BUTTON_SECONDARY}
             >
               <Check className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Save Backside</span>
+              <span>Save Changes</span>
             </button>
           </div>
+        </div>
+
+        {/* Target Selector Strip: Global vs Individual Work Cards */}
+        <div className={`${INK_SUBCARD_CLASS} flex flex-wrap items-center gap-2`}>
+          <span className="font-mono text-[10px] font-black uppercase tracking-wider text-slate-600 dark:text-slate-400 mr-1">
+            Editing Target:
+          </span>
+          <button
+            type="button"
+            onClick={() => setDesignerTargetId("__global__")}
+            className={`px-3 py-1 rounded-full font-mono text-[10.5px] font-black uppercase border transition-all cursor-pointer ${
+              !selectedExp
+                ? "bg-slate-900 text-white dark:bg-white dark:text-slate-950 border-slate-900 dark:border-white shadow-xs"
+                : "bg-white/75 dark:bg-white/5 border-slate-900/15 dark:border-white/15 text-slate-700 dark:text-slate-300"
+            }`}
+          >
+            All (Global Default)
+          </button>
+
+          {chronologicalList.map((exp, idx) => {
+            const active = selectedExp?.id === exp.id;
+            const hasCustom = Boolean(
+              exp.ribbonColor ||
+                (exp.backContentModeOverride && exp.backContentModeOverride !== "inherit") ||
+                (exp.backLayoutOverride && exp.backLayoutOverride !== "inherit") ||
+                (exp.backThemeOverride && exp.backThemeOverride !== "inherit") ||
+                exp.backCustomNote
+            );
+            return (
+              <button
+                key={exp.id || idx}
+                type="button"
+                onClick={() => setDesignerTargetId(exp.id)}
+                className={`px-3 py-1 rounded-full font-mono text-[10.5px] font-bold border transition-all cursor-pointer inline-flex items-center gap-1.5 ${
+                  active
+                    ? "bg-indigo-600 text-white border-indigo-600 shadow-xs"
+                    : "bg-white/75 dark:bg-white/5 border-slate-900/15 dark:border-white/15 text-slate-700 dark:text-slate-300"
+                }`}
+              >
+                <span
+                  className="w-2 h-2 rounded-full shrink-0"
+                  style={{
+                    backgroundColor:
+                      (exp.ribbonColor || "").trim() || (isCurrentRole(exp) ? "#10b981" : "#64748b"),
+                  }}
+                />
+                <span>{exp.company}</span>
+                {hasCustom && (
+                  <span className="text-[8px] px-1 rounded bg-amber-400 text-black font-black">
+                    CUSTOM
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -409,7 +572,7 @@ export function ExperienceTab({
             {/* 1. What to Show (Content Mode) */}
             <div className="space-y-1.5">
               <label className="block font-mono text-[11px] font-black uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                1. What to Show on Card Back (Content):
+                1. What to Show on Card Back {selectedExp ? `(${selectedExp.company})` : "(Default)"}:
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {[
@@ -425,12 +588,18 @@ export function ExperienceTab({
                     <button
                       key={opt.id}
                       type="button"
-                      onClick={() =>
-                        setPortfolio((prev) => ({
-                          ...prev,
-                          personal: { ...prev.personal, workPassBackMode: opt.id },
-                        }))
-                      }
+                      onClick={() => {
+                        if (selectedExp) {
+                          updateSelectedExp({
+                            backContentModeOverride: opt.id as Experience["backContentModeOverride"],
+                          });
+                        } else {
+                          setPortfolio((prev) => ({
+                            ...prev,
+                            personal: { ...prev.personal, workPassBackMode: opt.id },
+                          }));
+                        }
+                      }}
                       className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
                         active
                           ? "bg-slate-900 text-white dark:bg-white dark:text-slate-950 border-slate-900 dark:border-white shadow-sm"
@@ -457,31 +626,47 @@ export function ExperienceTab({
                   </label>
                   <input
                     type="text"
-                    value={portfolio.personal?.workPassBackCustomHeading ?? "KEY NOTE"}
-                    onChange={(e) =>
-                      setPortfolio((prev) => ({
-                        ...prev,
-                        personal: { ...prev.personal, workPassBackCustomHeading: e.target.value },
-                      }))
+                    value={
+                      selectedExp
+                        ? selectedExp.backCustomHeading ?? ""
+                        : portfolio.personal?.workPassBackCustomHeading ?? "KEY NOTE"
                     }
+                    onChange={(e) => {
+                      if (selectedExp) {
+                        updateSelectedExp({ backCustomHeading: e.target.value });
+                      } else {
+                        setPortfolio((prev) => ({
+                          ...prev,
+                          personal: { ...prev.personal, workPassBackCustomHeading: e.target.value },
+                        }));
+                      }
+                    }}
                     placeholder="KEY NOTE"
                     className={INK_INPUT_CLASS}
                   />
                 </div>
                 <div className="sm:col-span-2">
                   <label className="block font-mono text-[10.5px] font-bold text-slate-700 dark:text-slate-300 mb-1">
-                    Default Back Note (Per-role override can be set inside each role):
+                    {selectedExp ? `${selectedExp.company} Back Note:` : "Default Back Note:"}
                   </label>
                   <input
                     type="text"
-                    value={portfolio.personal?.workPassBackCustomNote ?? ""}
-                    onChange={(e) =>
-                      setPortfolio((prev) => ({
-                        ...prev,
-                        personal: { ...prev.personal, workPassBackCustomNote: e.target.value },
-                      }))
+                    value={
+                      selectedExp
+                        ? selectedExp.backCustomNote ?? ""
+                        : portfolio.personal?.workPassBackCustomNote ?? ""
                     }
-                    placeholder="e.g. Verified credentials & key deliverables on request."
+                    onChange={(e) => {
+                      if (selectedExp) {
+                        updateSelectedExp({ backCustomNote: e.target.value });
+                      } else {
+                        setPortfolio((prev) => ({
+                          ...prev,
+                          personal: { ...prev.personal, workPassBackCustomNote: e.target.value },
+                        }));
+                      }
+                    }}
+                    placeholder="e.g. Verified credentials & key deliverables..."
                     className={INK_INPUT_CLASS}
                   />
                 </div>
@@ -505,12 +690,18 @@ export function ExperienceTab({
                       <button
                         key={lay.id}
                         type="button"
-                        onClick={() =>
-                          setPortfolio((prev) => ({
-                            ...prev,
-                            personal: { ...prev.personal, workPassBackLayout: lay.id },
-                          }))
-                        }
+                        onClick={() => {
+                          if (selectedExp) {
+                            updateSelectedExp({
+                              backLayoutOverride: lay.id as Experience["backLayoutOverride"],
+                            });
+                          } else {
+                            setPortfolio((prev) => ({
+                              ...prev,
+                              personal: { ...prev.personal, workPassBackLayout: lay.id },
+                            }));
+                          }
+                        }}
                         className={`py-2 px-2 rounded-xl border font-mono text-[10.5px] font-black transition-all cursor-pointer ${
                           active
                             ? "bg-indigo-600 text-white border-indigo-600 shadow-xs"
@@ -540,12 +731,18 @@ export function ExperienceTab({
                       <button
                         key={th.id}
                         type="button"
-                        onClick={() =>
-                          setPortfolio((prev) => ({
-                            ...prev,
-                            personal: { ...prev.personal, workPassBackTheme: th.id },
-                          }))
-                        }
+                        onClick={() => {
+                          if (selectedExp) {
+                            updateSelectedExp({
+                              backThemeOverride: th.id as Experience["backThemeOverride"],
+                            });
+                          } else {
+                            setPortfolio((prev) => ({
+                              ...prev,
+                              personal: { ...prev.personal, workPassBackTheme: th.id },
+                            }));
+                          }
+                        }}
                         className={`py-2 px-1.5 rounded-xl border font-mono text-[10px] font-black transition-all cursor-pointer flex items-center justify-center gap-1 ${
                           active
                             ? "ring-2 ring-indigo-500 border-slate-900 dark:border-white"
@@ -560,25 +757,112 @@ export function ExperienceTab({
               </div>
             </div>
 
-            {/* 4. Element Toggles */}
+            {/* 4. Ribbon / Strap Color Customizer (Per-Card) */}
+            <div className="p-3 rounded-2xl bg-white/55 dark:bg-white/[0.03] border border-slate-900/10 dark:border-white/10 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label className="font-mono text-[11px] font-black uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                  4. Lanyard Ribbon Color {selectedExp ? `(${selectedExp.company})` : "(Select a card above to customize ribbon)"}:
+                </label>
+                {selectedExp && (
+                  <div className="flex items-center gap-2 font-mono text-[10px]">
+                    <label className="inline-flex items-center gap-1 cursor-pointer">
+                      <span className="font-bold text-slate-600 dark:text-slate-400">Ribbon:</span>
+                      <input
+                        type="color"
+                        value={previewStrapColor}
+                        onChange={(e) => updateSelectedExp({ ribbonColor: e.target.value })}
+                        className="w-6 h-6 rounded border border-black/20 cursor-pointer bg-transparent"
+                      />
+                    </label>
+                    <label className="inline-flex items-center gap-1 cursor-pointer">
+                      <span className="font-bold text-slate-600 dark:text-slate-400">Ink:</span>
+                      <input
+                        type="color"
+                        value={previewInkColor}
+                        onChange={(e) => updateSelectedExp({ ribbonInkColor: e.target.value })}
+                        className="w-6 h-6 rounded border border-black/20 cursor-pointer bg-transparent"
+                      />
+                    </label>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                {RIBBON_PRESETS.map((preset) => {
+                  const active =
+                    selectedExp &&
+                    ((preset.strap === "" && !selectedExp.ribbonColor) ||
+                      selectedExp.ribbonColor?.toLowerCase() === preset.strap.toLowerCase());
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      disabled={!selectedExp}
+                      onClick={() =>
+                        updateSelectedExp({
+                          ribbonColor: preset.strap || undefined,
+                          ribbonInkColor: preset.ink || undefined,
+                        })
+                      }
+                      className={`px-2.5 py-1 rounded-full font-mono text-[10px] font-bold border transition-all inline-flex items-center gap-1.5 ${
+                        !selectedExp
+                          ? "opacity-45 cursor-not-allowed border-slate-300 dark:border-white/10 text-slate-500"
+                          : active
+                          ? "border-slate-900 dark:border-white ring-2 ring-indigo-500 cursor-pointer"
+                          : "border-slate-900/15 dark:border-white/15 cursor-pointer hover:opacity-100 opacity-85"
+                      }`}
+                    >
+                      <span
+                        className="w-2.5 h-2.5 rounded-full border border-black/20"
+                        style={{
+                          backgroundColor: preset.strap || "#10b981",
+                        }}
+                      />
+                      <span>{preset.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 5. Element Toggles */}
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <span className="font-mono text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mr-1">
                 Show Elements:
               </span>
               {[
-                { key: "showWorkPassBackHeader" as const, label: "Top Label & Company", val: showBackHeader },
-                { key: "showWorkPassBackSkills" as const, label: "Skills Strip", val: showBackSkills },
-                { key: "showWorkPassBackFooter" as const, label: "Footer (Period / Visit Link)", val: showBackFooter },
+                {
+                  globalKey: "showWorkPassBackHeader" as const,
+                  expKey: "showBackHeaderOverride" as const,
+                  label: "Top Label & Company",
+                  val: showBackHeader,
+                },
+                {
+                  globalKey: "showWorkPassBackSkills" as const,
+                  expKey: "showBackSkillsOverride" as const,
+                  label: "Skills Strip",
+                  val: showBackSkills,
+                },
+                {
+                  globalKey: "showWorkPassBackFooter" as const,
+                  expKey: "showBackFooterOverride" as const,
+                  label: "Footer (Period / Visit Link)",
+                  val: showBackFooter,
+                },
               ].map((tog) => (
                 <button
-                  key={tog.key}
+                  key={tog.globalKey}
                   type="button"
-                  onClick={() =>
-                    setPortfolio((prev) => ({
-                      ...prev,
-                      personal: { ...prev.personal, [tog.key]: !tog.val },
-                    }))
-                  }
+                  onClick={() => {
+                    if (selectedExp) {
+                      updateSelectedExp({ [tog.expKey]: !tog.val });
+                    } else {
+                      setPortfolio((prev) => ({
+                        ...prev,
+                        personal: { ...prev.personal, [tog.globalKey]: !tog.val },
+                      }));
+                    }
+                  }}
                   className={`px-3 py-1 rounded-full font-mono text-[10px] font-bold border transition-all cursor-pointer inline-flex items-center gap-1.5 ${
                     tog.val
                       ? "bg-sky-500/15 text-sky-800 dark:text-sky-200 border-sky-500/40"
@@ -592,11 +876,21 @@ export function ExperienceTab({
             </div>
           </div>
 
-          {/* Live 1:1 Back Pass Preview (4 cols) */}
+          {/* Live 1:1 Back Pass Preview with Matching Ribbon Preview (4 cols) */}
           <div className="lg:col-span-4 flex flex-col items-center justify-center p-4 rounded-2xl bg-slate-950/[0.04] dark:bg-white/[0.03] border border-slate-900/10 dark:border-white/10 space-y-2">
             <span className="font-mono text-[9.5px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
-              Live Back Pass Preview
+              Preview · {previewExp.company}
             </span>
+            {/* Mini Ribbon Strap & Clip Indicator */}
+            <div className="flex flex-col items-center -mb-2 z-10">
+              <div
+                className="w-7 h-9 rounded-t-md border border-black/25 flex items-center justify-center font-mono text-[6px] font-black uppercase tracking-widest overflow-hidden shadow-xs"
+                style={{ backgroundColor: previewStrapColor, color: previewInkColor }}
+              >
+                <span className="-rotate-90 whitespace-nowrap">{previewExp.company.slice(0, 6)}</span>
+              </div>
+              <div className="w-3.5 h-2 rounded-b-sm bg-gradient-to-r from-stone-200 via-stone-400 to-stone-200 border border-black/30" />
+            </div>
             <div className="w-[206px] h-[309px] rounded-[12px] overflow-hidden shadow-[0_18px_40px_-12px_rgba(0,0,0,0.45)] border border-black/15 dark:border-white/15">
               <WorkPassBackFace
                 exp={previewExp}
@@ -920,41 +1214,126 @@ export function ExperienceTab({
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-2xl bg-slate-500/5 border border-slate-900/10 dark:border-white/10">
-                <div>
-                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
-                    Pass Back Mode (Override):
-                  </label>
-                  <select
-                    value={form.backContentModeOverride}
-                    onChange={(e) =>
-                      setForm((p) => ({
-                        ...p,
-                        backContentModeOverride: e.target.value as ExpFormState["backContentModeOverride"],
-                      }))
-                    }
-                    className={INK_INPUT_CLASS}
-                  >
-                    <option value="inherit">Use Global Backside Setting</option>
-                    <option value="auto">Auto Smart</option>
-                    <option value="impact">Impact Bullets Only</option>
-                    <option value="overview">Overview Summary Only</option>
-                    <option value="both">Overview + Impact</option>
-                    <option value="skills">Skills Matrix Focus</option>
-                    <option value="custom">Custom Note Below</option>
-                  </select>
+              <div className="space-y-3 p-3.5 rounded-2xl bg-slate-500/5 border border-slate-900/10 dark:border-white/10">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                      Pass Back Mode:
+                    </label>
+                    <select
+                      value={form.backContentModeOverride}
+                      onChange={(e) =>
+                        setForm((p) => ({
+                          ...p,
+                          backContentModeOverride: e.target.value as ExpFormState["backContentModeOverride"],
+                        }))
+                      }
+                      className={INK_INPUT_CLASS}
+                    >
+                      <option value="inherit">Use Global</option>
+                      <option value="auto">Auto Smart</option>
+                      <option value="impact">Impact Bullets</option>
+                      <option value="overview">Overview Summary</option>
+                      <option value="both">Overview + Impact</option>
+                      <option value="skills">Skills Matrix</option>
+                      <option value="custom">Custom Note</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                      Back Layout:
+                    </label>
+                    <select
+                      value={form.backLayoutOverride}
+                      onChange={(e) =>
+                        setForm((p) => ({
+                          ...p,
+                          backLayoutOverride: e.target.value as ExpFormState["backLayoutOverride"],
+                        }))
+                      }
+                      className={INK_INPUT_CLASS}
+                    >
+                      <option value="inherit">Use Global</option>
+                      <option value="editorial">Editorial Classic</option>
+                      <option value="cards">Mini Cards</option>
+                      <option value="dossier">Spec Sheet</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                      Back Theme:
+                    </label>
+                    <select
+                      value={form.backThemeOverride}
+                      onChange={(e) =>
+                        setForm((p) => ({
+                          ...p,
+                          backThemeOverride: e.target.value as ExpFormState["backThemeOverride"],
+                        }))
+                      }
+                      className={INK_INPUT_CLASS}
+                    >
+                      <option value="inherit">Use Global</option>
+                      <option value="obsidian">Obsidian Dark</option>
+                      <option value="paper">Warm Cream</option>
+                      <option value="emerald">Deep Emerald</option>
+                      <option value="glass">Smoked Slate</option>
+                    </select>
+                  </div>
                 </div>
-                <div>
-                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
-                    Custom Pass Back Note (Optional):
-                  </label>
-                  <input
-                    type="text"
-                    value={form.backCustomNote}
-                    onChange={(e) => setForm((p) => ({ ...p, backCustomNote: e.target.value }))}
-                    placeholder="Specific note shown when mode is Custom..."
-                    className={INK_INPUT_CLASS}
-                  />
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+                  <div>
+                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                      Custom Pass Back Note (Optional):
+                    </label>
+                    <input
+                      type="text"
+                      value={form.backCustomNote}
+                      onChange={(e) => setForm((p) => ({ ...p, backCustomNote: e.target.value }))}
+                      placeholder="Specific note shown when mode is Custom..."
+                      className={INK_INPUT_CLASS}
+                    />
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    <label className="flex-1 block">
+                      <span className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                        Ribbon Color:
+                      </span>
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="color"
+                          value={form.ribbonColor || (form.isCurrent ? "#065f46" : "#1c1e24")}
+                          onChange={(e) => setForm((p) => ({ ...p, ribbonColor: e.target.value }))}
+                          className="w-8 h-8 rounded border border-black/20 cursor-pointer shrink-0"
+                        />
+                        {form.ribbonColor && (
+                          <button
+                            type="button"
+                            onClick={() => setForm((p) => ({ ...p, ribbonColor: "", ribbonInkColor: "" }))}
+                            className="text-[10px] font-bold text-rose-600 hover:underline cursor-pointer"
+                          >
+                            Auto
+                          </button>
+                        )}
+                      </div>
+                    </label>
+
+                    <label className="flex-1 block">
+                      <span className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                        Ribbon Text Ink:
+                      </span>
+                      <input
+                        type="color"
+                        value={form.ribbonInkColor || (form.isCurrent ? "#a7f3d0" : "#a89f91")}
+                        onChange={(e) => setForm((p) => ({ ...p, ribbonInkColor: e.target.value }))}
+                        className="w-8 h-8 rounded border border-black/20 cursor-pointer"
+                      />
+                    </label>
+                  </div>
                 </div>
               </div>
             </div>
