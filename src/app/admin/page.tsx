@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   RefreshCw,
@@ -541,7 +542,7 @@ export default function AdminPage() {
                 </div>
               )}
 
-              {/* Animated Floating Monogram */}
+              {/* Animated Floating Monogram Logo */}
               <div className="flex flex-col items-center justify-center pt-1">
                 <motion.div
                   animate={{ y: [0, -6, 0] }}
@@ -551,10 +552,17 @@ export default function AdminPage() {
                   <motion.div
                     animate={{ rotate: 360 }}
                     transition={{ duration: 14, repeat: Infinity, ease: "linear" }}
-                    className="absolute -inset-2 rounded-[26px] border-2 border-dashed border-indigo-400/50 dark:border-cyan-400/40 pointer-events-none"
+                    className="absolute -inset-2 rounded-full border-2 border-dashed border-indigo-400/50 dark:border-cyan-400/40 pointer-events-none"
                   />
-                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-cyan-500 border-2 border-slate-900 dark:border-white/40 shadow-[4px_4px_0_#0f172a] dark:shadow-[0_12px_28px_rgba(99,102,241,0.5)] flex items-center justify-center text-white relative z-10">
-                    <span className="font-['Space_Grotesk'] text-2xl font-black tracking-tight">HA</span>
+                  <div className="w-20 h-20 rounded-full bg-[#fffdf8] dark:bg-[#131522] border-2 border-slate-900 dark:border-white/40 shadow-[4px_4px_0_#0f172a] dark:shadow-[0_12px_28px_rgba(99,102,241,0.45)] flex items-center justify-center overflow-hidden p-1 relative z-10">
+                    <Image
+                      src="/app-logo.png"
+                      alt="Harsh Aryan Logo"
+                      width={80}
+                      height={80}
+                      unoptimized
+                      className="w-full h-full object-contain rounded-full select-none"
+                    />
                   </div>
                 </motion.div>
               </div>
@@ -868,26 +876,14 @@ export default function AdminPage() {
                         {tab.shortLabel}
                       </span>
                     ) : (
-                      <>
-                        <div className="relative z-10 flex items-center gap-2 min-w-0">
-                          <span
-                            className={`w-1.5 h-1.5 rounded-full shrink-0 transition-transform duration-200 ${
-                              isActive ? `${theme.dotBg} scale-125` : "bg-slate-400/50 dark:bg-white/25"
-                            }`}
-                          />
-                          <span className="truncate tracking-tight">{tab.label}</span>
-                        </div>
-
+                      <div className="relative z-10 flex items-center gap-2 min-w-0">
                         <span
-                          className={`relative z-10 text-[8.5px] px-2 py-0.5 rounded-full font-mono font-bold uppercase shrink-0 border transition-colors ${
-                            isActive
-                              ? "bg-slate-900 text-white dark:bg-white dark:text-slate-950 border-transparent shadow-2xs"
-                              : "bg-white/55 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 border-white/70 dark:border-white/10"
+                          className={`w-1.5 h-1.5 rounded-full shrink-0 transition-transform duration-200 ${
+                            isActive ? `${theme.dotBg} scale-125` : "bg-slate-400/50 dark:bg-white/25"
                           }`}
-                        >
-                          {tab.badge}
-                        </span>
-                      </>
+                        />
+                        <span className="truncate tracking-tight">{tab.label}</span>
+                      </div>
                     )}
                   </button>
                 );

@@ -798,14 +798,16 @@ export function DesktopCoverStudioTab({
               </LiveCoverViewport>
             ) : (
               <div className="py-5 px-4 flex items-center justify-center bg-[#121318]">
-                <div className="w-[290px] rounded-[32px] border-[5px] border-stone-700 bg-black p-1.5 shadow-2xl">
-                  <div className="w-full h-[540px] rounded-[24px] overflow-hidden">
-                    <MobileDoodleCover
-                      isPreview
-                      previewData={portfolio}
-                      previewDark={previewDark}
-                      onTogglePreviewDark={() => setPreviewDark((p) => !p)}
-                    />
+                <div className="w-[295px] rounded-[34px] border-[5px] border-stone-700 bg-black p-1.5 shadow-2xl">
+                  <div className="w-full aspect-[390/760] rounded-[26px] overflow-hidden">
+                    <LiveCoverViewport virtualWidth={390} virtualHeight={760}>
+                      <MobileDoodleCover
+                        isPreview
+                        previewData={portfolio}
+                        previewDark={previewDark}
+                        onTogglePreviewDark={() => setPreviewDark((p) => !p)}
+                      />
+                    </LiveCoverViewport>
                   </div>
                 </div>
               </div>

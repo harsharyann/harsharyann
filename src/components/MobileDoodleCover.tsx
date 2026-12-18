@@ -302,7 +302,7 @@ export function MobileDoodleCover({
         onTouchStart={(e) => e.stopPropagation()}
         onTouchEnd={(e) => e.stopPropagation()}
         className={`relative z-30 w-full flex items-center justify-between gap-2 px-4 ${
-          isPreview ? "pt-6" : "pt-3.5"
+          isPreview ? "pt-4" : "pt-3.5"
         } shrink-0`}
       >
         <div className="shrink-0">
@@ -323,7 +323,7 @@ export function MobileDoodleCover({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center justify-end gap-1.5 max-w-[66%]">
+        <div className="flex flex-wrap items-center justify-end gap-1.5 max-w-[68%]">
           {visibleSocials.map((item) => (
             <a
               key={item.id}
@@ -332,7 +332,9 @@ export function MobileDoodleCover({
               rel={item.platform === "email" ? undefined : "noopener noreferrer"}
               aria-label={item.label}
               title={item.label}
-              className={`w-9 h-9 rounded-full border-[1.5px] border-black dark:border-white/80 flex items-center justify-center shadow-[2.5px_2.5px_0_#000] dark:shadow-[2.5px_2.5px_0_#fff] active:translate-y-0.5 transition-all ${
+              className={`${
+                isPreview ? "w-8 h-8" : "w-8 h-8 min-[380px]:w-9 min-[380px]:h-9"
+              } rounded-full border-[1.5px] border-black dark:border-white/80 flex items-center justify-center shadow-[2.5px_2.5px_0_#000] dark:shadow-[2.5px_2.5px_0_#fff] active:translate-y-0.5 transition-all ${
                 item.platform === "linkedin"
                   ? "bg-[#eff6ff] dark:bg-stone-900 text-[#0a66c2] dark:text-sky-400"
                   : item.platform === "email"
@@ -340,7 +342,7 @@ export function MobileDoodleCover({
                     : "bg-[#fffdf8] dark:bg-stone-900 text-black dark:text-white"
               }`}
             >
-              <SocialPlatformIcon platform={item.platform} className="w-4 h-4" />
+              <SocialPlatformIcon platform={item.platform} className="w-3.5 h-3.5 min-[380px]:w-4 min-[380px]:h-4" />
             </a>
           ))}
 
@@ -348,16 +350,18 @@ export function MobileDoodleCover({
             href="/admin"
             aria-label="Admin Control Center"
             title="Admin Control Center"
-            className="w-9 h-9 rounded-full border-[1.5px] border-black dark:border-white/80 bg-[#fffdf8] dark:bg-stone-900 text-stone-700 dark:text-stone-300 flex items-center justify-center shadow-[2.5px_2.5px_0_#000] dark:shadow-[2.5px_2.5px_0_#fff] active:translate-y-0.5 transition-all"
+            className={`${
+              isPreview ? "w-8 h-8" : "w-8 h-8 min-[380px]:w-9 min-[380px]:h-9"
+            } rounded-full border-[1.5px] border-black dark:border-white/80 bg-[#fffdf8] dark:bg-stone-900 text-stone-700 dark:text-stone-300 flex items-center justify-center shadow-[2.5px_2.5px_0_#000] dark:shadow-[2.5px_2.5px_0_#fff] active:translate-y-0.5 transition-all`}
           >
-            <Lock className="w-4 h-4" />
+            <Lock className="w-3.5 h-3.5 min-[380px]:w-4 min-[380px]:h-4" />
           </a>
         </div>
       </header>
 
       {/* ── 2. STUDIO PORTRAIT PHOTO PLAQUE (Full Hero Proportions on Phone + Liquid Glass Surface) ── */}
-      <div className="relative z-20 flex-1 min-h-0 w-full flex items-center justify-center px-5 py-3">
-        <div className="w-full max-w-[305px] sm:max-w-[320px] h-full max-h-[385px] min-h-[210px] rounded-3xl bg-[#fffdfa]/82 dark:bg-[#13141b]/74 backdrop-blur-xl border-2 border-black dark:border-white shadow-[6px_6px_0_#000,inset_0_1px_0_rgba(255,255,255,0.65)] dark:shadow-[6px_6px_0_#fff,inset_0_1px_0_rgba(255,255,255,0.12)] p-3 flex flex-col gap-2.5">
+      <div className="relative z-20 flex-1 min-h-0 w-full flex items-center justify-center px-4 py-2">
+        <div className="w-full max-w-[305px] h-full max-h-[365px] min-h-[140px] rounded-3xl bg-[#fffdfa]/82 dark:bg-[#13141b]/74 backdrop-blur-xl border-2 border-black dark:border-white shadow-[6px_6px_0_#000,inset_0_1px_0_rgba(255,255,255,0.65)] dark:shadow-[6px_6px_0_#fff,inset_0_1px_0_rgba(255,255,255,0.12)] p-2.5 flex flex-col gap-2">
           {/* Photo Inset Frame */}
           <div className="relative flex-1 min-h-0 w-full rounded-2xl overflow-hidden border-2 border-black/20 dark:border-white/20 bg-stone-200 dark:bg-stone-900 shadow-inner">
             {(portfolio?.personal?.coverPhotoZoom ?? portfolio?.personal?.desktopPhotoZoom ?? 1) < 1 && (
@@ -410,9 +414,9 @@ export function MobileDoodleCover({
       </div>
 
       {/* ── 3. TYPOGRAPHY, ACTIVE ROLE BEACON, ACTIONS & YELLOW ENTER CTA ── */}
-      <div className="relative z-20 w-full max-w-[390px] mx-auto px-4 pb-5 pt-1 flex flex-col items-center text-center space-y-3 shrink-0">
+      <div className="relative z-20 w-full max-w-[390px] mx-auto px-4 pb-4 pt-1 flex flex-col items-center text-center space-y-2.5 shrink-0">
         {/* Bold Name Heading */}
-        <h1 className="font-hero-heading text-[clamp(1.95rem,8.4vw,2.55rem)] font-black uppercase tracking-tight text-black dark:text-white leading-none">
+        <h1 className="font-hero-heading text-[clamp(1.75rem,7.8vw,2.45rem)] font-black uppercase tracking-tight text-black dark:text-white leading-none">
           {wordmark}
         </h1>
 
@@ -487,9 +491,9 @@ export function MobileDoodleCover({
           {headline}
         </p>
 
-        {/* 3 Action Buttons (Balanced Single-Row Fit on Phones) */}
+        {/* 3 Action Buttons (Responsive Wrapping Fit for All Phone Widths) */}
         <div
-          className="flex items-center justify-center gap-1.5 flex-wrap sm:flex-nowrap w-full pt-0.5"
+          className="flex items-center justify-center gap-1.5 flex-wrap w-full pt-0.5"
           onClick={(e) => e.stopPropagation()}
           onTouchStart={(e) => e.stopPropagation()}
           onTouchEnd={(e) => e.stopPropagation()}
