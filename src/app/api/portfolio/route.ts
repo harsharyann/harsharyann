@@ -5,6 +5,8 @@ import { isAuthenticated } from "@/lib/auth";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { portfolioData, PortfolioData } from "@/data/portfolioData";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(req: Request) {
   // Reading url forces dynamic execution
   new URL(req.url);
@@ -136,14 +138,14 @@ export async function POST(req: Request) {
       })();
     }
 
-    // Revalidate all pages so visitors immediately see new content
+    // Revalidate homepage path cleanly without nuking the entire root layout tree
     try {
-      revalidatePath("/", "layout");
-      revalidatePath("/admin");
+      revalidatePath("/");
     } catch {}
 
+    // Return compact ACK (never echo multi-MB base64 payload back on every save)
     return NextResponse.json(
-      { success: true, data: dataToSave },
+      { success: true, _lastSavedAt: dataToSave._lastSavedAt },
       {
         headers: {
           "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",

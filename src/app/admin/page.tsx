@@ -260,6 +260,10 @@ export default function AdminPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [saveError, setSaveError] = useState("");
+  const saveInFlightRef = useRef(false);
+  const queuedSaveRef = useRef<{ data: PortfolioData; msg: string } | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const errorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pwa = useAdminPwaInstall(isAuthenticated === true);
 
   // Check auth status on mount
@@ -421,37 +425,68 @@ export default function AdminPage() {
     };
   }, [isAuthenticated, handleLogout]);
 
-  // Central Instant Save Handler
+  // Central Coalesced Instant Save Handler (prevents concurrent save races & keeps Live Site synced)
   const saveInstantly = useCallback(
     async (dataToSave?: PortfolioData, successMsg: string = "Saved to Portfolio!") => {
       const payload = dataToSave || portfolioRef.current;
+      if (saveInFlightRef.current) {
+        queuedSaveRef.current = { data: payload, msg: successMsg };
+        return;
+      }
+
+      saveInFlightRef.current = true;
       setIsSaving(true);
       setSaveError("");
+
+      let nextPayload: PortfolioData | undefined = payload;
+      let nextMsg = successMsg;
+
       try {
-        const result = await updateData(payload);
-        if (result.success) {
+        while (nextPayload) {
+          const currentPayload = nextPayload;
+          const currentMsg = nextMsg;
+          queuedSaveRef.current = null;
+
           isDirtyRef.current = false;
           setIsDirty(false);
-          if (result.data) {
-            setPortfolioState(result.data);
-            portfolioRef.current = result.data;
+
+          const result = await updateData(currentPayload);
+          if (result.success) {
+            if (result.data && !isDirtyRef.current) {
+              setPortfolioState(result.data);
+              portfolioRef.current = result.data;
+            }
+            const displayMsg =
+              currentMsg.includes("Supabase") || currentMsg.includes("cloud")
+                ? currentMsg
+                : `✦ ${currentMsg}`;
+            setToastMessage(displayMsg);
+            if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+            toastTimerRef.current = setTimeout(() => setToastMessage(null), 3000);
+          } else {
+            isDirtyRef.current = true;
+            setIsDirty(true);
+            const errorMsg = result.error || "Failed to save. Check admin session.";
+            setSaveError(errorMsg);
+            if (errorTimerRef.current) clearTimeout(errorTimerRef.current);
+            errorTimerRef.current = setTimeout(() => setSaveError(""), 5000);
+            queuedSaveRef.current = null;
+            break;
           }
-          const displayMsg =
-            successMsg.includes("Supabase") || successMsg.includes("cloud")
-              ? successMsg
-              : `✦ ${successMsg}`;
-          setToastMessage(displayMsg);
-          setTimeout(() => setToastMessage(null), 3500);
-        } else {
-          const errorMsg = result.error || "Failed to save. Check admin session.";
-          setSaveError(errorMsg);
-          setTimeout(() => setSaveError(""), 5000);
+
+          const pending = queuedSaveRef.current as { data: PortfolioData; msg: string } | null;
+          nextPayload = pending ? pending.data : undefined;
+          if (pending) nextMsg = pending.msg;
         }
       } catch (err: unknown) {
+        isDirtyRef.current = true;
+        setIsDirty(true);
         const msg = err instanceof Error ? err.message : "Error saving data.";
         setSaveError(msg);
-        setTimeout(() => setSaveError(""), 5000);
+        if (errorTimerRef.current) clearTimeout(errorTimerRef.current);
+        errorTimerRef.current = setTimeout(() => setSaveError(""), 5000);
       } finally {
+        saveInFlightRef.current = false;
         setIsSaving(false);
       }
     },

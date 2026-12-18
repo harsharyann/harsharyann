@@ -60,6 +60,62 @@ export function PortfolioProvider({
 
   const isSavingRef = useRef(false);
   const lastRefreshTimeRef = useRef(0);
+  const lastServerHydrateRef = useRef(0);
+  const dataRef = useRef<PortfolioData>(initialData || initialDefaultData);
+  const broadcastChannelRef = useRef<BroadcastChannel | null>(null);
+
+  useEffect(() => {
+    dataRef.current = data;
+  }, [data]);
+
+  const normalizeWithDefaults = useCallback((raw: PortfolioData): VersionedPortfolioData => {
+    return {
+      ...raw,
+      personal: {
+        ...initialDefaultData.personal,
+        ...raw.personal,
+      },
+    };
+  }, []);
+
+  const broadcastSync = useCallback((payload: PortfolioData) => {
+    if (typeof window === "undefined") return;
+    try {
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      try {
+        localStorage.removeItem(LOCAL_STORAGE_KEY);
+      } catch {}
+    }
+    try {
+      window.dispatchEvent(new CustomEvent("portfolio-data-synced", { detail: payload }));
+      if (broadcastChannelRef.current) {
+        broadcastChannelRef.current.postMessage({ type: "LATEST_DATA", payload });
+      } else if (typeof BroadcastChannel !== "undefined") {
+        const bc = new BroadcastChannel(BROADCAST_CHANNEL_NAME);
+        bc.postMessage({ type: "LATEST_DATA", payload });
+        bc.close();
+      }
+    } catch {}
+  }, []);
+
+  const applyDataIfNewer = useCallback(
+    (incoming: PortfolioData, allowEqual = false) => {
+      if (!incoming || !incoming.personal || isSavingRef.current) return false;
+      const normalized = normalizeWithDefaults(incoming);
+      const currentTs = (dataRef.current as VersionedPortfolioData)?._lastSavedAt || 0;
+      const incomingTs = normalized._lastSavedAt || 0;
+      if (incomingTs > 0 && currentTs > 0) {
+        if (allowEqual ? incomingTs < currentTs : incomingTs <= currentTs) {
+          return false;
+        }
+      }
+      dataRef.current = normalized;
+      setData(normalized);
+      return true;
+    },
+    [normalizeWithDefaults]
+  );
 
   // Clear legacy poisoned localStorage cache (e.g. from previous dummy projects)
   useEffect(() => {
@@ -132,109 +188,126 @@ export function PortfolioProvider({
     }
   }, []);
 
-  const refreshData = useCallback(async (force = false) => {
-    // Prevent refetching while a save is currently in progress
-    if (isSavingRef.current && !force) return;
+  const refreshData = useCallback(
+    async (force = false) => {
+      // Prevent refetching while a save is currently in progress
+      if (isSavingRef.current) return;
 
-    const now = Date.now();
-    // Allow refreshing if forced or at least 2 seconds have elapsed
-    if (!force && now - lastRefreshTimeRef.current < 2000) return;
-    lastRefreshTimeRef.current = now;
+      const now = Date.now();
+      // Skip redundant fetch if fresh server snapshot just hydrated or refreshed recently
+      if (!force && (now - lastRefreshTimeRef.current < 4000 || now - lastServerHydrateRef.current < 2500)) {
+        return;
+      }
+      lastRefreshTimeRef.current = now;
 
-    // 1. Direct Supabase Cloud Read (Fastest, zero edge-cache stale window)
-    if (supabase) {
-      try {
-        const { data: sbRecord, error: sbError } = await supabase
-          .from("portfolio_data")
-          .select("data")
-          .eq("id", "main")
-          .maybeSingle();
+      // 1. Direct Supabase Cloud Read with 4s timeout fallback so slow networks never hang
+      if (supabase) {
+        try {
+          const client = supabase;
+          const queryPromise = client
+            .from("portfolio_data")
+            .select("data")
+            .eq("id", "main")
+            .maybeSingle();
 
-        if (!sbError && sbRecord?.data && sbRecord.data.personal && !isSavingRef.current) {
-          const rawCloud = sbRecord.data as VersionedPortfolioData;
-          const cloudData: VersionedPortfolioData = {
-            ...rawCloud,
-            personal: {
-              ...initialDefaultData.personal,
-              ...rawCloud.personal,
-            },
-          };
+          const timeoutPromise = new Promise<null>((resolve) =>
+            setTimeout(() => resolve(null), 4000)
+          );
 
-          setData(cloudData);
-          if (typeof window !== "undefined") {
-            try {
-              localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(cloudData));
-            } catch {
+          const sbResult = await Promise.race([queryPromise, timeoutPromise]);
+          if (
+            sbResult &&
+            !sbResult.error &&
+            sbResult.data?.data &&
+            sbResult.data.data.personal &&
+            !isSavingRef.current
+          ) {
+            const cloudData = normalizeWithDefaults(sbResult.data.data as VersionedPortfolioData);
+            if (applyDataIfNewer(cloudData, true) && typeof window !== "undefined") {
               try {
-                localStorage.removeItem(LOCAL_STORAGE_KEY);
-              } catch {}
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(cloudData));
+              } catch {
+                try {
+                  localStorage.removeItem(LOCAL_STORAGE_KEY);
+                } catch {}
+              }
             }
+            setIsLoading(false);
+            return;
           }
-          setIsLoading(false);
-          return;
-        }
-      } catch (sbErr) {
-        console.warn("Direct Supabase fetch fallback to API route:", sbErr);
-      }
-    }
-
-    // 2. Fallback to API route /api/portfolio
-    try {
-      const res = await fetch(`/api/portfolio?_t=${Date.now()}`, {
-        cache: "no-store",
-        headers: { "Cache-Control": "no-cache" },
-      });
-      if (res.ok) {
-        const json = await res.json();
-        if (json && json.personal && !isSavingRef.current) {
-          setData(json);
-          if (typeof window !== "undefined") {
-            try {
-              localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(json));
-            } catch (quotaErr) {
-              console.warn("localStorage quota warning:", quotaErr);
-            }
-          }
-          return;
+        } catch (sbErr) {
+          console.warn("Direct Supabase fetch fallback to API route:", sbErr);
         }
       }
-    } catch (err) {
-      console.warn("Could not fetch remote portfolio data, falling back to local:", err);
-    } finally {
-      setIsLoading(false);
-    }
 
-    // 3. Offline fallback to localStorage only if cloud is unreachable
-    if (typeof window !== "undefined") {
+      // 2. Fallback to API route /api/portfolio with abort timeout
       try {
-        const local = localStorage.getItem(LOCAL_STORAGE_KEY);
-        if (local) {
-          const parsed = JSON.parse(local);
-          if (parsed && parsed.personal && !isSavingRef.current) {
-            setData(parsed);
+        const controller = new AbortController();
+        const apiTimer = setTimeout(() => controller.abort(), 6000);
+        const res = await fetch(`/api/portfolio?_t=${Date.now()}`, {
+          cache: "no-store",
+          headers: { "Cache-Control": "no-cache" },
+          signal: controller.signal,
+        });
+        clearTimeout(apiTimer);
+        if (res.ok) {
+          const json = await res.json();
+          if (json && json.personal && !isSavingRef.current) {
+            const normalized = normalizeWithDefaults(json);
+            if (applyDataIfNewer(normalized, true) && typeof window !== "undefined") {
+              try {
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(normalized));
+              } catch (quotaErr) {
+                console.warn("localStorage quota warning:", quotaErr);
+              }
+            }
+            return;
           }
         }
-      } catch {}
-    }
-  }, []);
+      } catch (err) {
+        console.warn("Could not fetch remote portfolio data, falling back to local:", err);
+      } finally {
+        setIsLoading(false);
+      }
 
-  // Hydrate from localStorage immediately on mount for zero-lag initial render
+      // 3. Offline fallback to localStorage only if cloud is unreachable
+      if (typeof window !== "undefined") {
+        try {
+          const local = localStorage.getItem(LOCAL_STORAGE_KEY);
+          if (local) {
+            const parsed = JSON.parse(local);
+            if (parsed && parsed.personal && !isSavingRef.current) {
+              applyDataIfNewer(parsed, false);
+            }
+          }
+        } catch {}
+      }
+    },
+    [applyDataIfNewer, normalizeWithDefaults]
+  );
+
+  // Hydrate from localStorage immediately on mount, skip duplicate fetch if SSR already hydrated freshly
   useEffect(() => {
     if (typeof window !== "undefined") {
       try {
         const local = localStorage.getItem(LOCAL_STORAGE_KEY);
         if (local) {
-          const parsed = JSON.parse(local) as PortfolioData;
+          const parsed = JSON.parse(local) as VersionedPortfolioData;
           if (parsed && parsed.personal) {
-            queueMicrotask(() => setData(parsed));
+            queueMicrotask(() => {
+              applyDataIfNewer(parsed, false);
+            });
           }
         }
       } catch {}
     }
-    queueMicrotask(() => {
-      void refreshData(true);
-    });
-  }, [refreshData]);
+    const timer = setTimeout(() => {
+      if (Date.now() - lastServerHydrateRef.current >= 1500) {
+        void refreshData(true);
+      }
+    }, 60);
+    return () => clearTimeout(timer);
+  }, [applyDataIfNewer, refreshData]);
 
   // ── Supabase Realtime Subscription (Instantly propagates to open phone / laptop) ──
   useEffect(() => {
@@ -257,8 +330,7 @@ export function PortfolioProvider({
             const newRecord = payload.new as { data?: PortfolioData } | null;
             if (newRecord?.data?.personal) {
               const cloudData = newRecord.data;
-              setData(cloudData);
-              if (typeof window !== "undefined") {
+              if (applyDataIfNewer(cloudData, false) && typeof window !== "undefined") {
                 try {
                   localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(cloudData));
                   window.dispatchEvent(
@@ -281,9 +353,9 @@ export function PortfolioProvider({
         } catch {}
       }
     };
-  }, []);
+  }, [applyDataIfNewer]);
 
-  // ── Instant Cross-Tab & In-Tab Sync Listener ──
+  // ── Instant Cross-Tab & In-Tab Sync Listener (Zero-lag Handshake) ──
   useEffect(() => {
     if (typeof window === "undefined") return;
 
@@ -293,7 +365,7 @@ export function PortfolioProvider({
         try {
           const parsed = JSON.parse(e.newValue);
           if (parsed && parsed.personal) {
-            setData(parsed);
+            applyDataIfNewer(parsed, false);
           }
         } catch {}
       }
@@ -303,28 +375,41 @@ export function PortfolioProvider({
     const handleCustomSync = (e: Event) => {
       const customEvent = e as CustomEvent;
       if (customEvent.detail && customEvent.detail.personal) {
-        setData(customEvent.detail);
+        applyDataIfNewer(customEvent.detail, true);
       }
     };
 
     // 3. Tab visibility / focus refetch (instant pull from Supabase whenever user opens tab on phone or laptop)
     const handleVisibility = () => {
       if (document.visibilityState === "visible" && !isSavingRef.current) {
-        refreshData(false);
+        void refreshData(false);
       }
     };
 
-    // 4. BroadcastChannel listener (handles large payloads with base64 photos that exceed localStorage 5MB quota)
+    // 4. Persistent BroadcastChannel + Handshake for newly opened Live Site tabs (works even when base64 exceeds localStorage quota)
     let bc: BroadcastChannel | null = null;
     if (typeof BroadcastChannel !== "undefined") {
       try {
         bc = new BroadcastChannel(BROADCAST_CHANNEL_NAME);
+        broadcastChannelRef.current = bc;
         bc.onmessage = (ev) => {
-          const incoming = ev?.data as PortfolioData | undefined;
+          const msg = ev?.data;
+          if (!msg) return;
+          if (msg.type === "REQUEST_LATEST") {
+            const currentTs = (dataRef.current as VersionedPortfolioData)?._lastSavedAt || 0;
+            const reqSince = typeof msg.since === "number" ? msg.since : 0;
+            if (currentTs > reqSince && dataRef.current?.personal) {
+              bc?.postMessage({ type: "LATEST_DATA", payload: dataRef.current });
+            }
+            return;
+          }
+          const incoming = (msg.type === "LATEST_DATA" ? msg.payload : msg) as PortfolioData | undefined;
           if (incoming && incoming.personal && !isSavingRef.current) {
-            setData(incoming);
+            applyDataIfNewer(incoming, false);
           }
         };
+        const currentTs = (dataRef.current as VersionedPortfolioData)?._lastSavedAt || 0;
+        bc.postMessage({ type: "REQUEST_LATEST", since: currentTs });
       } catch {}
     }
 
@@ -343,26 +428,19 @@ export function PortfolioProvider({
           bc.close();
         } catch {}
       }
+      broadcastChannelRef.current = null;
     };
-  }, [refreshData]);
+  }, [applyDataIfNewer, refreshData]);
 
-  const syncServerSnapshot = useCallback((serverData: PortfolioData) => {
-    if (!serverData || !serverData.personal || isSavingRef.current) return;
-    setData((current) => {
-      const currentTs = (current as VersionedPortfolioData)?._lastSavedAt || 0;
-      const serverTs = (serverData as VersionedPortfolioData)?._lastSavedAt || 0;
-      if (serverTs > 0 && currentTs > serverTs) {
-        return current;
-      }
-      return {
-        ...serverData,
-        personal: {
-          ...initialDefaultData.personal,
-          ...serverData.personal,
-        },
-      };
-    });
-  }, []);
+  const syncServerSnapshot = useCallback(
+    (serverData: PortfolioData) => {
+      if (!serverData || !serverData.personal || isSavingRef.current) return;
+      lastServerHydrateRef.current = Date.now();
+      setIsLoading(false);
+      applyDataIfNewer(serverData, false);
+    },
+    [applyDataIfNewer]
+  );
 
   const updateData = async (newData: PortfolioData): Promise<SaveResult> => {
     isSavingRef.current = true;
@@ -374,13 +452,15 @@ export function PortfolioProvider({
       _lastSavedAt: Date.now(),
     };
 
-    // Update current React state immediately for crisp UX; do NOT commit to localStorage until server confirms
-    setData({ ...dataWithTimestamp });
+    // Update current React state & broadcast immediately for zero-lag Live Site sync
+    dataRef.current = dataWithTimestamp;
+    setData(dataWithTimestamp);
+    broadcastSync(dataWithTimestamp);
 
     // Persist exclusively through authenticated server API (handles Supabase, local store, and cache revalidation)
     try {
       const controller = new AbortController();
-      const timeoutTimer = setTimeout(() => controller.abort(), 25000);
+      const timeoutTimer = setTimeout(() => controller.abort(), 15000);
 
       const res = await fetch("/api/portfolio", {
         method: "POST",
@@ -394,52 +474,34 @@ export function PortfolioProvider({
 
       if (res.ok) {
         const result = await res.json();
-        const savedData = (result.data || dataWithTimestamp) as VersionedPortfolioData;
-        setData({ ...savedData });
-        if (typeof window !== "undefined") {
-          try {
-            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(savedData));
-          } catch (e) {
-            console.warn("localStorage write warning:", e);
-            try {
-              localStorage.removeItem(LOCAL_STORAGE_KEY);
-            } catch {}
-          }
-          try {
-            window.dispatchEvent(new CustomEvent("portfolio-data-synced", { detail: savedData }));
-            if (typeof BroadcastChannel !== "undefined") {
-              const bc = new BroadcastChannel(BROADCAST_CHANNEL_NAME);
-              bc.postMessage(savedData);
-              bc.close();
-            }
-          } catch {}
-        }
-        isSavingRef.current = false;
-        setIsSaving(false);
+        const savedData: VersionedPortfolioData = result?.data
+          ? (result.data as VersionedPortfolioData)
+          : { ...dataWithTimestamp, _lastSavedAt: result?._lastSavedAt || dataWithTimestamp._lastSavedAt };
+
+        dataRef.current = savedData;
+        setData(savedData);
+        broadcastSync(savedData);
         return { success: true, data: savedData };
       }
 
       if (res.status === 401) {
         const errorMsg = "Admin session expired or unauthorized. Please re-login with Google.";
         setLastSaveError(errorMsg);
-        isSavingRef.current = false;
-        setIsSaving(false);
         return { success: false, error: errorMsg };
       }
 
       const errBody = await res.json().catch(() => ({}));
       const errorMsg = errBody?.error || `Save failed with status ${res.status}`;
       setLastSaveError(errorMsg);
-      isSavingRef.current = false;
-      setIsSaving(false);
       return { success: false, error: errorMsg };
     } catch (err: unknown) {
       const errorMsg =
         err instanceof Error ? err.message : "Network sync error: Could not reach server";
       setLastSaveError(errorMsg);
+      return { success: false, error: errorMsg, data: dataWithTimestamp };
+    } finally {
       isSavingRef.current = false;
       setIsSaving(false);
-      return { success: false, error: errorMsg, data: dataWithTimestamp };
     }
   };
 

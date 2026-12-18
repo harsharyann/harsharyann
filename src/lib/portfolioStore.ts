@@ -79,9 +79,12 @@ export function getStoredPortfolioData(): PortfolioData {
 
   const tmpTime = (tmpData as (PortfolioData & { _lastSavedAt?: number }) | null)?._lastSavedAt || 0;
   const diskTime = (diskData as (PortfolioData & { _lastSavedAt?: number }) | null)?._lastSavedAt || 0;
+  const memTime = (memoryPortfolioCache as (PortfolioData & { _lastSavedAt?: number }) | null)?._lastSavedAt || 0;
 
   let selected: PortfolioData | null = null;
-  if (tmpData && diskData) {
+  if (memoryPortfolioCache && memTime >= tmpTime && memTime >= diskTime) {
+    selected = memoryPortfolioCache;
+  } else if (tmpData && diskData) {
     selected = tmpTime >= diskTime ? tmpData : diskData;
   } else if (tmpData) {
     selected = tmpData;
@@ -110,10 +113,11 @@ export function getStoredPortfolioData(): PortfolioData {
 
 export function saveStoredPortfolioData(newData: PortfolioData): boolean {
   memoryPortfolioCache = newData;
+  const serialized = JSON.stringify(newData);
 
   // 1. Always write to serverless /tmp (guaranteed writable on Vercel / Lambda)
   try {
-    fs.writeFileSync(TMP_STORE_PATH, JSON.stringify(newData, null, 2), "utf8");
+    fs.writeFileSync(TMP_STORE_PATH, serialized, "utf8");
   } catch (tmpErr) {
     console.warn("Could not write to tmp:", tmpErr);
   }
@@ -123,7 +127,7 @@ export function saveStoredPortfolioData(newData: PortfolioData): boolean {
     if (!fs.existsSync(DATA_DIR)) {
       fs.mkdirSync(DATA_DIR, { recursive: true });
     }
-    fs.writeFileSync(STORE_PATH, JSON.stringify(newData, null, 2), "utf8");
+    fs.writeFileSync(STORE_PATH, serialized, "utf8");
   } catch {
     // Normal on serverless (read-only filesystem)
   }
