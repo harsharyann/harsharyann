@@ -35,7 +35,7 @@ export function Scroll3DSection({
       />
 
       {/* ── CHAPTER BOOKMARK RIBBON (One-shot reveal, zero scroll-edge bounce) ── */}
-      {chapterNumber && chapterName && (
+      {(chapterNumber || chapterName) && (
         <div className="max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 pb-3 flex items-center justify-center">
           <motion.div
             initial={{ opacity: 0, y: 14 }}
@@ -47,15 +47,19 @@ export function Scroll3DSection({
               boxShadow: `4px 4px 0 ${accentColor}, inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.7)`,
             }}
           >
-            <span
-              className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase text-white tracking-widest shadow-xs"
-              style={{ backgroundColor: accentColor }}
-            >
-              #{chapterNumber}
-            </span>
-            <span className="font-hero-heading text-sm sm:text-base uppercase tracking-wider text-black dark:text-white">
-              {chapterName}
-            </span>
+            {chapterNumber && (
+              <span
+                className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase text-white tracking-widest shadow-xs"
+                style={{ backgroundColor: accentColor }}
+              >
+                #{chapterNumber}
+              </span>
+            )}
+            {chapterName && (
+              <span className="font-hero-heading text-sm sm:text-base uppercase tracking-wider text-black dark:text-white">
+                {chapterName}
+              </span>
+            )}
             <span
               className="font-bold group-hover:rotate-45 transition-transform"
               style={{ color: accentColor }}

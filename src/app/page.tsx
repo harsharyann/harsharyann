@@ -23,6 +23,64 @@ const subscribeDesktop = (cb: () => void) => {
 export default function Home() {
   const { isCoverOpen, data } = usePortfolio();
   const visibleCustomSections = (data?.customSections || []).filter((s) => s.isVisible !== false);
+  const p = data?.personal;
+
+  const resolveChapter = (
+    showFlag: boolean | undefined,
+    customNum: string | undefined,
+    customTitle: string | undefined,
+    customColor: string | undefined,
+    defNum: string,
+    defTitle: string,
+    defColor: string
+  ) => {
+    const visible = showFlag !== false;
+    const num = (customNum !== undefined ? customNum : defNum).trim();
+    const title = (customTitle !== undefined ? customTitle : defTitle).trim();
+    const color = (customColor || "").trim() || defColor;
+    return {
+      chapterNumber: visible ? num || undefined : undefined,
+      chapterName: visible ? title || undefined : undefined,
+      accentColor: color,
+    };
+  };
+
+  const aboutChapter = resolveChapter(
+    p?.showAboutChapterRibbon,
+    p?.aboutChapterNumber,
+    p?.aboutChapterTitle,
+    p?.aboutChapterColor,
+    "01",
+    "The Mind Behind the Architecture",
+    "#f59e0b"
+  );
+  const projectsChapter = resolveChapter(
+    p?.showProjectsChapterRibbon,
+    p?.projectsChapterNumber,
+    p?.projectsChapterTitle,
+    p?.projectsChapterColor,
+    "02",
+    "Project Lab and Code",
+    "#6366f1"
+  );
+  const certsChapter = resolveChapter(
+    p?.showCertificatesChapterRibbon,
+    p?.certificatesChapterNumber,
+    p?.certificatesChapterTitle,
+    p?.certificatesChapterColor,
+    "03",
+    "Certifications and Laurels",
+    "#10b981"
+  );
+  const contactChapter = resolveChapter(
+    p?.showContactChapterRibbon,
+    p?.contactChapterNumber,
+    p?.contactChapterTitle,
+    p?.contactChapterColor,
+    String(4 + visibleCustomSections.length).padStart(2, "0"),
+    "Direct Communications and Dispatch",
+    "#f43f5e"
+  );
   const isDesktopViewport = useSyncExternalStore(
     subscribeDesktop,
     () => (typeof window !== "undefined" ? window.matchMedia("(min-width: 768px)").matches : true),
@@ -96,9 +154,9 @@ export default function Home() {
         {/* ── 01. CHAPTER 01: ABOUT & BIO (3D Scroll Perspective) ── */}
         <Scroll3DSection
           id="about"
-          chapterNumber="01"
-          chapterName="The Mind Behind the Architecture"
-          accentColor="#f59e0b"
+          chapterNumber={aboutChapter.chapterNumber}
+          chapterName={aboutChapter.chapterName}
+          accentColor={aboutChapter.accentColor}
         >
           <AboutSection id="about-content" />
         </Scroll3DSection>
@@ -106,9 +164,9 @@ export default function Home() {
         {/* ── 02. CHAPTER 02: PROJECTS & BUILDS (3D Scroll Perspective) ── */}
         <Scroll3DSection
           id="projects"
-          chapterNumber="02"
-          chapterName="Project Lab and Code"
-          accentColor="#6366f1"
+          chapterNumber={projectsChapter.chapterNumber}
+          chapterName={projectsChapter.chapterName}
+          accentColor={projectsChapter.accentColor}
         >
           <ProjectsSection id="projects-content" />
         </Scroll3DSection>
@@ -116,9 +174,9 @@ export default function Home() {
         {/* ── 03. CHAPTER 03: CERTIFICATES & LAURELS (3D Scroll Perspective) ── */}
         <Scroll3DSection
           id="certificates"
-          chapterNumber="03"
-          chapterName="Certifications and Laurels"
-          accentColor="#10b981"
+          chapterNumber={certsChapter.chapterNumber}
+          chapterName={certsChapter.chapterName}
+          accentColor={certsChapter.accentColor}
         >
           <CertificatesSection id="certificates-content" />
         </Scroll3DSection>
@@ -139,9 +197,9 @@ export default function Home() {
         {/* ── CONTACT & DISPATCH (3D Scroll Perspective) ── */}
         <Scroll3DSection
           id="contact"
-          chapterNumber={String(4 + visibleCustomSections.length).padStart(2, "0")}
-          chapterName="Direct Communications and Dispatch"
-          accentColor="#f43f5e"
+          chapterNumber={contactChapter.chapterNumber}
+          chapterName={contactChapter.chapterName}
+          accentColor={contactChapter.accentColor}
         >
           <ContactSection id="contact-content" />
         </Scroll3DSection>

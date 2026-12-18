@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import { Sliders, ZoomIn, Move, RotateCcw, Pipette, Crosshair } from "lucide-react";
+import { Sliders, ZoomIn, Move, RotateCcw, Pipette, Crosshair, Eye, EyeOff } from "lucide-react";
 import { PortfolioData } from "@/data/portfolioData";
 
 export interface ContactMessage {
@@ -492,4 +492,155 @@ export interface BaseTabProps {
   setPortfolio: React.Dispatch<React.SetStateAction<PortfolioData>>;
   saveInstantly: (dataToSave?: PortfolioData, successMsg?: string) => Promise<void>;
   onNavigateTab?: (tabId: "desktop-cover" | "mobile-cover" | "about" | "experience" | "projects" | "certificates" | "skills" | "custom-sections" | "contact" | "inquiries") => void;
+}
+
+type ChapterShowKey =
+  | "showAboutChapterRibbon"
+  | "showProjectsChapterRibbon"
+  | "showCertificatesChapterRibbon"
+  | "showContactChapterRibbon";
+
+type ChapterTextKey =
+  | "aboutChapterNumber"
+  | "aboutChapterTitle"
+  | "aboutChapterColor"
+  | "projectsChapterNumber"
+  | "projectsChapterTitle"
+  | "projectsChapterColor"
+  | "certificatesChapterNumber"
+  | "certificatesChapterTitle"
+  | "certificatesChapterColor"
+  | "contactChapterNumber"
+  | "contactChapterTitle"
+  | "contactChapterColor";
+
+export function ChapterRibbonEditor({
+  portfolio,
+  setPortfolio,
+  showKey,
+  numberKey,
+  titleKey,
+  colorKey,
+  defaultNumber,
+  defaultTitle,
+  defaultColor,
+}: {
+  portfolio: PortfolioData;
+  setPortfolio: React.Dispatch<React.SetStateAction<PortfolioData>>;
+  showKey: ChapterShowKey;
+  numberKey: ChapterTextKey;
+  titleKey: ChapterTextKey;
+  colorKey: ChapterTextKey;
+  defaultNumber: string;
+  defaultTitle: string;
+  defaultColor: string;
+}) {
+  const personal = portfolio.personal;
+  const isVisible = personal?.[showKey] !== false;
+  const numVal = personal?.[numberKey] !== undefined ? String(personal[numberKey]) : defaultNumber;
+  const titleVal = personal?.[titleKey] !== undefined ? String(personal[titleKey]) : defaultTitle;
+  const colorVal = (personal?.[colorKey] ? String(personal[colorKey]) : "") || defaultColor;
+
+  return (
+    <div className="p-3.5 rounded-2xl bg-slate-50/85 border-[1.5px] border-black/15 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="font-mono text-[10px] font-black uppercase tracking-wider text-slate-700">
+            Top Bookmark Pill:
+          </span>
+          {isVisible && (numVal.trim() || titleVal.trim()) ? (
+            <span
+              className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border-2 border-black text-[10px] font-black uppercase truncate"
+              style={{ boxShadow: `2.5px 2.5px 0 ${colorVal}` }}
+            >
+              {numVal.trim() && (
+                <span
+                  className="px-1.5 py-0.2 rounded-full text-[8.5px] text-white font-mono"
+                  style={{ backgroundColor: colorVal }}
+                >
+                  #{numVal.trim()}
+                </span>
+              )}
+              <span className="truncate">{titleVal.trim()}</span>
+              <span style={{ color: colorVal }}>✦</span>
+            </span>
+          ) : (
+            <span className="font-mono text-[10px] text-stone-500 italic">Hidden</span>
+          )}
+        </div>
+
+        <button
+          type="button"
+          onClick={() =>
+            setPortfolio((prev) => ({
+              ...prev,
+              personal: {
+                ...prev.personal,
+                [showKey]: prev.personal?.[showKey] === false,
+              },
+            }))
+          }
+          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border font-mono text-[9.5px] font-bold cursor-pointer transition-colors ${
+            isVisible
+              ? "bg-emerald-50 border-emerald-400 text-emerald-800 hover:bg-emerald-100"
+              : "bg-rose-50 border-rose-300 text-rose-700 hover:bg-rose-100"
+          }`}
+        >
+          {isVisible ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
+          <span>{isVisible ? "Pill Shown" : "Pill Hidden"}</span>
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+        <div className="sm:col-span-3">
+          <label className="block font-mono text-[10px] font-bold text-stone-700 mb-1">
+            Badge # (e.g. 01):
+          </label>
+          <input
+            type="text"
+            value={numVal}
+            onChange={(e) =>
+              setPortfolio((prev) => ({
+                ...prev,
+                personal: { ...prev.personal, [numberKey]: e.target.value },
+              }))
+            }
+            placeholder={defaultNumber}
+            className={INK_INPUT_CLASS}
+          />
+        </div>
+
+        <div className="sm:col-span-5">
+          <label className="block font-mono text-[10px] font-bold text-stone-700 mb-1">
+            Pill Title:
+          </label>
+          <input
+            type="text"
+            value={titleVal}
+            onChange={(e) =>
+              setPortfolio((prev) => ({
+                ...prev,
+                personal: { ...prev.personal, [titleKey]: e.target.value },
+              }))
+            }
+            placeholder={defaultTitle}
+            className={INK_INPUT_CLASS}
+          />
+        </div>
+
+        <div className="sm:col-span-4">
+          <ColorPickerField
+            label="Accent Color"
+            value={colorVal}
+            onChange={(nextHex) =>
+              setPortfolio((prev) => ({
+                ...prev,
+                personal: { ...prev.personal, [colorKey]: nextHex },
+              }))
+            }
+          />
+        </div>
+      </div>
+    </div>
+  );
 }
