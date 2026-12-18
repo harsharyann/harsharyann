@@ -1366,7 +1366,6 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                                   )}
                                   <span>{isCurr ? "Current" : "Archive"}</span>
                                 </span>
-                                <span>No. {String(idx + 1).padStart(2, "0")}</span>
                               </div>
 
                               {/* Wearer Portrait + Organization */}
@@ -1418,9 +1417,6 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                                   {isSelected ? "Tap to flip" : "Tap to select"}
                                 </div>
                               </div>
-                              <span className="font-editorial-italic text-xs text-[#8c7144]">
-                                {String(idx + 1).padStart(2, "0")}
-                              </span>
                             </div>
                           </div>
                         }
@@ -1489,27 +1485,6 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                           </div>
                         }
                       />
-
-                      {/* Minimalist Editorial Selector Below Each Pass */}
-                      <button
-                        type="button"
-                        onClick={() => selectWorkPass(stopId, true)}
-                        className={`group relative -mt-2 inline-flex items-center gap-2 pb-1.5 font-mono text-[11px] tracking-wide transition-colors cursor-pointer border-b-2 ${
-                          isSelected
-                            ? isCurr
-                              ? "text-emerald-700 dark:text-emerald-300 border-emerald-600 dark:border-emerald-400 font-semibold"
-                              : "text-black dark:text-white border-black dark:border-white font-semibold"
-                            : "text-stone-500 dark:text-stone-400 border-transparent hover:text-black dark:hover:text-white hover:border-black/25 dark:hover:border-white/25"
-                        }`}
-                      >
-                        {isCurr && (
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                        )}
-                        <span className="text-[10px] opacity-60">
-                          {String(idx + 1).padStart(2, "0")}
-                        </span>
-                        <span>{exp.company}</span>
-                      </button>
                     </div>
                   )
                 })}
@@ -1599,7 +1574,6 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                                 )}
                                 <span>
-                                  {String(activeBadgeIndex + 1).padStart(2, "0")} ·{" "}
                                   {isActiveBadgeCurr ? "Current Role" : "Past Role"}
                                 </span>
                               </span>
