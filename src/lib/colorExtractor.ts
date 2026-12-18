@@ -1,3 +1,7 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
 /**
  * 4K Vibrant Color & Dynamic Palette Extraction Engine
  * Extracts punchy, vibrant accent colors and multi-shade palettes from any photo
@@ -319,4 +323,50 @@ export async function extractVibrantColor(
   const color = pal.dominant || fallbackColor;
   colorCache.set(imageSrc, color);
   return color;
+}
+
+/**
+ * Converts a #rrggbb hex string into an rgba(r, g, b, alpha) CSS color string.
+ */
+export function hexToRgba(hex: string, alpha: number): string {
+  const clean = (hex || "").replace("#", "").trim();
+  if (clean.length === 3) {
+    const r = parseInt(clean[0] + clean[0], 16);
+    const g = parseInt(clean[1] + clean[1], 16);
+    const b = parseInt(clean[2] + clean[2], 16);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+  if (clean.length === 6) {
+    const r = parseInt(clean.slice(0, 2), 16);
+    const g = parseInt(clean.slice(2, 4), 16);
+    const b = parseInt(clean.slice(4, 6), 16);
+    if (!Number.isNaN(r) && !Number.isNaN(g) && !Number.isNaN(b)) {
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+  }
+  return `rgba(245, 158, 11, ${alpha})`;
+}
+
+/**
+ * React hook returning the dynamically extracted PhotoPalette for an image source.
+ */
+export function usePhotoPalette(
+  imageSrc?: string,
+  fallbackPalette: PhotoPalette = DEFAULT_PHOTO_PALETTE
+): PhotoPalette {
+  const [palette, setPalette] = useState<PhotoPalette>(fallbackPalette);
+
+  useEffect(() => {
+    let alive = true;
+    if (imageSrc) {
+      extractPhotoPalette(imageSrc, fallbackPalette).then((pal) => {
+        if (alive && pal) setPalette(pal);
+      });
+    }
+    return () => {
+      alive = false;
+    };
+  }, [imageSrc, fallbackPalette]);
+
+  return palette;
 }

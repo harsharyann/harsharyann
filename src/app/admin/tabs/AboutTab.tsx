@@ -35,6 +35,7 @@ import { compressImageFile } from "@/lib/imageCompressor";
 import { SocialLinksManager } from "../SocialLinksManager";
 import { SocialPlatformIcon } from "@/components/SocialIcons";
 import { resolveVisibleSocialLinks } from "@/lib/socialLinks";
+import { usePhotoPalette, hexToRgba } from "@/lib/colorExtractor";
 
 function renderHighlightedBio(bio: string, wordsCsv: string, highlightColor: string) {
   if (!bio) return null;
@@ -111,6 +112,8 @@ export function AboutTab({
   const photoFormatted =
     photoCandidates.find((src) => !failedPreviewUrls.includes(src)) ||
     photoCandidates[photoCandidates.length - 1];
+
+  const previewPalette = usePhotoPalette(photoFormatted);
 
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -1055,18 +1058,36 @@ export function AboutTab({
                       </div>
                     </>
                   ) : (
-                    <div className="space-y-2.5">
-                      <div className="p-3.5 pb-1.5 space-y-2.5">
-                        <div className={`flex items-center justify-between gap-2 pb-2 border-b ${previewDark ? "border-white/10" : "border-black/10"}`}>
+                    <div className="relative space-y-2.5">
+                      <div
+                        className="h-1 w-full"
+                        style={{ background: previewPalette.gradient }}
+                        aria-hidden="true"
+                      />
+                      <div className="p-3.5 pb-1.5 pt-2 space-y-2.5">
+                        <div
+                          className="flex items-center justify-between gap-2 pb-2 border-b"
+                          style={{ borderColor: hexToRgba(previewPalette.dominant, 0.25) }}
+                        >
                           <div className="min-w-0">
                             <span className={`font-signature text-lg font-bold truncate block leading-none ${previewDark ? "text-[#f7f4ec]" : "text-black"}`}>
                               {portfolio.personal.name || "Harsh Aryan"}
                             </span>
-                            <span className={`font-mono text-[7px] font-bold uppercase tracking-[0.2em] block mt-0.5 ${previewDark ? "text-[#c9a96e]/80" : "text-amber-700/80"}`}>
-                              SPECIMEN · PROFILE
-                            </span>
+                            <div className="flex items-center gap-1 mt-1">
+                              <span className={`font-mono text-[6.5px] font-bold uppercase tracking-[0.18em] ${previewDark ? "text-stone-300" : "text-stone-600"}`}>
+                                SPECIMEN · PHOTO SYNCED
+                              </span>
+                              <span className="inline-flex items-center gap-0.5" aria-hidden="true">
+                                <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: previewPalette.dominant }} />
+                                <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: previewPalette.secondary }} />
+                                <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: previewPalette.accent }} />
+                              </span>
+                            </div>
                           </div>
-                          <span className={`px-2 py-0.5 rounded-full font-mono text-[8px] font-black uppercase border ${previewDark ? "bg-white/[0.1] border-white/20 text-[#d8ba84]" : "bg-black text-white border-black shadow-[1.5px_1.5px_0_#f59e0b]"}`}>
+                          <span
+                            className={`px-2 py-0.5 rounded-full font-mono text-[8px] font-black uppercase border ${previewDark ? "bg-white/[0.1] border-white/20 text-white" : "bg-black text-white border-black"}`}
+                            style={{ boxShadow: `1.5px 1.5px 0 ${previewPalette.dominant}` }}
+                          >
                             Front ↻
                           </span>
                         </div>
@@ -1074,14 +1095,23 @@ export function AboutTab({
                         <div className="relative pl-4 space-y-2.5">
                           {portfolio.personal?.showAboutFlipJob !== false &&
                             portfolio.personal?.showAboutFlipEducation !== false && (
-                              <div className={`absolute left-[5px] top-2 bottom-2 w-[1.5px] ${previewDark ? "bg-white/20" : "bg-black/15"}`} />
+                              <div
+                                className="absolute left-[5px] top-2 bottom-2 w-[2px] rounded-full opacity-75"
+                                style={{ background: `linear-gradient(180deg, ${previewPalette.dominant}, ${previewPalette.secondary})` }}
+                              />
                             )}
 
                           {portfolio.personal?.showAboutFlipJob !== false && (
                             <div className="relative space-y-1">
-                              <span className={`absolute -left-4 top-1 w-2.5 h-2.5 rounded-full border-2 ${previewDark ? "bg-emerald-950 border-emerald-400" : "bg-emerald-100 border-emerald-600"}`} />
-                              <div className={`p-2 rounded-lg border border-l-3 border-l-emerald-500 ${previewDark ? "bg-white/[0.04] border-white/10" : "bg-white/80 border-black/10"} space-y-0.5`}>
-                                <div className={`flex items-center justify-between font-mono text-[7.5px] font-black uppercase ${previewDark ? "text-emerald-300" : "text-emerald-700"}`}>
+                              <span
+                                className={`absolute -left-4 top-1 w-2.5 h-2.5 rounded-full border-2 ${previewDark ? "bg-stone-900" : "bg-white"}`}
+                                style={{ borderColor: previewPalette.dominant }}
+                              />
+                              <div
+                                className={`p-2 rounded-lg border border-l-3 ${previewDark ? "bg-white/[0.04] border-white/10" : "bg-white/85 border-black/10"} space-y-0.5`}
+                                style={{ borderLeftColor: previewPalette.dominant }}
+                              >
+                                <div className={`flex items-center justify-between font-mono text-[7.5px] font-black uppercase ${previewDark ? "text-stone-200" : "text-stone-800"}`}>
                                   <span>● Current Role</span>
                                   <span>{portfolio.personal.aboutFlipJobPeriod || "Current"}</span>
                                 </div>
@@ -1090,7 +1120,7 @@ export function AboutTab({
                                     portfolio.personal.aboutCurrentWork ||
                                     portfolio.personal.role ||
                                     "Teaching Assistant"}{" "}
-                                  <span className={`font-mono text-[9px] font-bold ${previewDark ? "text-emerald-200" : "text-emerald-800"}`}>
+                                  <span className={`font-mono text-[9px] font-bold ${previewDark ? "text-stone-200" : "text-stone-800"}`}>
                                     @
                                     {portfolio.personal.aboutFlipJobOrg ||
                                       portfolio.personal.aboutWorkPlace ||
@@ -1108,9 +1138,15 @@ export function AboutTab({
 
                           {portfolio.personal?.showAboutFlipEducation !== false && (
                             <div className="relative space-y-1">
-                              <span className={`absolute -left-4 top-1 w-2.5 h-2.5 rounded-full border-2 ${previewDark ? "bg-indigo-950 border-indigo-400" : "bg-indigo-100 border-indigo-600"}`} />
-                              <div className={`p-2 rounded-lg border border-l-3 border-l-indigo-500 ${previewDark ? "bg-white/[0.04] border-white/10" : "bg-white/80 border-black/10"} space-y-0.5`}>
-                                <div className={`flex items-center justify-between font-mono text-[7.5px] font-black uppercase ${previewDark ? "text-indigo-300" : "text-indigo-700"}`}>
+                              <span
+                                className={`absolute -left-4 top-1 w-2.5 h-2.5 rounded-full border-2 ${previewDark ? "bg-stone-900" : "bg-white"}`}
+                                style={{ borderColor: previewPalette.secondary }}
+                              />
+                              <div
+                                className={`p-2 rounded-lg border border-l-3 ${previewDark ? "bg-white/[0.04] border-white/10" : "bg-white/85 border-black/10"} space-y-0.5`}
+                                style={{ borderLeftColor: previewPalette.secondary }}
+                              >
+                                <div className={`flex items-center justify-between font-mono text-[7.5px] font-black uppercase ${previewDark ? "text-stone-200" : "text-stone-800"}`}>
                                   <span>🎓 Education</span>
                                   <span>
                                     {portfolio.personal.aboutFlipEduPeriod ||
@@ -1123,7 +1159,7 @@ export function AboutTab({
                                     portfolio.personal.aboutEducationDegree ||
                                     portfolio.personal.degree ||
                                     "Data Science"}{" "}
-                                  <span className={`font-mono text-[9px] font-bold ${previewDark ? "text-indigo-200" : "text-indigo-800"}`}>
+                                  <span className={`font-mono text-[9px] font-bold ${previewDark ? "text-stone-200" : "text-stone-800"}`}>
                                     @
                                     {portfolio.personal.aboutFlipEduCollege ||
                                       portfolio.personal.aboutEducationCollege ||
@@ -1142,8 +1178,17 @@ export function AboutTab({
 
                           {portfolio.personal?.showAboutFlipJob === false &&
                             portfolio.personal?.showAboutFlipEducation === false && (
-                              <div className="p-3 rounded-xl border border-dashed border-stone-400 text-center font-mono text-[9.5px] opacity-70">
-                                Both Job &amp; Education sections are hidden.
+                              <div
+                                className="p-3 rounded-xl border text-center font-mono text-[9.5px] space-y-1.5"
+                                style={{
+                                  borderColor: hexToRgba(previewPalette.dominant, 0.45),
+                                  background: `linear-gradient(135deg, ${hexToRgba(previewPalette.dominant, 0.14)} 0%, ${hexToRgba(previewPalette.secondary, 0.1)} 100%)`,
+                                }}
+                              >
+                                <span className="inline-block text-xs" style={{ color: previewPalette.dominant }}>✦</span>
+                                <p className="font-bold opacity-90">
+                                  &ldquo;{portfolio.personal.headline || "Both Job & Education sections are hidden."}&rdquo;
+                                </p>
                               </div>
                             )}
                         </div>
@@ -1153,13 +1198,20 @@ export function AboutTab({
                       <div>
                         <div className="flex items-center">
                           <span className={`w-2.5 h-4 -ml-[2px] rounded-r-full border-y-2 border-r-2 ${previewDark ? "bg-[#09090f] border-white/85" : "bg-[#faf8f3] border-black"}`} />
-                          <div className={`flex-1 border-t-2 border-dashed mx-1 ${previewDark ? "border-white/20" : "border-black/20"}`} />
+                          <div className="flex-1 border-t-2 border-dashed mx-1" style={{ borderColor: hexToRgba(previewPalette.dominant, 0.35) }} />
                           <span className={`w-2.5 h-4 -mr-[2px] rounded-l-full border-y-2 border-l-2 ${previewDark ? "bg-[#09090f] border-white/85" : "bg-[#faf8f3] border-black"}`} />
                         </div>
 
                         {portfolio.personal?.showAboutFlipSocials !== false && (
-                          <div className={`px-3.5 py-2 flex flex-wrap items-center justify-between gap-1.5 font-mono text-[8.5px] ${previewDark ? "bg-white/[0.03]" : "bg-amber-100/45"}`}>
-                            <span className={`font-bold ${previewDark ? "text-[#d8ba84]" : "text-stone-800"}`}>connect ✦</span>
+                          <div
+                            className="px-3.5 py-2 flex flex-wrap items-center justify-between gap-1.5 font-mono text-[8.5px]"
+                            style={{
+                              background: `linear-gradient(135deg, ${hexToRgba(previewPalette.dominant, 0.14)} 0%, ${hexToRgba(previewPalette.secondary, 0.11)} 100%)`,
+                            }}
+                          >
+                            <span className={`font-bold ${previewDark ? "text-stone-100" : "text-stone-900"}`}>
+                              connect <span style={{ color: previewPalette.dominant }}>✦</span>
+                            </span>
                             <div className="flex flex-wrap gap-1">
                               {resolveVisibleSocialLinks(
                                 portfolio.socialLinks,

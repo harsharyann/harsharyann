@@ -31,6 +31,7 @@ import {
 } from "lucide-react"
 import { SocialPlatformIcon } from "@/components/SocialIcons"
 import { resolveVisibleSocialLinks } from "@/lib/socialLinks"
+import { usePhotoPalette, hexToRgba } from "@/lib/colorExtractor"
 
 /**
  * Handcrafted Bespoke Doodle #1 — The Thinker's Spark
@@ -719,6 +720,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
   }
 
   const [isPhotoFlipped, setIsPhotoFlipped] = React.useState(false)
+  const aboutPalette = usePhotoPalette(aboutPhotoSrc)
   const canFlipPhoto = personal?.enableAboutPhotoFlip !== false
   const isFlipped = canFlipPhoto && isPhotoFlipped
   const showFlipJob = personal?.showAboutFlipJob !== false
@@ -1167,34 +1169,69 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                 </div>
               </div>
 
-              {/* ── BACK FACE: Unique Theme-Adaptive Curated Specimen Ticket & Timeline Dossier ── */}
+              {/* ── BACK FACE: Photo-Synchronized Adaptive Specimen Ticket & Timeline Dossier ── */}
               {canFlipPhoto && (
                 <div
-                  className={`absolute inset-0 w-full h-full rounded-2xl bg-gradient-to-br from-[#fffdf7] via-[#faf4e8] to-[#f4ecdd] dark:from-[#161822] dark:via-[#10121a] dark:to-[#0a0b10] text-stone-900 dark:text-[#f5f2eb] border-2 sm:border-3 border-black dark:border-white/85 shadow-[8px_8px_0_#000] dark:shadow-[8px_8px_0_#fff] flex flex-col justify-between overflow-hidden [backface-visibility:hidden] ${
+                  className={`absolute inset-0 w-full h-full rounded-2xl bg-[#fffdf8] dark:bg-[#0e1017] text-stone-900 dark:text-[#f5f2eb] border-2 sm:border-3 border-black dark:border-white/85 shadow-[8px_8px_0_#000] dark:shadow-[8px_8px_0_#fff] flex flex-col justify-between overflow-hidden [backface-visibility:hidden] ${
                     isFlipped ? "pointer-events-auto" : "pointer-events-none"
                   }`}
                   style={{ transform: "rotateY(180deg)" }}
                 >
-                  {/* Soft Adaptive Corner Washes & Architectural Registration Marks */}
+                  {/* Subtle Blurred Photo Bleed Backdrop so the back breathes the portrait's colors */}
+                  {aboutPhotoSrc && (
+                    <Image
+                      src={aboutPhotoSrc}
+                      alt=""
+                      fill
+                      unoptimized
+                      aria-hidden="true"
+                      className="object-cover scale-125 blur-3xl opacity-[0.11] dark:opacity-[0.16] saturate-150 pointer-events-none select-none"
+                    />
+                  )}
+
+                  {/* Top Photo-Synced Chromatic Specimen Stripe */}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute -top-14 -right-14 w-44 h-44 rounded-full bg-amber-300/25 dark:bg-emerald-500/12 blur-2xl"
+                    className="relative z-20 h-1.5 w-full shrink-0 border-b border-black/15 dark:border-white/15"
+                    style={{ background: aboutPalette.gradient }}
+                  />
+
+                  {/* Soft Adaptive Corner Washes & Photo-Tinted Registration Frame */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -top-14 -right-14 w-48 h-48 rounded-full blur-2xl"
+                    style={{
+                      background: `radial-gradient(circle, ${hexToRgba(aboutPalette.dominant, 0.34)} 0%, transparent 72%)`,
+                    }}
                   />
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute -bottom-14 -left-14 w-44 h-44 rounded-full bg-emerald-300/20 dark:bg-indigo-500/12 blur-2xl"
+                    className="pointer-events-none absolute -bottom-14 -left-14 w-48 h-48 rounded-full blur-2xl"
+                    style={{
+                      background: `radial-gradient(circle, ${hexToRgba(aboutPalette.secondary, 0.3)} 0%, transparent 72%)`,
+                    }}
                   />
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-2.5 rounded-xl border border-black/[0.07] dark:border-[#c9a96e]/20"
+                    className="pointer-events-none absolute inset-2.5 top-4 rounded-xl border"
+                    style={{ borderColor: hexToRgba(aboutPalette.dominant, 0.28) }}
                   />
 
                   {/* Top Section: Masthead + Connected Timeline Track */}
-                  <div className="relative z-10 p-4 sm:p-5 pb-2 flex-1 flex flex-col justify-between min-h-0">
-                    {/* Header: Orbital Mini Portrait + Name + Minimal Flip Pill */}
-                    <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-black/10 dark:border-white/10">
+                  <div className="relative z-10 p-4 sm:p-5 pb-2 pt-3 flex-1 flex flex-col justify-between min-h-0">
+                    {/* Header: Orbital Mini Portrait + Name + Palette Swatches + Flip Pill */}
+                    <div
+                      className="flex items-center justify-between gap-2 pb-2.5 border-b"
+                      style={{ borderColor: hexToRgba(aboutPalette.dominant, 0.22) }}
+                    >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="relative w-9 h-9 rounded-full overflow-hidden border-[1.5px] border-black dark:border-[#c9a96e]/70 ring-2 ring-amber-400/25 dark:ring-white/5 bg-stone-200 dark:bg-stone-800 shrink-0">
+                        <div
+                          className="relative w-9 h-9 rounded-full overflow-hidden border-2 bg-stone-200 dark:bg-stone-800 shrink-0"
+                          style={{
+                            borderColor: aboutPalette.dominant,
+                            boxShadow: `0 0 0 3px ${hexToRgba(aboutPalette.dominant, 0.22)}`,
+                          }}
+                        >
                           <Image
                             src={aboutPhotoSrc}
                             alt={personal.name || "Harsh Aryan"}
@@ -1214,19 +1251,38 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                           <h4 className="font-signature text-xl sm:text-2xl font-bold text-black dark:text-[#f7f4ec] leading-none truncate">
                             {personal.name || "Harsh Aryan"}
                           </h4>
-                          <span className="font-mono text-[7.5px] font-bold uppercase tracking-[0.22em] text-amber-700/80 dark:text-[#c9a96e]/80 block mt-0.5">
-                            SPECIMEN · LIVE PROFILE
-                          </span>
+                          <div className="flex items-center gap-1.5 mt-1">
+                            <span className="font-mono text-[7px] font-black uppercase tracking-[0.2em] text-stone-600 dark:text-stone-300">
+                              SPECIMEN · PHOTO SYNCED
+                            </span>
+                            <span className="inline-flex items-center gap-0.5" aria-hidden="true">
+                              <span
+                                className="w-1.5 h-1.5 rounded-full border border-black/30"
+                                style={{ backgroundColor: aboutPalette.dominant }}
+                              />
+                              <span
+                                className="w-1.5 h-1.5 rounded-full border border-black/30"
+                                style={{ backgroundColor: aboutPalette.secondary }}
+                              />
+                              <span
+                                className="w-1.5 h-1.5 rounded-full border border-black/30"
+                                style={{ backgroundColor: aboutPalette.accent }}
+                              />
+                            </span>
+                          </div>
                         </div>
                       </div>
 
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black text-white dark:bg-white/[0.1] dark:text-[#d8ba84] border border-black dark:border-white/20 shadow-[2px_2px_0_#f59e0b] dark:shadow-none font-mono text-[9px] font-black uppercase tracking-wider shrink-0">
+                      <span
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black text-white dark:bg-white/[0.12] dark:text-white border border-black dark:border-white/25 font-mono text-[9px] font-black uppercase tracking-wider shrink-0 transition-transform"
+                        style={{ boxShadow: `2px 2px 0 ${aboutPalette.dominant}` }}
+                      >
                         <RotateCw className="w-2.5 h-2.5" />
                         <span>Front</span>
                       </span>
                     </div>
 
-                    {/* Connected Vertical Timeline Track (Distinct from generic stacked boxes!) */}
+                    {/* Connected Vertical Timeline Track Harmonized to Photo Colors */}
                     <div className="relative flex-1 flex flex-col justify-center py-2.5 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                       {(showFlipJob || showFlipEdu) ? (
                         <div className="relative pl-5 space-y-4">
@@ -1234,7 +1290,10 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                           {showFlipJob && showFlipEdu && (
                             <div
                               aria-hidden="true"
-                              className="absolute left-[6.5px] top-3 bottom-3 w-[1.5px] bg-gradient-to-b from-emerald-500/60 via-stone-300 dark:via-white/20 to-indigo-500/60"
+                              className="absolute left-[6.5px] top-3 bottom-3 w-[2px] rounded-full opacity-75"
+                              style={{
+                                background: `linear-gradient(180deg, ${aboutPalette.dominant}, ${aboutPalette.secondary}, ${aboutPalette.accent})`,
+                              }}
                             />
                           )}
 
@@ -1244,23 +1303,36 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                               {/* Glowing Live Node */}
                               <span
                                 aria-hidden="true"
-                                className="absolute -left-5 top-1 w-3.5 h-3.5 rounded-full bg-emerald-100 dark:bg-emerald-950 border-2 border-emerald-600 dark:border-emerald-400 flex items-center justify-center"
+                                className="absolute -left-5 top-1 w-3.5 h-3.5 rounded-full bg-white dark:bg-stone-900 border-2 flex items-center justify-center"
+                                style={{ borderColor: aboutPalette.dominant }}
                               >
-                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 animate-pulse" />
+                                <span
+                                  className="w-1.5 h-1.5 rounded-full animate-pulse"
+                                  style={{ backgroundColor: aboutPalette.dominant }}
+                                />
                               </span>
 
                               <div className="flex items-center justify-between gap-2 font-mono">
-                                <span className="text-[8.5px] font-black uppercase tracking-[0.16em] text-emerald-700 dark:text-emerald-300">
+                                <span className="text-[8.5px] font-black uppercase tracking-[0.16em] text-stone-800 dark:text-stone-200">
                                   Current Role
                                 </span>
                                 {flipJobPeriod && (
-                                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 dark:bg-emerald-400/15 border border-emerald-600/30 dark:border-emerald-400/30 text-[8px] font-black text-emerald-800 dark:text-emerald-200">
+                                  <span
+                                    className="px-2 py-0.5 rounded-full border text-[8px] font-black text-stone-900 dark:text-white"
+                                    style={{
+                                      backgroundColor: hexToRgba(aboutPalette.dominant, 0.16),
+                                      borderColor: hexToRgba(aboutPalette.dominant, 0.45),
+                                    }}
+                                  >
                                     {flipJobPeriod}
                                   </span>
                                 )}
                               </div>
 
-                              <div className="rounded-xl bg-white/75 dark:bg-white/[0.04] border border-black/10 dark:border-white/10 border-l-3 border-l-emerald-500 px-3 py-2 space-y-1 shadow-2xs">
+                              <div
+                                className="rounded-xl bg-white/80 dark:bg-white/[0.05] backdrop-blur-md border border-black/10 dark:border-white/15 border-l-4 px-3 py-2 space-y-1 shadow-2xs"
+                                style={{ borderLeftColor: aboutPalette.dominant }}
+                              >
                                 <div className="flex flex-wrap items-center gap-1.5">
                                   {flipJobTitle && (
                                     <span className="font-['Space_Grotesk'] text-[13px] sm:text-[13.5px] font-black uppercase tracking-tight text-black dark:text-white leading-snug">
@@ -1268,7 +1340,13 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                                     </span>
                                   )}
                                   {flipJobOrg && (
-                                    <span className="px-1.5 py-0.5 rounded bg-emerald-100/80 dark:bg-emerald-500/20 border border-emerald-600/25 dark:border-emerald-400/30 font-mono text-[9px] font-bold text-emerald-900 dark:text-emerald-200">
+                                    <span
+                                      className="px-1.5 py-0.5 rounded border font-mono text-[9px] font-bold text-stone-900 dark:text-white"
+                                      style={{
+                                        backgroundColor: hexToRgba(aboutPalette.dominant, 0.15),
+                                        borderColor: hexToRgba(aboutPalette.dominant, 0.4),
+                                      }}
+                                    >
                                       @{flipJobOrg}
                                     </span>
                                   )}
@@ -1276,7 +1354,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
 
                                 {flipJobLocation && (
                                   <div className="flex items-center gap-1 font-mono text-[9px] text-stone-500 dark:text-stone-400">
-                                    <MapPin className="w-2.5 h-2.5 text-rose-500 dark:text-[#c9a96e] shrink-0" />
+                                    <MapPin className="w-2.5 h-2.5 shrink-0" style={{ color: aboutPalette.accent }} />
                                     <span>{flipJobLocation}</span>
                                   </div>
                                 )}
@@ -1296,24 +1374,37 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                               {/* Academic Node */}
                               <span
                                 aria-hidden="true"
-                                className="absolute -left-5 top-1 w-3.5 h-3.5 rounded-full bg-indigo-100 dark:bg-indigo-950 border-2 border-indigo-600 dark:border-indigo-400 flex items-center justify-center"
+                                className="absolute -left-5 top-1 w-3.5 h-3.5 rounded-full bg-white dark:bg-stone-900 border-2 flex items-center justify-center"
+                                style={{ borderColor: aboutPalette.secondary }}
                               >
-                                <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 dark:bg-indigo-400" />
+                                <span
+                                  className="w-1.5 h-1.5 rounded-full"
+                                  style={{ backgroundColor: aboutPalette.secondary }}
+                                />
                               </span>
 
                               <div className="flex items-center justify-between gap-2 font-mono">
-                                <span className="inline-flex items-center gap-1 text-[8.5px] font-black uppercase tracking-[0.16em] text-indigo-700 dark:text-indigo-300">
-                                  <GraduationCap className="w-3 h-3" />
+                                <span className="inline-flex items-center gap-1 text-[8.5px] font-black uppercase tracking-[0.16em] text-stone-800 dark:text-stone-200">
+                                  <GraduationCap className="w-3 h-3" style={{ color: aboutPalette.secondary }} />
                                   <span>Education</span>
                                 </span>
                                 {(flipEduPeriod || flipEduStatus) && (
-                                  <span className="px-2 py-0.5 rounded-full bg-indigo-500/15 dark:bg-indigo-400/15 border border-indigo-600/30 dark:border-indigo-400/30 text-[8px] font-black text-indigo-800 dark:text-indigo-200">
+                                  <span
+                                    className="px-2 py-0.5 rounded-full border text-[8px] font-black text-stone-900 dark:text-white"
+                                    style={{
+                                      backgroundColor: hexToRgba(aboutPalette.secondary, 0.16),
+                                      borderColor: hexToRgba(aboutPalette.secondary, 0.45),
+                                    }}
+                                  >
                                     {flipEduPeriod || flipEduStatus}
                                   </span>
                                 )}
                               </div>
 
-                              <div className="rounded-xl bg-white/75 dark:bg-white/[0.04] border border-black/10 dark:border-white/10 border-l-3 border-l-indigo-500 px-3 py-2 space-y-1 shadow-2xs">
+                              <div
+                                className="rounded-xl bg-white/80 dark:bg-white/[0.05] backdrop-blur-md border border-black/10 dark:border-white/15 border-l-4 px-3 py-2 space-y-1 shadow-2xs"
+                                style={{ borderLeftColor: aboutPalette.secondary }}
+                              >
                                 <div className="flex flex-wrap items-center gap-1.5">
                                   {flipEduDegree && (
                                     <span className="font-['Space_Grotesk'] text-[13px] sm:text-[13.5px] font-black uppercase tracking-tight text-black dark:text-white leading-snug">
@@ -1321,14 +1412,20 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                                     </span>
                                   )}
                                   {flipEduCollege && (
-                                    <span className="px-1.5 py-0.5 rounded bg-indigo-100/80 dark:bg-indigo-500/20 border border-indigo-600/25 dark:border-indigo-400/30 font-mono text-[9px] font-bold text-indigo-900 dark:text-indigo-200">
+                                    <span
+                                      className="px-1.5 py-0.5 rounded border font-mono text-[9px] font-bold text-stone-900 dark:text-white"
+                                      style={{
+                                        backgroundColor: hexToRgba(aboutPalette.secondary, 0.15),
+                                        borderColor: hexToRgba(aboutPalette.secondary, 0.4),
+                                      }}
+                                    >
                                       @{flipEduCollege}
                                     </span>
                                   )}
                                 </div>
 
                                 {flipEduStatus && flipEduPeriod && (
-                                  <div className="font-mono text-[9px] font-semibold text-indigo-700 dark:text-indigo-300">
+                                  <div className="font-mono text-[9px] font-semibold text-stone-700 dark:text-stone-300">
                                     {flipEduStatus}
                                   </div>
                                 )}
@@ -1343,11 +1440,38 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                           )}
                         </div>
                       ) : (
-                        <div className="flex flex-col items-center justify-center text-center p-4 rounded-xl border border-dashed border-stone-300 dark:border-white/15 space-y-2">
-                          <Sparkles className="w-5 h-5 text-amber-500 dark:text-[#c9a96e]" />
-                          <p className="font-mono text-xs text-stone-500 dark:text-stone-400">
-                            {personal.headline || "Profile details can be customized from the Admin Panel."}
+                        /* Photo-Synced Editorial Spotlight Card when Role & Edu are hidden */
+                        <div
+                          className="relative overflow-hidden rounded-2xl border-2 bg-white/80 dark:bg-white/[0.05] backdrop-blur-md p-4 text-center space-y-2.5 shadow-sm"
+                          style={{
+                            borderColor: hexToRgba(aboutPalette.dominant, 0.45),
+                            backgroundImage: `linear-gradient(135deg, ${hexToRgba(aboutPalette.dominant, 0.12)} 0%, ${hexToRgba(aboutPalette.secondary, 0.1)} 100%)`,
+                          }}
+                        >
+                          <div
+                            aria-hidden="true"
+                            className="absolute inset-x-0 top-0 h-1"
+                            style={{ background: aboutPalette.gradient }}
+                          />
+                          <div
+                            className="w-8 h-8 rounded-full mx-auto flex items-center justify-center border"
+                            style={{
+                              backgroundColor: hexToRgba(aboutPalette.dominant, 0.18),
+                              borderColor: hexToRgba(aboutPalette.dominant, 0.45),
+                              color: aboutPalette.dominant,
+                            }}
+                          >
+                            <Sparkles className="w-4 h-4" />
+                          </div>
+                          <p className="font-['Space_Grotesk'] text-xs sm:text-[13px] font-bold text-stone-900 dark:text-stone-100 leading-relaxed">
+                            &ldquo;{personal.headline || "Profile details can be customized from the Admin Panel."}&rdquo;
                           </p>
+                          <div className="flex items-center justify-center gap-1.5 pt-0.5">
+                            <span
+                              className="h-1 w-8 rounded-full"
+                              style={{ background: aboutPalette.gradient }}
+                            />
+                          </div>
                         </div>
                       )}
                     </div>
@@ -1360,22 +1484,31 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                         aria-hidden="true"
                         className="w-3 h-5 -ml-[2px] rounded-r-full bg-[#faf8f3] dark:bg-[#07080d] border-y-2 border-r-2 border-black dark:border-white/85 shrink-0"
                       />
-                      <div className="flex-1 border-t-2 border-dashed border-black/20 dark:border-white/20 mx-1" />
+                      <div
+                        className="flex-1 border-t-2 border-dashed mx-1"
+                        style={{ borderColor: hexToRgba(aboutPalette.dominant, 0.35) }}
+                      />
                       <span
                         aria-hidden="true"
                         className="w-3 h-5 -mr-[2px] rounded-l-full bg-[#faf8f3] dark:bg-[#07080d] border-y-2 border-l-2 border-black dark:border-white/85 shrink-0"
                       />
                     </div>
 
-                    {/* Ticket Stub Bottom: Social Medallions & Footer */}
-                    <div className="px-4 sm:px-5 pt-2 pb-3.5 bg-amber-100/45 dark:bg-white/[0.03] space-y-2.5">
+                    {/* Ticket Stub Bottom: Photo-Tinted Wash + Social Medallions & Footer */}
+                    <div
+                      className="px-4 sm:px-5 pt-2 pb-3.5 space-y-2.5"
+                      style={{
+                        background: `linear-gradient(135deg, ${hexToRgba(aboutPalette.dominant, 0.14)} 0%, ${hexToRgba(aboutPalette.secondary, 0.12)} 100%)`,
+                      }}
+                    >
                       {showFlipSocials && providedFlipSocials.length > 0 && (
                         <div className="flex items-center justify-between gap-2">
                           <span
-                            className="text-sm font-bold text-stone-800 dark:text-[#d8ba84] shrink-0"
+                            className="text-sm font-bold text-stone-900 dark:text-stone-100 shrink-0 flex items-center gap-1"
                             style={{ fontFamily: "'Patrick Hand', cursive" }}
                           >
-                            connect ✦
+                            <span>connect</span>
+                            <span style={{ color: aboutPalette.dominant }}>✦</span>
                           </span>
 
                           <div className="flex flex-wrap items-center justify-end gap-1.5">
@@ -1388,7 +1521,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                                 onClick={(e) => e.stopPropagation()}
                                 title={item.label}
                                 aria-label={item.label}
-                                className="w-7 h-7 sm:w-8 sm:h-8 rounded-full border-[1.5px] border-black dark:border-white/20 bg-white dark:bg-white/[0.08] text-black dark:text-stone-100 shadow-[1.5px_1.5px_0_#000] dark:shadow-none hover:bg-amber-300 dark:hover:bg-[#c9a96e] dark:hover:text-black flex items-center justify-center transition-all duration-150 hover:-translate-y-0.5"
+                                className="w-7 h-7 sm:w-8 sm:h-8 rounded-full border-[1.5px] border-black dark:border-white/25 bg-white/95 dark:bg-white/[0.1] text-black dark:text-stone-100 shadow-[1.5px_1.5px_0_#000] dark:shadow-none flex items-center justify-center transition-all duration-150 hover:-translate-y-0.5"
                               >
                                 {item.icon}
                               </a>
@@ -1397,9 +1530,9 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                         </div>
                       )}
 
-                      <div className="flex items-center justify-between gap-2 text-[9.5px] font-mono text-stone-500 dark:text-stone-400">
+                      <div className="flex items-center justify-between gap-2 text-[9.5px] font-mono text-stone-600 dark:text-stone-300">
                         <span className="truncate flex items-center gap-1">
-                          <MapPin className="w-2.5 h-2.5 text-rose-500 dark:text-[#c9a96e] shrink-0" />
+                          <MapPin className="w-2.5 h-2.5 shrink-0" style={{ color: aboutPalette.accent }} />
                           <span>{personal.location || "India"}</span>
                         </span>
                         <span className="shrink-0 uppercase tracking-widest text-[8.5px] font-bold">
