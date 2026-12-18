@@ -131,11 +131,11 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     icons: {
       icon: [
-        { url: "/icon.svg", type: "image/svg+xml" },
+        { url: "/favicon.png", type: "image/png", sizes: "192x192" },
         { url: "/favicon.ico", sizes: "any" },
       ],
-      shortcut: "/icon.svg",
-      apple: "/app-logo.png",
+      shortcut: "/favicon.ico",
+      apple: "/apple-touch-icon.png",
     },
     category: "technology",
   };
@@ -267,10 +267,10 @@ export default function RootLayout({
   return (
     <html lang="en" className="bg-transparent text-black" suppressHydrationWarning>
       <head>
-        <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+        <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png" />
         <link rel="icon" type="image/x-icon" href="/favicon.ico" />
         <link rel="shortcut icon" href="/favicon.ico" />
-        <link rel="apple-touch-icon" href="/app-logo.png" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"
