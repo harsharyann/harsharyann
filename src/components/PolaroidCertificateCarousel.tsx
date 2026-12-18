@@ -16,7 +16,6 @@ import {
   X,
   Lock,
   ExternalLink,
-  Sparkles,
   Maximize2,
 } from "lucide-react"
 import {
@@ -905,12 +904,8 @@ export function PolaroidCertificateCarousel({
         ======================================================================= */}
         {n > 1 && (
           <div className="mt-5 pt-4 border-t-2 border-black/15 dark:border-white/10 space-y-2.5">
-            <div className="flex items-center justify-between text-xs font-mono font-bold">
-              <span className="flex items-center gap-1.5 text-stone-700 dark:text-stone-300 uppercase tracking-wider text-[10.5px]">
-                <Sparkles className="w-3 h-3 text-amber-500" />
-                <span>POLAROID FILMSTRIP RACK ({pad2(safeActive + 1)} OF {pad2(n)})</span>
-              </span>
-              <span className="text-[9.5px] text-stone-500 dark:text-stone-400 hidden sm:inline">
+            <div className="hidden sm:flex items-center justify-end text-xs font-mono font-bold">
+              <span className="text-[9.5px] text-stone-500 dark:text-stone-400">
                 Click any mini print to select
               </span>
             </div>

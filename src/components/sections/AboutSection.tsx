@@ -1293,9 +1293,6 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                         />
                       </div>
                       <div className="min-w-0">
-                        <span className="font-mono text-[8.5px] font-black uppercase tracking-[0.2em] text-amber-700 dark:text-amber-400 block">
-                          ✦ Profile Dossier
-                        </span>
                         <h4 className="font-signature text-xl sm:text-2xl font-bold text-black dark:text-white leading-none truncate">
                           {personal.name || "Harsh Aryan"}
                         </h4>
