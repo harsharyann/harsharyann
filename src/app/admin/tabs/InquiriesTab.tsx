@@ -35,11 +35,28 @@ function formatRelativeTime(timestamp: string): string {
   return date.toLocaleDateString();
 }
 
-function getInitials(name?: string): string {
-  const parts = (name || "A").trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "A";
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+function MessageStampDoodle() {
+  return (
+    <div className="flex flex-col items-center justify-center leading-none select-none">
+      <svg
+        viewBox="0 0 28 22"
+        className="w-6 h-4.5 overflow-visible"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <rect x="2" y="4" width="24" height="15" rx="3" fill="#fffdf8" />
+        <path d="M2.5 5.5 L14 13 L25.5 5.5" />
+        <circle cx="23.5" cy="3.5" r="2.2" fill="#f43f5e" stroke="currentColor" strokeWidth="1.3" />
+      </svg>
+      <span className="mt-0.5 font-mono text-[6.5px] font-black uppercase tracking-wider leading-none">
+        MSG
+      </span>
+    </div>
+  );
 }
 
 const STAMP_ACCENTS = [
@@ -284,9 +301,10 @@ export function InquiriesTab(_props: BaseTabProps) {
                 <div className="px-4 sm:px-5 pt-3.5 pb-3 flex flex-wrap items-center justify-between gap-3 border-b border-dashed border-black/15">
                   <div className="flex items-center gap-3 min-w-0">
                     <div
-                      className={`w-11 h-11 rounded-2xl border-2 border-black shadow-[2px_2px_0_#000] flex items-center justify-center font-['Space_Grotesk'] text-sm font-black shrink-0 -rotate-2 group-hover:rotate-0 transition-transform ${stampStyle}`}
+                      className={`w-12 h-12 rounded-2xl border-2 border-black shadow-[2px_2px_0_#000] flex items-center justify-center shrink-0 -rotate-2 group-hover:rotate-0 transition-transform ${stampStyle}`}
+                      title="Message Dispatch"
                     >
-                      {getInitials(msg.name)}
+                      <MessageStampDoodle />
                     </div>
 
                     <div className="min-w-0 space-y-1">
