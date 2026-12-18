@@ -121,51 +121,6 @@ export const WEEKLY_SPARKS: SparkQuote[] = [
 ]
 
 /**
- * Hand-drawn Kitty Mascot Doodle (Peeking over the Thought Card)
- */
-function KittyPeeker() {
-  return (
-    <div className="daily-spark-kitty" aria-hidden="true" title="Meow! Time is ticking in Chennai 🐾">
-      <svg viewBox="0 0 64 48" width="52" height="39" className="daily-spark-kitty-svg">
-        {/* Wagging Kitty Tail */}
-        <path
-          d="M51 25 C57 19 62 13 58 9 C54 6 48 13 46 21"
-          stroke="currentColor"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-          fill="none"
-          className="daily-spark-kitty-tail"
-        />
-        {/* Left Ear */}
-        <polygon points="14,18 20,4 28,14" fill="#ffffff" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" />
-        <polygon points="16,16 20,7 26,13" fill="#fca5a5" stroke="none" />
-        {/* Right Ear */}
-        <polygon points="36,14 44,4 50,18" fill="#ffffff" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" />
-        <polygon points="38,13 44,7 48,16" fill="#fca5a5" stroke="none" />
-        {/* Head */}
-        <ellipse cx="32" cy="22" rx="19" ry="14" fill="#ffffff" stroke="currentColor" strokeWidth="2.2" />
-        {/* Happy curved eyes */}
-        <path d="M22 20 Q26 16 30 20" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" fill="none" />
-        <path d="M34 20 Q38 16 42 20" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" fill="none" />
-        {/* Blush cheeks */}
-        <ellipse cx="20" cy="24" rx="3.5" ry="2.2" fill="#f43f5e" opacity="0.5" />
-        <ellipse cx="44" cy="24" rx="3.5" ry="2.2" fill="#f43f5e" opacity="0.5" />
-        {/* Tiny nose & mouth */}
-        <polygon points="31,23 33,23 32,24.5" fill="#f43f5e" />
-        <path d="M32 24.5 Q29.5 27 27 25 M32 24.5 Q34.5 27 37 25" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" fill="none" />
-        {/* Whiskers */}
-        <path d="M12 21 L3 19 M12 24 L2 24 M12 27 L4 29" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-        <path d="M52 21 L61 19 M52 24 L62 24 M52 27 L60 29" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-        {/* Paws resting on the top edge */}
-        <ellipse cx="24" cy="34" rx="5" ry="3.2" fill="#ffffff" stroke="currentColor" strokeWidth="2" />
-        <ellipse cx="40" cy="34" rx="5" ry="3.2" fill="#ffffff" stroke="currentColor" strokeWidth="2" />
-        <path d="M22 36 L22 33 M25 36 L25 33 M38 36 L38 33 M41 36 L41 33" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-      </svg>
-    </div>
-  )
-}
-
-/**
  * Hand-drawn 4-Point Diamond Sparkle SVG
  */
 function SparkleIcon({ className = "w-4 h-4", color = "currentColor" }: { className?: string; color?: string }) {

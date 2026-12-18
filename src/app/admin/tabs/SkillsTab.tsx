@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import {
-  Code2,
   Plus,
   Trash2,
   Edit,
@@ -18,7 +17,6 @@ import {
   BaseTabProps,
   INK_CARD_CLASS,
   INK_INPUT_CLASS,
-  INK_BUTTON_PRIMARY,
   INK_BUTTON_SECONDARY,
 } from "../shared";
 

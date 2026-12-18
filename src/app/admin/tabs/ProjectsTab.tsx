@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import {
-  FolderCode,
   Plus,
   Trash2,
   Edit,

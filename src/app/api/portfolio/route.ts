@@ -101,7 +101,7 @@ export async function POST(req: Request) {
       (async () => {
         try {
           const owner = "harsharyann";
-          const repo = "harsharyann";
+          const repo = "Portfolio";
           const filePath = "src/data/portfolio-store.json";
           const url = `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}`;
           const getRes = await fetch(url, {

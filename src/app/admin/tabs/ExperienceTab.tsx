@@ -102,7 +102,7 @@ export function ExperienceTab({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<ExpFormState>(EMPTY_FORM);
 
-  const experiences = portfolio.experiences || [];
+  const experiences = useMemo(() => portfolio.experiences || [], [portfolio.experiences]);
   const isVisible = portfolio.personal?.showExperienceSection !== false;
 
   const isCurrentRole = (exp: Experience) =>

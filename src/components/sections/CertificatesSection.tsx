@@ -1,9 +1,9 @@
 "use client"
 
 import React, { useState } from "react"
-import { portfolioData, Certificate, LaurelItem } from "@/data/portfolioData"
+import { Certificate, LaurelItem } from "@/data/portfolioData"
 import { usePortfolio } from "@/context/PortfolioContext"
-import { Sparkles, Award, ShieldCheck, Trophy, BookOpen, FileText, ExternalLink, Bookmark, ArrowUpRight, Lightbulb, Mic, Rocket, Newspaper } from "lucide-react"
+import { Sparkles, Award, Trophy, BookOpen, FileText, Bookmark, ArrowUpRight, Lightbulb, Mic, Rocket, Newspaper } from "lucide-react"
 import { PolaroidCertificateCarousel } from "@/components/PolaroidCertificateCarousel"
 
 /**

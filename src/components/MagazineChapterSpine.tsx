@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { BookOpen, Compass } from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
 
 interface ChapterSpineItem {

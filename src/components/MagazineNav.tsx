@@ -2,8 +2,9 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { Lock, Sparkles, Home, User, FolderCode, Award, Mail } from "lucide-react";
+import { Sparkles, Home, User, FolderCode, Award, Mail } from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
 
 interface NavSection {
@@ -418,7 +419,7 @@ export function MagazineNav() {
                   className="flex items-center justify-between p-2.5 rounded-xl bg-amber-50/80 dark:bg-amber-950/25 border border-amber-300 dark:border-amber-700/60 hover:bg-amber-200/80 dark:hover:bg-amber-900/40 text-stone-900 dark:text-stone-100 transition-all font-mono text-xs font-bold group cursor-pointer"
                 >
                   <span className="flex items-center gap-2">
-                    <img src="/favicon.png" alt="Socius" className="w-4 h-4 object-contain rounded-full group-hover:scale-110 transition-transform" />
+                    <Image src="/favicon.png" alt="Socius" width={16} height={16} unoptimized className="w-4 h-4 object-contain rounded-full group-hover:scale-110 transition-transform" />
                     <span className="font-black uppercase tracking-wide">Socius Admin</span>
                   </span>
                   <span className="text-[9.5px] font-bold bg-amber-200/90 dark:bg-amber-900/60 text-amber-950 dark:text-amber-200 border border-amber-300 dark:border-amber-700 px-2 py-0.5 rounded-md flex items-center gap-1">

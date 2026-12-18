@@ -1,18 +1,13 @@
 "use client"
 
 import React, { useState } from "react"
-import { portfolioData, Project } from "@/data/portfolioData"
+import { Project } from "@/data/portfolioData"
 import { usePortfolio } from "@/context/PortfolioContext"
 import {
   ArrowUpRight,
-  ExternalLink,
   Sparkles,
   CheckCircle2,
   FolderGit2,
-  Layers,
-  Terminal,
-  Code2,
-  Cpu,
   LayoutGrid,
 } from "lucide-react"
 import { GithubIcon } from "@/components/SocialIcons"
@@ -189,50 +184,6 @@ function ComputerDoodle({ className = "", isPhone = false }: { className?: strin
           <span className="inline-block transition-transform duration-300 group-hover/sticker:scale-125 group-hover/sticker:rotate-12 animate-spark-glow">💻</span>
         </span>
       </div>
-    </div>
-  )
-}
-
-/**
- * Handcrafted Doodle #2 — The Terminal Window 💻
- */
-function TerminalDoodle({ className = "" }: { className?: string }) {
-  return (
-    <div className={`relative inline-flex items-center gap-2 ${className}`} aria-hidden="true">
-      <svg
-        viewBox="0 0 120 70"
-        className="w-24 sm:w-28 h-14 overflow-visible drop-shadow-[2px_2px_0_rgba(0,0,0,0.1)] animate-doodle-float"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <rect
-          x="6"
-          y="6"
-          width="108"
-          height="58"
-          rx="6"
-          fill="#ffffff"
-          stroke="#000000"
-          className="dark:fill-stone-900 dark:stroke-white"
-          strokeWidth="2.4"
-        />
-        <line x1="6" y1="20" x2="114" y2="20" stroke="#000000" className="dark:stroke-white" strokeWidth="2" />
-        <circle cx="16" cy="13" r="2.5" fill="#f43f5e" stroke="none" />
-        <circle cx="24" cy="13" r="2.5" fill="#fbbf24" stroke="none" />
-        <circle cx="32" cy="13" r="2.5" fill="#10b981" stroke="none" />
-        <path d="M 16 32 L 24 38 L 16 44" stroke="#8b5cf6" strokeWidth="2.4" />
-        <line x1="28" y1="44" x2="42" y2="44" stroke="#8b5cf6" strokeWidth="2.4" />
-        <line x1="16" y1="54" x2="55" y2="54" stroke="#a1a1aa" strokeWidth="2" strokeDasharray="3 2" />
-      </svg>
-      <span
-        className="text-xs sm:text-sm font-bold text-amber-700 dark:text-amber-300 rotate-[-1deg] animate-doodle-float-reverse inline-block transition-transform duration-200 hover:scale-105 cursor-default"
-        style={{ fontFamily: "'Patrick Hand', cursive" }}
-      >
-        clean terminal logic 💻
-      </span>
     </div>
   )
 }

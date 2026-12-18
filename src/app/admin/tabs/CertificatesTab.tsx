@@ -11,7 +11,6 @@ import {
   Eye,
   EyeOff,
   Sparkles,
-  Check,
   X,
 } from "lucide-react";
 import {

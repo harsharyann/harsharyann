@@ -12,7 +12,7 @@ interface ThemeToggleProps {
 
 const emptySubscribe = () => () => {};
 
-export function ThemeToggle({ className = "", showLabel = false }: ThemeToggleProps) {
+export function ThemeToggle({ className = "" }: ThemeToggleProps) {
   const { theme, toggleTheme } = useTheme();
   const mounted = useSyncExternalStore(
     emptySubscribe,

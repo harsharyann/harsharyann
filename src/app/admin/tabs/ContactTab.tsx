@@ -2,10 +2,8 @@
 
 import React, { useState, useEffect } from "react";
 import {
-  Send,
   Clock,
   Mail,
-  Check,
   Globe,
   Radio,
   FileText,
@@ -15,14 +13,12 @@ import {
   BaseTabProps,
   INK_CARD_CLASS,
   INK_INPUT_CLASS,
-  INK_BUTTON_PRIMARY,
 } from "../shared";
 import { SocialLinksManager } from "../SocialLinksManager";
 
 export function ContactTab({
   portfolio,
   setPortfolio,
-  saveInstantly,
 }: BaseTabProps) {
   const [currentTime, setCurrentTime] = useState("");
 

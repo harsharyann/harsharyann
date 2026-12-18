@@ -433,13 +433,16 @@ export function PolaroidCertificateCarousel({
     setIsPanning(false)
   }
 
-  const stepZoomCert = (dir: number) => {
-    const nextIdx = (zoomCertIndex + dir + n) % n
-    setZoomCertIndex(nextIdx)
-    setActive(nextIdx)
-    setZoomLevel(1)
-    setPanOffset({ x: 0, y: 0 })
-  }
+  const stepZoomCert = React.useCallback(
+    (dir: number) => {
+      const nextIdx = (zoomCertIndex + dir + n) % n
+      setZoomCertIndex(nextIdx)
+      setActive(nextIdx)
+      setZoomLevel(1)
+      setPanOffset({ x: 0, y: 0 })
+    },
+    [zoomCertIndex, n]
+  )
 
   // Keyboard navigation & security protection
   React.useEffect(() => {
@@ -481,7 +484,7 @@ export function PolaroidCertificateCarousel({
 
     window.addEventListener("keydown", handleKeyDown)
     return () => window.removeEventListener("keydown", handleKeyDown)
-  }, [zoomModalOpen, zoomCertIndex, n, triggerSecurityAlert, closeZoomModal])
+  }, [zoomModalOpen, zoomCertIndex, n, triggerSecurityAlert, closeZoomModal, step, stepZoomCert])
 
   // Window Blur Detection
   React.useEffect(() => {

@@ -22,7 +22,6 @@ import { resolveVisibleSocialLinks } from "@/lib/socialLinks";
 // Modular Tabs
 import { InquiriesTab } from "./tabs/InquiriesTab";
 import { DesktopCoverStudioTab } from "./tabs/DesktopCoverStudioTab";
-import { MobileCoverStudioTab } from "./tabs/MobileCoverStudioTab";
 import { AboutTab } from "./tabs/AboutTab";
 import { ExperienceTab } from "./tabs/ExperienceTab";
 import { ProjectsTab } from "./tabs/ProjectsTab";
@@ -1067,11 +1066,12 @@ export default function AdminPage() {
               )}
 
               {activeTab === "mobile-cover" && (
-                <MobileCoverStudioTab
+                <DesktopCoverStudioTab
                   portfolio={portfolio}
                   setPortfolio={setPortfolio}
                   saveInstantly={saveInstantly}
                   onNavigateTab={(tab) => setActiveTab(tab)}
+                  defaultDevice="mobile"
                 />
               )}
 

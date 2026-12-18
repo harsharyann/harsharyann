@@ -461,8 +461,7 @@ html.dark .sketch-button-outline:hover {
 /* Typography Helpers */
 @font-face {
   font-family: 'Amanojaku';
-  src: url('/fonts/Amanojaku-Demo.otf') format('opentype'),
-       url('/fonts/Amanojaku Demo.otf') format('opentype');
+  src: url('/fonts/Amanojaku-Demo.otf') format('opentype');
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
@@ -470,8 +469,7 @@ html.dark .sketch-button-outline:hover {
 
 @font-face {
   font-family: 'Amanojaku';
-  src: url('/fonts/Amanojaku-Demo.otf') format('opentype'),
-       url('/fonts/Amanojaku Demo.otf') format('opentype');
+  src: url('/fonts/Amanojaku-Demo.otf') format('opentype');
   font-weight: 900;
   font-style: normal;
   font-display: swap;

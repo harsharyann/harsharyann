@@ -1,7 +1,6 @@
 "use client"
 
 import * as React from "react"
-import Link from "next/link"
 import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { Lock } from "lucide-react"
@@ -180,35 +179,6 @@ export interface CrewMember {
   name?: string
   says?: string
 }
-
-// Option A: Vibrant Neo-Pop Doodle Palette for "HARSH ARYAN"
-const LETTER_COLORS = [
-  "#FF2A55", // H — Hot Punch Coral Red
-  "#FF9500", // A — Electric Sunshine Tangerine
-  "#10B981", // R — Mint Emerald Green
-  "#8B5CF6", // S — Electric Violet Purple
-  "#06B6D4", // H — Neon Cyan Sky
-  "transparent", // ' ' space
-  "#FF5722", // A — Warm Sunset Tangerine
-  "#FBBF24", // R — Warm Golden Amber
-  "#3B82F6", // Y — Electric Cobalt Blue
-  "#14B8A6", // A — Bright Mint Green
-  "#EC4899", // N — Bubblegum Orchid Pink
-]
-
-const DARK_LETTER_COLORS = [
-  "#FF4D6D", // H — Neon Rose
-  "#FFA726", // A — Warm Amber
-  "#34D399", // R — Neon Mint
-  "#A78BFA", // S — Bright Violet
-  "#38BDF8", // H — Electric Cyan
-  "transparent", // ' ' space
-  "#FB7185", // A — Coral Sunset
-  "#FCD34D", // R — Sunshine Yellow
-  "#60A5FA", // Y — Neon Blue
-  "#2DD4BF", // A — Bright Teal
-  "#F472B6", // N — Neon Pink
-]
 
 // Default crew arranged across "HARSH ARYAN"
 // H (0), A (1), R (2), S (3), H (4), ' ' (5), A (6), R (7), Y (8), A (9), N (10)
@@ -754,8 +724,6 @@ export function DoodleCrewCover({
     photoCandidates[photoCandidates.length - 1];
 
   const router = useRouter()
-  const isLeavingRef = React.useRef(false)
-  const [isLeaving, setIsLeaving] = React.useState(false)
 
   React.useEffect(() => {
     // In single-page mode, about is an in-page section
@@ -776,16 +744,12 @@ export function DoodleCrewCover({
   const rootRef = React.useRef<HTMLDivElement | null>(null)
   const svgRef = React.useRef<SVGSVGElement | null>(null)
   const worldRef = React.useRef<HTMLDivElement | null>(null)
-  const crewLayerRefs = React.useRef<(SVGGElement | null)[]>([])
   const eyeRefs = React.useRef<{ blink: SVGGElement | null; pupil: SVGGElement | null }[][]>([])
   const doodleRefs = React.useRef<(HTMLDivElement | null)[]>([])
 
   const [metrics, setMetrics] = React.useState(() => estimate(word))
   const [play] = React.useState(true)
   const [reduced, setReduced] = React.useState(false)
-  const [talking, setTalking] = React.useState(-1)
-  const [hopping, setHopping] = React.useState(-1)
-  const talkTimer = React.useRef(0)
 
 
   // Measure font on client
@@ -825,75 +789,8 @@ export function DoodleCrewCover({
     [crew, chars.length, layout, cap]
   )
 
-  const view = React.useMemo(() => {
-    let l = 0
-    let r = layout.width
-    let t = -cap
-    let b = 30
-    for (const p of placed) {
-      const bx = p.flip > 0 ? [p.art.box.l, p.art.box.r] : [-p.art.box.r, -p.art.box.l]
-      l = Math.min(l, p.x + bx[0] * p.scale)
-      r = Math.max(r, p.x + bx[1] * p.scale)
-      t = Math.min(t, p.y + p.art.box.t * p.scale)
-      b = Math.max(b, p.y + p.art.box.b * p.scale)
-    }
-    const padX = 54
-    const padY = 28
-    return { x: l - padX, y: t - padY, w: r - l + padX * 2, h: b - t + padY * 2 }
-  }, [layout, placed, cap])
-
   const words = (tagline || "").split(/\s+/).filter(Boolean)
   const tl = timeline(chars.length, placed.length, words.length)
-
-  const ground = React.useMemo(() => {
-    const x0 = view.x + 6
-    const x1 = view.x + view.w - 6
-    let d = "M" + x0.toFixed(1) + " 6"
-    const n = 16
-    for (let k = 1; k <= n; k++) {
-      const x = x0 + ((x1 - x0) * k) / n
-      d +=
-        " Q" +
-        (x - (x1 - x0) / n / 2).toFixed(1) +
-        " " +
-        (6 + (hash(k * 3.1) - 0.5) * 5).toFixed(1) +
-        " " +
-        x.toFixed(1) +
-        " " +
-        (6 + (hash(k * 7.7) - 0.5) * 2).toFixed(1)
-    }
-    let tufts = ""
-    for (let k = 0; k < 22; k++) {
-      const x = x0 + 20 + hash(k * 11.3) * (x1 - x0 - 40)
-      const s = 0.7 + hash(k * 5.9) * 0.6
-      tufts +=
-        "M" +
-        x.toFixed(1) +
-        " 6 l" +
-        (2 * s).toFixed(1) +
-        " " +
-        (-9 * s).toFixed(1) +
-        " M" +
-        (x + 3 * s).toFixed(1) +
-        " 6 l" +
-        (1 * s).toFixed(1) +
-        " " +
-        (-12 * s).toFixed(1) +
-        " M" +
-        (x + 6 * s).toFixed(1) +
-        " 6 l" +
-        (-1 * s).toFixed(1) +
-        " " +
-        (-7 * s).toFixed(1) +
-        " "
-    }
-    const pebbles = Array.from({ length: 9 }, (_, k) => ({
-      x: x0 + 40 + hash(k * 17.1) * (x1 - x0 - 80),
-      y: 14 + hash(k * 2.3) * 8,
-      r: 2 + hash(k * 9.4) * 2.6,
-    }))
-    return { d, tufts, pebbles }
-  }, [view])
 
   // Doodles state
   const doodleList = React.useMemo(() => {
@@ -1103,8 +1000,6 @@ export function DoodleCrewCover({
     return () => cancelAnimationFrame(raf)
   }, [placed, play, reduced, interactive, uid, tl.doodles])
 
-  React.useEffect(() => () => window.clearTimeout(talkTimer.current), [])
-
   const onPointerMove = (e: React.PointerEvent) => {
     const s = sim.current
     s.px = e.clientX
@@ -1122,18 +1017,6 @@ export function DoodleCrewCover({
     sim.current.inside = false
   }
 
-  const poke = (c: number) => {
-    if (!interactive) return
-    setTalking(c)
-    setHopping(-1)
-    requestAnimationFrame(() => setHopping(c))
-    window.clearTimeout(talkTimer.current)
-    talkTimer.current = window.setTimeout(() => {
-      setTalking(-1)
-      setHopping(-1)
-    }, 2800)
-  }
-
   const popDoodle = (k: number) => {
     if (!interactive) return
     const f = sim.current.floaters[k]
@@ -1142,50 +1025,6 @@ export function DoodleCrewCover({
       paintDoodles()
     }
   }
-
-  const hatch = "url(#" + uid + "-hatch)"
-  const pct = (v: number, base: number, span: number) => (((v - base) / span) * 100).toFixed(3) + "%"
-
-  const renderCrew = (p: (typeof placed)[number], part: "body" | "front") => (
-    <g
-      key={p.i + part}
-      transform={
-        "translate(" + p.x.toFixed(2) + " " + p.y.toFixed(2) + ") scale(" + (p.scale * p.flip).toFixed(4) + " " + p.scale.toFixed(4) + ")"
-      }
-    >
-      <g className={"dcf-arrive dcf-arrive-" + p.seat} style={{ "--d": tl.member(p.i) + "ms" } as React.CSSProperties}>
-        <g className={"dcf-hopper" + (hopping === p.i ? " is-hop" : "")}>
-          <g className={"dcf-art" + (p.art.idle ? " " + p.art.idle : "")} style={{ "--i": p.i } as React.CSSProperties}>
-            {part === "body" ? (
-              <>
-                {p.art.body(hatch)}
-                {p.art.eyes.map((eye, e) => (
-                  <g
-                    key={e}
-                    ref={(el) => {
-                      ;(eyeRefs.current[p.i] ||= [])[e] = { ...(eyeRefs.current[p.i]?.[e] || { pupil: null }), blink: el }
-                    }}
-                  >
-                    {eye.r > 0 && <circle cx={eye.x} cy={eye.y} r={eye.r} />}
-                    <g
-                      ref={(el) => {
-                        ;(eyeRefs.current[p.i] ||= [])[e] = { ...(eyeRefs.current[p.i]?.[e] || { blink: null }), pupil: el }
-                      }}
-                    >
-                      <circle className="k" cx={eye.x} cy={eye.y} r={eye.pupil} />
-                      <circle className="dcf-glint" cx={eye.x + eye.pupil * 0.35} cy={eye.y - eye.pupil * 0.4} r={eye.pupil * 0.32} />
-                    </g>
-                  </g>
-                ))}
-              </>
-            ) : (
-              p.art.front?.()
-            )}
-          </g>
-        </g>
-      </g>
-    </g>
-  )
 
   const scopedCoverCss = React.useMemo(() => {
     if (!isPreview) return COVER_CSS;
@@ -1205,7 +1044,7 @@ export function DoodleCrewCover({
         isPreview
           ? `${isDark ? "dark dcf-preview-dark" : "dcf-preview-light"} dcf-preview-mode`
           : ""
-      } ${isLeaving ? "is-leaving" : ""} ${className || ""}`}
+      } ${className || ""}`}
       data-play={play || reduced ? "1" : "0"}
       data-interactive={interactive ? "1" : "0"}
       onPointerMove={onPointerMove}
@@ -1564,8 +1403,7 @@ export function DoodleCrewCover({
 const COVER_CSS = `
 @font-face {
   font-family: 'Amanojaku';
-  src: url('/fonts/Amanojaku-Demo.otf') format('opentype'),
-       url('/fonts/Amanojaku Demo.otf') format('opentype');
+  src: url('/fonts/Amanojaku-Demo.otf') format('opentype');
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
@@ -1573,8 +1411,7 @@ const COVER_CSS = `
 
 @font-face {
   font-family: 'Amanojaku';
-  src: url('/fonts/Amanojaku-Demo.otf') format('opentype'),
-       url('/fonts/Amanojaku Demo.otf') format('opentype');
+  src: url('/fonts/Amanojaku-Demo.otf') format('opentype');
   font-weight: 900;
   font-style: normal;
   font-display: swap;
