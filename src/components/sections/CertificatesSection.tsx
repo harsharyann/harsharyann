@@ -228,30 +228,27 @@ export function CertificatesSection({ id = "certificates" }: { id?: string }) {
     return fromCerts
   }, [certsList])
 
-  // Reset active filter if current active category no longer exists
-  React.useEffect(() => {
-    if (activeCategory !== "All" && !dynamicCategoryNames.includes(activeCategory)) {
-      setActiveCategory("All")
-    }
-  }, [activeCategory, dynamicCategoryNames])
-
-  const COLOR_PALETTE = ["indigo", "emerald", "cyan", "amber", "red", "purple", "teal", "orange"]
+  const effectiveCategory =
+    activeCategory === "All" || dynamicCategoryNames.includes(activeCategory)
+      ? activeCategory
+      : "All"
 
   const categories = React.useMemo(() => {
+    const palette = ["indigo", "emerald", "cyan", "amber", "red", "purple", "teal", "orange"]
     return [
       { label: "All", name: "ALL CERTIFICATES", color: "all" },
       ...dynamicCategoryNames.map((name, idx) => ({
         label: name,
         name: name.toUpperCase(),
-        color: COLOR_PALETTE[idx % COLOR_PALETTE.length],
+        color: palette[idx % palette.length],
       })),
     ]
   }, [dynamicCategoryNames])
 
   const filtered =
-    activeCategory === "All"
+    effectiveCategory === "All"
       ? certsList
-      : certsList.filter((c) => c.category === activeCategory)
+      : certsList.filter((c) => c.category === effectiveCategory)
 
   return (
     <section id={id} className="py-12 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-6xl xl:max-w-7xl mx-auto space-y-10 sm:space-y-12 scroll-mt-14">
@@ -300,7 +297,7 @@ export function CertificatesSection({ id = "certificates" }: { id?: string }) {
                 ? certsList.length
                 : certsList.filter((c) => c.category === cat.label).length
 
-            const isActive = activeCategory === cat.label
+            const isActive = effectiveCategory === cat.label
 
             let activeStyle = "bg-black text-white shadow-[2.5px_2.5px_0_#f59e0b]"
             if (cat.color === "purple") {
@@ -449,7 +446,7 @@ export function CertificatesSection({ id = "certificates" }: { id?: string }) {
                   };
 
                   const customColorKey = (item.color || "").toLowerCase().trim();
-                  const colorOverrideMap: Record<string, any> = {
+                  const colorOverrideMap: Record<string, Partial<typeof defaultTheme>> = {
                     amber: {
                       border: "border-black dark:border-amber-400/90",
                       shadow: "shadow-[4px_4px_0_#f59e0b] dark:shadow-[4px_4px_0_#fbbf24,0_0_24px_rgba(251,191,36,0.18)]",

@@ -1010,17 +1010,25 @@ export function DoodleCrewCover({
     const s = sim.current
     let raf = 0
     let last = performance.now()
-    let boilAt = 0
-    let boil = 0
+    let cachedInvCtm: DOMMatrix | null = null
+    let ctmW = 0
     const rand = () => {
       s.seed = (s.seed * 16807) % 2147483647
       return s.seed / 2147483647
     }
     const svgPoint = (svg: SVGSVGElement, cx: number, cy: number) => {
-      const m = svg.getScreenCTM()
-      if (!m) return null
-      const inv = m.inverse()
-      return { x: inv.a * cx + inv.c * cy + inv.e, y: inv.b * cx + inv.d * cy + inv.f }
+      if (!cachedInvCtm || ctmW !== s.w) {
+        const m = svg.getScreenCTM()
+        if (m) {
+          cachedInvCtm = m.inverse()
+          ctmW = s.w
+        }
+      }
+      if (!cachedInvCtm) return null
+      return {
+        x: cachedInvCtm.a * cx + cachedInvCtm.c * cy + cachedInvCtm.e,
+        y: cachedInvCtm.b * cx + cachedInvCtm.d * cy + cachedInvCtm.f,
+      }
     }
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame)
@@ -1088,14 +1096,6 @@ export function DoodleCrewCover({
           if (!reduced) for (const f of s.floaters) stepFloater(f, dt, t, s.w, s.h, px, py, 110, rand)
           paintDoodles()
         }
-      }
-
-      // 8fps line boil - active on hover/interaction to preserve GPU raster pipeline
-      if (!reduced && s.inside && now - boilAt > 130) {
-        boilAt = now
-        boil = (boil + 1) % 3
-        const f = "url(#" + uid + "-boil" + boil + ")"
-        for (const el of crewLayerRefs.current) if (el) el.setAttribute("filter", f)
       }
     }
     raf = requestAnimationFrame(frame)
@@ -1316,6 +1316,16 @@ export function DoodleCrewCover({
               
               {/* Photo Inset Frame */}
               <div className="relative aspect-[4/5] w-full rounded-2xl overflow-hidden border-2 border-black/20 dark:border-white/20 bg-stone-200 dark:bg-stone-900 shadow-inner group">
+                {(portfolio?.personal?.coverPhotoZoom ?? portfolio?.personal?.desktopPhotoZoom ?? 1) < 1 && (
+                  <Image
+                    src={displayPhotoSrc}
+                    alt=""
+                    fill
+                    unoptimized
+                    aria-hidden="true"
+                    className="object-cover scale-115 blur-xl opacity-45 pointer-events-none select-none"
+                  />
+                )}
                 <Image
                   key={displayPhotoSrc}
                   src={displayPhotoSrc}

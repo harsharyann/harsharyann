@@ -274,8 +274,22 @@ export async function extractPhotoPalette(
     let pal = await loadImage(imageSrc, true);
 
     if (!pal && /^https?:\/\//i.test(imageSrc)) {
-      const proxiedUrl = `/api/proxy-image?url=${encodeURIComponent(imageSrc)}`;
-      pal = await loadImage(proxiedUrl, false);
+      let canProxy = false;
+      try {
+        const host = new URL(imageSrc).hostname.toLowerCase();
+        canProxy =
+          host === "drive.google.com" ||
+          host === "docs.google.com" ||
+          host === "lh3.googleusercontent.com" ||
+          host.endsWith(".googleusercontent.com") ||
+          host === "images.unsplash.com" ||
+          host === "avatars.githubusercontent.com" ||
+          host === "raw.githubusercontent.com";
+      } catch {}
+      if (canProxy) {
+        const proxiedUrl = `/api/proxy-image?url=${encodeURIComponent(imageSrc)}`;
+        pal = await loadImage(proxiedUrl, false);
+      }
     }
 
     const finalPalette = pal || fallbackPalette;

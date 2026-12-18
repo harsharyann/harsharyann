@@ -299,17 +299,12 @@ export function PolaroidCertificateCarousel({
   const [panStart, setPanStart] = React.useState({ x: 0, y: 0 })
   const [isBlurredOnInactive, setIsBlurredOnInactive] = React.useState(false)
   const [securityToast, setSecurityToast] = React.useState<string | null>(null)
-  const [mounted, setMounted] = React.useState(false)
+  const mounted = React.useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  )
   const toastTimer = React.useRef<NodeJS.Timeout | null>(null)
-
-  React.useEffect(() => {
-    setMounted(true)
-  }, [])
-
-  // Reset active index when certificate list changes (e.g. filter clicked)
-  React.useEffect(() => {
-    setActive(0)
-  }, [certificates])
 
   // Lock body scroll while zoom modal is open
   React.useEffect(() => {
@@ -490,10 +485,7 @@ export function PolaroidCertificateCarousel({
 
   // Window Blur Detection
   React.useEffect(() => {
-    if (!zoomModalOpen) {
-      setIsBlurredOnInactive(false)
-      return
-    }
+    if (!zoomModalOpen) return
     const onBlur = () => setIsBlurredOnInactive(true)
     const onFocus = () => setIsBlurredOnInactive(false)
     window.addEventListener("blur", onBlur)

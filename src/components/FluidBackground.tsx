@@ -61,16 +61,16 @@ export function FluidBackground() {
         <>
           {/* Top-Right Indigo/Violet Nebula */}
           <div
-            className="absolute -top-32 -right-32 w-[720px] h-[640px] rounded-full pointer-events-none opacity-90 blur-[90px]"
+            className="absolute -top-32 -right-32 w-[520px] h-[460px] sm:w-[720px] sm:h-[640px] rounded-full pointer-events-none opacity-85 blur-[70px] sm:blur-[90px] transform-gpu"
             style={{
               background: "radial-gradient(circle, rgba(99, 102, 241, 0.18) 0%, rgba(168, 85, 247, 0.11) 45%, transparent 70%)",
             }}
             aria-hidden="true"
           />
 
-          {/* Mid-Left Cyber Emerald / Teal Aura */}
+          {/* Mid-Left Cyber Emerald / Teal Aura (desktop & tablet; avoids extra full-layer blur on mobile GPU) */}
           <div
-            className="absolute top-[38%] -left-40 w-[680px] h-[600px] rounded-full pointer-events-none opacity-85 blur-[95px]"
+            className="hidden sm:block absolute top-[38%] -left-40 w-[680px] h-[600px] rounded-full pointer-events-none opacity-85 blur-[95px] transform-gpu"
             style={{
               background: "radial-gradient(circle, rgba(20, 184, 166, 0.14) 0%, rgba(6, 182, 212, 0.08) 50%, transparent 70%)",
             }}
@@ -79,7 +79,7 @@ export function FluidBackground() {
 
           {/* Bottom-Right Solar Gold Star Glow */}
           <div
-            className="absolute -bottom-36 right-[5%] w-[650px] h-[550px] rounded-full pointer-events-none opacity-80 blur-[90px]"
+            className="hidden sm:block absolute -bottom-36 right-[5%] w-[650px] h-[550px] rounded-full pointer-events-none opacity-80 blur-[90px] transform-gpu"
             style={{
               background: "radial-gradient(circle, rgba(245, 158, 11, 0.13) 0%, rgba(239, 68, 68, 0.06) 50%, transparent 70%)",
             }}

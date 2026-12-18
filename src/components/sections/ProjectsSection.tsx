@@ -254,30 +254,27 @@ export function ProjectsSection({ id = "projects" }: { id?: string }) {
     return fromProjects
   }, [projectsList])
 
-  // Reset active filter if current active category no longer exists
-  React.useEffect(() => {
-    if (activeCategory !== "All" && !dynamicCategoryNames.includes(activeCategory)) {
-      setActiveCategory("All")
-    }
-  }, [activeCategory, dynamicCategoryNames])
-
-  const COLOR_PALETTE = ["purple", "emerald", "cyan", "amber", "rose", "indigo", "teal", "orange"]
+  const effectiveCategory =
+    activeCategory === "All" || dynamicCategoryNames.includes(activeCategory)
+      ? activeCategory
+      : "All"
 
   const categories = React.useMemo(() => {
+    const palette = ["purple", "emerald", "cyan", "amber", "rose", "indigo", "teal", "orange"]
     return [
       { label: "All", name: "ALL PROJECTS", color: "all" },
       ...dynamicCategoryNames.map((name, idx) => ({
         label: name,
         name: name.toUpperCase(),
-        color: COLOR_PALETTE[idx % COLOR_PALETTE.length],
+        color: palette[idx % palette.length],
       })),
     ]
   }, [dynamicCategoryNames])
 
   const filtered =
-    activeCategory === "All"
+    effectiveCategory === "All"
       ? projectsList
-      : projectsList.filter((p) => p.category === activeCategory)
+      : projectsList.filter((p) => p.category === effectiveCategory)
 
   const themeMap: Record<
     string,
@@ -589,7 +586,7 @@ export function ProjectsSection({ id = "projects" }: { id?: string }) {
                     ? projectsList.length
                     : projectsList.filter((p) => p.category === cat.label).length
 
-                const isActive = activeCategory === cat.label
+                const isActive = effectiveCategory === cat.label
 
                 let activeStyle = "bg-black text-white shadow-[2.5px_2.5px_0_#8b5cf6]"
                 if (cat.color === "purple") {

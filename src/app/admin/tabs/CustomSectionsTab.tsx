@@ -148,7 +148,7 @@ export function CustomSectionsTab({
     setItemTargetSectionId(sectionId);
     setEditingItemId(null);
     setItemForm({
-      id: `item-${Date.now()}`,
+      id: "",
       title: "",
       subtitle: "",
       date: new Date().getFullYear().toString(),
@@ -181,7 +181,11 @@ export function CustomSectionsTab({
       .map((t) => t.trim())
       .filter(Boolean);
 
-    const finalItem: CustomSectionItem = { ...itemForm, tags: parsedTags };
+    const finalItem: CustomSectionItem = {
+      ...itemForm,
+      id: itemForm.id || `item-${Date.now()}`,
+      tags: parsedTags,
+    };
 
     const updatedSections = sections.map((s) => {
       if (s.id !== itemTargetSectionId) return s;

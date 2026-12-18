@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Lock, Sparkles, Home, User, FolderCode, Award, Mail } from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
 
@@ -86,15 +86,16 @@ const NAV_ITEM_THEMES: Record<
 
 export function MagazineNav() {
   const pathname = usePathname();
+  const router = useRouter();
   const { isCoverOpen, openCover, data: portfolio } = usePortfolio();
   const [isOpen, setIsOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("cover");
   const [isScrolled, setIsScrolled] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Close dropdown on route change
+  // Close dropdown on route change (async microtask avoids cascading sync effect)
   useEffect(() => {
-    setIsOpen(false);
+    queueMicrotask(() => setIsOpen(false));
   }, [pathname]);
 
   // Close on Escape key
@@ -154,15 +155,6 @@ export function MagazineNav() {
             const rect = el.getBoundingClientRect();
             if (rect.top <= midTop && rect.bottom >= midBottom) {
               setActiveSection((prev) => (prev !== id ? id : prev));
-              if (typeof window !== "undefined") {
-                try {
-                  sessionStorage.setItem("socius_cover_dismissed", "true");
-                  sessionStorage.setItem("socius_last_section", id);
-                  if (window.history && window.location.hash !== `#${id}`) {
-                    window.history.replaceState(null, "", `/#${id}`);
-                  }
-                } catch {}
-              }
               ticking = false;
               return;
             }
@@ -176,6 +168,23 @@ export function MagazineNav() {
     handleScroll();
     return () => window.removeEventListener("scroll", handleScroll);
   }, [portfolio?.customSections]);
+
+  // Persist active section & URL hash softly after scroll settles (never inside scroll frames)
+  useEffect(() => {
+    if (typeof window === "undefined" || isCoverOpen || !activeSection || activeSection === "cover") {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      try {
+        sessionStorage.setItem("socius_cover_dismissed", "true");
+        sessionStorage.setItem("socius_last_section", activeSection);
+        if (window.history && window.location.hash !== `#${activeSection}`) {
+          window.history.replaceState(null, "", `/#${activeSection}`);
+        }
+      } catch {}
+    }, 180);
+    return () => window.clearTimeout(timer);
+  }, [activeSection, isCoverOpen]);
 
   // Hidden on admin route
   if (pathname === "/admin") {
@@ -270,7 +279,7 @@ export function MagazineNav() {
         window.history.pushState(null, "", `/#${targetId}`);
       }
     } else {
-      window.location.href = `/#${targetId}`;
+      router.push(`/#${targetId}`);
     }
   };
 

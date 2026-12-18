@@ -68,7 +68,7 @@ export function AboutTab({
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
   const [previewDark, setPreviewDark] = useState(false);
   const [previewFlipped, setPreviewFlipped] = useState(false);
-  const [previewPhotoIdx, setPreviewPhotoIdx] = useState(0);
+  const [failedPreviewUrls, setFailedPreviewUrls] = useState<string[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleAddQuickStat = () => {
@@ -104,12 +104,9 @@ export function AboutTab({
     [portfolio.personal.aboutPhotoUrl, portfolio.personal.coverPhotoUrl]
   );
 
-  React.useEffect(() => {
-    setPreviewPhotoIdx(0);
-  }, [photoCandidates]);
-
   const photoFormatted =
-    photoCandidates[previewPhotoIdx] || photoCandidates[photoCandidates.length - 1];
+    photoCandidates.find((src) => !failedPreviewUrls.includes(src)) ||
+    photoCandidates[photoCandidates.length - 1];
 
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -1137,8 +1134,8 @@ export function AboutTab({
                             portfolio.personal.aboutPhotoPositionY
                           )}
                           onError={() => {
-                            setPreviewPhotoIdx((idx) =>
-                              idx + 1 < photoCandidates.length ? idx + 1 : idx
+                            setFailedPreviewUrls((prev) =>
+                              prev.includes(photoFormatted) ? prev : [...prev, photoFormatted]
                             );
                           }}
                         />

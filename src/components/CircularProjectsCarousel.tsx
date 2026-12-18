@@ -90,15 +90,12 @@ export function CircularProjectsCarousel({
     touchStartYRef.current = null
   }
 
-  // Safety clamp activeIndex if projects list changes
-  useEffect(() => {
-    setActiveIndex(0)
-  }, [projects])
+  const safeActiveIndex = activeIndex < projectsLength ? activeIndex : 0
 
   const activeProject = useMemo(() => {
     if (!projectsLength) return null
-    return projects[activeIndex] || projects[0]
-  }, [activeIndex, projects, projectsLength])
+    return projects[safeActiveIndex] || projects[0]
+  }, [safeActiveIndex, projects, projectsLength])
 
   // Responsive container width measuring
   useEffect(() => {
@@ -164,9 +161,9 @@ export function CircularProjectsCarousel({
 
     const gap = calculateGap(containerWidth)
     const maxStickUp = gap * 0.75
-    const isActive = index === activeIndex
-    const isLeft = (activeIndex - 1 + projectsLength) % projectsLength === index
-    const isRight = (activeIndex + 1) % projectsLength === index
+    const isActive = index === safeActiveIndex
+    const isLeft = (safeActiveIndex - 1 + projectsLength) % projectsLength === index
+    const isRight = (safeActiveIndex + 1) % projectsLength === index
     const isMobile = containerWidth < 640
 
     if (isActive) {
@@ -391,7 +388,7 @@ export function CircularProjectsCarousel({
               onTouchEnd={handleTouchEnd}
             >
               {projects.map((proj, idx) => {
-                const isActive = idx === activeIndex
+                const isActive = idx === safeActiveIndex
                 const style = getCard3DStyle(idx)
                 const theme = getProjectTheme(proj, idx)
 
@@ -534,7 +531,7 @@ export function CircularProjectsCarousel({
                     onClick={() => goTo(i)}
                     aria-label={`Jump to project ${i + 1}`}
                     className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                      i === activeIndex
+                      i === safeActiveIndex
                         ? "w-6 bg-black dark:bg-white"
                         : "w-1.5 bg-stone-300 dark:bg-stone-700 hover:bg-stone-400"
                     }`}
@@ -561,7 +558,7 @@ export function CircularProjectsCarousel({
                 <div className="flex flex-wrap items-center justify-between gap-2.5 pb-2.5 border-b-2 border-black/15 dark:border-stone-800">
                   <div className="flex items-center gap-2">
                     <span className="sketch-stamp text-[10px] bg-black text-white dark:bg-white dark:text-black font-black">
-                      FEATURED BUILD 0{activeIndex + 1} / 0{projectsLength}
+                      FEATURED BUILD 0{safeActiveIndex + 1} / 0{projectsLength}
                     </span>
                   </div>
 
@@ -679,7 +676,7 @@ export function CircularProjectsCarousel({
                   Browse Projects:
                 </span>
                 <span className="font-mono text-xs font-black text-black dark:text-white px-2.5 py-0.5 rounded-md border border-black dark:border-white bg-white dark:bg-stone-800">
-                  {activeIndex + 1 < 10 ? `0${activeIndex + 1}` : activeIndex + 1} / {projectsLength < 10 ? `0${projectsLength}` : projectsLength}
+                  {safeActiveIndex + 1 < 10 ? `0${safeActiveIndex + 1}` : safeActiveIndex + 1} / {projectsLength < 10 ? `0${projectsLength}` : projectsLength}
                 </span>
               </div>
 

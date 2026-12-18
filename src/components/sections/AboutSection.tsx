@@ -12,19 +12,16 @@ import {
   Brain,
   Code2,
   FolderGit2,
-  Compass,
   Sparkles,
   GraduationCap,
   MapPin,
   Laptop,
-  Send,
   Terminal,
   Database,
   Cpu,
   BookOpen,
   Globe,
   Briefcase,
-  Calendar,
   ArrowUpRight,
   CheckCircle2,
   ArrowRight,
@@ -717,12 +714,15 @@ export function AboutSection({ id = "about" }: { id?: string }) {
     () => buildPhotoFallbackChain(personal?.aboutPhotoUrl, personal?.coverPhotoUrl),
     [personal?.aboutPhotoUrl, personal?.coverPhotoUrl]
   )
-  const [aboutPhotoIdx, setAboutPhotoIdx] = React.useState(0)
-  React.useEffect(() => {
-    setAboutPhotoIdx(0)
-  }, [aboutPhotoCandidates])
+  const [failedAboutUrls, setFailedAboutUrls] = React.useState<string[]>([])
   const aboutPhotoSrc =
-    aboutPhotoCandidates[aboutPhotoIdx] || aboutPhotoCandidates[aboutPhotoCandidates.length - 1]
+    aboutPhotoCandidates.find((src) => !failedAboutUrls.includes(src)) ||
+    aboutPhotoCandidates[aboutPhotoCandidates.length - 1]
+  const markAboutPhotoFailed = () => {
+    setFailedAboutUrls((prev) =>
+      prev.includes(aboutPhotoSrc) ? prev : [...prev, aboutPhotoSrc]
+    )
+  }
 
   const [isPhotoFlipped, setIsPhotoFlipped] = React.useState(false)
   const canFlipPhoto = personal?.enableAboutPhotoFlip !== false
@@ -1057,6 +1057,16 @@ export function AboutSection({ id = "about" }: { id?: string }) {
               >
                 {/* Top Inset Photo Recess */}
                 <div className="relative aspect-[4/5] w-full rounded-xl overflow-hidden border-2 border-black/20 dark:border-white/20 bg-stone-200 dark:bg-stone-900 shadow-inner group">
+                  {(personal?.aboutPhotoZoom ?? 1) < 1 && (
+                    <Image
+                      src={aboutPhotoSrc}
+                      alt=""
+                      fill
+                      unoptimized
+                      aria-hidden="true"
+                      className="object-cover scale-115 blur-xl opacity-45 pointer-events-none select-none"
+                    />
+                  )}
                   <Image
                     key={aboutPhotoSrc}
                     src={aboutPhotoSrc}
@@ -1071,11 +1081,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                       personal.aboutPhotoPositionX,
                       personal.aboutPhotoPositionY
                     )}
-                    onError={() => {
-                      setAboutPhotoIdx((idx) =>
-                        idx + 1 < aboutPhotoCandidates.length ? idx + 1 : idx
-                      );
-                    }}
+                    onError={markAboutPhotoFailed}
                   />
 
                   {/* Photo Corner Mounting Brackets */}
@@ -1290,6 +1296,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                             personal.aboutPhotoPositionX,
                             personal.aboutPhotoPositionY
                           )}
+                          onError={markAboutPhotoFailed}
                         />
                       </div>
                       <div className="min-w-0">
@@ -1555,7 +1562,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
               CORE CAPABILITIES
             </span>
             <span className="font-mono text-xs font-black uppercase text-stone-400 dark:text-stone-500">
-              // TECHNICAL ARSENAL
+              {"// TECHNICAL ARSENAL"}
             </span>
           </div>
           <PaperPlaneFlightDoodle />
@@ -1750,6 +1757,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                                       personal?.aboutPhotoPositionX,
                                       personal?.aboutPhotoPositionY
                                     )}
+                                    onError={markAboutPhotoFailed}
                                   />
                                 </div>
                                 <div className="min-w-0">

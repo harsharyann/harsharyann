@@ -30,13 +30,9 @@ function CertThumbnail({ imageUrl, title }: { imageUrl?: string; title: string }
     () => (imageUrl ? buildPhotoFallbackChain(imageUrl).slice(0, -1) : []),
     [imageUrl]
   );
-  const [idx, setIdx] = useState(0);
+  const [failedUrls, setFailedUrls] = useState<string[]>([]);
 
-  React.useEffect(() => {
-    setIdx(0);
-  }, [candidates]);
-
-  const src = candidates[idx];
+  const src = candidates.find((c) => !failedUrls.includes(c));
   if (!src) {
     return (
       <div className="w-full h-full flex flex-col items-center justify-center text-stone-400 font-mono text-xs gap-1">
@@ -55,7 +51,7 @@ function CertThumbnail({ imageUrl, title }: { imageUrl?: string; title: string }
       unoptimized
       className="object-cover group-hover:scale-105 transition-transform duration-300"
       onError={() => {
-        setIdx((prev) => (prev + 1 < candidates.length ? prev + 1 : prev));
+        setFailedUrls((prev) => (prev.includes(src) ? prev : [...prev, src]));
       }}
     />
   );

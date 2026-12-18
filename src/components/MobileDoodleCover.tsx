@@ -297,6 +297,16 @@ export function MobileDoodleCover({
         <div className="w-full max-w-[305px] sm:max-w-[320px] h-full max-h-[385px] min-h-[210px] rounded-3xl bg-[#fffdfa] dark:bg-[#13141b] border-2 border-black dark:border-white shadow-[6px_6px_0_#000] dark:shadow-[6px_6px_0_#fff] p-3 flex flex-col gap-2.5">
           {/* Photo Inset Frame */}
           <div className="relative flex-1 min-h-0 w-full rounded-2xl overflow-hidden border-2 border-black/20 dark:border-white/20 bg-stone-200 dark:bg-stone-900 shadow-inner">
+            {(portfolio?.personal?.coverPhotoZoom ?? portfolio?.personal?.desktopPhotoZoom ?? 1) < 1 && (
+              <Image
+                src={displayPhotoSrc}
+                alt=""
+                fill
+                unoptimized
+                aria-hidden="true"
+                className="object-cover scale-115 blur-xl opacity-45 pointer-events-none select-none"
+              />
+            )}
             <Image
               key={displayPhotoSrc}
               src={displayPhotoSrc}

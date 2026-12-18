@@ -233,13 +233,12 @@ export function DailySpark({
   const [isTyping, setIsTyping] = useState<boolean>(false)
   const [copied, setCopied] = useState<boolean>(false)
 
-  // Use stable default (1) during SSR & initial hydration to ensure zero mismatch,
-  // then seamlessly sync to the client's actual day of week in useEffect.
-  const [currentWeekday, setCurrentWeekday] = useState<number>(1)
-
-  useEffect(() => {
-    setCurrentWeekday(new Date().getDay())
-  }, [])
+  // Stable weekday snapshot across SSR and client without cascading useEffect setState
+  const currentWeekday = useSyncExternalStore(
+    emptySubscribe,
+    () => new Date().getDay(),
+    () => 1
+  )
 
   const effectiveWeekday =
     previewDayIndex !== undefined && previewDayIndex !== null
