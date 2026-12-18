@@ -3,17 +3,20 @@
 import React, { useState, useRef } from "react";
 import Image from "next/image";
 import {
-  User,
   Check,
   Upload,
   Image as ImageIcon,
   Highlighter,
   Eye,
+  EyeOff,
   Sun,
   Moon,
   Plus,
   Trash2,
   BarChart3,
+  RotateCw,
+  Briefcase,
+  GraduationCap,
 } from "lucide-react";
 import {
   BaseTabProps,
@@ -63,6 +66,7 @@ export function AboutTab({
 }: BaseTabProps) {
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
   const [previewDark, setPreviewDark] = useState(false);
+  const [previewFlipped, setPreviewFlipped] = useState(false);
   const [previewPhotoIdx, setPreviewPhotoIdx] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -300,6 +304,334 @@ export function AboutTab({
                 }))
               }
             />
+          </div>
+
+          {/* 2b. Photo Card 3D Flip, Current Job & Education (Back Face Controls) */}
+          <div className={`${INK_CARD_CLASS} space-y-4`}>
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b-2 border-black/10">
+              <div className="flex items-center gap-2">
+                <RotateCw className="w-4 h-4 text-emerald-600" />
+                <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-stone-900">
+                  2b. Photo Card Flip &amp; Back Details
+                </h3>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const nextVal = portfolio.personal?.enableAboutPhotoFlip === false;
+                    const updated = {
+                      ...portfolio,
+                      personal: {
+                        ...portfolio.personal,
+                        enableAboutPhotoFlip: nextVal,
+                      },
+                    };
+                    setPortfolio(updated);
+                    void saveInstantly(
+                      updated,
+                      nextVal ? "Photo Card Flip enabled!" : "Photo Card Flip disabled!"
+                    );
+                  }}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border-2 border-black font-mono text-[11px] font-black uppercase shadow-[2px_2px_0_#000] transition-all cursor-pointer ${
+                    portfolio.personal?.enableAboutPhotoFlip !== false
+                      ? "bg-emerald-300 text-black"
+                      : "bg-stone-200 text-stone-700"
+                  }`}
+                >
+                  <RotateCw className="w-3 h-3" />
+                  <span>
+                    Flip: {portfolio.personal?.enableAboutPhotoFlip !== false ? "ON" : "OFF"}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    void saveInstantly(portfolio, "Photo card back details saved!")
+                  }
+                  className={INK_BUTTON_PRIMARY}
+                >
+                  <Check className="w-3.5 h-3.5" />
+                  <span>Save</span>
+                </button>
+              </div>
+            </div>
+
+            <p className="font-mono text-[11px] text-stone-600">
+              Visitors can click the About Photo Card to flip it over and view your Current Job &amp; Current Education. Toggle Flip ON/OFF or Hide/Unhide each section anytime.
+            </p>
+
+            {/* Current Job Details Editor */}
+            <div className="p-4 rounded-2xl bg-emerald-50/70 border-2 border-black space-y-3 shadow-[3px_3px_0_#000]">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-black/15">
+                <span className="inline-flex items-center gap-1.5 font-['Space_Grotesk'] text-xs font-black uppercase text-emerald-950">
+                  <Briefcase className="w-3.5 h-3.5 text-emerald-700" />
+                  <span>Current Job Details (Back of Photo Card)</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const nextVal = portfolio.personal?.showAboutFlipJob === false;
+                    const updated = {
+                      ...portfolio,
+                      personal: {
+                        ...portfolio.personal,
+                        showAboutFlipJob: nextVal,
+                      },
+                    };
+                    setPortfolio(updated);
+                    void saveInstantly(
+                      updated,
+                      nextVal ? "Current Job visible on card back!" : "Current Job hidden on card back."
+                    );
+                  }}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-black font-mono text-[10px] font-black uppercase cursor-pointer ${
+                    portfolio.personal?.showAboutFlipJob !== false
+                      ? "bg-emerald-300 text-black"
+                      : "bg-rose-200 text-rose-950"
+                  }`}
+                >
+                  {portfolio.personal?.showAboutFlipJob !== false ? (
+                    <>
+                      <Eye className="w-3 h-3" />
+                      <span>Visible</span>
+                    </>
+                  ) : (
+                    <>
+                      <EyeOff className="w-3 h-3" />
+                      <span>Hidden</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block font-mono text-[10px] font-bold text-stone-700 mb-0.5">
+                    Job Title / Role:
+                  </label>
+                  <input
+                    type="text"
+                    value={portfolio.personal.aboutFlipJobTitle ?? ""}
+                    onChange={(e) =>
+                      setPortfolio((prev) => ({
+                        ...prev,
+                        personal: { ...prev.personal, aboutFlipJobTitle: e.target.value },
+                      }))
+                    }
+                    placeholder={portfolio.personal.aboutCurrentWork || portfolio.personal.role || "AI|ML Scientist"}
+                    className={INK_INPUT_CLASS}
+                  />
+                </div>
+                <div>
+                  <label className="block font-mono text-[10px] font-bold text-stone-700 mb-0.5">
+                    Company / Organization:
+                  </label>
+                  <input
+                    type="text"
+                    value={portfolio.personal.aboutFlipJobOrg ?? ""}
+                    onChange={(e) =>
+                      setPortfolio((prev) => ({
+                        ...prev,
+                        personal: { ...prev.personal, aboutFlipJobOrg: e.target.value },
+                      }))
+                    }
+                    placeholder={portfolio.personal.aboutWorkPlace || "Google"}
+                    className={INK_INPUT_CLASS}
+                  />
+                </div>
+                <div>
+                  <label className="block font-mono text-[10px] font-bold text-stone-700 mb-0.5">
+                    Period / Tag:
+                  </label>
+                  <input
+                    type="text"
+                    value={portfolio.personal.aboutFlipJobPeriod ?? "Current"}
+                    onChange={(e) =>
+                      setPortfolio((prev) => ({
+                        ...prev,
+                        personal: { ...prev.personal, aboutFlipJobPeriod: e.target.value },
+                      }))
+                    }
+                    placeholder="2025 — Present"
+                    className={INK_INPUT_CLASS}
+                  />
+                </div>
+                <div>
+                  <label className="block font-mono text-[10px] font-bold text-stone-700 mb-0.5">
+                    Job Location:
+                  </label>
+                  <input
+                    type="text"
+                    value={portfolio.personal.aboutFlipJobLocation ?? ""}
+                    onChange={(e) =>
+                      setPortfolio((prev) => ({
+                        ...prev,
+                        personal: { ...prev.personal, aboutFlipJobLocation: e.target.value },
+                      }))
+                    }
+                    placeholder={portfolio.personal.location || "Chennai, India"}
+                    className={INK_INPUT_CLASS}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-mono text-[10px] font-bold text-stone-700 mb-0.5">
+                  Short Job Summary:
+                </label>
+                <textarea
+                  rows={2}
+                  value={portfolio.personal.aboutFlipJobSummary ?? ""}
+                  onChange={(e) =>
+                    setPortfolio((prev) => ({
+                      ...prev,
+                      personal: { ...prev.personal, aboutFlipJobSummary: e.target.value },
+                    }))
+                  }
+                  placeholder="What you build or lead in your current role..."
+                  className={INK_INPUT_CLASS}
+                />
+              </div>
+            </div>
+
+            {/* Current Education Details Editor */}
+            <div className="p-4 rounded-2xl bg-sky-50/75 border-2 border-black space-y-3 shadow-[3px_3px_0_#000]">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-black/15">
+                <span className="inline-flex items-center gap-1.5 font-['Space_Grotesk'] text-xs font-black uppercase text-indigo-950">
+                  <GraduationCap className="w-3.5 h-3.5 text-indigo-700" />
+                  <span>Current Education Details (Back of Photo Card)</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const nextVal = portfolio.personal?.showAboutFlipEducation === false;
+                    const updated = {
+                      ...portfolio,
+                      personal: {
+                        ...portfolio.personal,
+                        showAboutFlipEducation: nextVal,
+                      },
+                    };
+                    setPortfolio(updated);
+                    void saveInstantly(
+                      updated,
+                      nextVal
+                        ? "Current Education visible on card back!"
+                        : "Current Education hidden on card back."
+                    );
+                  }}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-black font-mono text-[10px] font-black uppercase cursor-pointer ${
+                    portfolio.personal?.showAboutFlipEducation !== false
+                      ? "bg-emerald-300 text-black"
+                      : "bg-rose-200 text-rose-950"
+                  }`}
+                >
+                  {portfolio.personal?.showAboutFlipEducation !== false ? (
+                    <>
+                      <Eye className="w-3 h-3" />
+                      <span>Visible</span>
+                    </>
+                  ) : (
+                    <>
+                      <EyeOff className="w-3 h-3" />
+                      <span>Hidden</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block font-mono text-[10px] font-bold text-stone-700 mb-0.5">
+                    Degree / Program:
+                  </label>
+                  <input
+                    type="text"
+                    value={portfolio.personal.aboutFlipEduDegree ?? ""}
+                    onChange={(e) =>
+                      setPortfolio((prev) => ({
+                        ...prev,
+                        personal: { ...prev.personal, aboutFlipEduDegree: e.target.value },
+                      }))
+                    }
+                    placeholder={portfolio.personal.aboutEducationDegree || portfolio.personal.degree || "BS in Data Science"}
+                    className={INK_INPUT_CLASS}
+                  />
+                </div>
+                <div>
+                  <label className="block font-mono text-[10px] font-bold text-stone-700 mb-0.5">
+                    College / University:
+                  </label>
+                  <input
+                    type="text"
+                    value={portfolio.personal.aboutFlipEduCollege ?? ""}
+                    onChange={(e) =>
+                      setPortfolio((prev) => ({
+                        ...prev,
+                        personal: { ...prev.personal, aboutFlipEduCollege: e.target.value },
+                      }))
+                    }
+                    placeholder={portfolio.personal.aboutEducationCollege || portfolio.personal.college || "IIT Madras"}
+                    className={INK_INPUT_CLASS}
+                  />
+                </div>
+                <div>
+                  <label className="block font-mono text-[10px] font-bold text-stone-700 mb-0.5">
+                    Duration / Period:
+                  </label>
+                  <input
+                    type="text"
+                    value={portfolio.personal.aboutFlipEduPeriod ?? "2024 — 2028"}
+                    onChange={(e) =>
+                      setPortfolio((prev) => ({
+                        ...prev,
+                        personal: { ...prev.personal, aboutFlipEduPeriod: e.target.value },
+                      }))
+                    }
+                    placeholder="2024 — 2028"
+                    className={INK_INPUT_CLASS}
+                  />
+                </div>
+                <div>
+                  <label className="block font-mono text-[10px] font-bold text-stone-700 mb-0.5">
+                    Status / Level:
+                  </label>
+                  <input
+                    type="text"
+                    value={portfolio.personal.aboutFlipEduStatus ?? "Undergraduate"}
+                    onChange={(e) =>
+                      setPortfolio((prev) => ({
+                        ...prev,
+                        personal: { ...prev.personal, aboutFlipEduStatus: e.target.value },
+                      }))
+                    }
+                    placeholder="Undergraduate"
+                    className={INK_INPUT_CLASS}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-mono text-[10px] font-bold text-stone-700 mb-0.5">
+                  Focus / Coursework Summary:
+                </label>
+                <textarea
+                  rows={2}
+                  value={portfolio.personal.aboutFlipEduSummary ?? ""}
+                  onChange={(e) =>
+                    setPortfolio((prev) => ({
+                      ...prev,
+                      personal: { ...prev.personal, aboutFlipEduSummary: e.target.value },
+                    }))
+                  }
+                  placeholder="Foundational mathematics, machine learning, and scientific computing."
+                  className={INK_INPUT_CLASS}
+                />
+              </div>
+            </div>
           </div>
 
           {/* Statement, Bio & Highlighter */}
@@ -572,42 +904,135 @@ export function AboutTab({
                 </p>
               </div>
 
-              {/* Photo Mount Card */}
+              {/* Photo Mount Card (Front / Back Preview) */}
               <div
-                className={`p-2.5 rounded-2xl border-2 ${
+                className={`p-3 rounded-2xl border-2 space-y-2 ${
                   previewDark
                     ? "bg-[#13141b] border-white shadow-[3px_3px_0_#fff]"
                     : "bg-white border-black shadow-[3px_3px_0_#000]"
                 }`}
               >
-                <div className="relative h-48 w-full rounded-xl overflow-hidden bg-stone-200 border border-black/15">
-                  {photoFormatted ? (
-                    <Image
-                      key={photoFormatted}
-                      src={photoFormatted}
-                      alt="About Preview"
-                      fill
-                      unoptimized
-                      style={getPhotoFramingStyle(
-                        portfolio.personal.aboutPhotoZoom,
-                        portfolio.personal.aboutPhotoPositionX,
-                        portfolio.personal.aboutPhotoPositionY
-                      )}
-                      onError={() => {
-                        setPreviewPhotoIdx((idx) =>
-                          idx + 1 < photoCandidates.length ? idx + 1 : idx
-                        );
-                      }}
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center font-mono text-xs text-stone-500">
-                      No About Photo
-                    </div>
+                <div className="flex items-center justify-between gap-2 pb-1 font-mono text-[9.5px]">
+                  <span className="uppercase font-black opacity-70">
+                    {portfolio.personal?.enableAboutPhotoFlip !== false
+                      ? previewFlipped
+                        ? "Card Back (Flipped)"
+                        : "Card Front"
+                      : "Flip Disabled (Front Only)"}
+                  </span>
+                  {portfolio.personal?.enableAboutPhotoFlip !== false && (
+                    <button
+                      type="button"
+                      onClick={() => setPreviewFlipped((f) => !f)}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-200 text-black border border-black font-black uppercase cursor-pointer"
+                    >
+                      <RotateCw className="w-2.5 h-2.5" />
+                      <span>{previewFlipped ? "Show Front" : "Flip Preview"}</span>
+                    </button>
                   )}
                 </div>
-                <div className="pt-2 flex items-center justify-center font-mono text-[10px] font-bold">
-                  <span>{portfolio.personal.name || "Harsh Aryan"}</span>
-                </div>
+
+                {!(portfolio.personal?.enableAboutPhotoFlip !== false && previewFlipped) ? (
+                  <>
+                    <div className="relative h-48 w-full rounded-xl overflow-hidden bg-stone-200 border border-black/15">
+                      {photoFormatted ? (
+                        <Image
+                          key={photoFormatted}
+                          src={photoFormatted}
+                          alt="About Preview"
+                          fill
+                          unoptimized
+                          style={getPhotoFramingStyle(
+                            portfolio.personal.aboutPhotoZoom,
+                            portfolio.personal.aboutPhotoPositionX,
+                            portfolio.personal.aboutPhotoPositionY
+                          )}
+                          onError={() => {
+                            setPreviewPhotoIdx((idx) =>
+                              idx + 1 < photoCandidates.length ? idx + 1 : idx
+                            );
+                          }}
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center font-mono text-xs text-stone-500">
+                          No About Photo
+                        </div>
+                      )}
+                    </div>
+                    <div className="pt-1 flex items-center justify-between font-mono text-[10px] font-bold">
+                      <span>{portfolio.personal.name || "Harsh Aryan"}</span>
+                      {portfolio.personal?.enableAboutPhotoFlip !== false && (
+                        <span className="opacity-60">↻ Flip</span>
+                      )}
+                    </div>
+                  </>
+                ) : (
+                  <div className="space-y-2 py-1">
+                    {portfolio.personal?.showAboutFlipJob !== false && (
+                      <div className="p-2.5 rounded-xl border border-black/30 bg-emerald-50 text-slate-900 space-y-1">
+                        <div className="flex items-center justify-between font-mono text-[8.5px] font-black uppercase text-emerald-800">
+                          <span>● Current Job</span>
+                          <span>{portfolio.personal.aboutFlipJobPeriod || "Current"}</span>
+                        </div>
+                        <div className="font-['Space_Grotesk'] text-xs font-black uppercase">
+                          {portfolio.personal.aboutFlipJobTitle ||
+                            portfolio.personal.aboutCurrentWork ||
+                            portfolio.personal.role ||
+                            "Teaching Assistant"}{" "}
+                          <span className="font-mono text-[10px] text-emerald-800">
+                            @
+                            {portfolio.personal.aboutFlipJobOrg ||
+                              portfolio.personal.aboutWorkPlace ||
+                              "IIT Madras"}
+                          </span>
+                        </div>
+                        {portfolio.personal.aboutFlipJobSummary && (
+                          <p className="text-[10px] text-stone-700 leading-snug">
+                            {portfolio.personal.aboutFlipJobSummary}
+                          </p>
+                        )}
+                      </div>
+                    )}
+
+                    {portfolio.personal?.showAboutFlipEducation !== false && (
+                      <div className="p-2.5 rounded-xl border border-black/30 bg-sky-50 text-slate-900 space-y-1">
+                        <div className="flex items-center justify-between font-mono text-[8.5px] font-black uppercase text-indigo-800">
+                          <span>🎓 Current Education</span>
+                          <span>
+                            {portfolio.personal.aboutFlipEduPeriod ||
+                              portfolio.personal.aboutFlipEduStatus ||
+                              "2024 — 2028"}
+                          </span>
+                        </div>
+                        <div className="font-['Space_Grotesk'] text-xs font-black uppercase">
+                          {portfolio.personal.aboutFlipEduDegree ||
+                            portfolio.personal.aboutEducationDegree ||
+                            portfolio.personal.degree ||
+                            "Data Science"}{" "}
+                          <span className="font-mono text-[10px] text-indigo-800">
+                            @
+                            {portfolio.personal.aboutFlipEduCollege ||
+                              portfolio.personal.aboutEducationCollege ||
+                              portfolio.personal.college ||
+                              "IIT Madras"}
+                          </span>
+                        </div>
+                        {portfolio.personal.aboutFlipEduSummary && (
+                          <p className="text-[10px] text-stone-700 leading-snug">
+                            {portfolio.personal.aboutFlipEduSummary}
+                          </p>
+                        )}
+                      </div>
+                    )}
+
+                    {portfolio.personal?.showAboutFlipJob === false &&
+                      portfolio.personal?.showAboutFlipEducation === false && (
+                        <div className="p-4 rounded-xl border border-dashed border-stone-400 text-center font-mono text-[10px] opacity-70">
+                          Both Job &amp; Education sections are hidden.
+                        </div>
+                      )}
+                  </div>
+                )}
               </div>
 
               {/* Bio Plaque */}

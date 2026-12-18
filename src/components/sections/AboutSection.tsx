@@ -29,6 +29,7 @@ import {
   CheckCircle2,
   ArrowRight,
   ArrowLeft,
+  RotateCw,
 } from "lucide-react"
 
 /**
@@ -714,6 +715,24 @@ export function AboutSection({ id = "about" }: { id?: string }) {
   const aboutPhotoSrc =
     aboutPhotoCandidates[aboutPhotoIdx] || aboutPhotoCandidates[aboutPhotoCandidates.length - 1]
 
+  const [isPhotoFlipped, setIsPhotoFlipped] = React.useState(false)
+  const canFlipPhoto = personal?.enableAboutPhotoFlip !== false
+  const isFlipped = canFlipPhoto && isPhotoFlipped
+  const showFlipJob = personal?.showAboutFlipJob !== false
+  const showFlipEdu = personal?.showAboutFlipEducation !== false
+
+  const flipJobTitle = (personal?.aboutFlipJobTitle || personal?.aboutCurrentWork || personal?.role || "").trim()
+  const flipJobOrg = (personal?.aboutFlipJobOrg || personal?.aboutWorkPlace || "").trim()
+  const flipJobPeriod = (personal?.aboutFlipJobPeriod || "Current").trim()
+  const flipJobLocation = (personal?.aboutFlipJobLocation || personal?.location || "").trim()
+  const flipJobSummary = (personal?.aboutFlipJobSummary || "").trim()
+
+  const flipEduDegree = (personal?.aboutFlipEduDegree || personal?.aboutEducationDegree || personal?.degree || portfolio?.education?.degree || "").trim()
+  const flipEduCollege = (personal?.aboutFlipEduCollege || personal?.aboutEducationCollege || personal?.college || portfolio?.education?.institution || "").trim()
+  const flipEduPeriod = (personal?.aboutFlipEduPeriod || portfolio?.education?.duration || "").trim()
+  const flipEduStatus = (personal?.aboutFlipEduStatus || personal?.year || portfolio?.education?.status || "").trim()
+  const flipEduSummary = (personal?.aboutFlipEduSummary || "").trim()
+
   // ── Work & Leadership: Hanging ID Pass Rack + Click-to-Inspect Details ──
   const [selectedBadgeStopId, setSelectedBadgeStopId] = React.useState<string>("")
   const detailsPanelRef = React.useRef<HTMLDivElement | null>(null)
@@ -878,209 +897,398 @@ export function AboutSection({ id = "about" }: { id?: string }) {
 
       {/* ── PROFILE & BIO ── */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left Column: Unified Bespoke Physical Exhibition Frame */}
+        {/* Left Column: Unified Bespoke Physical Exhibition Frame (3D Flippable) */}
         <div className="lg:col-span-5 flex flex-col items-center sm:items-start space-y-3">
           {/* Top Washi Tape (Realistic artist tape holding frame to graph paper) */}
-          <div className="w-28 sm:w-32 h-6 bg-[#fde047]/80 dark:bg-[#fde047]/45 border-t border-b border-black/25 shadow-xs rotate-[-1.5deg] mx-auto sm:ml-10 -mb-4 z-20 relative backdrop-blur-xs rounded-[2px]" />
+          <div className="w-28 sm:w-32 h-6 bg-[#fde047]/80 dark:bg-[#fde047]/45 border-t border-b border-black/25 shadow-xs rotate-[-1.5deg] mx-auto sm:ml-10 -mb-4 z-20 relative backdrop-blur-xs rounded-[2px] pointer-events-none" />
 
-          {/* Single Unified Frame Body */}
-          <div className="relative group mx-auto sm:mx-0 w-full max-w-[340px] sm:max-w-[380px] rounded-2xl bg-[#fffdfa] dark:bg-[#13141b] border-2 sm:border-3 border-black dark:border-white shadow-[8px_8px_0_#000] dark:shadow-[8px_8px_0_#fff] p-4 sm:p-5 space-y-3.5 transition-all duration-300 hover:-translate-y-1 hover:shadow-[10px_10px_0_#000] dark:hover:shadow-[10px_10px_0_#fff]">
-            
-            {/* Top Inset Photo Recess */}
-            <div className="relative aspect-[4/5] w-full rounded-xl overflow-hidden border-2 border-black/20 dark:border-white/20 bg-stone-200 dark:bg-stone-900 shadow-inner group">
-              <Image
-                key={aboutPhotoSrc}
-                src={aboutPhotoSrc}
-                alt={personal.name}
-                fill
-                priority
-                unoptimized
-                sizes="(max-width: 640px) 320px, 380px"
-                className="transition-transform duration-300 select-none"
-                style={getPhotoFramingStyle(
-                  personal.aboutPhotoZoom,
-                  personal.aboutPhotoPositionX,
-                  personal.aboutPhotoPositionY
-                )}
-                onError={() => {
-                  setAboutPhotoIdx((idx) =>
-                    idx + 1 < aboutPhotoCandidates.length ? idx + 1 : idx
-                  );
-                }}
-              />
+          {/* 3D Perspective Wrapper */}
+          <div
+            className="w-full max-w-[340px] sm:max-w-[380px] mx-auto sm:mx-0"
+            style={{ perspective: "1300px" }}
+          >
+            <div
+              role={canFlipPhoto ? "button" : undefined}
+              tabIndex={canFlipPhoto ? 0 : undefined}
+              aria-pressed={canFlipPhoto ? isFlipped : undefined}
+              aria-label={
+                canFlipPhoto
+                  ? isFlipped
+                    ? "Show front portrait card"
+                    : "Flip card to view current job and education details"
+                  : undefined
+              }
+              onClick={() => {
+                if (canFlipPhoto) setIsPhotoFlipped((prev) => !prev)
+              }}
+              onKeyDown={(e) => {
+                if (!canFlipPhoto) return
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault()
+                  setIsPhotoFlipped((prev) => !prev)
+                }
+              }}
+              className={`relative w-full transition-transform duration-700 [transform-style:preserve-3d] ${
+                canFlipPhoto ? "cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-2xl" : ""
+              }`}
+              style={{
+                transform: isFlipped ? "rotateY(180deg)" : "rotateY(0deg)",
+                transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
+              }}
+            >
+              {/* ── FRONT FACE: Exhibition Portrait Frame ── */}
+              <div
+                className={`relative group w-full rounded-2xl bg-[#fffdfa] dark:bg-[#13141b] border-2 sm:border-3 border-black dark:border-white shadow-[8px_8px_0_#000] dark:shadow-[8px_8px_0_#fff] p-4 sm:p-5 space-y-3.5 transition-all duration-300 [backface-visibility:hidden] ${
+                  isFlipped ? "pointer-events-none" : "pointer-events-auto hover:-translate-y-1 hover:shadow-[10px_10px_0_#000] dark:hover:shadow-[10px_10px_0_#fff]"
+                }`}
+              >
+                {/* Top Inset Photo Recess */}
+                <div className="relative aspect-[4/5] w-full rounded-xl overflow-hidden border-2 border-black/20 dark:border-white/20 bg-stone-200 dark:bg-stone-900 shadow-inner group">
+                  <Image
+                    key={aboutPhotoSrc}
+                    src={aboutPhotoSrc}
+                    alt={personal.name}
+                    fill
+                    priority
+                    unoptimized
+                    sizes="(max-width: 640px) 320px, 380px"
+                    className="transition-transform duration-300 select-none"
+                    style={getPhotoFramingStyle(
+                      personal.aboutPhotoZoom,
+                      personal.aboutPhotoPositionX,
+                      personal.aboutPhotoPositionY
+                    )}
+                    onError={() => {
+                      setAboutPhotoIdx((idx) =>
+                        idx + 1 < aboutPhotoCandidates.length ? idx + 1 : idx
+                      );
+                    }}
+                  />
 
-              {/* Photo Corner Mounting Brackets */}
-              <div className="absolute top-1.5 left-1.5 w-3.5 h-3.5 border-t-2 border-l-2 border-black/60 dark:border-white/60 pointer-events-none" />
-              <div className="absolute top-1.5 right-1.5 w-3.5 h-3.5 border-t-2 border-r-2 border-black/60 dark:border-white/60 pointer-events-none" />
-              <div className="absolute bottom-1.5 left-1.5 w-3.5 h-3.5 border-b-2 border-l-2 border-black/60 dark:border-white/60 pointer-events-none" />
-              <div className="absolute bottom-1.5 right-1.5 w-3.5 h-3.5 border-b-2 border-r-2 border-black/60 dark:border-white/60 pointer-events-none" />
-            </div>
+                  {/* Photo Corner Mounting Brackets */}
+                  <div className="absolute top-1.5 left-1.5 w-3.5 h-3.5 border-t-2 border-l-2 border-black/60 dark:border-white/60 pointer-events-none" />
+                  <div className="absolute top-1.5 right-1.5 w-3.5 h-3.5 border-t-2 border-r-2 border-black/60 dark:border-white/60 pointer-events-none" />
+                  <div className="absolute bottom-1.5 left-1.5 w-3.5 h-3.5 border-b-2 border-l-2 border-black/60 dark:border-white/60 pointer-events-none" />
+                  <div className="absolute bottom-1.5 right-1.5 w-3.5 h-3.5 border-b-2 border-r-2 border-black/60 dark:border-white/60 pointer-events-none" />
+                </div>
 
-            {/* ── Integrated Lower Chin (Inside the SAME frame) ── */}
-            <div className="pt-2.5 border-t-2 border-dashed border-stone-300 dark:border-stone-700/80 space-y-2.5">
-              {/* Signature Name on Photo Mount */}
-              <div>
-                <h3 className="font-signature text-3xl sm:text-4xl font-bold tracking-wide italic text-black dark:text-white leading-tight select-none rotate-[-1deg]">
-                  {personal.name || "Harsh Aryan"}
-                </h3>
+                {/* ── Integrated Lower Chin (Inside the SAME frame) ── */}
+                <div className="pt-2.5 border-t-2 border-dashed border-stone-300 dark:border-stone-700/80 space-y-2.5">
+                  {/* Signature Name on Photo Mount */}
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="font-signature text-3xl sm:text-4xl font-bold tracking-wide italic text-black dark:text-white leading-tight select-none rotate-[-1deg]">
+                      {personal.name || "Harsh Aryan"}
+                    </h3>
+                  </div>
+
+                  {/* Current Role & Organization: Unified Live Status Module */}
+                  {personal.showAboutRole !== false && (Boolean(personal.aboutCurrentWork || personal.role) || Boolean(personal.aboutWorkPlace)) && (() => {
+                    const rawRole = (personal.aboutCurrentWork || personal.role || "").trim();
+                    const workplace = (personal.aboutWorkPlace || "").trim();
+                    
+                    // If workplace exists and role already includes "@ workplace", avoid duplication
+                    const displayRole = workplace && rawRole.toLowerCase().includes(`@ ${workplace.toLowerCase()}`)
+                      ? rawRole.replace(new RegExp(`\\s*@\\s*${workplace}`, 'i'), '').trim()
+                      : rawRole;
+
+                    const track = resolveRoleTrack(
+                      rawRole,
+                      workplace,
+                      personal.aboutRoleType,
+                      personal.coverRoleTrackColor,
+                      personal.aboutRoleStatusText,
+                      personal.aboutRoleIcon,
+                      personal.aboutRoleCardStyle
+                    );
+                    const tagText = (personal.aboutRoleTag || "").trim() || track.defaultTag;
+
+                    return (
+                      <div
+                        className="group/roleCard relative w-full overflow-hidden rounded-xl p-3 border-2 border-black dark:border-white shadow-[3.5px_3.5px_0_#000] dark:shadow-[3.5px_3.5px_0_#fff] bg-[#fffdfa] dark:bg-stone-900 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[4.5px_4.5px_0_#000] dark:hover:shadow-[4.5px_4.5px_0_#fff]"
+                        style={track.cardStyle}
+                      >
+                        <div 
+                          className="absolute inset-0 opacity-[0.06] dark:opacity-[0.12] pointer-events-none"
+                          style={{
+                            backgroundImage: `radial-gradient(currentColor 1px, transparent 1px)`,
+                            backgroundSize: '8px 8px',
+                          }}
+                        />
+
+                        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 dark:via-white/10 to-transparent -translate-x-full group-hover/roleCard:translate-x-full transition-transform duration-700 ease-in-out pointer-events-none" />
+
+                        <div className="relative z-10 flex items-center justify-between gap-2 pb-1.5 border-b border-black/10 dark:border-white/10">
+                          <div className="flex items-center gap-1.5">
+                            <span className="relative flex h-2 w-2">
+                              <span
+                                className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75"
+                                style={{ backgroundColor: track.activeColor }}
+                              />
+                              <span
+                                className="relative inline-flex rounded-full h-2 w-2"
+                                style={{
+                                  backgroundColor: track.activeColor,
+                                  boxShadow: `0 0 0 2px ${track.activeColor}33`,
+                                }}
+                              />
+                            </span>
+                            <span
+                              className="font-mono text-[9.5px] font-black uppercase tracking-wider flex items-center gap-1.5"
+                              style={{ color: track.activeColor }}
+                            >
+                              {track.icon}
+                              <span>{track.label}</span>
+                            </span>
+                          </div>
+                          {Boolean(tagText) && (
+                            <span
+                              className="font-mono text-[8px] sm:text-[8.5px] font-black uppercase tracking-wider px-2 py-0.5 rounded border shadow-2xs"
+                              style={track.tagStyle}
+                            >
+                              {tagText}
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="relative z-10 pt-2 flex flex-wrap items-center gap-2">
+                          {Boolean(displayRole) && (
+                            <span className="font-['Space_Grotesk'] text-xs sm:text-[13px] font-black uppercase tracking-tight text-black dark:text-white leading-tight">
+                              {displayRole}
+                            </span>
+                          )}
+
+                          {Boolean(workplace) && (
+                            <span
+                              className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md font-mono text-[10.5px] sm:text-[11px] font-black tracking-wide border shadow-2xs"
+                              style={track.workplaceBadgeStyle}
+                            >
+                              <span
+                                className="font-sans font-bold text-xs"
+                                style={track.workplaceAtStyle}
+                              >
+                                @
+                              </span>
+                              <span className="text-stone-900 dark:text-stone-100">{workplace}</span>
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })()}
+
+                  {/* Current Education & Degree: Unified Academic Module (Hide / Unhideable) */}
+                  {personal.showEducationBadge !== false && (Boolean(personal.aboutEducationDegree || personal.degree) || Boolean(personal.aboutEducationCollege || personal.college)) && (() => {
+                    const rawDegree = (personal.aboutEducationDegree || personal.degree || "").trim();
+                    const college = (personal.aboutEducationCollege || personal.college || "").trim();
+
+                    const displayDegree = college && rawDegree.toLowerCase().includes(`@ ${college.toLowerCase()}`)
+                      ? rawDegree.replace(new RegExp(`\\s*@\\s*${college}`, 'i'), '').trim()
+                      : rawDegree;
+
+                    return (
+                      <div className="group/eduCard relative w-full overflow-hidden rounded-xl bg-gradient-to-br from-sky-50/90 via-indigo-50/60 to-blue-50/90 dark:from-[#151a2d] dark:via-[#1c223c] dark:to-[#151a2d] p-2.5 border-2 border-black dark:border-white shadow-[3px_3px_0_#000] dark:shadow-[3px_3px_0_#fff] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_#000] dark:hover:shadow-[4px_4px_0_#fff]">
+                        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 dark:via-white/10 to-transparent -translate-x-full group-hover/eduCard:translate-x-full transition-transform duration-700 ease-in-out pointer-events-none" />
+
+                        <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-black/10 dark:border-white/10">
+                          <div className="flex items-center gap-1.5">
+                            <span className="relative flex h-2 w-2">
+                              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75" />
+                              <span className="relative inline-flex rounded-full h-2 w-2 bg-sky-500 ring-2 ring-sky-500/20" />
+                            </span>
+                            <span className="font-mono text-[9.5px] font-black uppercase tracking-wider text-sky-700 dark:text-sky-400 flex items-center gap-1">
+                              <GraduationCap className="w-3 h-3 text-sky-600 dark:text-sky-400" />
+                              <span>Education &middot; Current</span>
+                            </span>
+                          </div>
+                          {Boolean(college) && (
+                            <span className="font-mono text-[8.5px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+                              Campus
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="pt-1.5 flex flex-wrap items-center gap-1.5">
+                          {Boolean(displayDegree) && (
+                            <span className="font-['Space_Grotesk'] text-xs sm:text-[13px] font-black uppercase tracking-tight text-black dark:text-white leading-tight">
+                              {displayDegree}
+                            </span>
+                          )}
+
+                          {Boolean(college) && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-200/90 dark:bg-sky-900/60 border border-sky-950/25 dark:border-sky-400/30 font-mono text-[10.5px] sm:text-[11px] font-black tracking-wide text-sky-950 dark:text-sky-200 shadow-2xs">
+                              <span className="text-sky-700 dark:text-sky-400 font-sans font-bold text-xs">@</span>
+                              <span>{college}</span>
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })()}
+
+                  {/* Location + Flip Trigger */}
+                  {(personal.location || canFlipPhoto) && (
+                    <div className="pt-2 border-t border-stone-200 dark:border-stone-800/80 flex items-center justify-between gap-2 text-[11px] font-mono text-stone-600 dark:text-stone-400">
+                      {personal.location ? (
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <MapPin className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                          <span className="truncate">{personal.location}</span>
+                        </div>
+                      ) : (
+                        <span />
+                      )}
+
+                      {canFlipPhoto && (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-stone-100 dark:bg-stone-800/90 border border-black/15 dark:border-white/20 text-[10px] font-bold text-stone-700 dark:text-stone-200 shrink-0 group-hover:bg-amber-100 dark:group-hover:bg-stone-700 transition-colors">
+                          <RotateCw className="w-3 h-3" />
+                          <span>Flip</span>
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
               </div>
 
-              {/* Current Role & Organization: Unified Live Status Module */}
-              {personal.showAboutRole !== false && (Boolean(personal.aboutCurrentWork || personal.role) || Boolean(personal.aboutWorkPlace)) && (() => {
-                const rawRole = (personal.aboutCurrentWork || personal.role || "").trim();
-                const workplace = (personal.aboutWorkPlace || "").trim();
-                
-                // If workplace exists and role already includes "@ workplace", avoid duplication
-                const displayRole = workplace && rawRole.toLowerCase().includes(`@ ${workplace.toLowerCase()}`)
-                  ? rawRole.replace(new RegExp(`\\s*@\\s*${workplace}`, 'i'), '').trim()
-                  : rawRole;
-
-                const track = resolveRoleTrack(
-                  rawRole,
-                  workplace,
-                  personal.aboutRoleType,
-                  personal.coverRoleTrackColor,
-                  personal.aboutRoleStatusText,
-                  personal.aboutRoleIcon,
-                  personal.aboutRoleCardStyle
-                );
-                const tagText = (personal.aboutRoleTag || "").trim() || track.defaultTag;
-
-                return (
-                  <div
-                    className="group/roleCard relative w-full overflow-hidden rounded-xl p-3 border-2 border-black dark:border-white shadow-[3.5px_3.5px_0_#000] dark:shadow-[3.5px_3.5px_0_#fff] bg-[#fffdfa] dark:bg-stone-900 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[4.5px_4.5px_0_#000] dark:hover:shadow-[4.5px_4.5px_0_#fff]"
-                    style={track.cardStyle}
-                  >
-                    {/* Technical blueprint grid texture */}
-                    <div 
-                      className="absolute inset-0 opacity-[0.06] dark:opacity-[0.12] pointer-events-none"
-                      style={{
-                        backgroundImage: `radial-gradient(currentColor 1px, transparent 1px)`,
-                        backgroundSize: '8px 8px',
-                      }}
-                    />
-
-                    {/* Subtle hover sheen sweep */}
-                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 dark:via-white/10 to-transparent -translate-x-full group-hover/roleCard:translate-x-full transition-transform duration-700 ease-in-out pointer-events-none" />
-
-                    {/* Top Bar: Live Radar Beacon + Track Icon + Track Pill */}
-                    <div className="relative z-10 flex items-center justify-between gap-2 pb-1.5 border-b border-black/10 dark:border-white/10">
-                      <div className="flex items-center gap-1.5">
-                        <span className="relative flex h-2 w-2">
-                          <span
-                            className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75"
-                            style={{ backgroundColor: track.activeColor }}
-                          />
-                          <span
-                            className="relative inline-flex rounded-full h-2 w-2"
-                            style={{
-                              backgroundColor: track.activeColor,
-                              boxShadow: `0 0 0 2px ${track.activeColor}33`,
-                            }}
-                          />
-                        </span>
-                        <span
-                          className="font-mono text-[9.5px] font-black uppercase tracking-wider flex items-center gap-1.5"
-                          style={{ color: track.activeColor }}
-                        >
-                          {track.icon}
-                          <span>{track.label}</span>
-                        </span>
-                      </div>
-                      {Boolean(tagText) && (
-                        <span
-                          className="font-mono text-[8px] sm:text-[8.5px] font-black uppercase tracking-wider px-2 py-0.5 rounded border shadow-2xs"
-                          style={track.tagStyle}
-                        >
-                          {tagText}
-                        </span>
-                      )}
+              {/* ── BACK FACE: Current Job & Current Education Dossier ── */}
+              {canFlipPhoto && (
+                <div
+                  className={`absolute inset-0 w-full h-full rounded-2xl bg-[#fffdfa] dark:bg-[#13141b] border-2 sm:border-3 border-black dark:border-white shadow-[8px_8px_0_#000] dark:shadow-[8px_8px_0_#fff] p-4 sm:p-5 flex flex-col justify-between overflow-hidden [backface-visibility:hidden] ${
+                    isFlipped ? "pointer-events-auto" : "pointer-events-none"
+                  }`}
+                  style={{
+                    transform: "rotateY(180deg)",
+                    backgroundImage:
+                      "radial-gradient(rgba(15, 23, 42, 0.06) 1px, transparent 1px)",
+                    backgroundSize: "14px 14px",
+                  }}
+                >
+                  {/* Back Header */}
+                  <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-dashed border-stone-300 dark:border-stone-700">
+                    <div>
+                      <span className="font-mono text-[9px] font-black uppercase tracking-[0.2em] text-stone-400 dark:text-stone-500 block">
+                        ✦ Profile Dossier
+                      </span>
+                      <h4 className="font-signature text-2xl font-bold text-black dark:text-white leading-none mt-0.5">
+                        {personal.name || "Harsh Aryan"}
+                      </h4>
                     </div>
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black text-white dark:bg-white dark:text-black font-mono text-[10px] font-bold uppercase shrink-0">
+                      <RotateCw className="w-3 h-3" />
+                      <span>Front</span>
+                    </span>
+                  </div>
 
-                    {/* Role Title & Organization Badge */}
-                    <div className="relative z-10 pt-2 flex flex-wrap items-center gap-2">
-                      {Boolean(displayRole) && (
-                        <span className="font-['Space_Grotesk'] text-xs sm:text-[13px] font-black uppercase tracking-tight text-black dark:text-white leading-tight">
-                          {displayRole}
-                        </span>
-                      )}
-
-                      {Boolean(workplace) && (
-                        <span
-                          className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md font-mono text-[10.5px] sm:text-[11px] font-black tracking-wide border shadow-2xs"
-                          style={track.workplaceBadgeStyle}
-                        >
-                          <span
-                            className="font-sans font-bold text-xs"
-                            style={track.workplaceAtStyle}
-                          >
-                            @
+                  {/* Back Cards Body (Scroll-safe on small screens) */}
+                  <div className="flex-1 overflow-y-auto py-3 space-y-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                    {/* 1. Current Job Details Card */}
+                    {showFlipJob && (Boolean(flipJobTitle) || Boolean(flipJobOrg) || Boolean(flipJobSummary)) && (
+                      <div className="rounded-xl border-2 border-black dark:border-emerald-400/75 bg-emerald-50/75 dark:bg-emerald-950/30 p-3.5 shadow-[3px_3px_0_#000] dark:shadow-[3px_3px_0_#10b981] space-y-2">
+                        <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-black/10 dark:border-emerald-400/20 font-mono">
+                          <span className="inline-flex items-center gap-1.5 text-[9.5px] font-black uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
+                            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                            <span>Current Job</span>
                           </span>
-                          <span className="text-stone-900 dark:text-stone-100">{workplace}</span>
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                );
-              })()}
+                          {flipJobPeriod && (
+                            <span className="px-2 py-0.5 rounded-md bg-emerald-200/90 dark:bg-emerald-900/70 border border-black/20 dark:border-emerald-400/30 text-[9px] font-bold text-emerald-950 dark:text-emerald-200">
+                              {flipJobPeriod}
+                            </span>
+                          )}
+                        </div>
 
-              {/* Current Education & Degree: Unified Academic Module (Hide / Unhideable) */}
-              {personal.showEducationBadge !== false && (Boolean(personal.aboutEducationDegree || personal.degree) || Boolean(personal.aboutEducationCollege || personal.college)) && (() => {
-                const rawDegree = (personal.aboutEducationDegree || personal.degree || "").trim();
-                const college = (personal.aboutEducationCollege || personal.college || "").trim();
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-baseline gap-1.5">
+                            {flipJobTitle && (
+                              <span className="font-['Space_Grotesk'] text-sm sm:text-[15px] font-black uppercase tracking-tight text-black dark:text-white leading-snug">
+                                {flipJobTitle}
+                              </span>
+                            )}
+                            {flipJobOrg && (
+                              <span className="px-2 py-0.5 rounded-md bg-white dark:bg-emerald-900/60 border border-black/20 dark:border-emerald-400/40 font-mono text-[10px] font-black text-emerald-900 dark:text-emerald-200">
+                                @{flipJobOrg}
+                              </span>
+                            )}
+                          </div>
 
-                const displayDegree = college && rawDegree.toLowerCase().includes(`@ ${college.toLowerCase()}`)
-                  ? rawDegree.replace(new RegExp(`\\s*@\\s*${college}`, 'i'), '').trim()
-                  : rawDegree;
+                          {flipJobLocation && (
+                            <div className="flex items-center gap-1 font-mono text-[10px] text-stone-600 dark:text-stone-400">
+                              <MapPin className="w-3 h-3 text-rose-500 shrink-0" />
+                              <span>{flipJobLocation}</span>
+                            </div>
+                          )}
 
-                return (
-                  <div className="group/eduCard relative w-full overflow-hidden rounded-xl bg-gradient-to-br from-sky-50/90 via-indigo-50/60 to-blue-50/90 dark:from-[#151a2d] dark:via-[#1c223c] dark:to-[#151a2d] p-2.5 border-2 border-black dark:border-white shadow-[3px_3px_0_#000] dark:shadow-[3px_3px_0_#fff] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_#000] dark:hover:shadow-[4px_4px_0_#fff]">
-                    {/* Subtle hover sheen sweep */}
-                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 dark:via-white/10 to-transparent -translate-x-full group-hover/eduCard:translate-x-full transition-transform duration-700 ease-in-out pointer-events-none" />
-
-                    {/* Top Bar: Academic Radar Beacon + Status Pill */}
-                    <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-black/10 dark:border-white/10">
-                      <div className="flex items-center gap-1.5">
-                        <span className="relative flex h-2 w-2">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75" />
-                          <span className="relative inline-flex rounded-full h-2 w-2 bg-sky-500 ring-2 ring-sky-500/20" />
-                        </span>
-                        <span className="font-mono text-[9.5px] font-black uppercase tracking-wider text-sky-700 dark:text-sky-400 flex items-center gap-1">
-                          <GraduationCap className="w-3 h-3 text-sky-600 dark:text-sky-400" />
-                          <span>Education &middot; Current</span>
-                        </span>
+                          {flipJobSummary && (
+                            <p className="text-[11.5px] text-stone-700 dark:text-stone-300 leading-relaxed pt-0.5">
+                              {flipJobSummary}
+                            </p>
+                          )}
+                        </div>
                       </div>
-                      {Boolean(college) && (
-                        <span className="font-mono text-[8.5px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-                          Campus
-                        </span>
-                      )}
-                    </div>
+                    )}
 
-                    {/* Degree Title & College Badge */}
-                    <div className="pt-1.5 flex flex-wrap items-center gap-1.5">
-                      {Boolean(displayDegree) && (
-                        <span className="font-['Space_Grotesk'] text-xs sm:text-[13px] font-black uppercase tracking-tight text-black dark:text-white leading-tight">
-                          {displayDegree}
-                        </span>
-                      )}
+                    {/* 2. Current Education Details Card */}
+                    {showFlipEdu && (Boolean(flipEduDegree) || Boolean(flipEduCollege) || Boolean(flipEduSummary)) && (
+                      <div className="rounded-xl border-2 border-black dark:border-indigo-400/75 bg-sky-50/80 dark:bg-indigo-950/35 p-3.5 shadow-[3px_3px_0_#000] dark:shadow-[3px_3px_0_#6366f1] space-y-2">
+                        <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-black/10 dark:border-indigo-400/20 font-mono">
+                          <span className="inline-flex items-center gap-1.5 text-[9.5px] font-black uppercase tracking-wider text-indigo-800 dark:text-indigo-300">
+                            <GraduationCap className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                            <span>Current Education</span>
+                          </span>
+                          {(flipEduPeriod || flipEduStatus) && (
+                            <span className="px-2 py-0.5 rounded-md bg-sky-200/80 dark:bg-indigo-900/70 border border-black/20 dark:border-indigo-400/30 text-[9px] font-bold text-indigo-950 dark:text-indigo-200">
+                              {flipEduPeriod || flipEduStatus}
+                            </span>
+                          )}
+                        </div>
 
-                      {Boolean(college) && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-200/90 dark:bg-sky-900/60 border border-sky-950/25 dark:border-sky-400/30 font-mono text-[10.5px] sm:text-[11px] font-black tracking-wide text-sky-950 dark:text-sky-200 shadow-2xs">
-                          <span className="text-sky-700 dark:text-sky-400 font-sans font-bold text-xs">@</span>
-                          <span>{college}</span>
-                        </span>
-                      )}
-                    </div>
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-baseline gap-1.5">
+                            {flipEduDegree && (
+                              <span className="font-['Space_Grotesk'] text-sm sm:text-[15px] font-black uppercase tracking-tight text-black dark:text-white leading-snug">
+                                {flipEduDegree}
+                              </span>
+                            )}
+                            {flipEduCollege && (
+                              <span className="px-2 py-0.5 rounded-md bg-white dark:bg-indigo-900/60 border border-black/20 dark:border-indigo-400/40 font-mono text-[10px] font-black text-indigo-900 dark:text-indigo-200">
+                                @{flipEduCollege}
+                              </span>
+                            )}
+                          </div>
+
+                          {flipEduStatus && flipEduPeriod && (
+                            <div className="font-mono text-[10px] font-semibold text-indigo-700/80 dark:text-indigo-300/80">
+                              {flipEduStatus}
+                            </div>
+                          )}
+
+                          {flipEduSummary && (
+                            <p className="text-[11.5px] text-stone-700 dark:text-stone-300 leading-relaxed pt-0.5">
+                              {flipEduSummary}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Fallback if both sections hidden */}
+                    {!showFlipJob && !showFlipEdu && (
+                      <div className="h-full flex flex-col items-center justify-center text-center p-4 rounded-xl border border-dashed border-stone-300 dark:border-stone-700 space-y-2">
+                        <Sparkles className="w-5 h-5 text-amber-500" />
+                        <p className="font-mono text-xs text-stone-500 dark:text-stone-400">
+                          {personal.headline || "Profile details can be customized from the Admin Panel."}
+                        </p>
+                      </div>
+                    )}
                   </div>
-                );
-              })()}
 
-              {/* Location — Clean, no college / building clutter */}
-              {personal.location && (
-                <div className="pt-2 border-t border-stone-200 dark:border-stone-800/80 flex items-center gap-1.5 text-[11px] font-mono text-stone-600 dark:text-stone-400">
-                  <MapPin className="w-3.5 h-3.5 text-rose-500 shrink-0" />
-                  <span>{personal.location}</span>
+                  {/* Back Footer */}
+                  <div className="pt-2 border-t border-stone-200 dark:border-stone-800/80 flex items-center justify-between gap-2 text-[10.5px] font-mono text-stone-500 dark:text-stone-400">
+                    <span className="truncate flex items-center gap-1">
+                      <MapPin className="w-3 h-3 text-rose-500 shrink-0" />
+                      <span>{personal.location || "India"}</span>
+                    </span>
+                    <span className="shrink-0 uppercase tracking-wider text-[9.5px] font-bold">
+                      Tap to flip back ↻
+                    </span>
+                  </div>
                 </div>
               )}
             </div>

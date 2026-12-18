@@ -238,6 +238,19 @@ export interface PortfolioData {
     showEducationBadge?: boolean;
     aboutEducationDegree?: string;
     aboutEducationCollege?: string;
+    enableAboutPhotoFlip?: boolean;
+    showAboutFlipJob?: boolean;
+    showAboutFlipEducation?: boolean;
+    aboutFlipJobTitle?: string;
+    aboutFlipJobOrg?: string;
+    aboutFlipJobPeriod?: string;
+    aboutFlipJobLocation?: string;
+    aboutFlipJobSummary?: string;
+    aboutFlipEduDegree?: string;
+    aboutFlipEduCollege?: string;
+    aboutFlipEduPeriod?: string;
+    aboutFlipEduStatus?: string;
+    aboutFlipEduSummary?: string;
     showDevelopmentTrajectory?: boolean;
     showExperienceSection?: boolean;
     showLaurelsSection?: boolean;
@@ -472,6 +485,19 @@ export const portfolioData: PortfolioData = {
     showEducationBadge: true,
     aboutEducationDegree: "Data Science and Applications",
     aboutEducationCollege: "IIT Madras",
+    enableAboutPhotoFlip: true,
+    showAboutFlipJob: true,
+    showAboutFlipEducation: true,
+    aboutFlipJobTitle: "",
+    aboutFlipJobOrg: "",
+    aboutFlipJobPeriod: "Current",
+    aboutFlipJobLocation: "",
+    aboutFlipJobSummary: "Mentoring cohorts in algorithms, computational logic, and Python programming.",
+    aboutFlipEduDegree: "",
+    aboutFlipEduCollege: "",
+    aboutFlipEduPeriod: "2024 — 2028",
+    aboutFlipEduStatus: "Undergraduate",
+    aboutFlipEduSummary: "Foundational mathematics, machine learning, and scientific computing.",
     showDevelopmentTrajectory: true,
     showExperienceSection: true,
     showLaurelsSection: true,
