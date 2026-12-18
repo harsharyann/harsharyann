@@ -251,6 +251,7 @@ export interface PortfolioData {
     aboutFlipEduPeriod?: string;
     aboutFlipEduStatus?: string;
     aboutFlipEduSummary?: string;
+    showAboutFlipSocials?: boolean;
     showDevelopmentTrajectory?: boolean;
     showExperienceSection?: boolean;
     showLaurelsSection?: boolean;
@@ -353,6 +354,9 @@ export interface PortfolioData {
     linkedin: string;
     kaggle?: string;
     leetcode?: string;
+    twitter?: string;
+    instagram?: string;
+    website?: string;
     email: string;
   };
   quickStats: {
@@ -498,6 +502,7 @@ export const portfolioData: PortfolioData = {
     aboutFlipEduPeriod: "2024 — 2028",
     aboutFlipEduStatus: "Undergraduate",
     aboutFlipEduSummary: "Foundational mathematics, machine learning, and scientific computing.",
+    showAboutFlipSocials: true,
     showDevelopmentTrajectory: true,
     showExperienceSection: true,
     showLaurelsSection: true,
