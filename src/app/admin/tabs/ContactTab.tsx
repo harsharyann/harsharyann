@@ -597,9 +597,9 @@ export function ContactTab({
                       </div>
                     </div>
 
-                    <div className="p-2 rounded-xl bg-[#141722] text-white border-[1.5px] border-black shadow-[2.5px_2.5px_0_#06b6d4] flex items-center justify-between text-[10px]">
-                      <span className="text-cyan-300 font-black">{currentTime || "12:00:00 PM"}</span>
-                      <span className="text-slate-300 text-[8.5px] truncate max-w-[120px]">
+                    <div className="p-2 rounded-xl bg-[#ecfeff] text-slate-950 border-[1.5px] border-black shadow-[2.5px_2.5px_0_#06b6d4] flex items-center justify-between text-[10px]">
+                      <span className="text-cyan-950 font-black">{currentTime || "12:00:00 PM"}</span>
+                      <span className="text-slate-600 font-semibold text-[8.5px] truncate max-w-[120px]">
                         {portfolio.personal.currentTimezone || "IST"}
                       </span>
                     </div>
