@@ -29,6 +29,11 @@ import { CertificatesTab } from "./tabs/CertificatesTab";
 import { SkillsTab } from "./tabs/SkillsTab";
 import { CustomSectionsTab } from "./tabs/CustomSectionsTab";
 import { ContactTab } from "./tabs/ContactTab";
+import {
+  AdminPwaGuideModal,
+  cleanupAdminPwa,
+  useAdminPwaInstall,
+} from "./AdminPwaInstall";
 
 export type AdminTab =
   | "desktop-cover"
@@ -250,6 +255,7 @@ export default function AdminPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [saveError, setSaveError] = useState("");
+  const pwa = useAdminPwaInstall(isAuthenticated === true);
 
   // Check auth status on mount
   useEffect(() => {
@@ -374,6 +380,7 @@ export default function AdminPage() {
   const handleLogout = useCallback(async () => {
     try {
       await fetch("/api/admin/auth", { method: "DELETE" });
+      await cleanupAdminPwa();
       setIsAuthenticated(false);
       setAuthUser(null);
     } catch (err) {
@@ -698,6 +705,12 @@ export default function AdminPage() {
 
   return (
     <div className="admin-studio-shell min-h-screen bg-transparent text-slate-900 dark:text-slate-100 selection:bg-indigo-600 selection:text-white font-sans flex flex-col md:flex-row relative">
+      <AdminPwaGuideModal
+        open={pwa.showGuideModal}
+        onClose={() => pwa.setShowGuideModal(false)}
+        isIos={pwa.isIos}
+      />
+
       {/* ── FLOATING STATUS TOASTS ── */}
       {isSaving && !toastMessage && (
         <div className="fixed bottom-6 left-6 z-50 flex items-center gap-2.5 px-5 py-3 rounded-full bg-indigo-600/90 backdrop-blur-2xl text-white font-mono text-xs font-black uppercase tracking-wider shadow-[0_14px_34px_-10px_rgba(79,70,229,0.55),inset_0_1px_0_rgba(255,255,255,0.4)] border border-white/30">
@@ -735,6 +748,16 @@ export default function AdminPage() {
           <div className="scale-90 origin-right">
             <ThemeToggle />
           </div>
+          {pwa.canShowInstall && (
+            <button
+              type="button"
+              onClick={() => void pwa.triggerInstall()}
+              className="px-2.5 py-1.5 rounded-full bg-white/80 dark:bg-white/10 border border-white/80 dark:border-white/20 text-slate-900 dark:text-white font-mono text-[10px] font-black uppercase tracking-wider cursor-pointer backdrop-blur-xl shadow-xs"
+              title="Install Socius Admin as an App"
+            >
+              Install
+            </button>
+          )}
           <button
             type="button"
             onClick={() => void saveInstantly(portfolio, "All edits saved!")}
@@ -913,6 +936,16 @@ export default function AdminPage() {
                 >
                   Live
                 </Link>
+                {pwa.canShowInstall && (
+                  <button
+                    type="button"
+                    onClick={() => void pwa.triggerInstall()}
+                    className="w-full py-1.5 rounded-full bg-indigo-500/15 dark:bg-indigo-400/20 hover:bg-indigo-500/25 border border-indigo-500/30 font-mono text-[9.5px] font-bold text-indigo-800 dark:text-indigo-200 cursor-pointer transition-all"
+                    title="Install Admin App"
+                  >
+                    App
+                  </button>
+                )}
               </div>
             ) : (
               <>
@@ -967,6 +1000,17 @@ export default function AdminPage() {
                     <ThemeToggle />
                   </div>
                 </div>
+
+                {pwa.canShowInstall && (
+                  <button
+                    type="button"
+                    onClick={() => void pwa.triggerInstall()}
+                    className="w-full py-1.5 px-3 rounded-full bg-indigo-500/12 dark:bg-indigo-400/18 hover:bg-indigo-500/22 dark:hover:bg-indigo-400/28 border border-indigo-500/25 dark:border-indigo-300/30 font-mono text-[10px] font-black uppercase tracking-wider text-indigo-800 dark:text-indigo-200 text-center cursor-pointer transition-all"
+                    title="Install Private Admin App"
+                  >
+                    Install Admin App ↗
+                  </button>
+                )}
               </>
             )}
           </div>
