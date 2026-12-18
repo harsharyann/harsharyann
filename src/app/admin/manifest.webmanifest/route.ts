@@ -17,7 +17,7 @@ export async function GET() {
 
   const manifest = {
     id: "/admin",
-    name: "Socius Admin — Harsh Aryan",
+    name: "Socius Admin",
     short_name: "Socius Admin",
     description: "Private Portfolio Control Center",
     start_url: "/admin",

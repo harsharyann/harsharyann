@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: {
-    absolute: "Harsh Aryan | ADMIN",
+    absolute: "Socius Admin",
   },
   description: "Socius Admin Control Center — Harsh Aryan Portfolio Management",
   robots: {
