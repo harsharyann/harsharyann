@@ -40,8 +40,8 @@ export async function GET() {
         purpose: "any",
       },
       {
-        src: "/apple-touch-icon.png",
-        sizes: "180x180",
+        src: "/icon-maskable.png",
+        sizes: "512x512",
         type: "image/png",
         purpose: "maskable",
       },
