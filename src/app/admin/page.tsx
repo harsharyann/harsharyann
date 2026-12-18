@@ -4,17 +4,13 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  LogOut,
   RefreshCw,
   CheckCircle,
   AlertCircle,
   Menu,
   X,
-  ExternalLink,
   Save,
   Clock,
-  PanelLeftClose,
-  PanelLeftOpen,
   Mail,
 } from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
@@ -177,97 +173,6 @@ const SIDEBAR_ITEM_THEMES: Record<AdminTab, SidebarTheme> = {
     dotBg: "bg-teal-500",
   },
 };
-
-function SidebarStationIcon({ tab }: { tab: AdminTab }) {
-  const cls = "w-4 h-4";
-  switch (tab) {
-    case "desktop-cover":
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={cls} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="2" y="3" width="20" height="14" rx="3" fill="currentColor" fillOpacity="0.14" />
-          <path d="M8 21h8M12 17v4" />
-          <path d="M6 8h5M6 11h8" strokeWidth="1.8" />
-          <circle cx="16.5" cy="9.5" r="2" fill="currentColor" />
-        </svg>
-      );
-    case "mobile-cover":
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={cls} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="6" y="2" width="12" height="20" rx="3" fill="currentColor" fillOpacity="0.14" />
-          <path d="M10 5h4" />
-          <rect x="8.5" y="8" width="7" height="6" rx="1.5" strokeWidth="1.6" />
-          <circle cx="12" cy="18" r="1" fill="currentColor" />
-        </svg>
-      );
-    case "about":
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={cls} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="3" y="4" width="18" height="16" rx="3" fill="currentColor" fillOpacity="0.14" />
-          <circle cx="9.5" cy="10.5" r="2.2" fill="currentColor" />
-          <path d="M6.5 16.5c.8-1.8 2-2.5 3-2.5s2.2.7 3 2.5" />
-          <path d="M14.5 10h3.5M14.5 13.5h3.5" strokeWidth="1.8" />
-        </svg>
-      );
-    case "experience":
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={cls} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="3" y="7" width="18" height="13" rx="3" fill="currentColor" fillOpacity="0.14" />
-          <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-          <path d="M3 12.5h18" strokeWidth="1.7" />
-          <circle cx="12" cy="12.5" r="1.4" fill="currentColor" />
-        </svg>
-      );
-    case "projects":
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={cls} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" fill="currentColor" fillOpacity="0.14" />
-          <path d="M10 11.5 8 13.5l2 2M14 11.5l2 2-2 2" strokeWidth="1.8" />
-        </svg>
-      );
-    case "certificates":
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={cls} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="12" cy="9" r="5.5" fill="currentColor" fillOpacity="0.14" />
-          <path d="m9.5 14-1 7 3.5-2 3.5 2-1-7" />
-          <path d="m10 9 1.4 1.4L14.2 7.6" strokeWidth="1.8" />
-        </svg>
-      );
-    case "skills":
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={cls} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <polygon points="12 2 21 7 12 12 3 7 12 2" fill="currentColor" fillOpacity="0.16" />
-          <polyline points="3 12 12 17 21 12" />
-          <polyline points="3 17 12 22 21 17" />
-        </svg>
-      );
-    case "custom-sections":
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={cls} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="3" y="3" width="8" height="8" rx="2" fill="currentColor" fillOpacity="0.16" />
-          <rect x="13" y="3" width="8" height="8" rx="2" />
-          <rect x="3" y="13" width="8" height="8" rx="2" />
-          <path d="M17 14v6M14 17h6" strokeWidth="2.2" />
-        </svg>
-      );
-    case "contact":
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={cls} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="12" cy="12" r="9" fill="currentColor" fillOpacity="0.12" />
-          <circle cx="12" cy="12" r="4.5" strokeWidth="1.6" />
-          <circle cx="12" cy="12" r="1.5" fill="currentColor" />
-          <path d="M12 3v3M21 12h-3" />
-        </svg>
-      );
-    case "inquiries":
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={cls} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="3" y="5" width="18" height="14" rx="3" fill="currentColor" fillOpacity="0.14" />
-          <path d="m4 7 8 6 8-6" />
-          <circle cx="18.5" cy="7.5" r="2" fill="currentColor" />
-        </svg>
-      );
-  }
-}
 
 interface NavGroup {
   groupLabel: string;
@@ -807,45 +712,35 @@ export default function AdminPage() {
     <div className="admin-studio-shell min-h-screen bg-transparent text-slate-900 dark:text-slate-100 selection:bg-indigo-600 selection:text-white font-sans flex flex-col md:flex-row relative">
       {/* ── FLOATING STATUS TOASTS ── */}
       {isSaving && !toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-indigo-600 text-white font-mono text-xs font-black uppercase tracking-wider shadow-[4px_4px_0_#0f172a] border-2 border-slate-900">
+        <div className="fixed bottom-6 left-6 z-50 flex items-center gap-2.5 px-5 py-3 rounded-full bg-indigo-600/90 backdrop-blur-2xl text-white font-mono text-xs font-black uppercase tracking-wider shadow-[0_14px_34px_-10px_rgba(79,70,229,0.55),inset_0_1px_0_rgba(255,255,255,0.4)] border border-white/30">
           <RefreshCw className="w-4 h-4 animate-spin text-white shrink-0" />
           <span>Saving &amp; Syncing...</span>
         </div>
       )}
 
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-slate-900 text-white font-mono text-xs font-bold shadow-[4px_4px_0_#4f46e5] border-2 border-slate-900">
-          <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
+        <div className="fixed bottom-6 left-6 z-50 flex items-center gap-2.5 px-5 py-3 rounded-full bg-slate-900/88 dark:bg-white/90 backdrop-blur-2xl text-white dark:text-slate-950 font-mono text-xs font-bold shadow-[0_14px_34px_-10px_rgba(15,23,42,0.45),inset_0_1px_0_rgba(255,255,255,0.25)] border border-white/20 dark:border-black/10">
+          <CheckCircle className="w-4 h-4 text-emerald-400 dark:text-emerald-600 shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {saveError && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-rose-600 text-white font-mono text-xs font-bold shadow-[4px_4px_0_#0f172a] border-2 border-slate-900">
+        <div className="fixed bottom-6 left-6 z-50 flex items-center gap-2.5 px-5 py-3 rounded-full bg-rose-600/90 backdrop-blur-2xl text-white font-mono text-xs font-bold shadow-[0_14px_34px_-10px_rgba(225,29,72,0.5),inset_0_1px_0_rgba(255,255,255,0.35)] border border-white/30">
           <AlertCircle className="w-4 h-4 text-white shrink-0" />
           <span>{saveError}</span>
         </div>
       )}
 
-      {/* ── MOBILE TOP HEADER (Mobile Drawer Trigger Only) ── */}
-      <div className="md:hidden sticky top-0 z-40 flex items-center justify-between px-4 py-3 bg-white/80 dark:bg-[#0b0e17]/85 backdrop-blur-xl border-b-2 border-slate-900 dark:border-white/15">
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="p-2 rounded-xl bg-white/75 dark:bg-white/10 border-2 border-slate-900 dark:border-white/25 text-slate-900 dark:text-white cursor-pointer shadow-[2px_2px_0_#0f172a]"
-            aria-label="Toggle navigation menu"
-          >
-            {isMobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
-          </button>
-          <div>
-            <span className="font-['Space_Grotesk'] text-sm font-black uppercase tracking-tight text-slate-900 dark:text-white block leading-none">
-              Socius Studio
-            </span>
-            <span className="font-mono text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase">
-              {currentTabMeta.label}
-            </span>
-          </div>
+      {/* ── MOBILE TOP HEADER (Right-side Drawer Trigger) ── */}
+      <div className="md:hidden sticky top-0 z-40 flex items-center justify-between px-4 py-3 bg-white/70 dark:bg-[#0b0e17]/75 backdrop-blur-2xl border-b border-white/80 dark:border-white/15">
+        <div>
+          <span className="font-['Space_Grotesk'] text-sm font-black uppercase tracking-tight text-slate-900 dark:text-white block leading-none">
+            Socius Studio
+          </span>
+          <span className="font-mono text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase">
+            {currentTabMeta.label}
+          </span>
         </div>
 
         <div className="flex items-center gap-2">
@@ -856,10 +751,18 @@ export default function AdminPage() {
             type="button"
             onClick={() => void saveInstantly(portfolio, "All edits saved!")}
             disabled={isSaving}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-mono text-xs font-black uppercase border-2 border-slate-900 dark:border-indigo-300 shadow-[2.5px_2.5px_0_#0f172a] cursor-pointer"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-mono text-xs font-black uppercase border border-white/30 shadow-md cursor-pointer"
           >
             <Save className="w-3.5 h-3.5" />
             <span>{isSaving ? "..." : "Save"}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            className="p-2 rounded-full bg-white/75 dark:bg-white/10 border border-white/80 dark:border-white/20 text-slate-900 dark:text-white cursor-pointer backdrop-blur-xl shadow-xs"
+            aria-label="Toggle navigation menu"
+          >
+            {isMobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
         </div>
       </div>
@@ -867,128 +770,71 @@ export default function AdminPage() {
       {/* Mobile Menu Backdrop */}
       {isMobileMenuOpen && (
         <div
-          className="md:hidden fixed inset-0 bg-slate-900/45 z-40 backdrop-blur-xs"
+          className="md:hidden fixed inset-0 bg-slate-900/35 z-40 backdrop-blur-sm"
           onClick={() => setIsMobileMenuOpen(false)}
         />
       )}
 
       {/* ═══════════════════════════════════════════════════════════════════ */}
-      {/* ── FLOATING LIQUID GLASS SIDEBAR DOCK (ALL SAVE & NAV IN SIDEBAR) ── */}
+      {/* ── RIGHT-SIDE iOS LIQUID GLASS SIDEBAR DOCK (ZERO ICONS / LOGOS) ── */}
       {/* ═══════════════════════════════════════════════════════════════════ */}
       <aside
-        className={`fixed z-50 inset-y-0 left-0 md:inset-y-auto md:top-3.5 md:bottom-3.5 md:left-3.5 md:rounded-[28px] overflow-hidden bg-white/70 dark:bg-[#0d111a]/72 backdrop-blur-2xl saturate-150 text-slate-900 dark:text-slate-100 border-r md:border border-white/90 dark:border-white/15 flex flex-col justify-between transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] shadow-[0_20px_50px_rgba(15,23,42,0.14),inset_0_1px_0_rgba(255,255,255,0.95)] dark:shadow-[0_22px_55px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.12)] ${
-          isSidebarCollapsed ? "md:w-[82px]" : "md:w-[276px]"
+        className={`fixed z-50 inset-y-0 right-0 md:inset-y-auto md:top-3.5 md:bottom-3.5 md:right-3.5 md:rounded-[30px] overflow-hidden bg-white/55 dark:bg-[#0f131f]/62 backdrop-blur-[34px] backdrop-saturate-[185%] text-slate-900 dark:text-slate-100 border-l md:border border-white/85 dark:border-white/[0.16] flex flex-col justify-between transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] shadow-[-12px_20px_55px_-12px_rgba(15,23,42,0.18),inset_0_1.5px_1px_rgba(255,255,255,0.95),inset_0_-1px_1px_rgba(255,255,255,0.35)] dark:shadow-[-12px_24px_60px_-12px_rgba(0,0,0,0.82),inset_0_1px_1px_rgba(255,255,255,0.18),inset_0_-1px_1px_rgba(255,255,255,0.06)] ${
+          isSidebarCollapsed ? "md:w-[82px]" : "md:w-[272px]"
         } w-72 ${
-          isMobileMenuOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full md:translate-x-0"
+          isMobileMenuOpen ? "translate-x-0 shadow-2xl" : "translate-x-full md:translate-x-0"
         }`}
       >
-        {/* Subtle Light Pastel Glass Tint + Playful Yellow Sketch Doodles */}
+        {/* Optical Liquid Glass Specular Sheen Overlay */}
         <div
-          className="absolute inset-0 bg-gradient-to-br from-white/65 via-amber-50/25 to-sky-50/30 dark:from-white/[0.06] dark:via-amber-500/[0.03] dark:to-indigo-500/[0.05] pointer-events-none"
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              "linear-gradient(145deg, rgba(255,255,255,0.48) 0%, rgba(255,255,255,0.05) 45%, rgba(255,255,255,0.16) 100%)",
+          }}
           aria-hidden="true"
         />
 
-        {/* Subtle Floating Warm Yellow Doodles Inside Sidebar Glass */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none z-0" aria-hidden="true">
-          {/* Top-right warm yellow dashed curve & star */}
-          <svg
-            viewBox="0 0 80 60"
-            fill="none"
-            className="absolute top-12 right-2 w-16 h-12 opacity-65 dark:opacity-45"
-          >
-            <path
-              d="M 10 42 C 24 22, 46 34, 62 12"
-              stroke="#f59e0b"
-              strokeWidth="2"
-              strokeDasharray="4 4"
-              strokeLinecap="round"
-            />
-            <path
-              d="M 65 8 L 67 13 L 72 15 L 67 17 L 65 22 L 63 17 L 58 15 L 63 13 Z"
-              fill="#facc15"
-              stroke="#d97706"
-              strokeWidth="1"
-            />
-          </svg>
-
-          {/* Mid-right yellow sparkle & squiggle */}
-          {!isSidebarCollapsed && (
-            <svg
-              viewBox="0 0 60 40"
-              fill="none"
-              className="absolute top-[46%] right-2 w-12 h-9 opacity-55 dark:opacity-40 animate-pulse"
-              style={{ animationDuration: "5s" }}
+        {/* Minimal Typographic Header (Zero Logo / Favicon) + Collapse Toggle */}
+        <div className="relative z-10 px-4 py-3.5 border-b border-slate-900/[0.07] dark:border-white/[0.09] flex items-center justify-between gap-2 bg-white/30 dark:bg-white/[0.02] shrink-0">
+          {!isSidebarCollapsed ? (
+            <Link
+              href="/"
+              className="flex flex-col min-w-0 group cursor-pointer"
+              title="Return to Live Portfolio"
             >
-              <path
-                d="M 6 20 Q 14 10, 22 20 T 38 20 T 52 16"
-                stroke="#f59e0b"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-              />
-              <circle cx="14" cy="30" r="2.2" fill="#facc15" />
-            </svg>
+              <span className="font-['Space_Grotesk'] text-[13.5px] font-black tracking-tight text-slate-900 dark:text-white truncate leading-none group-hover:opacity-80 transition-opacity">
+                SOCIUS STUDIO
+              </span>
+              <span className="font-mono text-[9px] text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5 mt-1.5 font-bold tracking-widest uppercase">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span>{isDirty ? "DRAFT UNSAVED" : "LIVE SYNCED"}</span>
+              </span>
+            </Link>
+          ) : (
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse mx-auto" title={isDirty ? "Draft Unsaved" : "Live Synced"} />
           )}
-
-          {/* Bottom-left soft yellow doodle star */}
-          <span className="absolute bottom-36 left-4 text-amber-400/75 dark:text-amber-300/50 text-xs font-black select-none">
-            ✦
-          </span>
-        </div>
-
-        {/* Header Brand + Collapse Button */}
-        <div className="relative z-10 p-3.5 border-b border-slate-900/8 dark:border-white/10 flex items-center justify-between gap-2 bg-white/45 dark:bg-white/[0.03] shrink-0">
-          {/* Sleek top Warm-Amber to Sky-Indigo pastel accent bar */}
-          <div
-            className="absolute top-0 inset-x-4 h-[3px] rounded-b-full bg-gradient-to-r from-amber-400 via-sky-400 to-indigo-400 pointer-events-none opacity-85"
-            aria-hidden="true"
-          />
-
-          <Link
-            href="/"
-            className="flex items-center gap-2.5 group cursor-pointer min-w-0 pt-0.5"
-            title="Return to Live Portfolio"
-          >
-            <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-3">
-              <img src="/icon.svg" alt="HA" className="w-9 h-9 object-contain drop-shadow-sm" />
-            </div>
-            {!isSidebarCollapsed && (
-              <div className="flex flex-col min-w-0">
-                <span className="font-['Space_Grotesk'] text-[13.5px] font-black tracking-tight text-slate-900 dark:text-white truncate leading-none">
-                  SOCIUS STUDIO
-                </span>
-                <span className="font-mono text-[9px] text-emerald-700 dark:text-emerald-400 flex items-center gap-1 mt-1 font-black tracking-wider uppercase">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>{isDirty ? "DRAFT UNSAVED" : "LIVE SYNCED"}</span>
-                </span>
-              </div>
-            )}
-          </Link>
 
           <button
             type="button"
             onClick={() => setIsSidebarCollapsed((prev) => !prev)}
-            className="hidden md:inline-flex p-1.5 rounded-xl bg-white/75 dark:bg-white/10 hover:bg-amber-100/70 dark:hover:bg-white/20 border border-slate-900/10 dark:border-white/15 backdrop-blur-md text-slate-700 dark:text-white cursor-pointer shrink-0 transition-all hover:scale-105 active:scale-95 shadow-xs"
+            className="hidden md:inline-flex items-center justify-center w-7 h-7 rounded-full bg-white/75 dark:bg-white/[0.1] hover:bg-white dark:hover:bg-white/[0.2] border border-white/90 dark:border-white/20 backdrop-blur-xl text-slate-800 dark:text-white cursor-pointer shrink-0 transition-all hover:scale-105 active:scale-95 shadow-[0_4px_12px_-4px_rgba(15,23,42,0.16),inset_0_1px_0_rgba(255,255,255,0.9)] font-mono text-sm font-black leading-none"
             title={isSidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
             aria-label={isSidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
           >
-            {isSidebarCollapsed ? (
-              <PanelLeftOpen className="w-4 h-4" />
-            ) : (
-              <PanelLeftClose className="w-4 h-4" />
-            )}
+            {isSidebarCollapsed ? "‹" : "›"}
           </button>
         </div>
 
-        {/* Grouped Animated Pastel Glass Navigation Links */}
-        <nav className="relative z-10 px-3 py-2.5 space-y-3 flex-1 overflow-y-auto [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-400/30 dark:[&::-webkit-scrollbar-thumb]:bg-white/15 [&::-webkit-scrollbar-track]:bg-transparent">
+        {/* Pure iOS Liquid Glass Typographic Navigation Pills (Zero Icons) */}
+        <nav className="relative z-10 px-3 py-3 space-y-3.5 flex-1 overflow-y-auto [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-400/30 dark:[&::-webkit-scrollbar-thumb]:bg-white/15 [&::-webkit-scrollbar-track]:bg-transparent">
           {navGroups.map((group) => (
             <div key={group.groupLabel} className="space-y-1">
               {!isSidebarCollapsed && (
-                <div className="px-2 pb-0.5 flex items-center gap-2">
-                  <span className="font-mono text-[8.5px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                <div className="px-2.5 pb-0.5 flex items-center gap-2">
+                  <span className="font-mono text-[8.5px] font-black uppercase tracking-[0.18em] text-slate-500/80 dark:text-slate-400/80">
                     {group.groupLabel}
                   </span>
-                  <span className="flex-1 border-b border-dashed border-amber-300/60 dark:border-white/10" />
                 </div>
               )}
 
@@ -1005,44 +851,46 @@ export default function AdminPage() {
                       setIsMobileMenuOpen(false);
                     }}
                     className={`relative w-full flex items-center ${
-                      isSidebarCollapsed ? "justify-center px-2 py-1.5" : "justify-between px-2.5 py-1.5"
-                    } rounded-2xl font-mono text-[11.5px] border transition-colors duration-200 cursor-pointer group ${
+                      isSidebarCollapsed ? "justify-center px-1.5 py-2" : "justify-between px-3.5 py-2"
+                    } rounded-[18px] font-mono text-[11.5px] border transition-all duration-200 cursor-pointer group ${
                       isActive
-                        ? `${theme.activeBtn} font-black border-transparent`
-                        : `${theme.inactiveBtn} font-bold hover:-translate-y-0.5`
+                        ? "text-slate-950 dark:text-white font-black border-transparent"
+                        : "bg-white/35 dark:bg-white/[0.03] hover:bg-white/70 dark:hover:bg-white/[0.09] border-white/60 dark:border-white/[0.08] text-slate-700 dark:text-slate-200 font-semibold"
                     }`}
                   >
                     {isActive && (
                       <motion.span
                         layoutId="adminSidebarActivePill"
-                        transition={{ type: "spring", stiffness: 360, damping: 28 }}
-                        className={`absolute inset-0 rounded-2xl bg-gradient-to-r ${theme.activeGrad} pointer-events-none`}
+                        transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                        className="absolute inset-0 rounded-[18px] bg-white/92 dark:bg-white/[0.16] border border-white dark:border-white/25 shadow-[0_8px_22px_-6px_rgba(15,23,42,0.14),inset_0_1.5px_1px_rgba(255,255,255,1)] dark:shadow-[0_8px_24px_-6px_rgba(0,0,0,0.65),inset_0_1px_1px_rgba(255,255,255,0.22)] pointer-events-none"
                       />
                     )}
 
-                    <div className="relative z-10 flex items-center gap-2.5 min-w-0">
-                      <span
-                        className={`w-7 h-7 rounded-xl border flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 ${
-                          isActive ? theme.iconBoxActive : theme.iconBoxInactive
-                        }`}
-                      >
-                        <SidebarStationIcon tab={tab.id} />
+                    {isSidebarCollapsed ? (
+                      <span className="relative z-10 text-[10px] font-black tracking-tight truncate">
+                        {tab.shortLabel}
                       </span>
-                      {!isSidebarCollapsed && (
-                        <span className="truncate tracking-tight">{tab.label}</span>
-                      )}
-                    </div>
+                    ) : (
+                      <>
+                        <div className="relative z-10 flex items-center gap-2 min-w-0">
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full shrink-0 transition-transform duration-200 ${
+                              isActive ? `${theme.dotBg} scale-125` : "bg-slate-400/50 dark:bg-white/25"
+                            }`}
+                          />
+                          <span className="truncate tracking-tight">{tab.label}</span>
+                        </div>
 
-                    {!isSidebarCollapsed && (
-                      <span
-                        className={`relative z-10 text-[8.5px] px-2 py-0.5 rounded-full font-mono font-black uppercase shrink-0 border transition-colors ${
-                          isActive
-                            ? "bg-white/95 text-slate-900 border-slate-900/10 shadow-xs"
-                            : theme.badgeInactive
-                        }`}
-                      >
-                        {tab.badge}
-                      </span>
+                        <span
+                          className={`relative z-10 text-[8.5px] px-2 py-0.5 rounded-full font-mono font-bold uppercase shrink-0 border transition-colors ${
+                            isActive
+                              ? "bg-slate-900 text-white dark:bg-white dark:text-slate-950 border-transparent shadow-2xs"
+                              : "bg-white/55 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 border-white/70 dark:border-white/10"
+                          }`}
+                        >
+                          {tab.badge}
+                        </span>
+                      </>
                     )}
                   </button>
                 );
@@ -1051,23 +899,23 @@ export default function AdminPage() {
           ))}
         </nav>
 
-        {/* Footer: Save All Edits + Sync + Live Website + Theme Switch + Admin User */}
+        {/* Bottom Glass Action Dock & Account Bar (Zero Logos / Icons) */}
         <div className="relative z-10 shrink-0">
-          <div className="p-3 border-t border-slate-900/8 dark:border-white/10 bg-white/50 dark:bg-white/[0.03] space-y-2">
+          <div className="p-3 border-t border-slate-900/[0.07] dark:border-white/[0.09] bg-white/30 dark:bg-white/[0.02] space-y-2">
             {isSidebarCollapsed ? (
               <div className="flex flex-col gap-1.5 items-center">
                 <button
                   type="button"
                   onClick={() => void saveInstantly(portfolio, "All edits saved!")}
                   disabled={isSaving}
-                  className={`p-2.5 rounded-full border shadow-sm cursor-pointer transition-transform hover:-translate-y-0.5 disabled:opacity-50 ${
+                  className={`w-full py-1.5 rounded-full border font-mono text-[9.5px] font-black uppercase cursor-pointer transition-transform hover:-translate-y-0.5 disabled:opacity-50 shadow-xs ${
                     isDirty
-                      ? "bg-amber-200 text-amber-950 border-amber-400"
-                      : "bg-emerald-100 text-emerald-800 border-emerald-300"
+                      ? "bg-amber-300/90 text-amber-950 border-amber-400/70"
+                      : "bg-emerald-400/25 text-emerald-900 dark:text-emerald-200 border-emerald-400/40"
                   }`}
                   title="Save All Edits (Ctrl+S)"
                 >
-                  <Save className="w-4 h-4" />
+                  {isSaving ? "..." : "Save"}
                 </button>
                 <button
                   type="button"
@@ -1078,18 +926,18 @@ export default function AdminPage() {
                     setToastMessage("✦ Refreshed from cloud!");
                     setTimeout(() => setToastMessage(null), 2500);
                   }}
-                  className="p-2 rounded-xl bg-white/75 dark:bg-white/10 hover:bg-sky-50 border border-slate-900/10 dark:border-white/15 backdrop-blur-md text-slate-700 dark:text-sky-200 cursor-pointer transition-all"
+                  className="w-full py-1.5 rounded-full bg-white/65 dark:bg-white/[0.08] hover:bg-white border border-white/80 dark:border-white/15 font-mono text-[9.5px] font-bold text-slate-700 dark:text-sky-200 cursor-pointer transition-all"
                   title="Sync from Cloud"
                 >
-                  <RefreshCw className="w-3.5 h-3.5" />
+                  Sync
                 </button>
                 <Link
                   href="/"
                   target="_blank"
-                  className="p-2 rounded-xl bg-white/75 dark:bg-white/10 hover:bg-indigo-50 border border-slate-900/10 dark:border-white/15 backdrop-blur-md text-slate-700 dark:text-white cursor-pointer transition-all"
+                  className="w-full py-1.5 rounded-full bg-white/65 dark:bg-white/[0.08] hover:bg-white border border-white/80 dark:border-white/15 font-mono text-[9.5px] font-bold text-slate-700 dark:text-white text-center cursor-pointer transition-all"
                   title="View Live Website"
                 >
-                  <ExternalLink className="w-3.5 h-3.5" />
+                  Live
                 </Link>
               </div>
             ) : (
@@ -1098,22 +946,19 @@ export default function AdminPage() {
                   type="button"
                   onClick={() => void saveInstantly(portfolio, "All edits saved!")}
                   disabled={isSaving}
-                  className={`w-full py-2 px-3.5 rounded-2xl border hover:-translate-y-0.5 active:translate-y-0 font-mono text-[11px] font-black uppercase tracking-wider flex items-center justify-between transition-all cursor-pointer disabled:opacity-50 ${
+                  className={`w-full py-2.5 px-3.5 rounded-full border backdrop-blur-xl hover:-translate-y-0.5 active:translate-y-0 font-mono text-[11px] font-black uppercase tracking-wider flex items-center justify-between transition-all cursor-pointer disabled:opacity-50 shadow-[0_8px_20px_-6px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.8)] ${
                     isDirty
-                      ? "bg-gradient-to-r from-amber-200/95 via-yellow-100 to-amber-200/95 dark:from-amber-500/30 dark:to-yellow-500/25 text-amber-950 dark:text-amber-100 border-amber-400/80 shadow-[0_8px_20px_-6px_rgba(245,158,11,0.3)]"
-                      : "bg-gradient-to-r from-emerald-100/95 via-teal-50 to-emerald-100/95 dark:from-emerald-500/25 dark:to-teal-500/20 text-emerald-950 dark:text-emerald-100 border-emerald-300/80 shadow-[0_8px_20px_-6px_rgba(16,185,129,0.22)]"
+                      ? "bg-amber-300/80 dark:bg-amber-500/35 text-amber-950 dark:text-amber-100 border-amber-400/70"
+                      : "bg-emerald-400/25 dark:bg-emerald-500/25 text-emerald-950 dark:text-emerald-100 border-emerald-400/50"
                   }`}
                   title="Save All Edits (Ctrl+S / Cmd+S)"
                 >
-                  <span className="flex items-center gap-2">
-                    <Save className="w-3.5 h-3.5" />
-                    <span>{isSaving ? "Saving..." : "Save All Edits"}</span>
-                  </span>
+                  <span>{isSaving ? "Saving..." : "Save All Edits"}</span>
                   <span
                     className={`px-2 py-0.5 rounded-full text-[9px] font-black ${
                       isDirty
-                        ? "bg-amber-400/40 text-amber-950 dark:text-amber-100"
-                        : "bg-emerald-500/15 text-emerald-800 dark:text-emerald-200"
+                        ? "bg-amber-500/30 text-amber-950 dark:text-amber-100"
+                        : "bg-white/70 dark:bg-white/15 text-emerald-900 dark:text-emerald-200"
                     }`}
                   >
                     {isDirty ? "DRAFT" : "SYNCED"}
@@ -1130,20 +975,18 @@ export default function AdminPage() {
                       setToastMessage("✦ Refreshed from cloud!");
                       setTimeout(() => setToastMessage(null), 2500);
                     }}
-                    className="flex-1 py-1.5 px-2 rounded-xl bg-white/75 dark:bg-white/10 hover:bg-sky-50/90 dark:hover:bg-sky-500/20 border border-slate-900/10 dark:border-white/15 backdrop-blur-md font-mono text-[10px] font-black text-slate-700 dark:text-sky-200 flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer transition-all hover:-translate-y-0.5 shadow-2xs"
+                    className="flex-1 py-1.5 px-2.5 rounded-full bg-white/65 dark:bg-white/[0.08] hover:bg-white/90 dark:hover:bg-white/[0.16] border border-white/85 dark:border-white/15 backdrop-blur-xl font-mono text-[10px] font-bold text-slate-800 dark:text-sky-200 text-center whitespace-nowrap cursor-pointer transition-all shadow-2xs"
                     title="Pull latest saved data from cloud"
                   >
-                    <RefreshCw className="w-3 h-3 text-sky-600 dark:text-sky-300 shrink-0" />
-                    <span>Sync</span>
+                    Sync
                   </button>
 
                   <Link
                     href="/"
                     target="_blank"
-                    className="flex-1 py-1.5 px-2 rounded-xl bg-white/75 dark:bg-white/10 hover:bg-amber-50/90 dark:hover:bg-white/20 border border-slate-900/10 dark:border-white/15 backdrop-blur-md font-mono text-[10px] font-black text-slate-700 dark:text-white flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer transition-all hover:-translate-y-0.5 shadow-2xs"
+                    className="flex-1 py-1.5 px-2.5 rounded-full bg-white/65 dark:bg-white/[0.08] hover:bg-white/90 dark:hover:bg-white/[0.16] border border-white/85 dark:border-white/15 backdrop-blur-xl font-mono text-[10px] font-bold text-slate-800 dark:text-white text-center whitespace-nowrap cursor-pointer transition-all shadow-2xs"
                   >
-                    <span>Live Site</span>
-                    <ExternalLink className="w-3 h-3 text-indigo-500 dark:text-cyan-300 shrink-0" />
+                    Live Site ↗
                   </Link>
 
                   <div className="scale-[0.82] origin-right shrink-0">
@@ -1154,45 +997,40 @@ export default function AdminPage() {
             )}
           </div>
 
-          {/* Footer User / Logout */}
-          <div className="p-3 border-t border-slate-900/10 dark:border-white/10 bg-white/50 dark:bg-white/[0.04] flex items-center justify-between gap-2">
+          {/* Account & Sign Out (Pure Text, Zero Logo / Favicon) */}
+          <div className="px-3.5 py-2.5 border-t border-slate-900/[0.07] dark:border-white/[0.09] bg-white/35 dark:bg-white/[0.03] flex items-center justify-between gap-2">
             {!isSidebarCollapsed && (
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-xl bg-white/90 dark:bg-white/10 border border-slate-900/10 dark:border-white/20 flex items-center justify-center shrink-0 shadow-xs">
-                  <img src="/icon.svg" alt="HA" className="w-6 h-6 object-contain" />
-                </div>
-                <div className="min-w-0">
-                  <span className="block font-mono text-[11.5px] font-black text-slate-900 dark:text-white truncate leading-tight">
-                    {authUser?.name || portfolio.personal?.name || "Harsh Aryan"}
-                  </span>
-                  <span className="flex items-center gap-1 font-mono text-[9px] font-bold text-emerald-700 dark:text-emerald-400 truncate">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
-                    <span className="truncate">{authUser?.email || "Super Admin"}</span>
-                  </span>
-                </div>
+              <div className="min-w-0">
+                <span className="block font-mono text-[11px] font-black text-slate-900 dark:text-white truncate leading-tight">
+                  {authUser?.name || portfolio.personal?.name || "Harsh Aryan"}
+                </span>
+                <span className="flex items-center gap-1.5 font-mono text-[9px] font-semibold text-emerald-700 dark:text-emerald-400 truncate mt-0.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                  <span className="truncate">{authUser?.email || "Super Admin"}</span>
+                </span>
               </div>
             )}
 
             <button
               type="button"
               onClick={() => void handleLogout()}
-              className={`p-2 rounded-xl bg-rose-500/12 dark:bg-rose-500/15 hover:bg-rose-500 hover:text-white border border-rose-500/25 dark:border-rose-400/30 text-rose-600 dark:text-rose-300 transition-all hover:-translate-y-0.5 cursor-pointer ${
-                isSidebarCollapsed ? "mx-auto" : ""
+              className={`px-2.5 py-1.5 rounded-full bg-rose-500/12 dark:bg-rose-500/18 hover:bg-rose-500 hover:text-white border border-rose-500/25 dark:border-rose-400/30 font-mono text-[9.5px] font-black uppercase tracking-wider text-rose-600 dark:text-rose-300 transition-all cursor-pointer shrink-0 ${
+                isSidebarCollapsed ? "mx-auto w-full text-center" : ""
               }`}
               title="Log Out"
             >
-              <LogOut className="w-4 h-4" />
+              {isSidebarCollapsed ? "Exit" : "Log Out"}
             </button>
           </div>
         </div>
       </aside>
 
       {/* ═══════════════════════════════════════════════════════════════════ */}
-      {/* ── MAIN WORKSPACE (SMOOTH ANIMATED TAB TRANSITIONS) ── */}
+      {/* ── MAIN WORKSPACE (OFFSET FOR RIGHT-SIDE LIQUID GLASS SIDEBAR) ── */}
       {/* ═══════════════════════════════════════════════════════════════════ */}
       <div
         className={`flex-1 flex flex-col min-h-screen transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-          isSidebarCollapsed ? "md:ml-[102px]" : "md:ml-[298px]"
+          isSidebarCollapsed ? "md:mr-[102px]" : "md:mr-[294px]"
         }`}
       >
         {/* Active Station Content */}
