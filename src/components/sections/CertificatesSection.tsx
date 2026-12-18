@@ -174,23 +174,112 @@ function ClothespinGuideDoodle({ className = "" }: { className?: string }) {
 }
 
 /**
- * Handcrafted Doodle #3 — The Laurel Wreath & Medal 🏅
+ * Handcrafted Doodle #3 — Doodle Championship Trophy & Laurel Branches 🏆
  */
 function LaurelWreathDoodle({ className = "" }: { className?: string }) {
   return (
-    <div className={`relative inline-flex items-center shrink-0 ${className}`} aria-hidden="true">
+    <div
+      className={`relative inline-flex items-center justify-center shrink-0 select-none ${className}`}
+      aria-hidden="true"
+    >
       <svg
-        viewBox="0 0 40 40"
-        className="w-8 h-8 sm:w-10 sm:h-10 overflow-visible filter drop-shadow-[2px_2px_0_rgba(0,0,0,0.2)] dark:drop-shadow-[2px_2px_0_#fbbf24]"
+        viewBox="0 0 64 64"
+        className="w-10 h-10 sm:w-12 sm:h-12 overflow-visible drop-shadow-[2px_2px_0_rgba(0,0,0,0.88)] dark:drop-shadow-[2px_2px_0_#f59e0b]"
         fill="none"
-        stroke="currentColor"
-        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       >
-        <circle cx="20" cy="20" r="16" fill="#fbbf24" stroke="#000000" className="dark:stroke-white" strokeWidth="2.4" />
-        <circle cx="20" cy="20" r="12" fill="#fef08a" stroke="#d97706" strokeWidth="1.4" strokeDasharray="2.5 2" />
-        <path d="M 13 14 C 12 18 14 24 17 26 C 18 25 19 22 18 18 Z" fill="#d97706" stroke="none" />
-        <path d="M 27 14 C 28 18 26 24 23 26 C 22 25 21 22 22 18 Z" fill="#d97706" stroke="none" />
-        <path d="M 20 12 L 21.8 16.5 L 26.5 16.8 L 22.8 19.8 L 24 24.5 L 20 21.8 L 16 24.5 L 17.2 19.8 L 13.5 16.8 L 18.2 16.5 Z" fill="#ffffff" stroke="#000000" className="dark:stroke-black" strokeWidth="1.2" />
+        {/* Subtle mint/gold backing stamp tilt */}
+        <rect
+          x="10"
+          y="10"
+          width="44"
+          height="44"
+          rx="14"
+          transform="rotate(-6 32 32)"
+          className="fill-[#fef3c7] dark:fill-amber-950/60 stroke-black dark:stroke-amber-400"
+          strokeWidth="2.2"
+        />
+
+        {/* Emerald Laurel Sprigs (Left & Right) */}
+        <path
+          d="M 15 41 C 11 33 11 24 16 17"
+          className="stroke-emerald-600 dark:stroke-emerald-400"
+          strokeWidth="2.1"
+        />
+        <path
+          d="M 14 35 Q 9 33 10 29 Q 14 30 14 35 Z"
+          className="fill-emerald-400 dark:fill-emerald-500 stroke-black dark:stroke-emerald-200"
+          strokeWidth="1.4"
+        />
+        <path
+          d="M 13 27 Q 9 23 11 19 Q 15 22 13 27 Z"
+          className="fill-emerald-400 dark:fill-emerald-500 stroke-black dark:stroke-emerald-200"
+          strokeWidth="1.4"
+        />
+        <path
+          d="M 49 41 C 53 33 53 24 48 17"
+          className="stroke-emerald-600 dark:stroke-emerald-400"
+          strokeWidth="2.1"
+        />
+        <path
+          d="M 50 35 Q 55 33 54 29 Q 50 30 50 35 Z"
+          className="fill-emerald-400 dark:fill-emerald-500 stroke-black dark:stroke-emerald-200"
+          strokeWidth="1.4"
+        />
+        <path
+          d="M 51 27 Q 55 23 53 19 Q 49 22 51 27 Z"
+          className="fill-emerald-400 dark:fill-emerald-500 stroke-black dark:stroke-emerald-200"
+          strokeWidth="1.4"
+        />
+
+        {/* Trophy Handles */}
+        <path
+          d="M 22 21 H 17 C 15.5 21 15 23.5 16 26.5 C 17 29.5 20.5 31 23.5 30.5"
+          className="stroke-black dark:stroke-white"
+          strokeWidth="2.4"
+        />
+        <path
+          d="M 42 21 H 47 C 48.5 21 49 23.5 48 26.5 C 47 29.5 43.5 31 40.5 30.5"
+          className="stroke-black dark:stroke-white"
+          strokeWidth="2.4"
+        />
+
+        {/* Trophy Cup Body */}
+        <path
+          d="M 22 18 H 42 V 27 C 42 33.5 37.5 37.5 32 37.5 C 26.5 37.5 22 33.5 22 27 Z"
+          className="fill-[#fbbf24] dark:fill-amber-400 stroke-black dark:stroke-white"
+          strokeWidth="2.4"
+        />
+        {/* Cup Highlight Stripe */}
+        <path
+          d="M 26 21.5 V 27 C 26 30 27.5 32 29.5 33"
+          className="stroke-[#fef08a] dark:stroke-amber-100"
+          strokeWidth="2"
+        />
+
+        {/* Stem & Pedestal Base */}
+        <path
+          d="M 32 37.5 V 44"
+          className="stroke-black dark:stroke-white"
+          strokeWidth="2.6"
+        />
+        <rect
+          x="23.5"
+          y="44"
+          width="17"
+          height="5"
+          rx="2"
+          className="fill-[#f59e0b] dark:fill-amber-500 stroke-black dark:stroke-white"
+          strokeWidth="2.2"
+        />
+
+        {/* Cute Sparkle Accent Top Right */}
+        <path
+          d="M 52 9 L 53.3 12.2 L 56.5 13.5 L 53.3 14.8 L 52 18 L 50.7 14.8 L 47.5 13.5 L 50.7 12.2 Z"
+          className="fill-amber-400 stroke-black dark:stroke-amber-200"
+          strokeWidth="1.2"
+        />
       </svg>
     </div>
   )
@@ -356,8 +445,8 @@ export function CertificatesSection({ id = "certificates" }: { id?: string }) {
       {/* ── LAURELS SUBSECTION (Strictly managed via Admin Console) ── */}
       {showLaurelsSection && (
         <div className="pt-8 sm:pt-14 border-t-2 border-dashed border-black/30 dark:border-stone-800 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b-2 border-black/15 dark:border-white/10">
-            <div className="space-y-1">
+          <div className="flex flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b-2 border-black/15 dark:border-white/10">
+            <div className="min-w-0 flex-1 space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="sketch-stamp font-black text-xs sm:text-sm">
                   {portfolio?.personal?.laurelsTitle || "LAURELS"}
@@ -370,7 +459,7 @@ export function CertificatesSection({ id = "certificates" }: { id?: string }) {
                 {portfolio?.personal?.laurelsSubtitle || "Academic accolades, hackathon triumphs, research publications & technical literature."}
               </p>
             </div>
-            <LaurelWreathDoodle />
+            <LaurelWreathDoodle className="mt-0.5 sm:mt-0" />
           </div>
 
           {visibleLaurels.length === 0 ? (
