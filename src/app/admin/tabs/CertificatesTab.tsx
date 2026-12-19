@@ -16,7 +16,6 @@ import {
 import {
   ADMIN_PALETTE_COLORS,
   BaseTabProps,
-  ChapterRibbonEditor,
   INK_CARD_CLASS,
   INK_INPUT_CLASS,
   INK_BUTTON_PRIMARY,
@@ -277,18 +276,6 @@ export function CertificatesTab({
             <span>Add Laurel</span>
           </button>
         </div>
-
-        <ChapterRibbonEditor
-          portfolio={portfolio}
-          setPortfolio={setPortfolio}
-          showKey="showCertificatesChapterRibbon"
-          numberKey="certificatesChapterNumber"
-          titleKey="certificatesChapterTitle"
-          colorKey="certificatesChapterColor"
-          defaultNumber="03"
-          defaultTitle="Certifications and Laurels"
-          defaultColor="#10b981"
-        />
 
         {/* Embedded Section Titles Editor */}
         <div className="pt-3 border-t-2 border-black/10 grid grid-cols-1 md:grid-cols-2 gap-3">

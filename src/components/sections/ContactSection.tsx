@@ -416,7 +416,7 @@ export function ContactSection({ id = "contact" }: { id?: string }) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Form Column */}
         <div className="lg:col-span-7">
-          <div className="p-5 sm:p-7 rounded-[28px] border-2 border-black dark:border-white/25 bg-white/95 dark:bg-[#11121c]/95 backdrop-blur-xl shadow-[4px_4px_0_#000] dark:shadow-[5px_5px_0_rgba(99,102,241,0.5)] space-y-5">
+          <div className="p-5 sm:p-7 rounded-[28px] border-2 border-black dark:border-white/25 bg-white/95 dark:bg-[#11121c]/95 dark-etch-surface backdrop-blur-xl shadow-[4px_4px_0_#000] dark:shadow-[5px_5px_0_rgba(99,102,241,0.5)] space-y-5">
             <div className="flex items-center justify-between pb-3 border-b-2 border-dashed border-black/15 dark:border-white/15">
               <span className="font-mono text-xs font-black uppercase tracking-wider text-black dark:text-white flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-rose-500" />
@@ -531,7 +531,7 @@ export function ContactSection({ id = "contact" }: { id?: string }) {
         {/* Coordinates Column */}
         <div className="lg:col-span-5 space-y-4">
           {/* Direct Electronic Mail Card */}
-          <div className="p-5 rounded-[24px] border-2 border-black dark:border-white/25 bg-white/95 dark:bg-[#11121c]/95 backdrop-blur-xl shadow-[4px_4px_0_#000] dark:shadow-[4px_4px_0_rgba(245,158,11,0.55)] space-y-3">
+          <div className="p-5 rounded-[24px] border-2 border-black dark:border-white/25 bg-white/95 dark:bg-[#11121c]/95 dark-etch-surface backdrop-blur-xl shadow-[4px_4px_0_#000] dark:shadow-[4px_4px_0_rgba(245,158,11,0.55)] space-y-3">
             <span className="font-mono text-xs font-black uppercase text-amber-900 dark:text-amber-300 flex items-center gap-1.5">
               <Mail className="w-4 h-4 text-amber-600 dark:text-amber-400" />
               <span>{personal?.contactEmailLabel || "ELECTRONIC MAIL"}</span>

@@ -25,7 +25,6 @@ import {
   BaseTabProps,
   PhotoFramingControls,
   ColorPickerField,
-  ChapterRibbonEditor,
   ADMIN_PALETTE_COLORS,
   INK_CARD_CLASS,
   INK_INPUT_CLASS,
@@ -152,18 +151,6 @@ export function AboutTab({
             <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-stone-900 pb-2 border-b-2 border-black/10">
               1. Chapter Banner &amp; Identity
             </h3>
-
-            <ChapterRibbonEditor
-              portfolio={portfolio}
-              setPortfolio={setPortfolio}
-              showKey="showAboutChapterRibbon"
-              numberKey="aboutChapterNumber"
-              titleKey="aboutChapterTitle"
-              colorKey="aboutChapterColor"
-              defaultNumber="01"
-              defaultTitle="The Mind Behind the Architecture"
-              defaultColor="#f59e0b"
-            />
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>

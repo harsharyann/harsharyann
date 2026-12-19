@@ -511,8 +511,8 @@ export function CustomSectionsTab({
               titleKey="aboutChapterTitle"
               colorKey="aboutChapterColor"
               defaultNumber="01"
-              defaultTitle="About Me"
-              defaultColor="#8b5cf6"
+              defaultTitle="The Mind Behind the Architecture"
+              defaultColor="#f59e0b"
             />
           </div>
 
@@ -528,7 +528,7 @@ export function CustomSectionsTab({
               titleKey="projectsChapterTitle"
               colorKey="projectsChapterColor"
               defaultNumber="02"
-              defaultTitle="Projects"
+              defaultTitle="Project Lab and Code"
               defaultColor="#6366f1"
             />
           </div>
@@ -545,7 +545,7 @@ export function CustomSectionsTab({
               titleKey="certificatesChapterTitle"
               colorKey="certificatesChapterColor"
               defaultNumber="03"
-              defaultTitle="Credentials"
+              defaultTitle="Certifications and Laurels"
               defaultColor="#10b981"
             />
           </div>
@@ -561,9 +561,9 @@ export function CustomSectionsTab({
               numberKey="contactChapterNumber"
               titleKey="contactChapterTitle"
               colorKey="contactChapterColor"
-              defaultNumber="04"
-              defaultTitle="Contact"
-              defaultColor="#ec4899"
+              defaultNumber={String(4 + sections.filter((s) => s.isVisible !== false).length).padStart(2, "0")}
+              defaultTitle="Direct Communications and Dispatch"
+              defaultColor="#f43f5e"
             />
           </div>
 

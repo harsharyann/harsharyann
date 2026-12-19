@@ -45,7 +45,7 @@ function hexAlpha(hex: string, alpha: number): string {
 /**
  * Generates the mirrored engraving ornament ONCE into a white-on-transparent
  * PNG data URL so CSS `mask-image` + `background-color` can smoothly morph
- * between section colors on the GPU with zero canvas redraws during scrolling.
+ * between section & bookmark colors on the GPU with zero scroll jank.
  */
 function buildEngravingMaskUrl(): string | null {
   if (typeof document === "undefined") return null;
@@ -62,11 +62,10 @@ function buildEngravingMaskUrl(): string | null {
     type: "#ffffff",
   });
 
-  // Convert luminance → alpha so CSS mask-image keeps ONLY the crisp engraving lines
   const img = ctx.getImageData(0, 0, VIEW_W, VIEW_H);
   const d = img.data;
   for (let i = 0; i < d.length; i += 4) {
-    const lum = d[i]; // R=G=B since drawn in pure white on black
+    const lum = d[i];
     d[i] = 255;
     d[i + 1] = 255;
     d[i + 2] = 255;
@@ -78,9 +77,9 @@ function buildEngravingMaskUrl(): string | null {
 }
 
 /**
- * Full-viewport blurred engraving plate rendered strictly in Dark Mode.
- * Smoothly transitions its ink color and ambient aura as the visitor scrolls
- * through each chapter section.
+ * Full-viewport smaller, softly blurred (~60% dreamy blur feel) mirrored
+ * engraving plate rendered in Dark Mode. Morphs smoothly with every bookmark
+ * and section color change.
  */
 function DarkModeAdaptiveEngraving({ activeColor }: { activeColor: string }) {
   const [maskUrl, setMaskUrl] = useState<string | null>(null);
@@ -98,52 +97,61 @@ function DarkModeAdaptiveEngraving({ activeColor }: { activeColor: string }) {
   return (
     <div
       className="absolute inset-0 pointer-events-none overflow-hidden"
-      style={{
-        WebkitMaskImage:
-          "radial-gradient(ellipse 72% 76% at 50% 50%, rgba(0,0,0,0.28) 0%, rgba(0,0,0,0.78) 58%, rgba(0,0,0,1) 100%)",
-        maskImage:
-          "radial-gradient(ellipse 72% 76% at 50% 50%, rgba(0,0,0,0.28) 0%, rgba(0,0,0,0.78) 58%, rgba(0,0,0,1) 100%)",
-      }}
       aria-hidden="true"
     >
-      {/* Atmospheric blurred glow plate synced to the active section's color */}
+      {/* Mobile mask: gentle outer framing */}
       <div
-        className="absolute -inset-2"
+        className="absolute inset-0 md:hidden opacity-[0.22]"
         style={{
-          backgroundColor: activeColor,
-          opacity: 0.34,
-          filter: "blur(1.8px)",
-          WebkitMaskImage: `url("${maskUrl}")`,
-          maskImage: `url("${maskUrl}")`,
-          WebkitMaskSize: "cover",
-          maskSize: "cover",
-          WebkitMaskPosition: "center",
-          maskPosition: "center",
-          WebkitMaskRepeat: "no-repeat",
-          maskRepeat: "no-repeat",
-          transition: "background-color 950ms cubic-bezier(0.22, 1, 0.36, 1)",
-          willChange: "background-color",
+          WebkitMaskImage:
+            "radial-gradient(ellipse 60% 70% at 50% 50%, rgba(0,0,0,0) 0%, rgba(0,0,0,0.4) 70%, rgba(0,0,0,1) 100%)",
+          maskImage:
+            "radial-gradient(ellipse 60% 70% at 50% 50%, rgba(0,0,0,0) 0%, rgba(0,0,0,0.4) 70%, rgba(0,0,0,1) 100%)",
         }}
-      />
-      {/* Subtle deeper soft-bloom halo behind the engraving for cinema depth */}
+      >
+        <div
+          className="absolute inset-0"
+          style={{
+            backgroundColor: activeColor,
+            WebkitMaskImage: `url("${maskUrl}")`,
+            maskImage: `url("${maskUrl}")`,
+            WebkitMaskSize: "cover",
+            maskSize: "cover",
+            WebkitMaskPosition: "center",
+            maskPosition: "center",
+            WebkitMaskRepeat: "no-repeat",
+            maskRepeat: "no-repeat",
+            transition: "background-color 900ms cubic-bezier(0.22, 1, 0.36, 1)",
+          }}
+        />
+      </div>
+
+      {/* Desktop / Laptop mask: strictly hugs the outer borders only, ultra-clean center */}
       <div
-        className="hidden sm:block absolute -inset-4"
+        className="hidden md:block absolute inset-0 opacity-[0.11]"
         style={{
-          backgroundColor: activeColor,
-          opacity: 0.22,
-          filter: "blur(10px)",
-          WebkitMaskImage: `url("${maskUrl}")`,
-          maskImage: `url("${maskUrl}")`,
-          WebkitMaskSize: "cover",
-          maskSize: "cover",
-          WebkitMaskPosition: "center",
-          maskPosition: "center",
-          WebkitMaskRepeat: "no-repeat",
-          maskRepeat: "no-repeat",
-          transition: "background-color 1100ms cubic-bezier(0.22, 1, 0.36, 1)",
-          willChange: "background-color",
+          WebkitMaskImage:
+            "radial-gradient(ellipse 78% 82% at 50% 50%, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 64%, rgba(0,0,0,0.45) 86%, rgba(0,0,0,1) 100%)",
+          maskImage:
+            "radial-gradient(ellipse 78% 82% at 50% 50%, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 64%, rgba(0,0,0,0.45) 86%, rgba(0,0,0,1) 100%)",
         }}
-      />
+      >
+        <div
+          className="absolute inset-0"
+          style={{
+            backgroundColor: activeColor,
+            WebkitMaskImage: `url("${maskUrl}")`,
+            maskImage: `url("${maskUrl}")`,
+            WebkitMaskSize: "cover",
+            maskSize: "cover",
+            WebkitMaskPosition: "center",
+            maskPosition: "center",
+            WebkitMaskRepeat: "no-repeat",
+            maskRepeat: "no-repeat",
+            transition: "background-color 900ms cubic-bezier(0.22, 1, 0.36, 1)",
+          }}
+        />
+      </div>
     </div>
   );
 }
@@ -157,13 +165,13 @@ export function FluidBackground() {
     () => false
   );
 
-  // Build live section-id → hex accent color lookup matching the portfolio config
+  // Build live section-id → hex accent color lookup synced to Bookmarks & Admin Studio
   const sectionColors = useMemo(() => {
     const p = portfolio?.personal;
     const map: Record<string, string> = {
       about: (p?.aboutChapterColor || "").trim() || "#f59e0b",
-      projects: (p?.projectsAccentColor || p?.projectsChapterColor || "").trim() || "#6366f1",
-      certificates: (p?.certificatesAccentColor || p?.certificatesChapterColor || "").trim() || "#10b981",
+      projects: (p?.projectsChapterColor || p?.projectsAccentColor || "").trim() || "#6366f1",
+      certificates: (p?.certificatesChapterColor || p?.certificatesAccentColor || "").trim() || "#10b981",
       contact: (p?.contactChapterColor || "").trim() || "#f43f5e",
     };
     (portfolio?.customSections || []).forEach((sec) => {
@@ -176,7 +184,7 @@ export function FluidBackground() {
 
   const [activeSectionId, setActiveSectionId] = useState<string>("projects");
 
-  // Track which chapter section sits closest to the viewport center
+  // Track which chapter bookmark sits at the viewport focal line
   useEffect(() => {
     if (typeof window === "undefined") return;
     const ids = Object.keys(sectionColors);
@@ -197,7 +205,6 @@ export function FluidBackground() {
         if (!el) continue;
         const rect = el.getBoundingClientRect();
         if (rect.height === 0) continue;
-        // Favor any section currently spanning the focal line
         if (rect.top <= center && rect.bottom >= center) {
           bestId = id;
           break;
@@ -234,7 +241,7 @@ export function FluidBackground() {
     };
   }, [sectionColors]);
 
-  // Mouse-tracking for liquid bento card cursor glow (throttled via RAF)
+  // Mouse-tracking for liquid bento card cursor glow
   useEffect(() => {
     if (typeof window === "undefined") return;
     let rafId: number | null = null;
@@ -278,40 +285,31 @@ export function FluidBackground() {
       style={{ contain: "strict" }}
       aria-hidden="true"
     >
-      {/* ── 0. Dark Mode Section-Adaptive Ambient Aurora Nebulae ── */}
-      {isDark && (
-        <>
-          {/* Primary Atmospheric Mood Glow synced to active section color */}
-          <div
-            className="absolute -top-36 -right-32 w-[560px] h-[500px] sm:w-[780px] sm:h-[680px] rounded-full pointer-events-none opacity-90 blur-[85px] sm:blur-[110px] transform-gpu"
-            style={{
-              backgroundColor: hexAlpha(activeColor, 0.22),
-              transition: "background-color 1100ms cubic-bezier(0.22, 1, 0.36, 1)",
-            }}
-            aria-hidden="true"
-          />
-
-          {/* Mid-Left Secondary Harmonized Glow */}
-          <div
-            className="hidden sm:block absolute top-[36%] -left-44 w-[680px] h-[620px] rounded-full pointer-events-none opacity-85 blur-[110px] transform-gpu"
-            style={{
-              backgroundColor: hexAlpha(activeColor, 0.16),
-              transition: "background-color 1250ms cubic-bezier(0.22, 1, 0.36, 1)",
-            }}
-            aria-hidden="true"
-          />
-
-          {/* Bottom-Right Deep Ambient Wash */}
-          <div
-            className="hidden sm:block absolute -bottom-40 right-[8%] w-[640px] h-[540px] rounded-full pointer-events-none opacity-75 blur-[115px] transform-gpu"
-            style={{
-              backgroundColor: hexAlpha(activeColor, 0.14),
-              transition: "background-color 1300ms cubic-bezier(0.22, 1, 0.36, 1)",
-            }}
-            aria-hidden="true"
-          />
-        </>
-      )}
+      {/* ── 0. Bookmark-Adaptive Ambient Aurora Orbs (Both Modes, rich in Dark) ── */}
+      <div
+        className="absolute -top-36 -right-32 w-[560px] h-[500px] sm:w-[780px] sm:h-[680px] rounded-full pointer-events-none blur-[95px] sm:blur-[125px] transform-gpu"
+        style={{
+          backgroundColor: hexAlpha(activeColor, isDark ? 0.24 : 0.085),
+          transition: "background-color 1050ms cubic-bezier(0.22, 1, 0.36, 1)",
+        }}
+        aria-hidden="true"
+      />
+      <div
+        className="hidden sm:block absolute top-[36%] -left-44 w-[680px] h-[620px] rounded-full pointer-events-none blur-[120px] transform-gpu"
+        style={{
+          backgroundColor: hexAlpha(activeColor, isDark ? 0.18 : 0.065),
+          transition: "background-color 1200ms cubic-bezier(0.22, 1, 0.36, 1)",
+        }}
+        aria-hidden="true"
+      />
+      <div
+        className="hidden sm:block absolute -bottom-40 right-[8%] w-[640px] h-[540px] rounded-full pointer-events-none blur-[125px] transform-gpu"
+        style={{
+          backgroundColor: hexAlpha(activeColor, isDark ? 0.16 : 0.055),
+          transition: "background-color 1250ms cubic-bezier(0.22, 1, 0.36, 1)",
+        }}
+        aria-hidden="true"
+      />
 
       {/* ── 1. Minor Graph Paper Grid (24px x 24px Blueprint Pencil Lines) ── */}
       <div
@@ -331,7 +329,7 @@ export function FluidBackground() {
         style={{
           backgroundImage: isDark
             ? `linear-gradient(to right, ${hexAlpha(activeColor, 0.12)} 1px, transparent 1px), linear-gradient(to bottom, ${hexAlpha(activeColor, 0.12)} 1px, transparent 1px)`
-            : "linear-gradient(to right, rgba(24, 24, 27, 0.085) 1px, transparent 1px), linear-gradient(to bottom, rgba(24, 24, 27, 0.085) 1px, transparent 1px)",
+            : `linear-gradient(to right, ${hexAlpha(activeColor, 0.09)} 1px, transparent 1px), linear-gradient(to bottom, ${hexAlpha(activeColor, 0.09)} 1px, transparent 1px)`,
           backgroundSize: "120px 120px",
           transition: "background-image 900ms ease",
         }}
@@ -343,19 +341,19 @@ export function FluidBackground() {
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
-            backgroundImage: `radial-gradient(circle at 0px 0px, ${hexAlpha(activeColor, 0.42)} 1.5px, transparent 2.5px)`,
+            backgroundImage: `radial-gradient(circle at 0px 0px, ${hexAlpha(activeColor, 0.44)} 1.5px, transparent 2.5px)`,
             backgroundSize: "120px 120px",
           }}
           aria-hidden="true"
         />
       )}
 
-      {/* ── 3. Subtle Notebook Margin Guide (Left architectural registration line) ── */}
+      {/* ── 3. Subtle Notebook Margin Guide synced to active bookmark ── */}
       <div
         className="hidden md:block absolute top-0 bottom-0 left-[72px] lg:left-[96px] w-[1px] pointer-events-none transition-colors duration-700"
         style={{
-          backgroundColor: isDark ? hexAlpha(activeColor, 0.28) : "rgba(239, 68, 68, 0.18)",
-          boxShadow: isDark ? `0 0 10px ${hexAlpha(activeColor, 0.4)}` : "none",
+          backgroundColor: isDark ? hexAlpha(activeColor, 0.3) : hexAlpha(activeColor, 0.25),
+          boxShadow: isDark ? `0 0 10px ${hexAlpha(activeColor, 0.45)}` : "none",
         }}
         aria-hidden="true"
       />
@@ -377,13 +375,13 @@ export function FluidBackground() {
         className="absolute inset-0 pointer-events-none transition-opacity duration-500"
         style={{
           backgroundImage: isDark
-            ? "radial-gradient(ellipse at 50% 10%, rgba(20, 24, 38, 0.28) 0%, rgba(10, 12, 18, 0.56) 65%, rgba(7, 8, 13, 0.9) 100%)"
-            : "radial-gradient(ellipse at 50% 10%, rgba(255, 255, 255, 0.75) 0%, rgba(250, 248, 243, 0.3) 60%, rgba(235, 230, 220, 0.45) 100%)",
+            ? "radial-gradient(ellipse at 50% 10%, rgba(20, 24, 38, 0.26) 0%, rgba(10, 12, 18, 0.56) 65%, rgba(7, 8, 13, 0.9) 100%)"
+            : "radial-gradient(ellipse at 50% 10%, rgba(255, 255, 255, 0.72) 0%, rgba(250, 248, 243, 0.28) 60%, rgba(235, 230, 220, 0.42) 100%)",
         }}
         aria-hidden="true"
       />
 
-      {/* ── 5b. Dark Mode Blurred Adaptive Engraving Plate ── */}
+      {/* ── 5b. Dark Mode Scaled-Down Blurred Adaptive Engraving Plate ── */}
       {isDark && <DarkModeAdaptiveEngraving activeColor={activeColor} />}
 
       {/* ── 6. Subtle Edge Drafting Border Vignette ── */}

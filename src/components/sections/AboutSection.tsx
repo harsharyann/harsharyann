@@ -1788,7 +1788,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
             return (
               <div
                 key={group.category}
-                className={`relative p-5 sm:p-6 rounded-3xl ${colSpan} ${t.bg} ${t.border} ${t.shadow} ${t.hoverShadow} transition-all duration-200 hover:-translate-y-1 flex flex-col justify-between space-y-4`}
+                className={`relative p-5 sm:p-6 rounded-3xl dark-etch-surface ${colSpan} ${t.bg} ${t.border} ${t.shadow} ${t.hoverShadow} transition-all duration-200 hover:-translate-y-1 flex flex-col justify-between space-y-4`}
               >
                 {/* Washi tape pin on top */}
                 <div
@@ -1947,7 +1947,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                         flipOnClick={isSelected && passCanFlip}
                         onSelect={() => selectWorkPass(stopId, false)}
                         front={
-                          <div className="relative h-full w-full bg-[#f7f4ec] dark:bg-[#11121c] text-[#141312] dark:text-[#f8fafc] flex flex-col justify-between p-4 pt-6 select-none transition-colors duration-300">
+                          <div className="relative h-full w-full bg-[#f7f4ec] dark:bg-[#11121c] dark-etch-surface text-[#141312] dark:text-[#f8fafc] flex flex-col justify-between p-4 pt-6 select-none transition-colors duration-300">
                             {/* Subtle archival hairline inner frame */}
                             <div
                               aria-hidden="true"
@@ -2118,6 +2118,9 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                   : []
                 const cleanSkills = getCleanSkillChips(activeBadgeExp.skillsUsed)
                 const distinctHighlights = getDistinctHighlights(desc, activeBadgeExp.highlights)
+                const activeRibbonColor =
+                  (activeBadgeExp.ribbonColor || "").trim() ||
+                  (isActiveBadgeCurr ? "#10b981" : "#b59a6c")
 
                 return (
                   <div ref={detailsPanelRef} className="scroll-mt-24">
@@ -2128,16 +2131,24 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -6 }}
                         transition={{ duration: 0.22, ease: "easeOut" }}
-                        className="rounded-3xl border-2 border-black/15 dark:border-white/20 bg-white/90 dark:bg-[#11121c]/95 backdrop-blur-xl shadow-[0_24px_60px_-24px_rgba(0,0,0,0.12)] dark:shadow-[5px_5px_0_rgba(99,102,241,0.5)] p-6 sm:p-8 space-y-6"
+                        className="rounded-3xl border-2 bg-white/95 dark:bg-[#11121c]/95 dark-etch-surface backdrop-blur-xl p-6 sm:p-8 space-y-6 transition-shadow duration-300"
+                        style={{
+                          borderColor: activeRibbonColor,
+                          boxShadow: `5px 5px 0 ${activeRibbonColor}`,
+                        }}
                       >
                         {/* Sheet Header */}
-                        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b-2 border-dashed border-black/10 dark:border-white/15">
+                        <div
+                          className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b-2 border-dashed"
+                          style={{ borderColor: hexToRgba(activeRibbonColor, 0.42) }}
+                        >
                           <div className="space-y-2">
                             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[10.5px] uppercase tracking-[0.16em] text-stone-500 dark:text-stone-400">
                               <span className="inline-flex items-center gap-1.5 text-black dark:text-white font-semibold">
-                                {isActiveBadgeCurr && (
-                                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                                )}
+                                <span
+                                  className="w-2 h-2 rounded-full"
+                                  style={{ backgroundColor: activeRibbonColor }}
+                                />
                                 <span>
                                   {isActiveBadgeCurr ? "Current Role" : "Past Role"}
                                 </span>
@@ -2229,7 +2240,10 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                                     key={hIdx}
                                     className="flex items-start gap-2 text-sm text-stone-700 dark:text-stone-300 leading-relaxed"
                                   >
-                                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                                    <CheckCircle2
+                                      className="w-4 h-4 shrink-0 mt-0.5"
+                                      style={{ color: activeRibbonColor }}
+                                    />
                                     <span>{h}</span>
                                   </li>
                                 ))}
@@ -2240,12 +2254,16 @@ export function AboutSection({ id = "about" }: { id?: string }) {
 
                         {/* Sheet Footer: Skills + Pass Switcher */}
                         {(cleanSkills.length > 0 || orderedJourneyStops.length > 1) && (
-                          <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t-2 border-dashed border-black/10 dark:border-white/15 font-mono">
+                          <div
+                            className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t-2 border-dashed font-mono"
+                            style={{ borderColor: hexToRgba(activeRibbonColor, 0.36) }}
+                          >
                             <div className="flex flex-wrap items-center gap-1.5">
                               {cleanSkills.map((skill) => (
                                 <span
                                   key={skill}
-                                  className="px-2.5 py-1 rounded-full bg-black/[0.03] dark:bg-[#181a28] border border-black/15 dark:border-white/18 text-[11px] font-medium text-stone-700 dark:text-stone-200"
+                                  className="px-2.5 py-1 rounded-full bg-black/[0.03] dark:bg-[#181a28] border text-[11px] font-medium text-stone-700 dark:text-stone-200"
+                                  style={{ borderColor: hexToRgba(activeRibbonColor, 0.4) }}
                                 >
                                   {skill}
                                 </span>

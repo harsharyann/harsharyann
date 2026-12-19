@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 import {
   BaseTabProps,
-  ChapterRibbonEditor,
   INK_CARD_CLASS,
   INK_INPUT_CLASS,
 } from "../shared";
@@ -289,18 +288,6 @@ export function ContactTab({
                 2. Section Headings &amp; Direct Dispatch Copy
               </h3>
             </div>
-
-            <ChapterRibbonEditor
-              portfolio={portfolio}
-              setPortfolio={setPortfolio}
-              showKey="showContactChapterRibbon"
-              numberKey="contactChapterNumber"
-              titleKey="contactChapterTitle"
-              colorKey="contactChapterColor"
-              defaultNumber={String(4 + (portfolio.customSections || []).filter((s) => s.isVisible !== false).length).padStart(2, "0")}
-              defaultTitle="Direct Communications and Dispatch"
-              defaultColor="#f43f5e"
-            />
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>

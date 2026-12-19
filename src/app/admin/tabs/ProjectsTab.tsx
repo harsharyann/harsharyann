@@ -16,7 +16,6 @@ import { Project, PortfolioData } from "@/data/portfolioData";
 import {
   ADMIN_PALETTE_COLORS,
   BaseTabProps,
-  ChapterRibbonEditor,
   INK_CARD_CLASS,
   INK_INPUT_CLASS,
   INK_BUTTON_PRIMARY,
@@ -190,18 +189,6 @@ export function ProjectsTab({ portfolio, setPortfolio, saveInstantly }: BaseTabP
             <span>Add Project</span>
           </button>
         </div>
-
-        <ChapterRibbonEditor
-          portfolio={portfolio}
-          setPortfolio={setPortfolio}
-          showKey="showProjectsChapterRibbon"
-          numberKey="projectsChapterNumber"
-          titleKey="projectsChapterTitle"
-          colorKey="projectsChapterColor"
-          defaultNumber="02"
-          defaultTitle="Project Lab and Code"
-          defaultColor="#6366f1"
-        />
 
         {editingTitle ? (
           <div className="pt-3 border-t-2 border-black/10 grid grid-cols-1 md:grid-cols-2 gap-3">
