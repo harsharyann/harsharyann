@@ -979,33 +979,49 @@ export default function AdminPage() {
       )}
 
       {/* ═══════════════════════════════════════════════════════════════════ */}
-      {/* ── LEFT NEO-BRUTALIST STUDIO SIDEBAR RAIL ── */}
+      {/* ── LEFT LIQUID-GLASS SIDEBAR RAIL (Matches Mobile Bottom Dock) ── */}
       {/* ═══════════════════════════════════════════════════════════════════ */}
       <aside
-        className={`fixed z-50 top-2.5 bottom-2.5 left-2.5 rounded-2xl md:top-3 md:bottom-3 md:left-3 overflow-hidden bg-[var(--surface)] text-[var(--foreground)] border-[1.5px] border-[#171717] dark:border-[var(--divider)] flex flex-col justify-between transition-all duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] shadow-[4px_4px_0_rgba(23,23,23,0.14)] dark:shadow-[4px_4px_0_rgba(0,0,0,0.55)] ${
+        className={`fixed z-50 top-2.5 bottom-2.5 left-2.5 rounded-3xl md:top-3 md:bottom-3 md:left-3 overflow-hidden backdrop-blur-2xl text-[var(--foreground)] border-2 flex flex-col justify-between transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           isSidebarCollapsed ? "md:w-[76px]" : "md:w-[268px]"
         } w-[278px] ${
-          isMobileMenuOpen ? "translate-x-0 shadow-2xl" : "-translate-x-[calc(100%+20px)] md:translate-x-0"
+          isMobileMenuOpen ? "translate-x-0" : "-translate-x-[calc(100%+20px)] md:translate-x-0"
         }`}
+        style={{
+          backgroundImage:
+            theme === "dark"
+              ? `linear-gradient(155deg, ${currentTabTheme.accentHex}24 0%, rgba(25, 27, 38, 0.80) 42%, rgba(13, 14, 21, 0.88) 100%)`
+              : `linear-gradient(155deg, ${currentTabTheme.accentHex}1c 0%, rgba(255, 253, 250, 0.78) 44%, rgba(250, 248, 243, 0.86) 100%)`,
+          borderColor: currentTabTheme.accentHex,
+          boxShadow:
+            theme === "dark"
+              ? `0 14px 36px rgba(0,0,0,0.55), 3.5px 3.5px 0 ${currentTabTheme.accentHex}, inset 0 1.5px 1.5px 0 rgba(255,255,255,0.18)`
+              : `0 12px 30px ${currentTabTheme.accentHex}2b, 3.5px 3.5px 0 ${currentTabTheme.accentHex}, inset 0 1.5px 1.5px 0 rgba(255,255,255,0.85)`,
+        }}
       >
-        {/* Top Brand-Kit Accent Spine */}
-        <div className="h-1 w-full flex shrink-0" aria-hidden="true">
-          <span className="flex-1 bg-[#fde047]" />
-          <span className="flex-1 bg-[#6366f1]" />
-          <span className="flex-1 bg-[#10b981]" />
-          <span className="flex-1 bg-[#06b6d4]" />
-          <span className="flex-1 bg-[#f472b6]" />
-          <span className="flex-1 bg-[#fb923c]" />
-        </div>
+        {/* Top Adaptive Glass Accent Sheen */}
+        <div
+          className="h-1 w-full shrink-0 transition-colors duration-300"
+          style={{
+            background: `linear-gradient(90deg, ${currentTabTheme.accentHex}, ${currentTabTheme.accentHex}88, transparent)`,
+          }}
+          aria-hidden="true"
+        />
 
         {/* Studio Masthead Header */}
         <div
-          className={`px-3 pt-3 pb-2.5 border-b border-[var(--divider)] shrink-0 flex items-center gap-2 ${
+          className={`px-3 pt-3 pb-2.5 border-b border-black/10 dark:border-white/10 shrink-0 flex items-center gap-2 ${
             isSidebarCollapsed ? "flex-col justify-center" : "justify-between"
           }`}
         >
           <div className={`flex items-center gap-2.5 min-w-0 ${isSidebarCollapsed ? "justify-center" : ""}`}>
-            <div className="w-9 h-9 rounded-xl bg-[var(--background)] border-[1.5px] border-[#171717] dark:border-white/25 shadow-[2px_2px_0_#171717] dark:shadow-[2px_2px_0_rgba(253,224,71,0.28)] overflow-hidden p-0.5 shrink-0">
+            <div
+              className="w-9 h-9 rounded-xl bg-white/80 dark:bg-white/10 backdrop-blur-md border-[1.5px] overflow-hidden p-0.5 shrink-0 transition-all duration-300"
+              style={{
+                borderColor: `${currentTabTheme.accentHex}90`,
+                boxShadow: `2px 2px 0 ${currentTabTheme.accentHex}66`,
+              }}
+            >
               <Image
                 src="/app-logo.png"
                 alt="Socius"
@@ -1024,7 +1040,13 @@ export default function AdminPage() {
                   Socius Studio
                 </div>
                 <div className="mt-1 flex items-center gap-1.5 font-mono text-[9.5px] font-bold text-[var(--muted-foreground)] truncate">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#10b981] shrink-0" />
+                  <span
+                    className="w-1.5 h-1.5 rounded-full shrink-0 transition-colors duration-300"
+                    style={{
+                      backgroundColor: currentTabTheme.accentHex,
+                      boxShadow: `0 0 6px ${currentTabTheme.accentHex}aa`,
+                    }}
+                  />
                   <span className="truncate">harsharyann.me</span>
                 </div>
               </div>
@@ -1034,7 +1056,7 @@ export default function AdminPage() {
           <button
             type="button"
             onClick={() => setIsSidebarCollapsed((prev) => !prev)}
-            className="hidden md:inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[var(--background)] hover:bg-[var(--brand-primary)] hover:text-[#171717] hover:border-[#171717] border border-[var(--divider)] text-[var(--muted-foreground)] cursor-pointer shrink-0 transition-all"
+            className="hidden md:inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white/60 dark:bg-white/[0.08] hover:bg-white dark:hover:bg-white/15 backdrop-blur-md border border-black/10 dark:border-white/15 text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer shrink-0 transition-all"
             title={isSidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
             aria-label={isSidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
           >
@@ -1044,7 +1066,7 @@ export default function AdminPage() {
           <button
             type="button"
             onClick={() => setIsMobileMenuOpen(false)}
-            className="md:hidden inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[var(--background)] border border-[var(--divider)] text-[var(--foreground)] cursor-pointer shrink-0"
+            className="md:hidden inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white/65 dark:bg-white/10 backdrop-blur-md border border-black/10 dark:border-white/15 text-[var(--foreground)] cursor-pointer shrink-0"
             aria-label="Close navigation menu"
           >
             <X className="w-3.5 h-3.5" />
@@ -1054,8 +1076,8 @@ export default function AdminPage() {
         {/* Mini Live Portfolio Pulse Counters */}
         {!isSidebarCollapsed && (
           <div className="px-3 pt-2.5 pb-1 shrink-0">
-            <div className="grid grid-cols-3 gap-1.5 p-1.5 rounded-xl bg-[var(--background)] border border-[var(--divider)]">
-              <div className="text-center py-1 rounded-lg bg-[var(--surface)] border border-[var(--divider)]/60">
+            <div className="grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl bg-white/45 dark:bg-white/[0.04] backdrop-blur-md border border-black/10 dark:border-white/10">
+              <div className="text-center py-1 rounded-xl bg-white/70 dark:bg-white/[0.06] border border-white/60 dark:border-white/10">
                 <div
                   className="text-xs font-extrabold leading-none text-[var(--foreground)]"
                   style={{ fontFamily: "'Bricolage Grotesque', sans-serif" }}
@@ -1066,7 +1088,7 @@ export default function AdminPage() {
                   Builds
                 </div>
               </div>
-              <div className="text-center py-1 rounded-lg bg-[var(--surface)] border border-[var(--divider)]/60">
+              <div className="text-center py-1 rounded-xl bg-white/70 dark:bg-white/[0.06] border border-white/60 dark:border-white/10">
                 <div
                   className="text-xs font-extrabold leading-none text-[var(--foreground)]"
                   style={{ fontFamily: "'Bricolage Grotesque', sans-serif" }}
@@ -1077,7 +1099,7 @@ export default function AdminPage() {
                   Certs
                 </div>
               </div>
-              <div className="text-center py-1 rounded-lg bg-[var(--surface)] border border-[var(--divider)]/60">
+              <div className="text-center py-1 rounded-xl bg-white/70 dark:bg-white/[0.06] border border-white/60 dark:border-white/10">
                 <div
                   className="text-xs font-extrabold leading-none text-[var(--foreground)]"
                   style={{ fontFamily: "'Bricolage Grotesque', sans-serif" }}
@@ -1098,7 +1120,7 @@ export default function AdminPage() {
             <div key={group.groupLabel} className="space-y-1">
               {isSidebarCollapsed ? (
                 groupIdx > 0 && (
-                  <div className="mx-auto my-1.5 w-8 h-px bg-[var(--divider)]" aria-hidden="true" />
+                  <div className="mx-auto my-1.5 w-8 h-px bg-black/10 dark:bg-white/10" aria-hidden="true" />
                 )
               ) : (
                 <div className="px-1.5 pt-0.5 pb-0.5 flex items-center gap-1.5">
@@ -1110,7 +1132,7 @@ export default function AdminPage() {
                   <span className="font-mono text-[8.5px] font-black uppercase tracking-[0.16em] text-[var(--muted-foreground)]/80 truncate">
                     {group.groupLabel}
                   </span>
-                  <span className="h-px flex-1 bg-[var(--divider)]" aria-hidden="true" />
+                  <span className="h-px flex-1 bg-black/10 dark:bg-white/10" aria-hidden="true" />
                 </div>
               )}
 
@@ -1118,6 +1140,7 @@ export default function AdminPage() {
                 const isActive = activeTab === tab.id;
                 const themeStyles = SIDEBAR_ITEM_THEMES[tab.id];
                 const isInboxWithNew = tab.id === "inquiries" && unseenMailCount > 0;
+                const isLightDock = theme !== "dark";
                 return (
                   <button
                     key={tab.id}
@@ -1129,37 +1152,57 @@ export default function AdminPage() {
                     }}
                     className={`relative w-full flex items-center ${
                       isSidebarCollapsed ? "justify-center p-1.5" : "justify-between px-2 py-1.5"
-                    } rounded-xl text-[12px] border-[1.5px] transition-all duration-150 cursor-pointer group ${
+                    } rounded-2xl text-[12px] border transition-all duration-200 cursor-pointer group ${
                       isActive
-                        ? "border-transparent font-extrabold text-[#171717]"
-                        : "border-transparent hover:bg-[var(--background)] hover:border-[var(--divider)] text-[var(--foreground)]/85 hover:text-[var(--foreground)] font-semibold"
+                        ? "border-transparent font-extrabold text-[var(--foreground)]"
+                        : "border-transparent hover:bg-black/[0.04] dark:hover:bg-white/[0.07] text-[var(--foreground)]/75 hover:text-[var(--foreground)] font-semibold"
                     }`}
                   >
                     {isActive && (
                       <motion.span
                         layoutId="adminSidebarActivePill"
                         transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                        className="absolute inset-0 rounded-xl bg-[var(--brand-primary)] border-[1.5px] border-[#171717] shadow-[2.5px_2.5px_0_#171717] dark:shadow-[2.5px_2.5px_0_rgba(255,255,255,0.18)] pointer-events-none"
+                        className="absolute inset-0 rounded-2xl backdrop-blur-xl border pointer-events-none overflow-hidden"
+                        style={{
+                          backgroundColor: isLightDock
+                            ? "rgba(255, 255, 255, 0.86)"
+                            : "rgba(255, 255, 255, 0.10)",
+                          backgroundImage: `linear-gradient(135deg, ${themeStyles.accentHex}${isLightDock ? "2e" : "36"}, transparent 72%)`,
+                          borderColor: `${themeStyles.accentHex}99`,
+                          boxShadow: isLightDock
+                            ? `inset 0 1.5px 1.5px 0 rgba(255,255,255,0.88), 0 3px 12px ${themeStyles.accentHex}30`
+                            : `inset 0 1.5px 1.5px 0 rgba(255,255,255,0.20), 0 3px 14px ${themeStyles.accentHex}40`,
+                        }}
                       />
                     )}
 
                     <div className={`relative z-10 flex items-center ${isSidebarCollapsed ? "justify-center" : "gap-2.5 min-w-0 flex-1"}`}>
                       <span
-                        className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-transform duration-150 ${
-                          isActive
-                            ? "bg-[#171717] text-[var(--brand-primary)]"
-                            : themeStyles.lightIconBg
+                        className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 transition-all duration-200 ${
+                          isActive ? "scale-105" : themeStyles.lightIconBg
                         }`}
+                        style={
+                          isActive
+                            ? {
+                                backgroundColor: themeStyles.accentHex,
+                                color: themeStyles.accentHex.toLowerCase() === "#fde047" ? "#171717" : "#FFFFFF",
+                                boxShadow: `0 0 10px ${themeStyles.accentHex}66`,
+                              }
+                            : undefined
+                        }
                       >
                         {renderSidebarIcon(tab.id, "w-3.5 h-3.5")}
                       </span>
 
                       {!isSidebarCollapsed && (
                         <span
-                          className={`truncate tracking-[-0.01em] text-[12.5px] ${
-                            isActive ? "text-[#171717]" : ""
+                          className={`truncate tracking-[-0.01em] text-[12.5px] transition-colors ${
+                            isActive
+                              ? isLightDock
+                                ? "text-[#171717]"
+                                : "text-[#F5F5F4]"
+                              : ""
                           }`}
-                          style={isActive ? { color: "#171717" } : undefined}
                         >
                           {tab.label}
                         </span>
@@ -1167,27 +1210,63 @@ export default function AdminPage() {
                     </div>
 
                     {isSidebarCollapsed ? (
-                      isInboxWithNew && (
+                      isInboxWithNew ? (
                         <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-[var(--surface)]" />
-                      )
+                      ) : isActive ? (
+                        <span
+                          className="absolute bottom-1 right-1 w-1.5 h-1.5 rounded-full"
+                          style={{
+                            backgroundColor: themeStyles.accentHex,
+                            boxShadow: `0 0 6px ${themeStyles.accentHex}`,
+                          }}
+                        />
+                      ) : null
                     ) : isInboxWithNew ? (
                       <span
-                        className="relative z-10 px-1.5 py-0.5 rounded-md bg-rose-500 border border-[#171717] text-white font-mono text-[9px] font-black leading-none shrink-0"
+                        className="relative z-10 px-1.5 py-0.5 rounded-full bg-rose-500 border border-[#171717] text-white font-mono text-[9px] font-black leading-none shrink-0"
                         data-keep-ink
                       >
                         {unseenMailCount}
                       </span>
                     ) : tab.count !== undefined ? (
                       <span
-                        className={`relative z-10 px-1.5 py-0.5 rounded-md font-mono text-[9.5px] font-bold leading-none shrink-0 ${
+                        className="relative z-10 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full font-mono text-[9.5px] font-bold leading-none shrink-0 border"
+                        style={
                           isActive
-                            ? "bg-[#171717]/12 text-[#171717]"
-                            : "bg-[var(--background)] border border-[var(--divider)] text-[var(--muted-foreground)]"
-                        }`}
-                        data-keep-ink={isActive ? true : undefined}
+                            ? {
+                                backgroundColor: `${themeStyles.accentHex}24`,
+                                borderColor: `${themeStyles.accentHex}70`,
+                                color: isLightDock ? "#171717" : "#F5F5F4",
+                              }
+                            : {
+                                backgroundColor: isLightDock
+                                  ? "rgba(255,255,255,0.55)"
+                                  : "rgba(255,255,255,0.06)",
+                                borderColor: isLightDock
+                                  ? "rgba(23,23,23,0.12)"
+                                  : "rgba(255,255,255,0.12)",
+                              }
+                        }
                       >
-                        {tab.count}
+                        {isActive && (
+                          <span
+                            className="w-1.5 h-1.5 rounded-full"
+                            style={{
+                              backgroundColor: themeStyles.accentHex,
+                              boxShadow: `0 0 5px ${themeStyles.accentHex}`,
+                            }}
+                          />
+                        )}
+                        <span>{tab.count}</span>
                       </span>
+                    ) : isActive ? (
+                      <span
+                        className="relative z-10 w-1.5 h-1.5 rounded-full shrink-0"
+                        style={{
+                          backgroundColor: themeStyles.accentHex,
+                          boxShadow: `0 0 6px ${themeStyles.accentHex}`,
+                        }}
+                      />
                     ) : null}
                   </button>
                 );
@@ -1197,7 +1276,7 @@ export default function AdminPage() {
         </nav>
 
         {/* Bottom Studio Action Dock & Account Bar */}
-        <div className="shrink-0 border-t border-[var(--divider)] bg-[var(--background)]/75">
+        <div className="shrink-0 border-t border-black/10 dark:border-white/10 bg-white/35 dark:bg-black/20 backdrop-blur-md">
           <div className="p-2.5 space-y-1.5">
             {isSidebarCollapsed ? (
               <div className="flex flex-col gap-1.5 items-center">
