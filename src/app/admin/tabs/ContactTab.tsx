@@ -282,67 +282,32 @@ export function ContactTab({
 
           {/* ── SECTION 2: CONTACT SECTION HEADINGS & COPY ── */}
           <div className={`${INK_CARD_CLASS} space-y-4`}>
-            <div className="flex items-center gap-2 pb-3 border-b-2 border-slate-900/10">
-              <FileText className="w-4 h-4 text-indigo-600" />
-              <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-slate-900">
-                2. Section Headings &amp; Direct Dispatch Copy
-              </h3>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div>
-                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-                  Main Section Heading:
-                </label>
-                <input
-                  type="text"
-                  value={portfolio.personal?.contactTitle ?? "Send a Dispatch"}
-                  onChange={(e) =>
-                    setPortfolio((prev) => ({
-                      ...prev,
-                      personal: { ...prev.personal, contactTitle: e.target.value },
-                    }))
-                  }
-                  placeholder="Send a Dispatch"
-                  className={INK_INPUT_CLASS}
-                />
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-slate-900/10">
+              <div className="flex items-center gap-2">
+                <FileText className="w-4 h-4 text-indigo-600" />
+                <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-slate-900">
+                  2. Direct Dispatch Copy
+                </h3>
               </div>
-
-              <div>
-                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-                  Handwritten Sticker Quote:
-                </label>
-                <input
-                  type="text"
-                  value={portfolio.personal?.contactDoodleNote ?? "drop a note anytime 💌"}
-                  onChange={(e) =>
-                    setPortfolio((prev) => ({
-                      ...prev,
-                      personal: { ...prev.personal, contactDoodleNote: e.target.value },
-                    }))
-                  }
-                  placeholder="drop a note anytime 💌"
-                  className={INK_INPUT_CLASS}
-                />
-              </div>
+              <span className="font-mono text-[10px] font-bold text-stone-500">
+                Section heading &amp; bookmark edited in <strong className="text-stone-800">Socius</strong>.
+              </span>
             </div>
 
             <div>
               <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-                Section Narrative Subtitle:
+                Handwritten Sticker Quote:
               </label>
-              <textarea
-                rows={2}
-                value={
-                  portfolio.personal?.contactSubtitle ??
-                  "Have an interesting machine learning challenge, internship opportunity, or algorithmic project in mind? Drop your inquiry directly into my terminal."
-                }
+              <input
+                type="text"
+                value={portfolio.personal?.contactDoodleNote ?? "drop a note anytime 💌"}
                 onChange={(e) =>
                   setPortfolio((prev) => ({
                     ...prev,
-                    personal: { ...prev.personal, contactSubtitle: e.target.value },
+                    personal: { ...prev.personal, contactDoodleNote: e.target.value },
                   }))
                 }
+                placeholder="drop a note anytime 💌"
                 className={INK_INPUT_CLASS}
               />
             </div>
@@ -500,7 +465,7 @@ export function ContactTab({
               </span>
             </div>
 
-            <div className="p-4 bg-[#faf8f3] text-stone-900 space-y-3.5">
+            <div data-preview-canvas="true" className="p-4 bg-[#faf8f3] text-stone-900 space-y-3.5">
               <div className="space-y-1">
                 <span className="inline-block px-2.5 py-0.5 rounded-full bg-rose-200 border border-black font-mono text-[9px] font-black uppercase">
                   ✦ Direct Dispatch

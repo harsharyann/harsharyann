@@ -322,7 +322,7 @@ export function InquiriesTab({ onMessagesSync }: InquiriesTabProps) {
                   statusFilter === tab.id
                     ? tab.id === "unseen"
                       ? "bg-rose-600 text-white shadow-xs"
-                      : "bg-slate-900 text-white dark:bg-white dark:text-slate-950 shadow-xs"
+                      : "bg-indigo-600 text-white shadow-xs"
                     : "text-slate-600 dark:text-slate-300 hover:text-slate-950"
                 }`}
               >

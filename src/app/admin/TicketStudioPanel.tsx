@@ -7,11 +7,10 @@ import { ProjectTicketCard } from "@/components/ProjectTicketCard"
 import { CertificateTicketCard } from "@/components/CertificateTicketCard"
 import { LaurelHonorCard } from "@/components/LaurelHonorCard"
 import {
-  StockPreference,
   TicketBarcode,
   useEffectiveStock,
 } from "@/components/ui/ticket-plate"
-import { INK_CARD_CLASS } from "./shared"
+import { INK_BUTTON_PRIMARY, INK_CARD_CLASS } from "./shared"
 
 const ACCENT_PRESETS = [
   { label: "Indigo", hex: "#6366f1" },
@@ -98,12 +97,6 @@ export function TicketStudioPanel({
       ? "grid"
       : "vault"
 
-  const stockPref: StockPreference = isProjects
-    ? p.projectsStock || "auto"
-    : p.certificatesStock || "auto"
-
-  const laurelsStockPref: StockPreference = p.laurelsStock || "auto"
-
   const defaultAccent = isProjects
     ? p.projectsChapterColor || "#6366f1"
     : p.certificatesChapterColor || "#10b981"
@@ -131,7 +124,7 @@ export function TicketStudioPanel({
     ? p.projectsHeading || "Projects and Builds"
     : p.certificatesHeading || "Certifications and Laurels"
 
-  const effectivePreviewVariant = useEffectiveStock(stockPref, previewDark)
+  const effectivePreviewVariant = useEffectiveStock("auto", previewDark)
 
   const sampleProject =
     (portfolio.projects || []).find((item) => item.isVisible !== false) || SAMPLE_PROJECT
@@ -157,26 +150,26 @@ export function TicketStudioPanel({
   return (
     <div className={`${INK_CARD_CLASS} space-y-5`}>
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b-2 border-black/10">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b-2 border-black/10 dark:border-white/10">
         <div className="space-y-0.5">
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-indigo-600" />
-            <h3 className="font-mono text-xs sm:text-sm font-black uppercase tracking-wider text-stone-900">
+          <div className="flex items-center gap-2 flex-wrap">
+            <Sparkles className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+            <h3 className="font-mono text-xs sm:text-sm font-black uppercase tracking-wider text-stone-900 dark:text-white">
               {isProjects ? "Projects Ticket Studio" : "Certificates & Laurels Ticket Studio"}
             </h3>
             <span className="px-2 py-0.5 rounded-full text-[9.5px] font-mono font-black uppercase bg-emerald-100 text-emerald-800 border border-emerald-300">
-              Admin Only
+              Auto Light / Dark
             </span>
           </div>
-          <p className="text-[11px] font-mono text-stone-500">
-            All ticket styling, layout, and stock controls live here — kept cleanly off the public site.
+          <p className="text-[11px] font-mono text-stone-500 dark:text-stone-400">
+            Configure layout, accent ink, and effects once — tickets automatically adapt to Light &amp; Dark mode on the live site.
           </p>
         </div>
 
         <button
           type="button"
           onClick={handleSaveSettings}
-          className="px-4 py-1.5 rounded-full bg-black text-white border-2 border-black text-xs font-mono font-black uppercase tracking-wider inline-flex items-center gap-1.5 shadow-[2px_2px_0_#6366f1] hover:-translate-y-0.5 transition-all cursor-pointer"
+          className={INK_BUTTON_PRIMARY}
         >
           <Save className="w-3.5 h-3.5" />
           <span>Save Style</span>
@@ -184,10 +177,10 @@ export function TicketStudioPanel({
       </div>
 
       {/* Controls Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* 1. Layout Mode */}
         <div className="space-y-1.5">
-          <label className="block font-mono text-[10.5px] font-black uppercase tracking-wider text-stone-700">
+          <label className="block font-mono text-[10.5px] font-black uppercase tracking-wider text-stone-700 dark:text-stone-300">
             Public Layout Mode
           </label>
           <div className="grid grid-cols-2 gap-1.5">
@@ -200,8 +193,8 @@ export function TicketStudioPanel({
               }
               className={`px-3 py-2 rounded-xl border-2 text-[11px] font-mono font-black uppercase flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
                 viewMode === (isProjects ? "deck" : "vault")
-                  ? "bg-black text-white border-black shadow-[2px_2px_0_#6366f1]"
-                  : "bg-[#faf7f0] text-stone-700 border-black/25 hover:border-black"
+                  ? "bg-indigo-600 text-white border-indigo-600 dark:bg-indigo-500 dark:border-indigo-400 shadow-[2px_2px_0_rgba(79,70,229,0.35)]"
+                  : "bg-[#faf7f0] dark:bg-white/[0.05] text-stone-700 dark:text-stone-200 border-black/20 dark:border-white/15 hover:border-indigo-500"
               }`}
             >
               <Ticket className="w-3.5 h-3.5" />
@@ -216,8 +209,8 @@ export function TicketStudioPanel({
               }
               className={`px-3 py-2 rounded-xl border-2 text-[11px] font-mono font-black uppercase flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
                 viewMode === "grid"
-                  ? "bg-black text-white border-black shadow-[2px_2px_0_#6366f1]"
-                  : "bg-[#faf7f0] text-stone-700 border-black/25 hover:border-black"
+                  ? "bg-indigo-600 text-white border-indigo-600 dark:bg-indigo-500 dark:border-indigo-400 shadow-[2px_2px_0_rgba(79,70,229,0.35)]"
+                  : "bg-[#faf7f0] dark:bg-white/[0.05] text-stone-700 dark:text-stone-200 border-black/20 dark:border-white/15 hover:border-indigo-500"
               }`}
             >
               <LayoutGrid className="w-3.5 h-3.5" />
@@ -226,56 +219,10 @@ export function TicketStudioPanel({
           </div>
         </div>
 
-        {/* 2. Stock Theme */}
-        <div className="space-y-1.5">
-          <label className="block font-mono text-[10.5px] font-black uppercase tracking-wider text-stone-700">
-            {isProjects ? "Ticket Plate Stock" : "Certificates Plate Stock"}
-          </label>
-          <div className="grid grid-cols-3 gap-1">
-            {(["auto", "paper", "crimson"] as StockPreference[]).map((opt) => (
-              <button
-                key={opt}
-                type="button"
-                onClick={() =>
-                  updatePersonal(isProjects ? { projectsStock: opt } : { certificatesStock: opt })
-                }
-                className={`px-2 py-2 rounded-xl border-2 text-[10px] font-mono font-black uppercase cursor-pointer transition-all ${
-                  stockPref === opt
-                    ? "bg-black text-white border-black shadow-[2px_2px_0_#6366f1]"
-                    : "bg-[#faf7f0] text-stone-700 border-black/25 hover:border-black"
-                }`}
-              >
-                {opt === "auto" ? "Auto" : opt === "paper" ? "Paper" : "Dark"}
-              </button>
-            ))}
-          </div>
-          {!isProjects && (
-            <div className="pt-1 flex items-center gap-1.5 flex-wrap">
-              <span className="font-mono text-[9.5px] font-bold uppercase text-stone-500">
-                Laurels:
-              </span>
-              {(["auto", "paper", "crimson"] as StockPreference[]).map((opt) => (
-                <button
-                  key={opt}
-                  type="button"
-                  onClick={() => updatePersonal({ laurelsStock: opt })}
-                  className={`px-2 py-0.5 rounded-full border text-[9.5px] font-mono font-black uppercase cursor-pointer ${
-                    laurelsStockPref === opt
-                      ? "bg-black text-white border-black"
-                      : "bg-white text-stone-600 border-black/20 hover:border-black"
-                  }`}
-                >
-                  {opt === "auto" ? "Auto" : opt === "paper" ? "Paper" : "Dark"}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* 3. Accent Ink */}
+        {/* 2. Accent Ink */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <label className="font-mono text-[10.5px] font-black uppercase tracking-wider text-stone-700">
+            <label className="font-mono text-[10.5px] font-black uppercase tracking-wider text-stone-700 dark:text-stone-300">
               Section Accent Ink
             </label>
             {customAccent && (
@@ -286,7 +233,7 @@ export function TicketStudioPanel({
                     isProjects ? { projectsAccentColor: "" } : { certificatesAccentColor: "" },
                   )
                 }
-                className="font-mono text-[9.5px] font-bold text-indigo-600 underline cursor-pointer"
+                className="font-mono text-[9.5px] font-bold text-indigo-600 dark:text-indigo-400 underline cursor-pointer"
               >
                 Reset to Chapter
               </button>
@@ -308,7 +255,7 @@ export function TicketStudioPanel({
                     )
                   }
                   className={`w-6 h-6 rounded-full border-2 cursor-pointer transition-transform ${
-                    active ? "scale-110 border-black ring-2 ring-offset-1 ring-black/30" : "border-black/25 hover:scale-105"
+                    active ? "scale-110 border-slate-900 dark:border-white ring-2 ring-offset-1 ring-indigo-500/40" : "border-black/25 dark:border-white/25 hover:scale-105"
                   }`}
                   style={{ backgroundColor: preset.hex }}
                 />
@@ -325,91 +272,93 @@ export function TicketStudioPanel({
                     : { certificatesAccentColor: e.target.value },
                 )
               }
-              className="w-7 h-7 rounded-md border border-black/30 cursor-pointer p-0 bg-transparent"
+              className="w-7 h-7 rounded-md border border-black/30 dark:border-white/25 cursor-pointer p-0 bg-transparent"
             />
           </div>
         </div>
 
-        {/* 4. Effects & Tilt */}
-        <div className="space-y-2 md:col-span-2 lg:col-span-3 pt-1 border-t border-black/10">
-          <label className="block font-mono text-[10.5px] font-black uppercase tracking-wider text-stone-700">
+        {/* 3. Effects & Tilt */}
+        <div className="space-y-2 md:col-span-2 pt-2 border-t border-black/10 dark:border-white/10">
+          <label className="block font-mono text-[10.5px] font-black uppercase tracking-wider text-stone-700 dark:text-stone-300">
             Engraving Effects
           </label>
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() =>
-                updatePersonal(
-                  isProjects
-                    ? { projectsShowBarcode: !showBarcode }
-                    : { certificatesShowBarcode: !showBarcode },
-                )
-              }
-              className={`px-2.5 py-1 rounded-full border-2 text-[10px] font-mono font-black uppercase cursor-pointer ${
-                showBarcode
-                  ? "bg-emerald-100 text-emerald-900 border-black"
-                  : "bg-stone-100 text-stone-500 border-black/25"
-              }`}
-            >
-              Barcode: {showBarcode ? "ON" : "OFF"}
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                updatePersonal(
-                  isProjects
-                    ? { projectsShowSplats: !showSplats }
-                    : { certificatesShowSplats: !showSplats },
-                )
-              }
-              className={`px-2.5 py-1 rounded-full border-2 text-[10px] font-mono font-black uppercase cursor-pointer ${
-                showSplats
-                  ? "bg-amber-100 text-amber-900 border-black"
-                  : "bg-stone-100 text-stone-500 border-black/25"
-              }`}
-            >
-              Ink Splats: {showSplats ? "ON" : "OFF"}
-            </button>
-          </div>
-          <div className="flex items-center gap-2 pt-0.5">
-            <span className="font-mono text-[10px] font-bold text-stone-600 w-16">
-              Tilt: {tilt.toFixed(1)}°
-            </span>
-            <input
-              type="range"
-              min={0}
-              max={7}
-              step={0.5}
-              value={tilt}
-              onChange={(e) =>
-                updatePersonal(
-                  isProjects
-                    ? { projectsTilt: Number(e.target.value) }
-                    : { certificatesTilt: Number(e.target.value) },
-                )
-              }
-              className="flex-1 accent-black cursor-pointer"
-            />
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  updatePersonal(
+                    isProjects
+                      ? { projectsShowBarcode: !showBarcode }
+                      : { certificatesShowBarcode: !showBarcode },
+                  )
+                }
+                className={`px-3 py-1 rounded-full border-2 text-[10px] font-mono font-black uppercase cursor-pointer transition-colors ${
+                  showBarcode
+                    ? "bg-emerald-100 text-emerald-900 border-emerald-500"
+                    : "bg-stone-100 dark:bg-white/[0.06] text-stone-500 dark:text-stone-400 border-black/20 dark:border-white/15"
+                }`}
+              >
+                Barcode: {showBarcode ? "ON" : "OFF"}
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  updatePersonal(
+                    isProjects
+                      ? { projectsShowSplats: !showSplats }
+                      : { certificatesShowSplats: !showSplats },
+                  )
+                }
+                className={`px-3 py-1 rounded-full border-2 text-[10px] font-mono font-black uppercase cursor-pointer transition-colors ${
+                  showSplats
+                    ? "bg-amber-100 text-amber-900 border-amber-500"
+                    : "bg-stone-100 dark:bg-white/[0.06] text-stone-500 dark:text-stone-400 border-black/20 dark:border-white/15"
+                }`}
+              >
+                Ink Splats: {showSplats ? "ON" : "OFF"}
+              </button>
+            </div>
+            <div className="flex items-center gap-2 flex-1 min-w-[180px]">
+              <span className="font-mono text-[10px] font-bold text-stone-600 dark:text-stone-300 w-16 shrink-0">
+                Tilt: {tilt.toFixed(1)}°
+              </span>
+              <input
+                type="range"
+                min={0}
+                max={7}
+                step={0.5}
+                value={tilt}
+                onChange={(e) =>
+                  updatePersonal(
+                    isProjects
+                      ? { projectsTilt: Number(e.target.value) }
+                      : { certificatesTilt: Number(e.target.value) },
+                  )
+                }
+                className="flex-1 accent-indigo-600 dark:accent-indigo-400 cursor-pointer"
+              />
+            </div>
           </div>
         </div>
       </div>
 
       {/* ── LIVE INTERACTIVE PREVIEW ── */}
-      <div className="space-y-3 pt-2 border-t-2 border-black/10">
+      <div className="space-y-3 pt-2 border-t-2 border-black/10 dark:border-white/10">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 font-mono text-[11px] font-black uppercase tracking-wider text-stone-700">
-            <Eye className="w-3.5 h-3.5 text-indigo-600" />
+          <div className="flex items-center gap-2 font-mono text-[11px] font-black uppercase tracking-wider text-stone-700 dark:text-stone-300">
+            <Eye className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
             <span>Live Public Preview</span>
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
             {!isProjects && (
-              <div className="inline-flex rounded-full border-2 border-black/25 bg-[#faf7f0] p-0.5">
+              <div className="inline-flex rounded-full border-2 border-black/20 dark:border-white/15 bg-[#faf7f0] dark:bg-white/[0.05] p-0.5">
                 <button
                   type="button"
                   onClick={() => setPreviewTab("main")}
                   className={`px-2.5 py-0.5 rounded-full font-mono text-[9.5px] font-black uppercase cursor-pointer ${
-                    previewTab === "main" ? "bg-black text-white" : "text-stone-600"
+                    previewTab === "main" ? "bg-indigo-600 text-white" : "text-stone-600 dark:text-stone-300"
                   }`}
                 >
                   Certificate
@@ -418,20 +367,21 @@ export function TicketStudioPanel({
                   type="button"
                   onClick={() => setPreviewTab("laurel")}
                   className={`px-2.5 py-0.5 rounded-full font-mono text-[9.5px] font-black uppercase cursor-pointer ${
-                    previewTab === "laurel" ? "bg-black text-white" : "text-stone-600"
+                    previewTab === "laurel" ? "bg-indigo-600 text-white" : "text-stone-600 dark:text-stone-300"
                   }`}
                 >
-                  Laurel Stub
+                  Laurel Plaque
                 </button>
               </div>
             )}
 
-            <div className="inline-flex rounded-full border-2 border-black/25 bg-[#faf7f0] p-0.5">
+            <div className="inline-flex items-center rounded-full border-2 border-black/20 dark:border-white/15 bg-[#faf7f0] dark:bg-white/[0.05] p-0.5">
               <button
                 type="button"
+                title="Preview in Light Mode"
                 onClick={() => setPreviewDark(false)}
                 className={`px-2.5 py-0.5 rounded-full font-mono text-[9.5px] font-black uppercase inline-flex items-center gap-1 cursor-pointer ${
-                  !previewDark ? "bg-black text-white" : "text-stone-600"
+                  !previewDark ? "bg-indigo-600 text-white" : "text-stone-600 dark:text-stone-300"
                 }`}
               >
                 <Sun className="w-3 h-3" />
@@ -439,9 +389,10 @@ export function TicketStudioPanel({
               </button>
               <button
                 type="button"
+                title="Preview in Dark Mode"
                 onClick={() => setPreviewDark(true)}
                 className={`px-2.5 py-0.5 rounded-full font-mono text-[9.5px] font-black uppercase inline-flex items-center gap-1 cursor-pointer ${
-                  previewDark ? "bg-black text-white" : "text-stone-600"
+                  previewDark ? "bg-indigo-600 text-white" : "text-stone-600 dark:text-stone-300"
                 }`}
               >
                 <Moon className="w-3 h-3" />
@@ -453,6 +404,7 @@ export function TicketStudioPanel({
 
         {/* Simulated Site Canvas matching actual Light (#faf8f3) / Dark (#07080d) surfaces */}
         <div
+          data-preview-canvas="true"
           className={`rounded-2xl border-2 p-4 sm:p-6 space-y-5 transition-colors duration-200 ${
             previewDark
               ? "bg-[#07080d] border-white/15 text-[#f4f0e8]"

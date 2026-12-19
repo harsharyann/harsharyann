@@ -3,8 +3,74 @@
 import React from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowUpRight, Calendar, Sparkles } from "lucide-react";
+import {
+  ArrowUpRight,
+  Award,
+  BookOpen,
+  Briefcase,
+  Calendar,
+  Code2,
+  Cpu,
+  Globe,
+  Layers,
+  Lightbulb,
+  Rocket,
+  Sparkles,
+  Terminal,
+  Trophy,
+} from "lucide-react";
 import type { CustomSection } from "@/data/portfolioData";
+
+export const CUSTOM_SECTION_ICON_OPTIONS = [
+  { id: "sparkles", label: "Sparkles" },
+  { id: "code", label: "Code" },
+  { id: "cpu", label: "AI / CPU" },
+  { id: "terminal", label: "Terminal" },
+  { id: "rocket", label: "Launch" },
+  { id: "book", label: "Notes" },
+  { id: "lightbulb", label: "Ideas" },
+  { id: "award", label: "Award" },
+  { id: "trophy", label: "Trophy" },
+  { id: "briefcase", label: "Work" },
+  { id: "layers", label: "Stack" },
+  { id: "globe", label: "Web" },
+] as const;
+
+export function CustomSectionIcon({
+  icon,
+  className = "w-4 h-4",
+}: {
+  icon?: string;
+  className?: string;
+}) {
+  switch ((icon || "sparkles").toLowerCase().trim()) {
+    case "code":
+      return <Code2 className={className} />;
+    case "cpu":
+      return <Cpu className={className} />;
+    case "terminal":
+      return <Terminal className={className} />;
+    case "rocket":
+      return <Rocket className={className} />;
+    case "book":
+      return <BookOpen className={className} />;
+    case "lightbulb":
+      return <Lightbulb className={className} />;
+    case "award":
+      return <Award className={className} />;
+    case "trophy":
+      return <Trophy className={className} />;
+    case "briefcase":
+      return <Briefcase className={className} />;
+    case "layers":
+      return <Layers className={className} />;
+    case "globe":
+      return <Globe className={className} />;
+    case "sparkles":
+    default:
+      return <Sparkles className={className} />;
+  }
+}
 
 const ACCENT_MAP: Record<
   string,
@@ -87,8 +153,9 @@ export function CustomSectionsRenderer({ section }: { section: CustomSection }) 
         <div className="space-y-2">
           <div className="flex items-center gap-2 flex-wrap">
             {section.badgeTag && (
-              <span className={`sketch-stamp font-black text-xs sm:text-sm ${accent.stamp}`}>
-                {section.badgeTag}
+              <span className={`sketch-stamp font-black text-xs sm:text-sm inline-flex items-center gap-1.5 ${accent.stamp}`}>
+                <CustomSectionIcon icon={section.icon} className="w-3.5 h-3.5 shrink-0" />
+                <span>{section.badgeTag}</span>
               </span>
             )}
             <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
@@ -96,8 +163,15 @@ export function CustomSectionsRenderer({ section }: { section: CustomSection }) 
             </span>
           </div>
 
-          <h2 className="font-hero-heading text-3xl sm:text-5xl font-black uppercase tracking-tight text-black dark:text-white leading-none">
-            {section.chapterTitle}
+          <h2 className="font-hero-heading text-3xl sm:text-5xl font-black uppercase tracking-tight text-black dark:text-white leading-none flex items-center gap-3 flex-wrap">
+            <span
+              className="inline-flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-2xl border-2 border-black dark:border-white/75 text-white shrink-0 shadow-[3px_3px_0_#000] dark:shadow-[3px_3px_0_rgba(255,255,255,0.45)]"
+              style={{ backgroundColor: accent.hex }}
+              aria-hidden="true"
+            >
+              <CustomSectionIcon icon={section.icon} className="w-5 h-5 sm:w-6 sm:h-6" />
+            </span>
+            <span>{section.chapterTitle}</span>
           </h2>
 
           {section.subtitle && (

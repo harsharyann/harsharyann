@@ -309,8 +309,8 @@ export function SkillsTab({
                             }}
                             className={`px-2 py-1 rounded-full border font-mono text-[10px] font-bold flex items-center gap-1 cursor-pointer ${
                               active
-                                ? "bg-black text-white border-black"
-                                : "bg-white text-stone-800 border-black/25"
+                                ? "bg-indigo-600 text-white border-indigo-600"
+                                : "bg-white dark:bg-white/[0.06] text-stone-800 dark:text-stone-200 border-black/25 dark:border-white/20"
                             }`}
                           >
                             <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: col.hex }} />

@@ -852,7 +852,7 @@ export default function AdminPage() {
       items: [
         {
           id: "custom-sections",
-          label: "Custom Sections & Bookmarks",
+          label: "Socius",
           shortLabel: "Custom",
           badge: `${(portfolio.customSections || []).length} Custom`,
           accentBg: "bg-amber-500 text-white",

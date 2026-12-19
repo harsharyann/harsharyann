@@ -275,47 +275,9 @@ export function CertificatesTab({
             <Plus className="w-4 h-4 stroke-[3]" />
             <span>Add Laurel</span>
           </button>
-        </div>
-
-        {/* Embedded Section Titles Editor */}
-        <div className="pt-3 border-t-2 border-black/10 grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div>
-            <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-              Section Title (Displayed on Live Site):
-            </label>
-            <input
-              type="text"
-              value={portfolio.personal?.certificatesHeading ?? "Certifications and Laurels"}
-              onChange={(e) =>
-                setPortfolio((prev) => ({
-                  ...prev,
-                  personal: { ...prev.personal, certificatesHeading: e.target.value },
-                }))
-              }
-              placeholder="Certifications and Laurels"
-              className={INK_INPUT_CLASS}
-            />
-          </div>
-          <div>
-            <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-              Section Narrative Subtitle:
-            </label>
-            <input
-              type="text"
-              value={
-                portfolio.personal?.certificatesSubtitle ??
-                "Verified academic achievements, hackathon laurels, and institutional recognitions."
-              }
-              onChange={(e) =>
-                setPortfolio((prev) => ({
-                  ...prev,
-                  personal: { ...prev.personal, certificatesSubtitle: e.target.value },
-                }))
-              }
-              placeholder="Verified academic achievements..."
-              className={INK_INPUT_CLASS}
-            />
-          </div>
+          <span className="ml-auto font-mono text-[10.5px] font-bold text-stone-500">
+            Headings &amp; bookmarks are edited in <strong className="text-stone-800">Socius</strong>.
+          </span>
         </div>
       </div>
 
@@ -576,62 +538,9 @@ export function CertificatesTab({
           </div>
         </div>
 
-        {/* Editable Laurels Heading, Tag & Subheading */}
-        <div className="p-3.5 rounded-2xl bg-white/65 dark:bg-white/[0.04] border border-slate-900/12 dark:border-white/15 grid grid-cols-1 md:grid-cols-12 gap-3">
-          <div className="md:col-span-4">
-            <label className="block font-mono text-[10.5px] font-bold text-stone-700 mb-1">
-              Laurels Heading (Live Site):
-            </label>
-            <input
-              type="text"
-              value={portfolio.personal?.laurelsTitle ?? "LAURELS"}
-              onChange={(e) =>
-                setPortfolio((prev) => ({
-                  ...prev,
-                  personal: { ...prev.personal, laurelsTitle: e.target.value },
-                }))
-              }
-              placeholder="LAURELS"
-              className={INK_INPUT_CLASS}
-            />
-          </div>
-          <div className="md:col-span-3">
-            <label className="block font-mono text-[10.5px] font-bold text-stone-700 mb-1">
-              Bracket Tag:
-            </label>
-            <input
-              type="text"
-              value={portfolio.personal?.laurelsBadgeText ?? "[HONORS & ACCOLADES]"}
-              onChange={(e) =>
-                setPortfolio((prev) => ({
-                  ...prev,
-                  personal: { ...prev.personal, laurelsBadgeText: e.target.value },
-                }))
-              }
-              placeholder="[HONORS & ACCOLADES]"
-              className={INK_INPUT_CLASS}
-            />
-          </div>
-          <div className="md:col-span-5">
-            <label className="block font-mono text-[10.5px] font-bold text-stone-700 mb-1">
-              Laurels Subheading (Live Site):
-            </label>
-            <input
-              type="text"
-              value={
-                portfolio.personal?.laurelsSubtitle ??
-                "Academic accolades, hackathon triumphs, research publications & technical literature."
-              }
-              onChange={(e) =>
-                setPortfolio((prev) => ({
-                  ...prev,
-                  personal: { ...prev.personal, laurelsSubtitle: e.target.value },
-                }))
-              }
-              placeholder="Academic accolades, hackathon triumphs..."
-              className={INK_INPUT_CLASS}
-            />
-          </div>
+        <div className="px-3.5 py-2 rounded-xl border border-dashed border-black/15 dark:border-white/15 bg-slate-50/70 dark:bg-white/[0.03] font-mono text-[10.5px] text-stone-600 dark:text-stone-400">
+          Edit the <span className="font-bold text-slate-900 dark:text-white">Laurels heading, bracket tag &amp; subheading</span> inside the{" "}
+          <span className="font-bold text-emerald-700 dark:text-emerald-400">Socius</span> tab (Chapter 03).
         </div>
 
         {(portfolio.laurelItems || []).length === 0 ? (
@@ -1014,8 +923,8 @@ export function CertificatesTab({
                       onClick={() => setLaurelForm({ ...laurelForm, color: col.id })}
                       className={`px-2.5 py-1 rounded-full border font-mono text-[10px] font-bold flex items-center gap-1 cursor-pointer ${
                         (laurelForm.color || "amber") === col.id
-                          ? "bg-black text-white border-black"
-                          : "bg-white text-stone-800 border-black/20"
+                          ? "bg-indigo-600 text-white border-indigo-600"
+                          : "bg-white dark:bg-white/[0.06] text-stone-800 dark:text-stone-200 border-black/20 dark:border-white/20"
                       }`}
                     >
                       <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: col.hex }} />

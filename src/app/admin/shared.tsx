@@ -93,7 +93,7 @@ export function ColorPickerField({
   return (
     <div className="space-y-1.5 min-w-0">
       <div className="flex flex-wrap items-center justify-between gap-1.5">
-        <label className="block font-mono text-[10px] font-black uppercase tracking-wider text-slate-600 truncate">
+        <label className="block font-mono text-[10px] font-black uppercase tracking-wider text-slate-600 dark:text-slate-300 truncate">
           {label}
         </label>
         <div className="flex flex-wrap items-center gap-1">
@@ -134,7 +134,7 @@ export function ColorPickerField({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder="#6366f1"
-          className="w-full min-w-0 bg-transparent font-mono text-[11px] font-bold text-slate-900 focus:outline-none px-1"
+          className="w-full min-w-0 bg-transparent font-mono text-[11px] font-bold text-slate-900 dark:text-slate-100 focus:outline-none px-1"
         />
       </div>
     </div>
@@ -593,7 +593,7 @@ export function ChapterRibbonEditor({
 
       <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
         <div className="sm:col-span-3">
-          <label className="block font-mono text-[10px] font-bold text-stone-700 mb-1">
+          <label className="block font-mono text-[10px] font-bold text-stone-700 dark:text-slate-300 mb-1">
             Badge # (e.g. 01):
           </label>
           <input
@@ -611,7 +611,7 @@ export function ChapterRibbonEditor({
         </div>
 
         <div className="sm:col-span-5">
-          <label className="block font-mono text-[10px] font-bold text-stone-700 mb-1">
+          <label className="block font-mono text-[10px] font-bold text-stone-700 dark:text-slate-300 mb-1">
             Pill Title:
           </label>
           <input

@@ -108,6 +108,7 @@ export interface CustomSection {
   chapterTitle: string;
   badgeTag?: string;
   subtitle?: string;
+  icon?: string;
   accentColor?: "indigo" | "emerald" | "amber" | "rose" | "cyan" | "violet" | string;
   layout?: "cards" | "timeline";
   isVisible?: boolean;
@@ -345,9 +346,6 @@ export interface PortfolioData {
     projectsHeading?: string;
     projectsSubtitle?: string;
     projectsViewMode?: "deck" | "grid";
-    projectsStock?: "auto" | "paper" | "crimson";
-    projectsEditionLabel?: string;
-    projectsEyebrowNote?: string;
     projectsAccentColor?: string;
     projectsShowSplats?: boolean;
     projectsShowBarcode?: boolean;
@@ -355,10 +353,6 @@ export interface PortfolioData {
     certificatesHeading?: string;
     certificatesSubtitle?: string;
     certificatesViewMode?: "vault" | "grid";
-    certificatesStock?: "auto" | "paper" | "crimson";
-    laurelsStock?: "auto" | "paper" | "crimson";
-    certificatesEditionLabel?: string;
-    certificatesEyebrowNote?: string;
     certificatesAccentColor?: string;
     certificatesShowSplats?: boolean;
     certificatesShowBarcode?: boolean;

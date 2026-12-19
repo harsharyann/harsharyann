@@ -9,7 +9,6 @@ import { ProjectTicketCard } from "@/components/ProjectTicketCard"
 import {
   contrastInk,
   resolveTicketAccent,
-  StockPreference,
   TicketBarcode,
   TicketFrameCard,
   useEffectiveStock,
@@ -116,10 +115,9 @@ export function ProjectsSection({ id = "projects" }: { id?: string }) {
   const [activeCategory, setActiveCategory] = useState("All")
   const [deckIndex, setDeckIndex] = useState(0)
 
-  // All display/theme settings are controlled strictly from the Admin Panel
+  // All display settings are controlled from Admin; stock auto-adapts to Light/Dark theme
   const viewMode: "deck" | "grid" = p?.projectsViewMode === "grid" ? "grid" : "deck"
-  const stockPref: StockPreference = p?.projectsStock || "auto"
-  const effectiveStock = useEffectiveStock(stockPref)
+  const effectiveStock = useEffectiveStock("auto")
   const isCrimson = effectiveStock === "crimson"
   const sectionAccent = (p?.projectsAccentColor || p?.projectsChapterColor || "#6366f1").trim()
   const accentFg = contrastInk(sectionAccent)

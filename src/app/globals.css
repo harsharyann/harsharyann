@@ -704,15 +704,15 @@ html.dark .admin-liquid-card {
 }
 
 /* Dark Mode adaptive text, wells, modals & pastel chips inside Admin workspace (excluding live site mockups) */
-html.dark .admin-studio-shell :is(.text-slate-900, .text-stone-900, .text-slate-800, .text-stone-800):not(.bg-\[\#18181b\] *) {
+html.dark .admin-studio-shell :is(.text-slate-900, .text-stone-900, .text-slate-800, .text-stone-800):not(.bg-\[\#18181b\] *):not([data-preview-canvas] *) {
   color: #f1f5f9 !important;
 }
 
-html.dark .admin-studio-shell :is(.text-slate-700, .text-stone-700, .text-slate-600, .text-stone-600):not(.bg-\[\#18181b\] *) {
+html.dark .admin-studio-shell :is(.text-slate-700, .text-stone-700, .text-slate-600, .text-stone-600):not(.bg-\[\#18181b\] *):not([data-preview-canvas] *) {
   color: #cbd5e1 !important;
 }
 
-html.dark .admin-studio-shell :is(.text-slate-500, .text-stone-500):not(.bg-\[\#18181b\] *) {
+html.dark .admin-studio-shell :is(.text-slate-500, .text-stone-500, .text-slate-400, .text-stone-400):not(.bg-\[\#18181b\] *):not([data-preview-canvas] *) {
   color: #94a3b8 !important;
 }
 
@@ -720,6 +720,9 @@ html.dark .admin-studio-shell :is(
   .bg-slate-50,
   .bg-slate-50\/90,
   .bg-slate-50\/85,
+  .bg-slate-50\/80,
+  .bg-slate-50\/70,
+  .bg-slate-50\/60,
   .bg-slate-50\/50,
   .bg-slate-100,
   .bg-stone-50,
@@ -729,23 +732,30 @@ html.dark .admin-studio-shell :is(
   .bg-stone-100,
   .bg-stone-200,
   .bg-\[\#faf7f0\],
+  .bg-\[\#faf7f0\]\/60,
   .bg-\[\#faf7f0\]\/65,
+  .bg-\[\#faf8f3\],
   .bg-\[\#fdf8ed\],
   .bg-\[\#fdfbf7\],
   .bg-\[\#fffdf8\],
   .bg-\[\#fffdfa\],
+  .bg-\[\#fffdf6\],
   .bg-white,
   .bg-white\/95,
   .bg-white\/90,
+  .bg-white\/85,
   .bg-white\/80,
   .bg-white\/75,
-  .bg-white\/60
-):not(.bg-\[\#18181b\] *):not(aside):not(aside *) {
+  .bg-white\/70,
+  .bg-white\/65,
+  .bg-white\/60,
+  .bg-white\/50
+):not(.bg-\[\#18181b\] *):not([data-preview-canvas]):not([data-preview-canvas] *):not(aside):not(aside *) {
   background-color: #181a28 !important;
 }
 
 /* Crisp obsidian form inputs & focus glow inside Admin Dark Mode */
-html.dark .admin-studio-shell :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), textarea, select):not(.bg-\[\#18181b\] *) {
+html.dark .admin-studio-shell :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), textarea, select):not(.bg-\[\#18181b\] *):not([data-preview-canvas] *) {
   background-color: #181a28 !important;
   border-color: rgba(255, 255, 255, 0.2) !important;
   color: #f8fafc !important;
@@ -758,53 +768,53 @@ html.dark .admin-studio-shell :is(input:not([type="checkbox"]):not([type="radio"
 }
 
 /* Pastel status pills & section chips adapted for Dark Mode readability */
-html.dark .admin-studio-shell :is(.bg-indigo-50, .bg-indigo-50\/70, .bg-indigo-100):not(.bg-\[\#18181b\] *) {
+html.dark .admin-studio-shell :is(.bg-indigo-50, .bg-indigo-50\/45, .bg-indigo-50\/70, .bg-indigo-100):not(.bg-\[\#18181b\] *):not([data-preview-canvas] *) {
   background-color: rgba(99, 102, 241, 0.16) !important;
   border-color: rgba(129, 140, 248, 0.34) !important;
   color: #c7d2fe !important;
 }
-html.dark .admin-studio-shell :is(.bg-violet-50, .bg-violet-100):not(.bg-\[\#18181b\] *) {
+html.dark .admin-studio-shell :is(.bg-violet-50, .bg-violet-100):not(.bg-\[\#18181b\] *):not([data-preview-canvas] *) {
   background-color: rgba(139, 92, 246, 0.16) !important;
   border-color: rgba(167, 139, 250, 0.34) !important;
   color: #ddd6fe !important;
 }
-html.dark .admin-studio-shell :is(.bg-emerald-50, .bg-emerald-100):not(.bg-\[\#18181b\] *) {
+html.dark .admin-studio-shell :is(.bg-emerald-50, .bg-emerald-100):not(.bg-\[\#18181b\] *):not([data-preview-canvas] *) {
   background-color: rgba(16, 185, 129, 0.16) !important;
   border-color: rgba(52, 211, 153, 0.34) !important;
   color: #a7f3d0 !important;
 }
-html.dark .admin-studio-shell :is(.bg-rose-50, .bg-rose-100):not(.bg-\[\#18181b\] *) {
+html.dark .admin-studio-shell :is(.bg-rose-50, .bg-rose-100):not(.bg-\[\#18181b\] *):not([data-preview-canvas] *) {
   background-color: rgba(244, 63, 94, 0.16) !important;
   border-color: rgba(251, 113, 133, 0.34) !important;
   color: #fecdd3 !important;
 }
-html.dark .admin-studio-shell :is(.bg-amber-50, .bg-amber-50\/45, .bg-amber-50\/70, .bg-amber-100):not(.bg-\[\#18181b\] *) {
+html.dark .admin-studio-shell :is(.bg-amber-50, .bg-amber-50\/45, .bg-amber-50\/70, .bg-amber-100):not(.bg-\[\#18181b\] *):not([data-preview-canvas] *) {
   background-color: rgba(245, 158, 11, 0.14) !important;
   border-color: rgba(251, 191, 36, 0.32) !important;
   color: #fde68a !important;
 }
-html.dark .admin-studio-shell :is(.bg-sky-50, .bg-sky-100, .bg-cyan-50, .bg-cyan-100):not(.bg-\[\#18181b\] *) {
+html.dark .admin-studio-shell :is(.bg-sky-50, .bg-sky-100, .bg-cyan-50, .bg-cyan-100):not(.bg-\[\#18181b\] *):not([data-preview-canvas] *) {
   background-color: rgba(14, 165, 233, 0.15) !important;
   border-color: rgba(56, 189, 248, 0.32) !important;
   color: #bae6fd !important;
 }
 
-html.dark .admin-studio-shell :is(.text-indigo-800, .text-indigo-700):not(.bg-\[\#18181b\] *) {
+html.dark .admin-studio-shell :is(.text-indigo-800, .text-indigo-700, .text-indigo-600):not(.bg-\[\#18181b\] *):not([data-preview-canvas] *) {
   color: #a5b4fc !important;
 }
-html.dark .admin-studio-shell :is(.text-violet-700, .text-violet-800):not(.bg-\[\#18181b\] *) {
+html.dark .admin-studio-shell :is(.text-violet-700, .text-violet-800):not(.bg-\[\#18181b\] *):not([data-preview-canvas] *) {
   color: #c4b5fd !important;
 }
-html.dark .admin-studio-shell :is(.text-emerald-800, .text-emerald-700):not(.bg-\[\#18181b\] *) {
+html.dark .admin-studio-shell :is(.text-emerald-800, .text-emerald-700, .text-emerald-900):not(.bg-\[\#18181b\] *):not([data-preview-canvas] *) {
   color: #6ee7b7 !important;
 }
-html.dark .admin-studio-shell :is(.text-rose-700, .text-rose-800):not(.bg-\[\#18181b\] *) {
+html.dark .admin-studio-shell :is(.text-rose-700, .text-rose-800, .text-rose-900):not(.bg-\[\#18181b\] *):not([data-preview-canvas] *) {
   color: #fda4af !important;
 }
-html.dark .admin-studio-shell :is(.text-amber-800, .text-amber-700):not(.bg-\[\#18181b\] *) {
+html.dark .admin-studio-shell :is(.text-amber-800, .text-amber-700, .text-amber-900):not(.bg-\[\#18181b\] *):not([data-preview-canvas] *) {
   color: #fcd34d !important;
 }
-html.dark .admin-studio-shell .text-pink-700:not(.bg-\[\#18181b\] *) {
+html.dark .admin-studio-shell .text-pink-700:not(.bg-\[\#18181b\] *):not([data-preview-canvas] *) {
   color: #f9a8d4 !important;
 }
 
@@ -824,13 +834,15 @@ html.dark .admin-studio-shell :is(
   .border-stone-200,
   .border-black,
   .border-black\/10,
+  .border-black\/12,
   .border-black\/15,
   .border-black\/20,
   .border-black\/25,
   .border-black\/30,
   .border-slate-900\/10,
+  .border-slate-900\/12,
   .border-slate-900\/15
-):not(.bg-\[\#18181b\] *):not(aside):not(aside *) {
+):not(.bg-\[\#18181b\] *):not([data-preview-canvas]):not([data-preview-canvas] *):not(aside):not(aside *) {
   border-color: rgba(255, 255, 255, 0.18) !important;
 }
 

@@ -1752,14 +1752,21 @@ export function AboutSection({ id = "about" }: { id?: string }) {
 
       {/* ── TECHNICAL ARSENAL ── */}
       <div className="space-y-6 pt-4">
-        <div className="flex items-center justify-between pb-3 border-b-2 border-black/15 dark:border-white/10">
-          <div className="flex items-center gap-2.5">
-            <span className="sketch-stamp bg-indigo-600 text-white font-black">
-              CORE CAPABILITIES
-            </span>
-            <span className="font-mono text-xs font-black uppercase text-stone-400 dark:text-stone-500">
-              {"// TECHNICAL ARSENAL"}
-            </span>
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-3 border-b-2 border-black/15 dark:border-white/10">
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <span className="sketch-stamp bg-indigo-600 text-white font-black">
+                CORE CAPABILITIES
+              </span>
+              <span className="font-mono text-xs font-black uppercase text-stone-500 dark:text-stone-400">
+                {`// ${(personal?.skillsHeading || "TECHNICAL ARSENAL").trim()}`}
+              </span>
+            </div>
+            {(personal?.skillsSubtitle || "").trim() && (
+              <p className="text-xs sm:text-sm font-mono text-stone-600 dark:text-stone-400 max-w-2xl">
+                {personal?.skillsSubtitle}
+              </p>
+            )}
           </div>
           <PaperPlaneFlightDoodle />
         </div>

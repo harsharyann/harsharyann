@@ -14,7 +14,6 @@ import { LaurelHonorCard } from "@/components/LaurelHonorCard"
 import {
   contrastInk,
   resolveTicketAccent,
-  StockPreference,
   TicketFrameCard,
   useEffectiveStock,
 } from "@/components/ui/ticket-plate"
@@ -75,10 +74,9 @@ export function CertificatesSection({ id = "certificates" }: { id?: string }) {
   const [activeLaurelMobileIdx, setActiveLaurelMobileIdx] = useState(0)
   const laurelTrackRef = React.useRef<HTMLDivElement | null>(null)
 
-  // All display/theme settings are controlled strictly from the Admin Panel
+  // All display settings are controlled from Admin; stock auto-adapts to Light/Dark theme
   const viewMode: "vault" | "grid" = p?.certificatesViewMode === "grid" ? "grid" : "vault"
-  const stockPref: StockPreference = p?.certificatesStock || "auto"
-  const effectiveStock = useEffectiveStock(stockPref)
+  const effectiveStock = useEffectiveStock("auto")
   const isCrimson = effectiveStock === "crimson"
   const sectionAccent = (p?.certificatesAccentColor || p?.certificatesChapterColor || "#10b981").trim()
   const accentFg = contrastInk(sectionAccent)

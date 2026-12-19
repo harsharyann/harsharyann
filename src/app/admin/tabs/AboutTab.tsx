@@ -170,62 +170,6 @@ export function AboutTab({
                   className={INK_INPUT_CLASS}
                 />
               </div>
-
-              <div>
-                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-                  Zone Badge:
-                </label>
-                <input
-                  type="text"
-                  value={portfolio.personal?.aboutZoneBadge ?? "✦ THE MIND BEHIND THE ARCHITECTURE"}
-                  onChange={(e) =>
-                    setPortfolio((prev) => ({
-                      ...prev,
-                      personal: { ...prev.personal, aboutZoneBadge: e.target.value },
-                    }))
-                  }
-                  placeholder="✦ THE MIND BEHIND THE ARCHITECTURE"
-                  className={INK_INPUT_CLASS}
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div>
-                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-                  Section Title (Live Site):
-                </label>
-                <input
-                  type="text"
-                  value={portfolio.personal?.aboutHeading ?? "THE ARCHITECT & MIND BEHIND THE CODE"}
-                  onChange={(e) =>
-                    setPortfolio((prev) => ({
-                      ...prev,
-                      personal: { ...prev.personal, aboutHeading: e.target.value },
-                    }))
-                  }
-                  className={INK_INPUT_CLASS}
-                />
-              </div>
-              <div>
-                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-                  Section Narrative Subtitle:
-                </label>
-                <input
-                  type="text"
-                  value={
-                    portfolio.personal?.aboutSubtitle ??
-                    "Bridging rigorous computational mathematics with creative software engineering and deep learning."
-                  }
-                  onChange={(e) =>
-                    setPortfolio((prev) => ({
-                      ...prev,
-                      personal: { ...prev.personal, aboutSubtitle: e.target.value },
-                    }))
-                  }
-                  className={INK_INPUT_CLASS}
-                />
-              </div>
             </div>
           </div>
 
@@ -1082,6 +1026,7 @@ export function AboutTab({
             </div>
 
             <div
+              data-preview-canvas="true"
               className={`p-5 space-y-4 transition-colors ${
                 previewDark ? "bg-[#09090f] text-white" : "bg-[#faf8f3] text-stone-900"
               }`}
