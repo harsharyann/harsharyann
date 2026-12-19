@@ -24,6 +24,24 @@ const TMP_MESSAGES_PATH = path.join(os.tmpdir(), "messages-store.json");
 let memoryPortfolioCache: PortfolioData | null = null;
 let memoryMessagesCache: ContactMessage[] | null = null;
 
+export function getVerifiedLocalResumeUrl(rawUrl?: string | null): string | null {
+  const trimmed = (rawUrl || "").trim();
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//")) return null;
+  const withoutQuery = trimmed.split(/[?#]/)[0];
+  if (!withoutQuery || withoutQuery.includes("..")) return null;
+  try {
+    const publicDir = path.resolve(process.cwd(), "public");
+    const targetPath = path.resolve(publicDir, withoutQuery.replace(/^\/+/, ""));
+    if (!targetPath.startsWith(publicDir + path.sep)) return null;
+    if (fs.existsSync(targetPath) && fs.statSync(targetPath).isFile()) {
+      return trimmed;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 export async function getFreshPortfolioData(): Promise<PortfolioData> {
   if (isSupabaseConfigured && supabase) {
     try {

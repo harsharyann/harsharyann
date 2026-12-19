@@ -3,14 +3,15 @@
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { Lock, Zap, Star, Send } from "lucide-react";
+import { Lock, Zap, Star, Send, FileText } from "lucide-react";
 import { SocialPlatformIcon } from "./SocialIcons";
 import { resolveVisibleSocialLinks } from "@/lib/socialLinks";
 import { ThemeToggle } from "./ThemeToggle";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { useTheme } from "./ThemeProvider";
 import { buildPhotoFallbackChain, getPhotoFramingStyle } from "@/lib/photoFraming";
-import { resolveRoleTrack } from "@/lib/roleTrack";
+import { CoverAffiliationBadge, CoverSkillHighlights } from "./CoverIdentityBlocks";
+import { resolveValidResumeUrl } from "@/lib/coverSkills";
 import { extractPhotoPalette, PhotoPalette, DEFAULT_PHOTO_PALETTE } from "@/lib/colorExtractor";
 import type { PortfolioData } from "@/data/portfolioData";
 
@@ -25,10 +26,14 @@ export function MobileDoodleCover({
   isPreview?: boolean;
   onTogglePreviewDark?: () => void;
 } = {}) {
-  const { data: contextPortfolio, closeCover } = usePortfolio();
+  const { data: contextPortfolio, closeCover, verifiedLocalResumeUrl } = usePortfolio();
   const portfolio = previewData ?? contextPortfolio;
   const { theme } = useTheme();
   const isDark = previewDark !== undefined ? previewDark : theme === "dark";
+  const validResumeUrl = React.useMemo(
+    () => resolveValidResumeUrl(portfolio?.personal?.resumeUrl, verifiedLocalResumeUrl),
+    [portfolio?.personal?.resumeUrl, verifiedLocalResumeUrl]
+  );
 
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
   const [touchStartY, setTouchStartY] = useState<number | null>(null);
@@ -163,30 +168,6 @@ export function MobileDoodleCover({
     portfolio?.personal?.desktopHeadline ||
     portfolio?.personal?.headline ||
     "Exploring Data Science, Machine Learning Foundations & Scientific Computing";
-
-  // Same Role & Workplace Beacon logic as Desktop Cover
-  const rawRole = (
-    portfolio?.personal?.aboutCurrentWork ||
-    portfolio?.personal?.role ||
-    ""
-  ).trim();
-  const workplace = (portfolio?.personal?.aboutWorkPlace || "").trim();
-  const displayRole =
-    workplace && rawRole.toLowerCase().includes(`@ ${workplace.toLowerCase()}`)
-      ? rawRole.replace(new RegExp(`\\s*@\\s*${workplace}`, "i"), "").trim()
-      : rawRole;
-  const customTrackColor = portfolio?.personal?.coverRoleTrackColor;
-  const track = resolveRoleTrack(
-    rawRole,
-    workplace,
-    portfolio?.personal?.aboutRoleType,
-    customTrackColor,
-    portfolio?.personal?.aboutRoleStatusText,
-    portfolio?.personal?.aboutRoleIcon
-  );
-  const showRolePill =
-    portfolio?.personal?.showDesktopCurrentRole !== false &&
-    (Boolean(rawRole) || Boolean(workplace));
 
   const visibleSocials = resolveVisibleSocialLinks(
     portfolio?.socialLinks,
@@ -415,86 +396,27 @@ export function MobileDoodleCover({
         </div>
       </div>
 
-      {/* ── 3. TYPOGRAPHY, ACTIVE ROLE BEACON, ACTIONS & YELLOW ENTER CTA ── */}
-      <div className="relative z-20 w-full max-w-[390px] mx-auto px-4 pb-4 pt-1 flex flex-col items-center text-center space-y-2.5 shrink-0">
+      {/* ── 3. TYPOGRAPHY, ACTIVE ROLE BEACON, SKILL CHIPS, ACTIONS & YELLOW ENTER CTA ── */}
+      <div className="relative z-20 w-full max-w-[390px] mx-auto px-4 pb-3.5 pt-1 flex flex-col items-center text-center space-y-2 shrink-0">
         {/* Bold Name Heading */}
-        <h1 className="font-hero-heading text-[clamp(1.75rem,7.8vw,2.45rem)] font-black uppercase tracking-tight text-black dark:text-white leading-none">
+        <h1 className="font-hero-heading text-[clamp(1.7rem,7.6vw,2.35rem)] font-black uppercase tracking-tight text-black dark:text-white leading-none">
           {wordmark}
         </h1>
 
-        {/* Active Role Beacon Pill (Same Neo-Brutalist Style as Laptop + Frosted Glass) */}
-        {showRolePill && (
-          <div
-            className="inline-flex items-center flex-wrap justify-center gap-2 py-1.5 px-3 rounded-xl bg-[#fffdf6]/82 dark:bg-stone-900/75 backdrop-blur-lg border-2 border-black dark:border-white shadow-[3px_3px_0_#000] dark:shadow-[3px_3px_0_#fff]"
-            style={customTrackColor ? { borderColor: customTrackColor } : undefined}
-          >
-            <div className="flex items-center gap-1.5">
-              <span className="relative flex h-2.5 w-2.5">
-                <span
-                  className={`animate-ping absolute inline-flex h-full w-full rounded-full ${
-                    customTrackColor ? "" : track.beaconRing
-                  } opacity-75`}
-                  style={customTrackColor ? { backgroundColor: customTrackColor } : undefined}
-                />
-                <span
-                  className={`relative inline-flex rounded-full h-2.5 w-2.5 ${
-                    customTrackColor ? "" : track.beaconCore
-                  }`}
-                  style={customTrackColor ? { backgroundColor: customTrackColor } : undefined}
-                />
-              </span>
-              <span
-                className={`font-mono text-[10px] font-black uppercase tracking-wider ${
-                  customTrackColor ? "" : track.labelColor
-                } flex items-center gap-1`}
-                style={customTrackColor ? { color: customTrackColor } : undefined}
-              >
-                {track.icon}
-                <span>{track.label}</span>
-              </span>
-            </div>
-
-            {Boolean(displayRole) && (
-              <span className="text-xs font-black uppercase tracking-tight text-black dark:text-white font-['Space_Grotesk'] pl-2 border-l border-stone-300 dark:border-stone-700 leading-none">
-                {displayRole}
-              </span>
-            )}
-
-            {Boolean(workplace) && (
-              <div
-                className={`inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md ${
-                  customTrackColor
-                    ? "text-stone-900 dark:text-stone-100"
-                    : track.workplaceBadgeBg
-                } font-mono text-[10.5px] font-black uppercase tracking-wider`}
-                style={
-                  customTrackColor
-                    ? {
-                        backgroundColor: `${customTrackColor}22`,
-                        border: `1px solid ${customTrackColor}60`,
-                      }
-                    : undefined
-                }
-              >
-                <span
-                  className={`${customTrackColor ? "" : track.workplaceAtColor} font-sans font-bold text-xs`}
-                  style={customTrackColor ? { color: customTrackColor } : undefined}
-                >
-                  @
-                </span>
-                <span>{workplace}</span>
-              </div>
-            )}
-          </div>
-        )}
+        {/* Refined Affiliation Badge (Consistent with Desktop) */}
+        <CoverAffiliationBadge personal={portfolio?.personal} compact />
 
         {/* Headline / Subtitle */}
-        <p className="text-xs font-mono text-stone-700 dark:text-stone-300 leading-snug max-w-[350px] line-clamp-2">
+        <p className="text-[11.5px] font-mono font-medium text-stone-700 dark:text-stone-300 leading-snug max-w-[350px] line-clamp-2">
           {headline}
         </p>
 
-        {/* 3 Action Buttons (Responsive Wrapping Fit for All Phone Widths) */}
-        <div
+        {/* Technical Highlights (Minimal, color-coded neo-brutalist chips — Admin editable) */}
+        <CoverSkillHighlights personal={portfolio?.personal} compact />
+
+        {/* Action Buttons (Clear Hierarchy + Conditional View Résumé) */}
+        <nav
+          aria-label="Cover quick navigation"
           className="flex items-center justify-center gap-1.5 flex-wrap w-full pt-0.5"
           onClick={(e) => e.stopPropagation()}
           onTouchStart={(e) => e.stopPropagation()}
@@ -506,11 +428,11 @@ export function MobileDoodleCover({
               e.preventDefault();
               leaveToSection("projects");
             }}
-            className="inline-flex items-center gap-1 h-8 px-2.5 rounded-full border-[1.5px] border-black dark:border-white bg-black dark:bg-white text-white dark:text-black font-['Space_Grotesk'] text-[10.5px] min-[400px]:text-[11px] font-extrabold shadow-[2.5px_2.5px_0_#555] dark:shadow-[2.5px_2.5px_0_#6366f1] active:translate-y-0.5 transition-all cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1 h-8 px-2.5 rounded-full border-2 border-black dark:border-white bg-indigo-600 dark:bg-white text-white dark:text-black font-['Space_Grotesk'] text-[10.5px] min-[400px]:text-[11px] font-extrabold shadow-[2.5px_2.5px_0_#1e1b4b] dark:shadow-[2.5px_2.5px_0_#6366f1] active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-amber-300 transition-all cursor-pointer whitespace-nowrap"
           >
-            <Zap className="w-3 h-3 fill-current shrink-0" />
+            <Zap className="w-3 h-3 fill-current shrink-0" aria-hidden="true" />
             <span>{portfolio?.personal?.desktopProjectsBtnText || "Explore Projects"}</span>
-            <span className="text-[10px]">↗</span>
+            <span className="text-[10px]" aria-hidden="true">↗</span>
           </a>
 
           <a
@@ -519,9 +441,9 @@ export function MobileDoodleCover({
               e.preventDefault();
               leaveToSection("about");
             }}
-            className="inline-flex items-center gap-1 h-8 px-2.5 rounded-full border-[1.5px] border-black dark:border-white bg-white dark:bg-stone-900 text-black dark:text-white font-['Space_Grotesk'] text-[10.5px] min-[400px]:text-[11px] font-extrabold shadow-[2.5px_2.5px_0_#000] dark:shadow-[2.5px_2.5px_0_#fff] active:translate-y-0.5 transition-all cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1 h-8 px-2.5 rounded-full border-[1.5px] border-black dark:border-white bg-[#fffdf8] dark:bg-stone-900 text-black dark:text-white font-['Space_Grotesk'] text-[10.5px] min-[400px]:text-[11px] font-bold shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_#fff] active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-amber-300 transition-all cursor-pointer whitespace-nowrap"
           >
-            <Star className="w-3 h-3 shrink-0" />
+            <Star className="w-3 h-3 shrink-0" aria-hidden="true" />
             <span>{portfolio?.personal?.desktopAboutBtnText || "About & Story"}</span>
           </a>
 
@@ -531,19 +453,36 @@ export function MobileDoodleCover({
               e.preventDefault();
               leaveToSection("contact");
             }}
-            className="inline-flex items-center gap-1 h-8 px-2.5 rounded-full border-[1.5px] border-black dark:border-white bg-white dark:bg-stone-900 text-black dark:text-white font-['Space_Grotesk'] text-[10.5px] min-[400px]:text-[11px] font-extrabold shadow-[2.5px_2.5px_0_#000] dark:shadow-[2.5px_2.5px_0_#fff] active:translate-y-0.5 transition-all cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1 h-8 px-2.5 rounded-full border-[1.5px] border-black dark:border-white bg-[#fffdf8] dark:bg-stone-900 text-black dark:text-white font-['Space_Grotesk'] text-[10.5px] min-[400px]:text-[11px] font-bold shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_#fff] active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-amber-300 transition-all cursor-pointer whitespace-nowrap"
           >
-            <Send className="w-3 h-3 shrink-0" />
+            <Send className="w-3 h-3 shrink-0" aria-hidden="true" />
             <span>{portfolio?.personal?.desktopContactBtnText || "Contact Desk"}</span>
           </a>
-        </div>
+
+          {validResumeUrl && (
+            <a
+              href={validResumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => {
+                if (isPreview) e.preventDefault();
+              }}
+              aria-label="View Résumé (opens in a new tab)"
+              className="inline-flex items-center gap-1 h-8 px-2.5 rounded-full border-[1.5px] border-dashed border-stone-900 dark:border-white/70 bg-transparent text-stone-900 dark:text-stone-100 font-['Space_Grotesk'] text-[10.5px] min-[400px]:text-[11px] font-bold active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-amber-300 transition-all cursor-pointer whitespace-nowrap"
+            >
+              <FileText className="w-3 h-3 shrink-0" aria-hidden="true" />
+              <span>View Résumé</span>
+              <span className="text-[10px]" aria-hidden="true">↗</span>
+            </a>
+          )}
+        </nav>
 
         {/* ── YELLOW NEO-BRUTALIST ENTER PORTFOLIO CTA (Exact Laptop Sibling) ── */}
-        <div className="relative w-full max-w-[355px] pt-2.5">
+        <div className="relative w-full max-w-[355px] pt-2">
           {/* Floating Comic "CLICK HERE 👇" Speech Bubble */}
-          <div className="absolute -top-0.5 right-4 z-20 pointer-events-none select-none">
+          <div className="absolute -top-0.5 right-4 z-20 pointer-events-none select-none" aria-hidden="true">
             <div className="px-2.5 py-0.5 bg-yellow-300 text-black border-[1.5px] border-black rounded-full font-mono text-[9px] font-black uppercase tracking-wider shadow-[2px_2px_0_#000] flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping shrink-0" />
+              <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping motion-reduce:animate-none shrink-0" />
               <span>{portfolio?.personal?.desktopClickHereText || "CLICK HERE"}</span>
               <span className="text-[10.5px] leading-none">👇</span>
             </div>
@@ -556,7 +495,7 @@ export function MobileDoodleCover({
               triggerRipple(e.clientX, e.clientY, e.currentTarget);
               leaveToSection();
             }}
-            className="w-full flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-[#fde047] hover:bg-[#facc15] text-black border-2 border-black shadow-[4.5px_4.5px_0_#000] dark:shadow-[4.5px_4.5px_0_#fff] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-[1.5px_1.5px_0_#000] cursor-pointer select-none transition-all"
+            className="w-full flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-[#fde047] hover:bg-[#facc15] text-black border-2 border-black shadow-[4.5px_4.5px_0_#000] dark:shadow-[4.5px_4.5px_0_#fff] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-[1.5px_1.5px_0_#000] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-amber-300 cursor-pointer select-none transition-all"
             aria-label="Click here to enter portfolio"
           >
             <div className="w-7 h-7 rounded-full bg-black text-amber-300 flex items-center justify-center shrink-0">

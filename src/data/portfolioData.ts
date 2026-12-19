@@ -195,6 +195,12 @@ export interface CustomSocialLink {
   isVisible?: boolean;
 }
 
+export interface CoverSkillChip {
+  id: string;
+  label: string;
+  color?: string;
+}
+
 export interface PortfolioData {
   personal: {
     name: string;
@@ -257,6 +263,8 @@ export interface PortfolioData {
     showMobileActivePill?: boolean;
     showDesktopCurrentRole?: boolean;
     showMobileCurrentRole?: boolean;
+    showCoverSkills?: boolean;
+    coverSkills?: CoverSkillChip[];
     coverPersonaColor?: string;
     coverRoleTrackColor?: string;
     locationBadgeColor?: string;
@@ -554,6 +562,14 @@ export const portfolioData: PortfolioData = {
     mobileDarkAdaptiveCard: true,
     showDesktopCurrentRole: true,
     showMobileCurrentRole: true,
+    showCoverSkills: true,
+    coverSkills: [
+      { id: "python", label: "Python", color: "amber" },
+      { id: "sql", label: "SQL", color: "sky" },
+      { id: "data-analytics", label: "Data Analytics", color: "emerald" },
+      { id: "machine-learning", label: "Machine Learning", color: "indigo" },
+      { id: "power-bi", label: "Power BI", color: "rose" },
+    ],
     coverPersonaColor: "",
     coverRoleTrackColor: "",
     locationBadgeColor: "",

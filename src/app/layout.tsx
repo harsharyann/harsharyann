@@ -7,7 +7,7 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import { PortfolioProvider } from "@/context/PortfolioContext";
 import { ServerPortfolioHydrator } from "@/components/ServerPortfolioHydrator";
 import { FluidBackground } from "@/components/FluidBackground";
-import { getStoredPortfolioData } from "@/lib/portfolioStore";
+import { getStoredPortfolioData, getVerifiedLocalResumeUrl } from "@/lib/portfolioStore";
 import { PortfolioData, Project } from "@/data/portfolioData";
 import { formatGoogleDriveImageUrl } from "@/lib/googleDrive";
 
@@ -147,6 +147,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   const initialPortfolioData: PortfolioData = getStoredPortfolioData();
+  const initialVerifiedLocalResumeUrl = getVerifiedLocalResumeUrl(
+    initialPortfolioData?.personal?.resumeUrl
+  );
   const personal = initialPortfolioData.personal || {};
   const name = personal.name?.trim() || "Harsh Aryan";
   const role = (personal.role || personal.currentWork || "Teaching Assistant & AI Developer").trim();
@@ -307,7 +310,10 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen bg-news-texture flex flex-col antialiased selection:bg-indigo-600 selection:text-white dark:selection:bg-white dark:selection:text-black transition-colors duration-200 pb-24 md:pb-0">
         <ThemeProvider>
-          <PortfolioProvider initialData={initialPortfolioData}>
+          <PortfolioProvider
+            initialData={initialPortfolioData}
+            initialVerifiedLocalResumeUrl={initialVerifiedLocalResumeUrl}
+          >
             <Suspense fallback={null}>
               <ServerPortfolioHydrator />
             </Suspense>

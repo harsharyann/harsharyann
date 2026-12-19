@@ -3,7 +3,7 @@
 import * as React from "react"
 import Image from "next/image"
 import { useRouter } from "next/navigation"
-import { Lock } from "lucide-react"
+import { Lock, FileText } from "lucide-react"
 import { useTheme } from "./ThemeProvider"
 import { ThemeToggle } from "./ThemeToggle"
 import { usePortfolio } from "@/context/PortfolioContext"
@@ -11,7 +11,8 @@ import { SocialPlatformIcon } from "./SocialIcons"
 import { resolveVisibleSocialLinks } from "@/lib/socialLinks"
 import { DailySpark } from "./DailySpark"
 import { buildPhotoFallbackChain, getPhotoFramingStyle } from "@/lib/photoFraming"
-import { resolveRoleTrack } from "@/lib/roleTrack"
+import { CoverAffiliationBadge, CoverSkillHighlights } from "./CoverIdentityBlocks"
+import { resolveValidResumeUrl } from "@/lib/coverSkills"
 import type { PortfolioData } from "@/data/portfolioData"
 
 /**
@@ -699,8 +700,12 @@ export function DoodleCrewCover({
   const uid = React.useId().replace(/[^a-zA-Z0-9_-]/g, "")
   const { theme } = useTheme()
   const isDark = previewDark !== undefined ? previewDark : theme === "dark"
-  const { data: contextPortfolio, closeCover } = usePortfolio()
+  const { data: contextPortfolio, closeCover, verifiedLocalResumeUrl } = usePortfolio()
   const portfolio = previewData ?? contextPortfolio
+  const validResumeUrl = React.useMemo(
+    () => resolveValidResumeUrl(portfolio?.personal?.resumeUrl, verifiedLocalResumeUrl),
+    [portfolio?.personal?.resumeUrl, verifiedLocalResumeUrl]
+  )
   const word = (portfolio?.personal?.desktopWordmark || portfolio?.personal?.name || wordmark).toUpperCase()
   const chars = React.useMemo(() => Array.from(word), [word])
 
@@ -1194,94 +1199,29 @@ export function DoodleCrewCover({
             </div>
           </div>
 
-          {/* ── RIGHT COLUMN: Clean Name Typography, Role, Subtitle, Actions, Daily Spark ── */}
-          <div className="md:col-span-7 flex flex-col items-start text-left space-y-3 order-2">
+          {/* ── RIGHT COLUMN: Clean Name Typography, Role, Subtitle, Skill Chips, Actions, Daily Spark ── */}
+          <div className="md:col-span-7 flex flex-col items-start text-left space-y-2.5 lg:space-y-3 order-2">
             
-            {/* Clean, Bold Name Heading (No cartoon characters) */}
+            {/* 1. Primary Name Heading */}
             <div>
-              <h1 className="font-hero-heading text-4xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tight text-black dark:text-white leading-none select-none">
+              <h1 className="font-hero-heading text-4xl sm:text-5xl lg:text-[3.5rem] font-black uppercase tracking-tight text-black dark:text-white leading-[0.95] select-none">
                 {portfolio?.personal?.desktopWordmark || portfolio?.personal?.name || "HARSH ARYAN"}
               </h1>
             </div>
 
-            {/* Active Role Pill with Live Radar Beacon & Distinct Organization Tag (Hideable via Admin) */}
-            {portfolio?.personal?.showDesktopCurrentRole !== false && (Boolean(portfolio?.personal?.aboutCurrentWork || portfolio?.personal?.role) || Boolean(portfolio?.personal?.aboutWorkPlace)) && (() => {
-              const rawRole = (portfolio?.personal?.aboutCurrentWork || portfolio?.personal?.role || "").trim();
-              const workplace = (portfolio?.personal?.aboutWorkPlace || "").trim();
-              
-              const displayRole = workplace && rawRole.toLowerCase().includes(`@ ${workplace.toLowerCase()}`)
-                ? rawRole.replace(new RegExp(`\\s*@\\s*${workplace}`, 'i'), '').trim()
-                : rawRole;
+            {/* 2. Refined IIT Madras / Role Affiliation Badge (Hideable via Admin) */}
+            <CoverAffiliationBadge personal={portfolio?.personal} />
 
-              const customTrackColor = portfolio?.personal?.coverRoleTrackColor;
-              const track = resolveRoleTrack(
-                rawRole,
-                workplace,
-                portfolio?.personal?.aboutRoleType,
-                customTrackColor,
-                portfolio?.personal?.aboutRoleStatusText,
-                portfolio?.personal?.aboutRoleIcon
-              );
-
-              return (
-                <div
-                  className="group/pill inline-flex items-center flex-wrap gap-2.5 py-1.5 px-3.5 rounded-xl bg-[#fffdf6] dark:bg-stone-900/90 border-2 border-black dark:border-white shadow-[3px_3px_0_#000] dark:shadow-[3px_3px_0_#fff] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_#000] dark:hover:shadow-[4px_4px_0_#fff]"
-                  style={customTrackColor ? { borderColor: customTrackColor } : undefined}
-                >
-                  {/* Track Beacon + Icon + Track Label */}
-                  <div className="flex items-center gap-1.5">
-                    <span className="relative flex h-2.5 w-2.5">
-                      <span
-                        className={`animate-ping absolute inline-flex h-full w-full rounded-full ${customTrackColor ? "" : track.beaconRing} opacity-75`}
-                        style={customTrackColor ? { backgroundColor: customTrackColor } : undefined}
-                      />
-                      <span
-                        className={`relative inline-flex rounded-full h-2.5 w-2.5 ${customTrackColor ? "" : `${track.beaconCore} ring-2 ring-emerald-500/20`}`}
-                        style={customTrackColor ? { backgroundColor: customTrackColor, boxShadow: `0 0 0 2px ${customTrackColor}33` } : undefined}
-                      />
-                    </span>
-                    <span
-                      className={`font-mono text-[10px] font-black uppercase tracking-wider ${customTrackColor ? "" : track.labelColor} flex items-center gap-1`}
-                      style={customTrackColor ? { color: customTrackColor } : undefined}
-                    >
-                      {track.icon}
-                      <span>{track.label}</span>
-                    </span>
-                  </div>
-
-                  {/* Role Title */}
-                  {Boolean(displayRole) && (
-                    <span className="text-xs sm:text-sm font-black uppercase tracking-tight text-black dark:text-white font-['Space_Grotesk'] pl-2 border-l border-stone-300 dark:border-stone-700 leading-none">
-                      {displayRole}
-                    </span>
-                  )}
-
-                  {/* Organization Badge with @ connector */}
-                  {Boolean(workplace) && (
-                    <div
-                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg ${customTrackColor ? "text-stone-900 dark:text-stone-100" : track.workplaceBadgeBg} font-mono text-[11px] sm:text-xs font-black uppercase tracking-wider shadow-2xs`}
-                      style={customTrackColor ? { backgroundColor: `${customTrackColor}22`, border: `1px solid ${customTrackColor}60` } : undefined}
-                    >
-                      <span
-                        className={`${customTrackColor ? "" : track.workplaceAtColor} font-sans font-bold text-xs`}
-                        style={customTrackColor ? { color: customTrackColor } : undefined}
-                      >
-                        @
-                      </span>
-                      <span>{workplace}</span>
-                    </div>
-                  )}
-                </div>
-              );
-            })()}
-
-            {/* Headline / Subtitle */}
-            <p className="text-xs sm:text-sm font-mono text-stone-700 dark:text-stone-300 leading-relaxed max-w-xl">
+            {/* 3. Concise Description / Headline */}
+            <p className="text-[13px] sm:text-sm lg:text-[15px] font-mono font-medium text-stone-700 dark:text-stone-300 leading-relaxed max-w-xl">
               {portfolio?.personal?.desktopHeadline || portfolio?.personal?.headline || "Exploring Data Science, Machine Learning Foundations & Scientific Computing"}
             </p>
 
-            {/* 3 Action Buttons */}
-            <div className="flex flex-wrap items-center gap-2 pt-0.5">
+            {/* 4. Technical Highlights (Minimal, color-coded neo-brutalist chips — Admin editable) */}
+            <CoverSkillHighlights personal={portfolio?.personal} />
+
+            {/* 5. Navigation Actions (Clear Primary / Secondary / Résumé Hierarchy) */}
+            <nav aria-label="Cover quick navigation" className="flex flex-wrap items-center gap-2 pt-1">
               <a
                 href="#projects"
                 onClick={(e) => {
@@ -1296,7 +1236,7 @@ export function DoodleCrewCover({
               >
                 <DoodleIcon kind="bolt" size={14} isDark={isDark} />
                 <span>{portfolio?.personal?.desktopProjectsBtnText || "Explore Projects"}</span>
-                <span className="dcf-btn-arrow">↗</span>
+                <span className="dcf-btn-arrow" aria-hidden="true">↗</span>
               </a>
 
               <a
@@ -1330,7 +1270,24 @@ export function DoodleCrewCover({
                 <DoodleIcon kind="plane" size={14} isDark={isDark} />
                 <span>{portfolio?.personal?.desktopContactBtnText || "Contact Desk"}</span>
               </a>
-            </div>
+
+              {validResumeUrl && (
+                <a
+                  href={validResumeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => {
+                    if (isPreview) e.preventDefault();
+                  }}
+                  aria-label="View Résumé (opens in a new tab)"
+                  className="dcf-btn is-resume cursor-pointer"
+                >
+                  <FileText className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>View Résumé</span>
+                  <span className="dcf-btn-arrow text-[11px]" aria-hidden="true">↗</span>
+                </a>
+              )}
+            </nav>
 
             {/* Daily Spark Quote Box */}
             <div className="w-full max-w-xl pt-0.5">
@@ -1342,12 +1299,12 @@ export function DoodleCrewCover({
               />
             </div>
 
-            {/* ── ENTER PORTFOLIO HERO CTA (Unified Neo-Brutalist Sketchbook Card) ── */}
+            {/* ── ENTER PORTFOLIO HERO CTA (Primary Call-to-Action) ── */}
             <div className="relative inline-flex items-center pt-2.5 select-none">
               {/* Floating Comic "CLICK HERE 👇" Speech Bubble */}
-              <div className="absolute -top-3.5 right-6 z-20 pointer-events-none select-none">
-                <div className="px-2.5 py-0.5 bg-yellow-300 text-black border-2 border-black rounded-full font-mono text-[9px] font-black uppercase tracking-wider shadow-[2px_2px_0_#000] flex items-center gap-1.5 animate-bounce">
-                  <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping shrink-0" />
+              <div className="absolute -top-3.5 right-6 z-20 pointer-events-none select-none" aria-hidden="true">
+                <div className="px-2.5 py-0.5 bg-yellow-300 text-black border-2 border-black rounded-full font-mono text-[9px] font-black uppercase tracking-wider shadow-[2px_2px_0_#000] flex items-center gap-1.5 animate-bounce motion-reduce:animate-none">
+                  <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping motion-reduce:animate-none shrink-0" />
                   <span>{portfolio?.personal?.desktopClickHereText || "CLICK HERE"}</span>
                   <span className="text-[11px] leading-none">👇</span>
                   <div className="absolute -bottom-1.5 right-4 w-2 h-2 bg-yellow-300 border-r-2 border-b-2 border-black rotate-45" />
@@ -2064,41 +2021,47 @@ html:not(.dark) .dcf-tag-word:nth-of-type(3) { color: #be123c; }
 html:not(.dark) .dcf-tag-dot { color: #d97706; }
 html:not(.dark) .dcf-squiggle-line path { stroke: #ea580c; }
 
-/* 3 Colourful Action Buttons in Light Mode */
+/* Action Buttons in Light Mode — Clear Hierarchy: Primary Projects / Calm Secondary Outlines / Subtle Résumé */
 html:not(.dark) .dcf-btn.is-projects {
   background: #4f46e5 !important;
-  border: 2px solid #3730a3 !important;
+  border: 2px solid #000000 !important;
   color: #ffffff !important;
-  box-shadow: 3.5px 3.5px 0 #1e1b4b !important;
+  box-shadow: 3px 3px 0 #1e1b4b !important;
   font-weight: 800;
 }
 html:not(.dark) .dcf-btn.is-projects:hover {
   background: #4338ca !important;
-  box-shadow: 5px 5px 0 #1e1b4b !important;
+  box-shadow: 4.5px 4.5px 0 #1e1b4b !important;
 }
 
-html:not(.dark) .dcf-btn.is-about {
-  background: #fef08a !important;
-  border: 2px solid #000000 !important;
-  color: #000000 !important;
-  box-shadow: 3.5px 3.5px 0 #d97706 !important;
-  font-weight: 800;
+html:not(.dark) .dcf-btn.is-about,
+html:not(.dark) .dcf-btn.is-contact {
+  background: #fffdf8 !important;
+  border: 1.5px solid #000000 !important;
+  color: #111827 !important;
+  box-shadow: 2.5px 2.5px 0 #000000 !important;
+  font-weight: 700;
 }
 html:not(.dark) .dcf-btn.is-about:hover {
-  background: #fde047 !important;
-  box-shadow: 5px 5px 0 #d97706 !important;
-}
-
-html:not(.dark) .dcf-btn.is-contact {
-  background: #cffafe !important;
-  border: 2px solid #000000 !important;
-  color: #000000 !important;
-  box-shadow: 3.5px 3.5px 0 #0284c7 !important;
-  font-weight: 800;
+  background: #fef9c3 !important;
+  box-shadow: 3.5px 3.5px 0 #000000 !important;
 }
 html:not(.dark) .dcf-btn.is-contact:hover {
-  background: #a5f3fc !important;
-  box-shadow: 5px 5px 0 #0284c7 !important;
+  background: #e0f2fe !important;
+  box-shadow: 3.5px 3.5px 0 #000000 !important;
+}
+
+html:not(.dark) .dcf-btn.is-resume {
+  background: transparent !important;
+  border: 1.5px dashed #18181b !important;
+  color: #18181b !important;
+  box-shadow: none !important;
+  font-weight: 700;
+}
+html:not(.dark) .dcf-btn.is-resume:hover {
+  background: #f4f4f5 !important;
+  border-style: solid !important;
+  box-shadow: 2.5px 2.5px 0 #000000 !important;
 }
 
 /* Cute blushing cheeks */
@@ -2342,6 +2305,11 @@ html.dark .dcf-btn.is-solid {
   box-shadow: 3px 3px 0 #888888;
 }
 
+html.dark .dcf-btn.is-solid svg path {
+  fill: #000000;
+  stroke: #000000;
+}
+
 html.dark .dcf-btn.is-solid:hover {
   box-shadow: 5px 5px 0 #ffffff;
 }
@@ -2356,6 +2324,29 @@ html.dark .dcf-btn.is-outline {
 html.dark .dcf-btn.is-outline:hover {
   background: #ffffff;
   color: #000000;
+}
+
+html.dark .dcf-btn.is-outline:hover svg path {
+  stroke: #000000;
+}
+
+html.dark .dcf-btn.is-outline:hover svg path:not([fill="none"]) {
+  fill: #000000;
+}
+
+html.dark .dcf-btn.is-resume {
+  background: transparent;
+  color: #e4e4e7;
+  border: 1.5px dashed rgba(255, 255, 255, 0.65);
+  box-shadow: none;
+}
+
+html.dark .dcf-btn.is-resume:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  border-style: solid;
+  border-color: #ffffff;
+  box-shadow: 2.5px 2.5px 0 #ffffff;
 }
 
 html.dark .dcf-bubble {
@@ -2809,6 +2800,32 @@ html.dark .dcf-enter-cta-btn:active {
   transform: translate(1px, 1px);
   box-shadow: 1px 1px 0 #000000;
   transition-duration: 0.05s;
+}
+
+.dcf-btn:focus-visible,
+.dcf-enter-cta-btn:focus-visible,
+.dcf-social-link:focus-visible {
+  outline: 2.5px solid #4f46e5;
+  outline-offset: 2px;
+}
+
+html.dark .dcf-btn:focus-visible,
+html.dark .dcf-enter-cta-btn:focus-visible,
+html.dark .dcf-social-link:focus-visible {
+  outline: 2.5px solid #fde047;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dcf-btn,
+  .dcf-enter-cta-btn,
+  .dcf-social-link {
+    transition: none !important;
+  }
+  .dcf-btn:hover,
+  .dcf-enter-cta-btn:hover {
+    transform: none !important;
+  }
 }
 
 /* Interactive Hint Badge */

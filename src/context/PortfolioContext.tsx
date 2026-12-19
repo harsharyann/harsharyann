@@ -20,7 +20,8 @@ interface PortfolioContextType {
   updateData: (newData: PortfolioData) => Promise<SaveResult>;
   resetData: () => Promise<boolean>;
   refreshData: (force?: boolean) => Promise<void>;
-  syncServerSnapshot: (serverData: PortfolioData) => void;
+  syncServerSnapshot: (serverData: PortfolioData, verifiedLocalResume?: string | null) => void;
+  verifiedLocalResumeUrl: string | null;
   isCoverOpen: boolean;
   openCover: () => void;
   closeCover: () => void;
@@ -35,6 +36,7 @@ const PortfolioContext = createContext<PortfolioContextType>({
   resetData: async () => false,
   refreshData: async () => {},
   syncServerSnapshot: () => {},
+  verifiedLocalResumeUrl: null,
   isCoverOpen: true,
   openCover: () => {},
   closeCover: () => {},
@@ -48,11 +50,16 @@ const LAST_SECTION_KEY = "socius_last_section";
 export function PortfolioProvider({
   children,
   initialData,
+  initialVerifiedLocalResumeUrl = null,
 }: {
   children: React.ReactNode;
   initialData?: PortfolioData;
+  initialVerifiedLocalResumeUrl?: string | null;
 }) {
   const [data, setData] = useState<PortfolioData>(initialData || initialDefaultData);
+  const [verifiedLocalResumeUrl, setVerifiedLocalResumeUrl] = useState<string | null>(
+    initialVerifiedLocalResumeUrl
+  );
   const [isLoading, setIsLoading] = useState<boolean>(!initialData);
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [lastSaveError, setLastSaveError] = useState<string | null>(null);
@@ -433,7 +440,10 @@ export function PortfolioProvider({
   }, [applyDataIfNewer, refreshData]);
 
   const syncServerSnapshot = useCallback(
-    (serverData: PortfolioData) => {
+    (serverData: PortfolioData, verifiedLocalResume?: string | null) => {
+      if (verifiedLocalResume !== undefined) {
+        setVerifiedLocalResumeUrl(verifiedLocalResume);
+      }
       if (!serverData || !serverData.personal || isSavingRef.current) return;
       lastServerHydrateRef.current = Date.now();
       setIsLoading(false);
@@ -534,6 +544,7 @@ export function PortfolioProvider({
         resetData,
         refreshData,
         syncServerSnapshot,
+        verifiedLocalResumeUrl,
         isCoverOpen,
         openCover,
         closeCover,
