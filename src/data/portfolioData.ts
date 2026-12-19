@@ -274,6 +274,7 @@ export interface PortfolioData {
     coverNameFont?: "bricolage" | "jakarta" | "grotesk" | "syne" | "brush";
     coverNameAccentStyle?: "underline" | "highlight" | "solid" | "none";
     coverNameAccentColor?: string;
+    coverBadgeType?: "study" | "job" | "internship" | "research";
     coverBadgeStyle?: "editorial" | "brutalist" | "inline";
     showCoverDoodles?: boolean;
     locationBadgeColor?: string;

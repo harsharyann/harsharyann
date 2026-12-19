@@ -1,10 +1,61 @@
 "use client";
 
 import React from "react";
-import { GraduationCap } from "lucide-react";
+import { Briefcase, FlaskConical, GraduationCap, Rocket } from "lucide-react";
 import type { PortfolioData } from "@/data/portfolioData";
-import { resolveRoleTrack } from "@/lib/roleTrack";
 import { resolveCoverSkillChips, resolveCoverSkillColor } from "@/lib/coverSkills";
+
+export type CoverBadgeTypeId = "study" | "job" | "internship" | "research";
+
+export const COVER_BADGE_TYPES: {
+  id: CoverBadgeTypeId;
+  label: string;
+  color: string;
+  textLight: string;
+  textDark: string;
+}[] = [
+  { id: "study", label: "Study", color: "#06B6D4", textLight: "#0E7490", textDark: "#67E8F9" },
+  { id: "job", label: "Job", color: "#10B981", textLight: "#047857", textDark: "#6EE7B7" },
+  { id: "internship", label: "Internship", color: "#FB923C", textLight: "#C2410C", textDark: "#FDBA74" },
+  { id: "research", label: "Research", color: "#6366F1", textLight: "#4338CA", textDark: "#A5B4FC" },
+];
+
+export function resolveCoverBadgeType(personal?: PortfolioData["personal"]): CoverBadgeTypeId {
+  const explicit = personal?.coverBadgeType;
+  if (explicit === "study" || explicit === "job" || explicit === "internship" || explicit === "research") {
+    return explicit;
+  }
+  const legacyType = (personal?.aboutRoleType || "").trim().toLowerCase();
+  if (legacyType === "research") return "research";
+  if (legacyType === "internship") return "internship";
+  if (legacyType === "academic") return "study";
+
+  const combined = `${personal?.aboutCurrentWork || personal?.role || ""} ${personal?.aboutWorkPlace || ""}`.toLowerCase();
+  if (/research|scientist|\blab\b|fellow/.test(combined)) return "research";
+  if (/intern|trainee|co-op/.test(combined)) return "internship";
+  if (/undergrad|student|study|btech|mtech|phd|degree|university|college|iit|teaching|\bta\b/.test(combined)) return "study";
+  if (legacyType === "job") return "job";
+  return "study";
+}
+
+function CoverBadgeTypeIcon({
+  type,
+  className = "w-3 h-3 shrink-0",
+}: {
+  type: CoverBadgeTypeId;
+  className?: string;
+}) {
+  switch (type) {
+    case "study":
+      return <GraduationCap className={className} aria-hidden="true" />;
+    case "job":
+      return <Briefcase className={className} aria-hidden="true" />;
+    case "internship":
+      return <Rocket className={className} aria-hidden="true" />;
+    case "research":
+      return <FlaskConical className={className} aria-hidden="true" />;
+  }
+}
 
 export const COVER_NAME_FONTS = [
   { id: "bricolage", label: "Bricolage", family: "'Bricolage Grotesque', system-ui, sans-serif", weight: 800, tracking: "-0.04em" },
@@ -173,16 +224,15 @@ export function CoverAffiliationBadge({
   const displayRole = smartTitleCase(rawDisplayRole);
 
   const customTrackColor = (personal?.coverRoleTrackColor || "").trim();
-  const track = resolveRoleTrack(
-    rawRole,
-    workplace,
-    personal?.aboutRoleType,
-    customTrackColor,
-    personal?.aboutRoleStatusText,
-    personal?.aboutRoleIcon
-  );
+  const badgeTypeId = resolveCoverBadgeType(personal);
+  const badgeTypeMeta = COVER_BADGE_TYPES.find((t) => t.id === badgeTypeId) || COVER_BADGE_TYPES[0];
   const badgeStyle = personal?.coverBadgeStyle || "editorial";
-  const accentColor = customTrackColor || "#10B981";
+  const accentColor = customTrackColor || badgeTypeMeta.color;
+  const fgVars = (
+    customTrackColor
+      ? { "--badge-fg-light": customTrackColor, "--badge-fg-dark": customTrackColor }
+      : { "--badge-fg-light": badgeTypeMeta.textLight, "--badge-fg-dark": badgeTypeMeta.textDark }
+  ) as React.CSSProperties;
 
   // Compose optional academic affiliation subtitle strictly from existing personal data
   const showEduLine = personal?.showEducationBadge !== false;
@@ -191,7 +241,7 @@ export function CoverAffiliationBadge({
   const eduMeta = showEduLine ? [eduYear, eduDegree].filter(Boolean).join(" · ") : "";
 
   const ariaParts = [
-    track.label,
+    badgeTypeMeta.label,
     displayRole && workplace
       ? `${displayRole} at ${workplace}`
       : displayRole || workplace,
@@ -210,13 +260,20 @@ export function CoverAffiliationBadge({
           }`}
         >
           <span
-            className="w-2 h-2 rounded-full shrink-0"
-            style={{ backgroundColor: accentColor }}
-            aria-hidden="true"
-          />
+            className="cover-badge-fg inline-flex items-center gap-1 font-mono text-[10px] font-black uppercase tracking-[0.1em] shrink-0"
+            style={fgVars}
+          >
+            <CoverBadgeTypeIcon type={badgeTypeId} className="w-3 h-3 shrink-0" />
+            <span>{badgeTypeMeta.label}</span>
+          </span>
+          {(Boolean(displayRole) || Boolean(workplace)) && (
+            <span className="text-[var(--muted-foreground)] opacity-45 select-none" aria-hidden="true">
+              /
+            </span>
+          )}
           {Boolean(displayRole) && (
             <span
-              className={`${compact ? "text-[11px]" : "text-[12.5px]"} font-bold uppercase tracking-[0.12em] text-[var(--foreground)]`}
+              className={`${compact ? "text-[11px]" : "text-[12.5px]"} font-bold tracking-[-0.01em] text-[var(--foreground)]`}
               style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}
             >
               {displayRole}
@@ -224,20 +281,20 @@ export function CoverAffiliationBadge({
           )}
           {Boolean(displayRole) && Boolean(workplace) && (
             <span className="text-[var(--muted-foreground)] opacity-50 select-none" aria-hidden="true">
-              /
+              ·
             </span>
           )}
           {Boolean(workplace) && (
             <span
-              className={`${compact ? "text-[11px]" : "text-[12px]"} font-mono font-bold tracking-[0.04em]`}
-              style={{ color: accentColor }}
+              className={`cover-badge-fg ${compact ? "text-[11px]" : "text-[12px]"} font-mono font-bold tracking-[0.03em]`}
+              style={fgVars}
             >
               {workplace}
             </span>
           )}
         </div>
         {Boolean(eduMeta) && (
-          <span className="font-mono text-[10px] font-medium text-[var(--muted-foreground)] pl-4">
+          <span className="font-mono text-[10px] font-medium text-[var(--muted-foreground)] pl-0.5">
             {eduMeta}
           </span>
         )}
@@ -258,26 +315,40 @@ export function CoverAffiliationBadge({
           : "rounded-full bg-[var(--surface)] border-[1.5px] border-[var(--border)]/80 dark:border-white/25 shadow-[2px_2px_0_var(--border)] dark:shadow-[2px_2px_0_rgba(255,255,255,0.16)]"
       } ${className}`}
     >
-      {/* Clean Single Eyebrow Row */}
+      {/* Clean Single Eyebrow Row with Distinct Type Chip (Study / Job / Internship / Research) */}
       <div
         className={`flex items-center flex-wrap ${
           compact
-            ? "justify-center gap-x-2 gap-y-0.5 px-3 py-1"
-            : "justify-start gap-x-2.5 gap-y-0.5 px-3.5 py-1.5"
+            ? "justify-center gap-x-1.5 gap-y-1 px-2 py-1"
+            : "justify-start gap-x-2 gap-y-1 px-2 py-1.5 pr-3.5"
         }`}
       >
-        {/* Crisp Solid Status Dot (No blurry neon halo) */}
+        {/* Distinct Type Chip */}
         <span
-          className="inline-flex h-2 w-2 rounded-full shrink-0"
-          style={{ backgroundColor: accentColor }}
-          title={track.label}
-          aria-hidden="true"
-        />
+          className={`cover-badge-fg inline-flex items-center gap-1 shrink-0 font-mono font-black uppercase tracking-[0.08em] leading-none border ${
+            isBrutalist ? "rounded-lg" : "rounded-full"
+          } ${
+            compact ? "px-2 py-1 text-[9px]" : "px-2.5 py-1 text-[9.5px]"
+          }`}
+          style={{
+            ...fgVars,
+            backgroundColor: `${accentColor}1F`,
+            borderColor: `${accentColor}55`,
+          }}
+        >
+          <span
+            className="w-1.5 h-1.5 rounded-full shrink-0"
+            style={{ backgroundColor: accentColor }}
+            aria-hidden="true"
+          />
+          <CoverBadgeTypeIcon type={badgeTypeId} className={compact ? "w-2.5 h-2.5 shrink-0" : "w-3 h-3 shrink-0"} />
+          <span>{badgeTypeMeta.label}</span>
+        </span>
 
         {/* Role + Workplace */}
         <div
           className={`inline-flex items-center flex-wrap leading-none ${
-            compact ? "justify-center gap-1.5" : "gap-2"
+            compact ? "justify-center gap-1.5 px-1" : "gap-2 pl-0.5"
           }`}
         >
           {Boolean(displayRole) && (
@@ -300,10 +371,10 @@ export function CoverAffiliationBadge({
 
           {Boolean(workplace) && (
             <span
-              className={`${
+              className={`cover-badge-fg ${
                 compact ? "text-[10.5px]" : "text-[11.5px]"
               } font-mono font-extrabold tracking-[0.03em]`}
-              style={{ color: accentColor }}
+              style={fgVars}
             >
               {workplace}
             </span>

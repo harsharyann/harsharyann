@@ -2822,6 +2822,15 @@ html.dark .clab-root:not(.dcf-preview-light *),
   }
 }
 
+.cover-badge-fg {
+  color: var(--badge-fg-light);
+}
+
+html.dark .cover-badge-fg:not(.dcf-preview-light *),
+.dcf-preview-dark .cover-badge-fg {
+  color: var(--badge-fg-dark);
+}
+
 .dcf-preview-light-mobile {
   --background: #FAF8F3;
   --surface: #FFFDFA;

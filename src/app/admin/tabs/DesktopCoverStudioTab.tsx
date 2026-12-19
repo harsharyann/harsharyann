@@ -23,6 +23,10 @@ import {
   FileText,
   Save,
   SlidersHorizontal,
+  GraduationCap,
+  Briefcase,
+  Rocket,
+  FlaskConical,
 } from "lucide-react";
 import {
   BaseTabProps,
@@ -51,7 +55,9 @@ import {
 import { usePortfolio } from "@/context/PortfolioContext";
 import { usePhotoPalette } from "@/lib/colorExtractor";
 import {
+  COVER_BADGE_TYPES,
   COVER_NAME_FONTS,
+  resolveCoverBadgeType,
 } from "@/components/CoverIdentityBlocks";
 import { DoodleCrewCover } from "@/components/DoodleCrewCover";
 import { MobileDoodleCover } from "@/components/MobileDoodleCover";
@@ -873,6 +879,76 @@ export function DesktopCoverStudioTab({
               </div>
             </div>
 
+            {/* 4 Distinct Badge Type Selector: Study / Job / Internship / Research */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-[10.5px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                  Badge Type (Icon, Label &amp; Color)
+                </span>
+                {Boolean(portfolio.personal.coverRoleTrackColor) && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPortfolio((prev) => ({
+                        ...prev,
+                        personal: { ...prev.personal, coverRoleTrackColor: "" },
+                      }))
+                    }
+                    className="font-mono text-[9.5px] font-bold text-indigo-600 dark:text-indigo-300 hover:underline cursor-pointer"
+                  >
+                    Use Type Color
+                  </button>
+                )}
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {COVER_BADGE_TYPES.map((typeOpt) => {
+                  const activeType = resolveCoverBadgeType(portfolio.personal);
+                  const isActive = activeType === typeOpt.id;
+                  const TypeIcon =
+                    typeOpt.id === "study"
+                      ? GraduationCap
+                      : typeOpt.id === "job"
+                        ? Briefcase
+                        : typeOpt.id === "internship"
+                          ? Rocket
+                          : FlaskConical;
+                  return (
+                    <button
+                      key={typeOpt.id}
+                      type="button"
+                      onClick={() =>
+                        setPortfolio((prev) => ({
+                          ...prev,
+                          personal: {
+                            ...prev.personal,
+                            coverBadgeType: typeOpt.id,
+                            coverRoleTrackColor: "",
+                          },
+                        }))
+                      }
+                      className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border-2 font-mono text-[11px] font-black uppercase tracking-wide cursor-pointer transition-all ${
+                        isActive
+                          ? "scale-[1.02] shadow-[2.5px_2.5px_0_#171717] dark:shadow-[2.5px_2.5px_0_rgba(255,255,255,0.22)]"
+                          : "bg-white dark:bg-slate-900/50 border-slate-200 dark:border-white/15 text-slate-700 dark:text-slate-300 hover:border-slate-400"
+                      }`}
+                      style={
+                        isActive
+                          ? {
+                              backgroundColor: `${typeOpt.color}22`,
+                              borderColor: typeOpt.color,
+                              color: typeOpt.color,
+                            }
+                          : undefined
+                      }
+                    >
+                      <TypeIcon className="w-3.5 h-3.5 shrink-0" />
+                      <span>{typeOpt.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
@@ -914,8 +990,11 @@ export function DesktopCoverStudioTab({
             {/* Badge Accent Color + Style Selector + Brand Swatches */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
               <ColorPickerField
-                label="Badge Accent Color"
-                value={portfolio.personal.coverRoleTrackColor || "#10b981"}
+                label="Custom Color Override (Optional)"
+                value={
+                  portfolio.personal.coverRoleTrackColor ||
+                  (COVER_BADGE_TYPES.find((t) => t.id === resolveCoverBadgeType(portfolio.personal))?.color || "#06B6D4")
+                }
                 onChange={(val) =>
                   setPortfolio((prev) => ({
                     ...prev,
