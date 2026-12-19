@@ -80,9 +80,9 @@ export function CertificatesSection({ id = "certificates" }: { id?: string }) {
   const isCrimson = effectiveStock === "crimson"
   const sectionAccent = (p?.certificatesAccentColor || p?.certificatesChapterColor || "#10b981").trim()
   const accentFg = contrastInk(sectionAccent)
-  const showBarcode = p?.certificatesShowBarcode !== false
-  const showSplats = p?.certificatesShowSplats === true
-  const tilt = typeof p?.certificatesTilt === "number" ? p.certificatesTilt : 3.5
+  const showBarcode = true
+  const showSplats = false
+  const tilt = 3
 
   const showLaurelsSection = p?.showLaurelsSection !== false
   const rawLaurelItems: LaurelItem[] = Array.isArray(portfolio?.laurelItems)

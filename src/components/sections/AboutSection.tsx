@@ -1646,25 +1646,40 @@ export function AboutSection({ id = "about" }: { id?: string }) {
           <div className="space-y-4 text-sm sm:text-base text-stone-800 dark:text-stone-200 leading-relaxed font-sans">
             {(() => {
               const pColor = (personal.aboutPersonaColor || "#f59e0b").trim();
+              const pHeading = (
+                personal.aboutPersonaHeading !== undefined
+                  ? personal.aboutPersonaHeading
+                  : "Persona"
+              ).trim();
+              const pBadge = (
+                personal.aboutPersonaBadge !== undefined
+                  ? personal.aboutPersonaBadge
+                  : "STATEMENT"
+              ).trim();
+              if (!pHeading && !pBadge) return null;
               return (
-                <div className="flex items-center gap-3 pb-0.5">
-                  <span
-                    className="font-hero-heading text-2xl sm:text-3xl font-black uppercase tracking-tight"
-                    style={{ color: pColor }}
-                  >
-                    Persona
-                  </span>
-                  <span
-                    className="px-2.5 py-0.5 rounded-md border-2 border-black dark:border-white/85 font-mono text-[10px] font-black uppercase"
-                    style={{
-                      backgroundColor: hexToRgba(pColor, 0.16),
-                      borderColor: pColor,
-                      color: pColor,
-                      boxShadow: `2px 2px 0 ${pColor}`,
-                    }}
-                  >
-                    STATEMENT
-                  </span>
+                <div className="flex items-center gap-3 pb-0.5 flex-wrap">
+                  {pHeading && (
+                    <span
+                      className="font-hero-heading text-2xl sm:text-3xl font-black uppercase tracking-tight"
+                      style={{ color: pColor }}
+                    >
+                      {pHeading}
+                    </span>
+                  )}
+                  {pBadge && (
+                    <span
+                      className="px-2.5 py-0.5 rounded-md border-2 border-black dark:border-white/85 font-mono text-[10px] font-black uppercase"
+                      style={{
+                        backgroundColor: hexToRgba(pColor, 0.16),
+                        borderColor: pColor,
+                        color: pColor,
+                        boxShadow: `2px 2px 0 ${pColor}`,
+                      }}
+                    >
+                      {pBadge}
+                    </span>
+                  )}
                 </div>
               );
             })()}

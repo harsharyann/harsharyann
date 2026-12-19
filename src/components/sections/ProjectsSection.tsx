@@ -121,9 +121,9 @@ export function ProjectsSection({ id = "projects" }: { id?: string }) {
   const isCrimson = effectiveStock === "crimson"
   const sectionAccent = (p?.projectsAccentColor || p?.projectsChapterColor || "#6366f1").trim()
   const accentFg = contrastInk(sectionAccent)
-  const showBarcode = p?.projectsShowBarcode !== false
-  const showSplats = p?.projectsShowSplats === true
-  const tilt = typeof p?.projectsTilt === "number" ? p.projectsTilt : 3.5
+  const showBarcode = true
+  const showSplats = false
+  const tilt = 3
 
   const dynamicCategoryNames = React.useMemo(() => {
     const fromProjects = Array.from(

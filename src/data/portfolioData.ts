@@ -339,6 +339,8 @@ export interface PortfolioData {
     mobileDarkAdaptiveCard?: boolean;
     aboutHighlightedWords?: string;
     aboutHighlightColor?: string;
+    aboutPersonaHeading?: string;
+    aboutPersonaBadge?: string;
     aboutPersonaColor?: string;
     aboutZoneBadge?: string;
     aboutHeading?: string;

@@ -16,6 +16,7 @@ import {
 import {
   ADMIN_PALETTE_COLORS,
   BaseTabProps,
+  ColorPickerField,
   INK_CARD_CLASS,
   INK_INPUT_CLASS,
   INK_BUTTON_PRIMARY,
@@ -24,6 +25,7 @@ import {
 import { TicketStudioPanel } from "../TicketStudioPanel";
 import { Certificate, LaurelItem } from "@/data/portfolioData";
 import { buildPhotoFallbackChain } from "@/lib/photoFraming";
+import { hexToRgba, resolveTicketAccent } from "@/components/ui/ticket-plate";
 
 function CertThumbnail({ imageUrl, title }: { imageUrl?: string; title: string }) {
   const candidates = React.useMemo(
@@ -78,6 +80,7 @@ export function CertificatesTab({
     category: "AI & Machine Learning",
     description: "",
     skillsLearned: [],
+    color: "",
   });
   const [certSkillInput, setCertSkillInput] = useState("");
 
@@ -148,6 +151,7 @@ export function CertificatesTab({
       category: certCats[0] || "AI & Machine Learning",
       description: "",
       skillsLearned: [],
+      color: "",
     });
     setCertSkillInput("");
     setIsCertModalOpen(true);
@@ -361,20 +365,40 @@ export function CertificatesTab({
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {(portfolio.certificates || []).map((cert) => (
+            {(portfolio.certificates || []).map((cert, cIdx) => {
+              const sectionAccent = (
+                portfolio.personal?.certificatesAccentColor ||
+                portfolio.personal?.certificatesChapterColor ||
+                "#10b981"
+              ).trim();
+              const cardColor = resolveTicketAccent(
+                cert.category,
+                cert.color,
+                "paper",
+                cIdx,
+                sectionAccent
+              );
+              return (
               <div
                 key={cert.id}
                 className={`${INK_CARD_CLASS} flex flex-col justify-between space-y-4 group hover:-translate-y-0.5`}
-                style={{ boxShadow: "5px 5px 0 #10b981" }}
+                style={{ boxShadow: `5px 5px 0 ${cardColor}` }}
               >
                 <div className="space-y-3">
                   {/* Top Bar with Category & Actions */}
-                  <div className="flex items-center justify-between pb-2 border-b border-black/10">
-                    <span className="font-mono text-[10px] font-black px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-black">
+                  <div className="flex items-center justify-between gap-2 pb-2 border-b border-black/10">
+                    <span
+                      className="font-mono text-[10px] font-black px-2.5 py-0.5 rounded-full border min-w-0 leading-snug"
+                      style={{
+                        backgroundColor: hexToRgba(cardColor, 0.16),
+                        borderColor: cardColor,
+                        color: cardColor,
+                      }}
+                    >
                       {cert.category}
                     </span>
 
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1.5 shrink-0">
                       <button
                         type="button"
                         onClick={() => openEditCertModal(cert)}
@@ -445,7 +469,8 @@ export function CertificatesTab({
                       href={cert.credentialUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-emerald-700 hover:underline flex items-center gap-1 font-bold"
+                      className="hover:underline flex items-center gap-1 font-bold"
+                      style={{ color: cardColor }}
                     >
                       <span>Verify</span>
                       <ExternalLink className="w-3 h-3" />
@@ -453,7 +478,8 @@ export function CertificatesTab({
                   )}
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
@@ -759,6 +785,61 @@ export function CertificatesTab({
                   onChange={(e) => setCertForm({ ...certForm, description: e.target.value })}
                   placeholder="Overview of syllabus, theoretical rigorousness, and capstone project completed."
                   className={INK_INPUT_CLASS}
+                />
+              </div>
+
+              <div className="p-3.5 rounded-2xl bg-slate-50/90 dark:bg-white/[0.04] border border-black/15 dark:border-white/15 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="text-stone-800 dark:text-slate-100 font-bold text-xs">
+                    Certificate Card Color:
+                  </label>
+                  {certForm.color ? (
+                    <button
+                      type="button"
+                      onClick={() => setCertForm({ ...certForm, color: "" })}
+                      className="font-mono text-[10px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                    >
+                      Reset to Section Default
+                    </button>
+                  ) : (
+                    <span className="font-mono text-[9.5px] uppercase text-stone-500">
+                      Using Section Accent
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {ADMIN_PALETTE_COLORS.map((col) => {
+                    const isSelected =
+                      (certForm.color || "").toLowerCase().trim() === col.id ||
+                      (certForm.color || "").toLowerCase().trim() === col.hex.toLowerCase();
+                    return (
+                      <button
+                        key={col.id}
+                        type="button"
+                        onClick={() => setCertForm({ ...certForm, color: col.hex })}
+                        className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] font-mono font-bold border-2 transition-all cursor-pointer ${
+                          isSelected
+                            ? "bg-indigo-600 text-white border-indigo-600 shadow-xs scale-105"
+                            : "bg-white dark:bg-white/[0.06] text-stone-800 dark:text-stone-200 border-black/20 dark:border-white/20 hover:border-indigo-400"
+                        }`}
+                      >
+                        <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: col.hex }} />
+                        <span>{col.name}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <ColorPickerField
+                  label="Custom Color (Optional)"
+                  value={
+                    certForm.color ||
+                    portfolio.personal?.certificatesAccentColor ||
+                    portfolio.personal?.certificatesChapterColor ||
+                    "#10b981"
+                  }
+                  onChange={(hex) => setCertForm({ ...certForm, color: hex })}
                 />
               </div>
             </div>

@@ -809,44 +809,83 @@ export function AboutTab({
               />
             </div>
 
-            <div className="p-4 rounded-2xl bg-[#fdf8ed] border-[1.5px] border-black/25 grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="sm:col-span-2">
-                <label className="block font-mono text-[10px] font-bold uppercase text-stone-600 mb-1">
-                  Highlighted Words (Comma separated):
-                </label>
-                <input
-                  type="text"
-                  value={portfolio.personal.aboutHighlightedWords || ""}
-                  onChange={(e) =>
+            <div className="p-4 rounded-2xl bg-[#fdf8ed] border-[1.5px] border-black/25 space-y-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                <div>
+                  <label className="block font-mono text-[10px] font-bold uppercase text-stone-600 mb-1">
+                    Persona Heading:
+                  </label>
+                  <input
+                    type="text"
+                    value={portfolio.personal.aboutPersonaHeading ?? "Persona"}
+                    onChange={(e) =>
+                      setPortfolio((prev) => ({
+                        ...prev,
+                        personal: { ...prev.personal, aboutPersonaHeading: e.target.value },
+                      }))
+                    }
+                    placeholder="Persona"
+                    className={INK_INPUT_CLASS}
+                  />
+                </div>
+                <div>
+                  <label className="block font-mono text-[10px] font-bold uppercase text-stone-600 mb-1">
+                    Persona Badge:
+                  </label>
+                  <input
+                    type="text"
+                    value={portfolio.personal.aboutPersonaBadge ?? "STATEMENT"}
+                    onChange={(e) =>
+                      setPortfolio((prev) => ({
+                        ...prev,
+                        personal: { ...prev.personal, aboutPersonaBadge: e.target.value },
+                      }))
+                    }
+                    placeholder="STATEMENT"
+                    className={INK_INPUT_CLASS}
+                  />
+                </div>
+                <ColorPickerField
+                  label="Persona Statement Color"
+                  value={portfolio.personal.aboutPersonaColor || "#f59e0b"}
+                  onChange={(val) =>
                     setPortfolio((prev) => ({
                       ...prev,
-                      personal: { ...prev.personal, aboutHighlightedWords: e.target.value },
+                      personal: { ...prev.personal, aboutPersonaColor: val },
                     }))
                   }
-                  placeholder="Harsh Aryan, IIT Madras, Artificial Intelligence"
-                  className={INK_INPUT_CLASS}
                 />
               </div>
-              <ColorPickerField
-                label="Highlighter Color"
-                value={portfolio.personal.aboutHighlightColor || "#f59e0b"}
-                onChange={(val) =>
-                  setPortfolio((prev) => ({
-                    ...prev,
-                    personal: { ...prev.personal, aboutHighlightColor: val },
-                  }))
-                }
-              />
-              <ColorPickerField
-                label="Persona Statement Color"
-                value={portfolio.personal.aboutPersonaColor || "#f59e0b"}
-                onChange={(val) =>
-                  setPortfolio((prev) => ({
-                    ...prev,
-                    personal: { ...prev.personal, aboutPersonaColor: val },
-                  }))
-                }
-              />
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end pt-2 border-t border-black/10">
+                <div className="sm:col-span-2">
+                  <label className="block font-mono text-[10px] font-bold uppercase text-stone-600 mb-1">
+                    Highlighted Words (Comma separated):
+                  </label>
+                  <input
+                    type="text"
+                    value={portfolio.personal.aboutHighlightedWords || ""}
+                    onChange={(e) =>
+                      setPortfolio((prev) => ({
+                        ...prev,
+                        personal: { ...prev.personal, aboutHighlightedWords: e.target.value },
+                      }))
+                    }
+                    placeholder="Harsh Aryan, IIT Madras, Artificial Intelligence"
+                    className={INK_INPUT_CLASS}
+                  />
+                </div>
+                <ColorPickerField
+                  label="Highlighter Color"
+                  value={portfolio.personal.aboutHighlightColor || "#f59e0b"}
+                  onChange={(val) =>
+                    setPortfolio((prev) => ({
+                      ...prev,
+                      personal: { ...prev.personal, aboutHighlightColor: val },
+                    }))
+                  }
+                />
+              </div>
             </div>
           </div>
 

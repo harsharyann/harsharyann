@@ -104,21 +104,9 @@ export function TicketStudioPanel({
   const customAccent = isProjects ? p.projectsAccentColor || "" : p.certificatesAccentColor || ""
   const effectiveAccent = (customAccent || defaultAccent).trim()
 
-  const showBarcode = isProjects
-    ? p.projectsShowBarcode !== false
-    : p.certificatesShowBarcode !== false
-
-  const showSplats = isProjects
-    ? p.projectsShowSplats === true
-    : p.certificatesShowSplats === true
-
-  const tilt = isProjects
-    ? typeof p.projectsTilt === "number"
-      ? p.projectsTilt
-      : 3.5
-    : typeof p.certificatesTilt === "number"
-      ? p.certificatesTilt
-      : 3.5
+  const showBarcode = true
+  const showSplats = false
+  const tilt = 3
 
   const heading = isProjects
     ? p.projectsHeading || "Projects and Builds"
@@ -277,70 +265,6 @@ export function TicketStudioPanel({
           </div>
         </div>
 
-        {/* 3. Effects & Tilt */}
-        <div className="space-y-2 md:col-span-2 pt-2 border-t border-black/10 dark:border-white/10">
-          <label className="block font-mono text-[10.5px] font-black uppercase tracking-wider text-stone-700 dark:text-stone-300">
-            Engraving Effects
-          </label>
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() =>
-                  updatePersonal(
-                    isProjects
-                      ? { projectsShowBarcode: !showBarcode }
-                      : { certificatesShowBarcode: !showBarcode },
-                  )
-                }
-                className={`px-3 py-1 rounded-full border-2 text-[10px] font-mono font-black uppercase cursor-pointer transition-colors ${
-                  showBarcode
-                    ? "bg-emerald-100 text-emerald-900 border-emerald-500"
-                    : "bg-stone-100 dark:bg-white/[0.06] text-stone-500 dark:text-stone-400 border-black/20 dark:border-white/15"
-                }`}
-              >
-                Barcode: {showBarcode ? "ON" : "OFF"}
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  updatePersonal(
-                    isProjects
-                      ? { projectsShowSplats: !showSplats }
-                      : { certificatesShowSplats: !showSplats },
-                  )
-                }
-                className={`px-3 py-1 rounded-full border-2 text-[10px] font-mono font-black uppercase cursor-pointer transition-colors ${
-                  showSplats
-                    ? "bg-amber-100 text-amber-900 border-amber-500"
-                    : "bg-stone-100 dark:bg-white/[0.06] text-stone-500 dark:text-stone-400 border-black/20 dark:border-white/15"
-                }`}
-              >
-                Ink Splats: {showSplats ? "ON" : "OFF"}
-              </button>
-            </div>
-            <div className="flex items-center gap-2 flex-1 min-w-[180px]">
-              <span className="font-mono text-[10px] font-bold text-stone-600 dark:text-stone-300 w-16 shrink-0">
-                Tilt: {tilt.toFixed(1)}°
-              </span>
-              <input
-                type="range"
-                min={0}
-                max={7}
-                step={0.5}
-                value={tilt}
-                onChange={(e) =>
-                  updatePersonal(
-                    isProjects
-                      ? { projectsTilt: Number(e.target.value) }
-                      : { certificatesTilt: Number(e.target.value) },
-                  )
-                }
-                className="flex-1 accent-indigo-600 dark:accent-indigo-400 cursor-pointer"
-              />
-            </div>
-          </div>
-        </div>
       </div>
 
       {/* ── LIVE INTERACTIVE PREVIEW ── */}
