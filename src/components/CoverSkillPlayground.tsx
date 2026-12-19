@@ -449,6 +449,63 @@ function LabIllustration({
   }
 }
 
+/** Renders an uploaded custom SVG / auto-transparent PNG/JPEG with thematic sketchbook styling */
+function CustomLabIcon({
+  url,
+  label,
+  styleMode,
+  isDarkArt,
+  isDarkTheme,
+  accent,
+  compact,
+}: {
+  url: string;
+  label: string;
+  styleMode: "thematic" | "original";
+  isDarkArt?: boolean;
+  isDarkTheme: boolean;
+  accent: string;
+  compact: boolean;
+}) {
+  const filter =
+    styleMode === "original"
+      ? isDarkTheme
+        ? `drop-shadow(0 0 6px ${accent}66)`
+        : "drop-shadow(1px 1.5px 0 rgba(23,23,23,0.18))"
+      : isDarkTheme
+        ? isDarkArt
+          ? `brightness(0) invert(0.95) drop-shadow(0 0 7px ${accent})`
+          : `contrast(1.06) saturate(1.1) drop-shadow(0 0 7px ${accent}bb)`
+        : isDarkArt
+          ? `contrast(1.08) drop-shadow(1.5px 1.5px 0 ${accent}80)`
+          : `contrast(1.04) saturate(1.05) drop-shadow(1.5px 1.5px 0 ${accent}66)`;
+
+  return (
+    <div
+      className={`clab-custom-icon-wrap flex items-center justify-center ${
+        compact ? "w-[56px] h-[42px]" : "w-[74px] h-[50px]"
+      }`}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={url}
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        loading="lazy"
+        decoding="async"
+        className="clab-custom-icon object-contain pointer-events-none select-none max-w-full max-h-full"
+        style={{
+          width: compact ? 36 : 44,
+          height: compact ? 36 : 44,
+          filter,
+        }}
+        data-label={label}
+      />
+    </div>
+  );
+}
+
 /** Subtle hand-drawn sparkles shown when a visitor clicks/focuses a skill */
 function LabSparkBurst() {
   return (
@@ -573,9 +630,21 @@ export function CoverSkillPlayground({
           >
             {isActive && <LabSparkBurst />}
 
-            {/* Animated miniature illustration */}
+            {/* Animated miniature illustration (or uploaded custom SVG / transparent image) */}
             <div className="relative z-10 flex items-center justify-center">
-              <LabIllustration kind={kind} compact={compact} />
+              {chip.customIconUrl ? (
+                <CustomLabIcon
+                  url={chip.customIconUrl}
+                  label={chip.label}
+                  styleMode={chip.customIconStyle || "thematic"}
+                  isDarkArt={chip.customIconIsDark}
+                  isDarkTheme={isDark}
+                  accent={accent}
+                  compact={compact}
+                />
+              ) : (
+                <LabIllustration kind={kind} compact={compact} />
+              )}
             </div>
 
             {/* Tiny pathway node dot connecting illustration to the dotted line */}

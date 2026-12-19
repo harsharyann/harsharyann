@@ -201,6 +201,12 @@ export interface CoverSkillChip {
   color?: string;
   description?: string;
   illustration?: string;
+  /** Optional custom uploaded icon (sanitized transparent SVG or PNG data URL) */
+  customIconUrl?: string;
+  /** "thematic" adapts ink/chalk glow to Light & Dark theme; "original" preserves native colors */
+  customIconStyle?: "thematic" | "original";
+  /** Auto-detected during upload so dark logos invert cleanly on Dark Mode chalkboard */
+  customIconIsDark?: boolean;
 }
 
 export interface PortfolioData {

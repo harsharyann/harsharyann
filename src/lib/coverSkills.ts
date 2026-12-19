@@ -291,6 +291,13 @@ export function resolveCoverSkillChips(
           const label = item.label.trim();
           const kind = inferLabIllustration(label, item.illustration);
           const color = resolveCoverSkillColor(item.color, idx, label).id;
+          const customIconUrl =
+            typeof item.customIconUrl === "string" &&
+            /^((data:image\/(svg\+xml|png|jpeg|jpg|webp)[;,])|(https?:\/\/))/i.test(
+              item.customIconUrl.trim()
+            )
+              ? item.customIconUrl.trim()
+              : undefined;
           return {
             id:
               item.id ||
@@ -299,6 +306,13 @@ export function resolveCoverSkillChips(
             color,
             illustration: item.illustration && item.illustration !== "auto" ? item.illustration : kind,
             description: (item.description || "").trim() || DEFAULT_DESCRIPTION_BY_KIND[kind],
+            ...(customIconUrl ? { customIconUrl } : {}),
+            ...(customIconUrl && item.customIconStyle
+              ? { customIconStyle: item.customIconStyle }
+              : {}),
+            ...(customIconUrl && typeof item.customIconIsDark === "boolean"
+              ? { customIconIsDark: item.customIconIsDark }
+              : {}),
           };
         })
     : DEFAULT_COVER_SKILLS.map((c) => ({ ...c }));

@@ -2854,6 +2854,31 @@ html.dark .clab-root:not(.dcf-preview-light *),
   100% { transform: rotate(360deg); }
 }
 
+/* Custom uploaded SVG / auto-transparent PNG/JPEG specimen icon */
+.clab-custom-icon {
+  transform-origin: center;
+  animation: clab-custom-float 3.8s ease-in-out infinite;
+  transition: filter 0.25s ease, transform 0.25s ease;
+}
+.clab-root[data-paused="true"] .clab-custom-icon {
+  animation-play-state: paused !important;
+}
+.clab-active .clab-custom-icon {
+  animation: clab-custom-pop 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes clab-custom-float {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, -3px, 0) rotate(2deg); }
+}
+
+@keyframes clab-custom-pop {
+  0% { transform: scale(1) rotate(0deg); }
+  35% { transform: scale(1.16) rotate(-5deg); }
+  70% { transform: scale(0.98) rotate(3deg); }
+  100% { transform: scale(1.06) rotate(0deg); }
+}
+
 /* Full Reduced Motion Accessibility */
 @media (prefers-reduced-motion: reduce) {
   .clab-viewport {

@@ -39,6 +39,7 @@ import {
   INK_BUTTON_SECONDARY,
 } from "../shared";
 import { compressImageFile } from "@/lib/imageCompressor";
+import { processLabIconFile } from "@/lib/processLabIcon";
 import { DailyThought, DEFAULT_DAILY_THOUGHTS, resolveDailyThoughtColor } from "@/data/portfolioData";
 import {
   COVER_SKILL_COLORS,
@@ -76,8 +77,15 @@ export function DesktopCoverStudioTab({
   const [newCoverSkillColor, setNewCoverSkillColor] = useState<CoverSkillColorId>("yellow");
   const [newCoverSkillIllustration, setNewCoverSkillIllustration] = useState<string>("auto");
   const [newCoverSkillDescription, setNewCoverSkillDescription] = useState("");
+  const [newCoverSkillIconUrl, setNewCoverSkillIconUrl] = useState<string | null>(null);
+  const [newCoverSkillIconStyle, setNewCoverSkillIconStyle] = useState<"thematic" | "original">("thematic");
+  const [newCoverSkillIconIsDark, setNewCoverSkillIconIsDark] = useState<boolean>(false);
+  const [labIconStatus, setLabIconStatus] = useState<string | null>(null);
+  const [isProcessingLabIcon, setIsProcessingLabIcon] = useState(false);
   const [editingLabSkillId, setEditingLabSkillId] = useState<string | null>(null);
   const coverFileInputRef = useRef<HTMLInputElement>(null);
+  const editLabIconInputRef = useRef<HTMLInputElement>(null);
+  const newLabIconInputRef = useRef<HTMLInputElement>(null);
 
   const coverSkillChips = resolveCoverSkillChips(portfolio.personal.coverSkills);
   const canRemoveCoverSkill = coverSkillChips.length > MIN_COVER_SKILLS;
@@ -113,6 +121,13 @@ export function DesktopCoverStudioTab({
             ? inferLabIllustration(label)
             : (newCoverSkillIllustration as LabIllustrationKind),
         description: newCoverSkillDescription.trim() || undefined,
+        ...(newCoverSkillIconUrl
+          ? {
+              customIconUrl: newCoverSkillIconUrl,
+              customIconStyle: newCoverSkillIconStyle,
+              customIconIsDark: newCoverSkillIconIsDark,
+            }
+          : {}),
       },
     ];
     const updated = {
@@ -126,6 +141,10 @@ export function DesktopCoverStudioTab({
     setNewCoverSkillLabel("");
     setNewCoverSkillDescription("");
     setNewCoverSkillIllustration("auto");
+    setNewCoverSkillIconUrl(null);
+    setNewCoverSkillIconStyle("thematic");
+    setNewCoverSkillIconIsDark(false);
+    setLabIconStatus(null);
     // Cycle to next color so consecutive additions look naturally varied
     const curIdx = COVER_SKILL_COLORS.findIndex((c) => c.id === newCoverSkillColor);
     const nextColor = COVER_SKILL_COLORS[(curIdx + 1) % COVER_SKILL_COLORS.length].id;
@@ -184,7 +203,15 @@ export function DesktopCoverStudioTab({
 
   const handleUpdateCoverSkill = (
     chipId: string,
-    patch: Partial<{ label: string; illustration: string; description: string; color: string }>
+    patch: Partial<{
+      label: string;
+      illustration: string;
+      description: string;
+      color: string;
+      customIconUrl: string | undefined;
+      customIconStyle: "thematic" | "original";
+      customIconIsDark: boolean | undefined;
+    }>
   ) => {
     const nextChips = coverSkillChips.map((chip) =>
       chip.id === chipId ? { ...chip, ...patch } : chip
@@ -197,6 +224,55 @@ export function DesktopCoverStudioTab({
       },
     };
     setPortfolio(updated);
+  };
+
+  const handleLabIconUpload = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+    targetChipId: string | null
+  ) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setIsProcessingLabIcon(true);
+    setLabIconStatus(null);
+    try {
+      const processed = await processLabIconFile(file);
+      const statusMsg = processed.wasBackgroundRemoved
+        ? `${processed.kind === "svg" ? "SVG" : "Image"} cleaned — background made transparent!`
+        : `${processed.kind === "svg" ? "SVG" : "Image"} ready & themed!`;
+      if (targetChipId) {
+        const nextChips = coverSkillChips.map((chip) =>
+          chip.id === targetChipId
+            ? {
+                ...chip,
+                customIconUrl: processed.dataUrl,
+                customIconStyle: chip.customIconStyle || "thematic",
+                customIconIsDark: processed.isDarkArt,
+              }
+            : chip
+        );
+        const updated = {
+          ...portfolio,
+          personal: {
+            ...portfolio.personal,
+            coverSkills: nextChips,
+          },
+        };
+        setPortfolio(updated);
+        setLabIconStatus(statusMsg);
+        void saveInstantly(updated, statusMsg);
+      } else {
+        setNewCoverSkillIconUrl(processed.dataUrl);
+        setNewCoverSkillIconIsDark(processed.isDarkArt);
+        setLabIconStatus(statusMsg);
+      }
+    } catch (err) {
+      setLabIconStatus(
+        err instanceof Error ? err.message : "Failed to process icon file."
+      );
+    } finally {
+      setIsProcessingLabIcon(false);
+    }
   };
 
   const handleResetCoverSkills = () => {
@@ -1203,10 +1279,19 @@ export function DesktopCoverStudioTab({
                       onClick={() =>
                         setEditingLabSkillId((cur) => (cur === chip.id ? null : chip.id))
                       }
-                      className="cursor-pointer hover:underline text-left"
-                      title="Click to edit label, illustration & description"
+                      className="cursor-pointer hover:underline text-left inline-flex items-center gap-1.5"
+                      title="Click to edit label, illustration, custom SVG/image & description"
                     >
-                      {chip.label}
+                      {chip.customIconUrl && (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img
+                          src={chip.customIconUrl}
+                          alt=""
+                          aria-hidden="true"
+                          className="w-3.5 h-3.5 object-contain shrink-0 rounded-[2px] bg-white/70 p-[1px]"
+                        />
+                      )}
+                      <span>{chip.label}</span>
                     </button>
                     <div className="inline-flex items-center ml-0.5 border-l border-black/15 pl-1 gap-0.5">
                       <button
@@ -1308,6 +1393,102 @@ export function DesktopCoverStudioTab({
                       className={INK_INPUT_CLASS}
                     />
                   </div>
+
+                  {/* Custom SVG / PNG / JPEG Artwork Upload (Auto-Transparent & Thematic) */}
+                  <div className="p-3 rounded-xl border border-dashed border-slate-300 dark:border-white/20 bg-white/70 dark:bg-slate-900/50 space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <span className="block font-mono text-[10px] font-black uppercase text-slate-800 dark:text-slate-200">
+                          Custom SVG / PNG / JPEG Icon
+                        </span>
+                        <span className="block font-mono text-[9.5px] text-slate-500 dark:text-slate-400">
+                          Solid backgrounds are automatically made transparent &amp; themed.
+                        </span>
+                      </div>
+                      <input
+                        ref={editLabIconInputRef}
+                        type="file"
+                        accept=".svg,.png,.jpg,.jpeg,.webp,image/svg+xml,image/png,image/jpeg,image/webp"
+                        onChange={(e) => void handleLabIconUpload(e, target.id)}
+                        className="hidden"
+                      />
+                      <button
+                        type="button"
+                        disabled={isProcessingLabIcon}
+                        onClick={() => editLabIconInputRef.current?.click()}
+                        className="px-2.5 py-1.5 rounded-lg bg-slate-900 text-white dark:bg-white dark:text-slate-950 font-mono text-[10px] font-black inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                      >
+                        <Upload className="w-3 h-3" />
+                        <span>{isProcessingLabIcon ? "Processing..." : target.customIconUrl ? "Replace Icon" : "Upload SVG / Image"}</span>
+                      </button>
+                    </div>
+
+                    {target.customIconUrl && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-200/80 dark:border-white/10">
+                        <div className="flex items-center gap-2.5">
+                          <div
+                            className="w-10 h-10 rounded-lg border border-black/20 dark:border-white/20 flex items-center justify-center p-1 shrink-0"
+                            style={{
+                              backgroundImage:
+                                "linear-gradient(45deg, #e5e7eb 25%, transparent 25%), linear-gradient(-45deg, #e5e7eb 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e5e7eb 75%), linear-gradient(-45deg, transparent 75%, #e5e7eb 75%)",
+                              backgroundSize: "8px 8px",
+                              backgroundPosition: "0 0, 0 4px, 4px -4px, -4px 0",
+                            }}
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={target.customIconUrl}
+                              alt={target.label}
+                              className="w-full h-full object-contain"
+                            />
+                          </div>
+                          <div className="inline-flex items-center p-0.5 rounded-full bg-slate-200/80 dark:bg-white/10 border border-slate-300 dark:border-white/15">
+                            <button
+                              type="button"
+                              onClick={() => handleUpdateCoverSkill(target.id, { customIconStyle: "thematic" })}
+                              className={`px-2 py-0.5 rounded-full font-mono text-[9.5px] font-black cursor-pointer transition-colors ${
+                                (target.customIconStyle || "thematic") === "thematic"
+                                  ? "bg-indigo-600 text-white"
+                                  : "text-slate-600 dark:text-slate-300"
+                              }`}
+                            >
+                              Thematic
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleUpdateCoverSkill(target.id, { customIconStyle: "original" })}
+                              className={`px-2 py-0.5 rounded-full font-mono text-[9.5px] font-black cursor-pointer transition-colors ${
+                                target.customIconStyle === "original"
+                                  ? "bg-indigo-600 text-white"
+                                  : "text-slate-600 dark:text-slate-300"
+                              }`}
+                            >
+                              Original
+                            </button>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleUpdateCoverSkill(target.id, {
+                              customIconUrl: undefined,
+                              customIconIsDark: undefined,
+                            })
+                          }
+                          className="px-2 py-1 rounded-lg border border-rose-300 bg-rose-50 text-rose-700 font-mono text-[9.5px] font-bold inline-flex items-center gap-1 cursor-pointer hover:bg-rose-100"
+                        >
+                          <X className="w-3 h-3" />
+                          <span>Use Built-in Scene</span>
+                        </button>
+                      </div>
+                    )}
+
+                    {labIconStatus && (
+                      <p className="font-mono text-[10px] font-bold text-emerald-700 dark:text-emerald-400">
+                        {labIconStatus}
+                      </p>
+                    )}
+                  </div>
                 </div>
               );
             })()}
@@ -1361,6 +1542,69 @@ export function DesktopCoverStudioTab({
                 className={INK_INPUT_CLASS}
                 aria-label="Optional tooltip description"
               />
+
+              {/* Optional Custom SVG / PNG / JPEG Icon Upload for New Skill */}
+              <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl border border-dashed border-slate-300 dark:border-white/20 bg-slate-50/70 dark:bg-white/[0.03]">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <input
+                    ref={newLabIconInputRef}
+                    type="file"
+                    accept=".svg,.png,.jpg,.jpeg,.webp,image/svg+xml,image/png,image/jpeg,image/webp"
+                    onChange={(e) => void handleLabIconUpload(e, null)}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    disabled={isProcessingLabIcon}
+                    onClick={() => newLabIconInputRef.current?.click()}
+                    className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-white/20 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 font-mono text-[10px] font-bold inline-flex items-center gap-1.5 cursor-pointer hover:border-indigo-500 disabled:opacity-50 shrink-0"
+                  >
+                    <Upload className="w-3 h-3 text-indigo-600 dark:text-indigo-400" />
+                    <span>{isProcessingLabIcon ? "Processing..." : newCoverSkillIconUrl ? "Change SVG / Image" : "Upload SVG / JPEG"}</span>
+                  </button>
+
+                  {newCoverSkillIconUrl ? (
+                    <div className="flex items-center gap-2">
+                      <div
+                        className="w-8 h-8 rounded-md border border-black/20 flex items-center justify-center p-0.5 shrink-0"
+                        style={{
+                          backgroundImage:
+                            "linear-gradient(45deg, #e5e7eb 25%, transparent 25%), linear-gradient(-45deg, #e5e7eb 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e5e7eb 75%), linear-gradient(-45deg, transparent 75%, #e5e7eb 75%)",
+                          backgroundSize: "6px 6px",
+                          backgroundPosition: "0 0, 0 3px, 3px -3px, -3px 0",
+                        }}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={newCoverSkillIconUrl} alt="" className="w-full h-full object-contain" />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setNewCoverSkillIconStyle((cur) => (cur === "thematic" ? "original" : "thematic"))
+                        }
+                        className="px-2 py-0.5 rounded-full bg-indigo-600 text-white font-mono text-[9.5px] font-black cursor-pointer"
+                      >
+                        {newCoverSkillIconStyle === "thematic" ? "Thematic" : "Original"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setNewCoverSkillIconUrl(null);
+                          setLabIconStatus(null);
+                        }}
+                        className="p-0.5 rounded text-rose-600 hover:bg-rose-50 cursor-pointer"
+                        title="Clear custom icon"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ) : (
+                    <span className="font-mono text-[10px] text-stone-500 truncate">
+                      Optional: auto-removes white/dark background &amp; themes SVG/JPEG.
+                    </span>
+                  )}
+                </div>
+              </div>
 
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="font-mono text-[10px] font-bold uppercase text-stone-500 mr-1">
