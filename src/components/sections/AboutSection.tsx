@@ -2031,7 +2031,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
 
       {/* ── WORK & LEADERSHIP SUB-SECTION (Modern & Classic Open-Air Lanyard Gallery + Editorial Sheet) ── */}
       {personal?.showExperienceSection !== false && (
-        <div className="space-y-10 pt-8">
+        <div data-experience-zone="true" className="space-y-10 pt-8">
           {/* Classic Editorial Header */}
           {(() => {
             const expEyebrow = (
@@ -2100,12 +2100,14 @@ export function AboutSection({ id = "about" }: { id?: string }) {
             </div>
           ) : (
             <div className="space-y-8">
-              {/* ── TOP: OPEN-AIR CLASSIC HANGING LANYARD PASSES (Horizontal Swipe on Mobile, Grid on Desktop) ── */}
+              {/* ── TOP: OPEN-AIR CLASSIC HANGING LANYARD PASSES (Single-Line Swipeable Rack on Mobile & Desktop) ── */}
               <div className="space-y-3">
                 <div
                   ref={passRackRef}
                   onScroll={handlePassRackScroll}
-                  className="flex flex-nowrap overflow-x-auto overflow-y-hidden overscroll-x-contain snap-x snap-mandatory gap-4 px-5 -mx-4 pb-6 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden md:overflow-visible md:px-0 md:mx-0 md:pb-3 md:flex-wrap md:justify-center md:gap-7 lg:gap-9 items-start"
+                  className={`flex flex-nowrap overflow-x-auto overflow-y-hidden overscroll-x-contain snap-x snap-mandatory gap-4 md:gap-7 lg:gap-8 px-5 md:px-4 -mx-4 md:mx-0 pb-5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden items-start scroll-smooth ${
+                    orderedJourneyStops.length <= 3 ? "lg:justify-center" : "justify-start"
+                  }`}
                   style={{ WebkitOverflowScrolling: "touch" }}
                 >
                   {orderedJourneyStops.map((exp, idx) => {
@@ -2136,7 +2138,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                         ref={(el) => {
                           passItemRefs.current[stopId] = el
                         }}
-                        className={`relative flex flex-col items-center snap-center shrink-0 md:shrink ${
+                        className={`relative flex flex-col items-center snap-center shrink-0 ${
                           orderedJourneyStops.length === 1
                             ? "w-full max-w-[330px] mx-auto"
                             : "w-[84vw] max-w-[310px] md:w-[300px]"
@@ -2325,9 +2327,9 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                 })}
                 </div>
 
-                {/* Mobile Horizontal Swipe Dots & Arrows */}
+                {/* Single-Line Swipe Dots & Arrows (Mobile & Desktop) */}
                 {orderedJourneyStops.length > 1 && (
-                  <div className="flex md:hidden items-center justify-center gap-3 pt-1 font-mono">
+                  <div className="flex items-center justify-center gap-3 pt-1 font-mono">
                     <button
                       type="button"
                       disabled={activeBadgeIndex <= 0}
@@ -2336,7 +2338,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                         if (prev) selectWorkPass(prev.id || `stop-${activeBadgeIndex - 1}`, false)
                       }}
                       aria-label="Previous work pass"
-                      className="p-1.5 rounded-full border border-black/15 dark:border-white/15 text-stone-700 dark:text-stone-300 disabled:opacity-30 cursor-pointer"
+                      className="p-2 rounded-full border-2 border-black/15 dark:border-white/20 bg-[var(--surface)] text-[var(--foreground)] hover:border-[#06b6d4] hover:text-[#06b6d4] disabled:opacity-30 cursor-pointer transition-colors"
                     >
                       <ArrowLeft className="w-3.5 h-3.5" />
                     </button>
@@ -2351,10 +2353,10 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                             type="button"
                             onClick={() => selectWorkPass(sId, false)}
                             aria-label={`Select pass ${idx + 1}: ${stop.company}`}
-                            className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                            className={`h-2 rounded-full transition-all cursor-pointer ${
                               active
-                                ? "w-5 bg-black dark:bg-white"
-                                : "w-1.5 bg-black/20 dark:bg-white/25"
+                                ? "w-6 bg-[#06b6d4]"
+                                : "w-2 bg-black/20 dark:bg-white/25 hover:bg-[#06b6d4]/60"
                             }`}
                           />
                         )
@@ -2369,7 +2371,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                         if (next) selectWorkPass(next.id || `stop-${activeBadgeIndex + 1}`, false)
                       }}
                       aria-label="Next work pass"
-                      className="p-1.5 rounded-full border border-black/15 dark:border-white/15 text-stone-700 dark:text-stone-300 disabled:opacity-30 cursor-pointer"
+                      className="p-2 rounded-full border-2 border-black/15 dark:border-white/20 bg-[var(--surface)] text-[var(--foreground)] hover:border-[#06b6d4] hover:text-[#06b6d4] disabled:opacity-30 cursor-pointer transition-colors"
                     >
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
