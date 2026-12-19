@@ -22,23 +22,29 @@ interface RankVisual {
   sublabel: string
   isPodium: boolean
   tier: "gold" | "silver" | "bronze" | "rank" | "paper" | "book" | "patent" | "hack" | "talk" | "fellowship" | "academic"
-  accent: string
-  accentDark: string
-  ribbonBg: string
-  ribbonFg: string
-  surfaceLight: string
-  surfaceDark: string
+  /** Soft pastel stripe & corner glow color */
+  pastelBar: string
+  /** Soft pastel tint background for pills, seal & footer icon */
+  pillBg: string
+  /** Crisp accessible text color on light pillBg */
+  pillText: string
+  /** Subtle border around pill & seal in light mode */
+  pillBorder: string
+  /** Delicate offset shadow color in light mode */
   shadowLight: string
-  shadowDark: string
-  ringBg: string
-  wreathColor: string
+  /** Dark-mode pastel accent */
+  darkAccent: string
+  /** Dark-mode translucent pill surface */
+  darkPillBg: string
+  /** Delicate hairline wreath stroke color */
+  wreathLight: string
+  wreathDark: string
 }
 
 function parseLaurelVisual(item: LaurelItem): RankVisual {
   const hay = `${item.roleOrAward || ""} ${item.title || ""} ${item.badge || ""}`.toLowerCase()
   const type = (item.type || "award").toLowerCase().trim()
 
-  // Extract AIR / Rank / Ordinal if present
   const airMatch = hay.match(/\bair[\s-]*#?(\d+)\b/)
   const rankNumMatch = hay.match(/\brank[\s-]*#?(\d+)\b/)
   const ordinalMatch = hay.match(/\b(1st|2nd|3rd|\d+th)\b/)
@@ -51,16 +57,15 @@ function parseLaurelVisual(item: LaurelItem): RankVisual {
     sublabel: "GOLD",
     isPodium: true,
     tier: "gold",
-    accent: "#d97706",
-    accentDark: "#fbbf24",
-    ribbonBg: "#f59e0b",
-    ribbonFg: "#0a0a0a",
-    surfaceLight: "linear-gradient(155deg, #fffbeb 0%, #fef3c7 48%, #ffffff 100%)",
-    surfaceDark: "linear-gradient(155deg, #241b07 0%, #15141c 55%, #0f1018 100%)",
-    shadowLight: "5px 5px 0 #d97706",
-    shadowDark: "5px 5px 0 #fbbf24",
-    ringBg: "#fef08a",
-    wreathColor: "#b45309",
+    pastelBar: "#fcd34d",
+    pillBg: "#fef9e7",
+    pillText: "#92400e",
+    pillBorder: "#f6d57a",
+    shadowLight: "#fde68a",
+    darkAccent: "#fcd34d",
+    darkPillBg: "rgba(252, 211, 77, 0.14)",
+    wreathLight: "#d4a017",
+    wreathDark: "#fde047",
   }
 
   const SILVER: RankVisual = {
@@ -68,16 +73,15 @@ function parseLaurelVisual(item: LaurelItem): RankVisual {
     sublabel: "SILVER",
     isPodium: true,
     tier: "silver",
-    accent: "#475569",
-    accentDark: "#cbd5e1",
-    ribbonBg: "#64748b",
-    ribbonFg: "#ffffff",
-    surfaceLight: "linear-gradient(155deg, #f8fafc 0%, #e2e8f0 50%, #ffffff 100%)",
-    surfaceDark: "linear-gradient(155deg, #1e2430 0%, #14161f 55%, #0f1018 100%)",
-    shadowLight: "5px 5px 0 #334155",
-    shadowDark: "5px 5px 0 #94a3b8",
-    ringBg: "#e2e8f0",
-    wreathColor: "#475569",
+    pastelBar: "#cbd5e1",
+    pillBg: "#f1f5f9",
+    pillText: "#334155",
+    pillBorder: "#cbd5e1",
+    shadowLight: "#cbd5e1",
+    darkAccent: "#cbd5e1",
+    darkPillBg: "rgba(203, 213, 225, 0.14)",
+    wreathLight: "#64748b",
+    wreathDark: "#e2e8f0",
   }
 
   const BRONZE: RankVisual = {
@@ -85,16 +89,15 @@ function parseLaurelVisual(item: LaurelItem): RankVisual {
     sublabel: "BRONZE",
     isPodium: true,
     tier: "bronze",
-    accent: "#b45309",
-    accentDark: "#fb923c",
-    ribbonBg: "#c2410c",
-    ribbonFg: "#ffffff",
-    surfaceLight: "linear-gradient(155deg, #fff7ed 0%, #ffedd5 50%, #ffffff 100%)",
-    surfaceDark: "linear-gradient(155deg, #26150a 0%, #15131c 55%, #0f1018 100%)",
-    shadowLight: "5px 5px 0 #9a3412",
-    shadowDark: "5px 5px 0 #fb923c",
-    ringBg: "#fed7aa",
-    wreathColor: "#c2410c",
+    pastelBar: "#fdba74",
+    pillBg: "#fff1e6",
+    pillText: "#9a3412",
+    pillBorder: "#f7c49a",
+    shadowLight: "#fed7aa",
+    darkAccent: "#fdba74",
+    darkPillBg: "rgba(253, 186, 116, 0.14)",
+    wreathLight: "#c87a46",
+    wreathDark: "#fdba74",
   }
 
   if (airMatch) {
@@ -107,16 +110,15 @@ function parseLaurelVisual(item: LaurelItem): RankVisual {
       tier: "rank",
       label: `AIR ${n}`,
       sublabel: "RANK",
-      accent: "#4f46e5",
-      accentDark: "#818cf8",
-      ribbonBg: "#4f46e5",
-      ribbonFg: "#ffffff",
-      surfaceLight: "linear-gradient(155deg, #eef2ff 0%, #e0e7ff 48%, #ffffff 100%)",
-      surfaceDark: "linear-gradient(155deg, #171834 0%, #12131c 55%, #0f1018 100%)",
-      shadowLight: "5px 5px 0 #4338ca",
-      shadowDark: "5px 5px 0 #818cf8",
-      ringBg: "#e0e7ff",
-      wreathColor: "#4f46e5",
+      pastelBar: "#a5b4fc",
+      pillBg: "#eef2ff",
+      pillText: "#3730a3",
+      pillBorder: "#c7d2fe",
+      shadowLight: "#c7d2fe",
+      darkAccent: "#a5b4fc",
+      darkPillBg: "rgba(165, 180, 252, 0.14)",
+      wreathLight: "#6366f1",
+      wreathDark: "#a5b4fc",
     }
   }
 
@@ -130,16 +132,15 @@ function parseLaurelVisual(item: LaurelItem): RankVisual {
       tier: "rank",
       label: `#${n}`,
       sublabel: "RANK",
-      accent: "#0284c7",
-      accentDark: "#38bdf8",
-      ribbonBg: "#0284c7",
-      ribbonFg: "#ffffff",
-      surfaceLight: "linear-gradient(155deg, #f0f9ff 0%, #e0f2fe 48%, #ffffff 100%)",
-      surfaceDark: "linear-gradient(155deg, #0c2130 0%, #12131c 55%, #0f1018 100%)",
-      shadowLight: "5px 5px 0 #0369a1",
-      shadowDark: "5px 5px 0 #38bdf8",
-      ringBg: "#bae6fd",
-      wreathColor: "#0284c7",
+      pastelBar: "#7dd3fc",
+      pillBg: "#f0f9ff",
+      pillText: "#075985",
+      pillBorder: "#bae6fd",
+      shadowLight: "#bae6fd",
+      darkAccent: "#7dd3fc",
+      darkPillBg: "rgba(125, 211, 252, 0.14)",
+      wreathLight: "#0ea5e9",
+      wreathDark: "#7dd3fc",
     }
   }
 
@@ -152,16 +153,15 @@ function parseLaurelVisual(item: LaurelItem): RankVisual {
       tier: "rank",
       label: ordinalMatch[1].toUpperCase(),
       sublabel: "PLACE",
-      accent: "#7c3aed",
-      accentDark: "#a78bfa",
-      ribbonBg: "#7c3aed",
-      ribbonFg: "#ffffff",
-      surfaceLight: "linear-gradient(155deg, #f5f3ff 0%, #ede9fe 48%, #ffffff 100%)",
-      surfaceDark: "linear-gradient(155deg, #1d1433 0%, #12131c 55%, #0f1018 100%)",
-      shadowLight: "5px 5px 0 #6d28d9",
-      shadowDark: "5px 5px 0 #a78bfa",
-      ringBg: "#ddd6fe",
-      wreathColor: "#7c3aed",
+      pastelBar: "#c4b5fd",
+      pillBg: "#f5f3ff",
+      pillText: "#5b21b6",
+      pillBorder: "#ddd6fe",
+      shadowLight: "#ddd6fe",
+      darkAccent: "#c4b5fd",
+      darkPillBg: "rgba(196, 181, 253, 0.14)",
+      wreathLight: "#8b5cf6",
+      wreathDark: "#c4b5fd",
     }
   }
 
@@ -171,16 +171,15 @@ function parseLaurelVisual(item: LaurelItem): RankVisual {
       sublabel: "RESEARCH",
       isPodium: false,
       tier: "paper",
-      accent: "#4f46e5",
-      accentDark: "#818cf8",
-      ribbonBg: "#4f46e5",
-      ribbonFg: "#ffffff",
-      surfaceLight: "linear-gradient(155deg, #eef2ff 0%, #f5f3ff 50%, #ffffff 100%)",
-      surfaceDark: "linear-gradient(155deg, #161830 0%, #12131c 55%, #0f1018 100%)",
-      shadowLight: "5px 5px 0 #4338ca",
-      shadowDark: "5px 5px 0 #818cf8",
-      ringBg: "#e0e7ff",
-      wreathColor: "#4f46e5",
+      pastelBar: "#a5b4fc",
+      pillBg: "#eef2ff",
+      pillText: "#3730a3",
+      pillBorder: "#c7d2fe",
+      shadowLight: "#c7d2fe",
+      darkAccent: "#a5b4fc",
+      darkPillBg: "rgba(165, 180, 252, 0.14)",
+      wreathLight: "#6366f1",
+      wreathDark: "#a5b4fc",
     }
   }
   if (type === "book") {
@@ -189,16 +188,15 @@ function parseLaurelVisual(item: LaurelItem): RankVisual {
       sublabel: "PUBLISHED",
       isPodium: false,
       tier: "book",
-      accent: "#e11d48",
-      accentDark: "#fb7185",
-      ribbonBg: "#e11d48",
-      ribbonFg: "#ffffff",
-      surfaceLight: "linear-gradient(155deg, #fff1f2 0%, #ffe4e6 50%, #ffffff 100%)",
-      surfaceDark: "linear-gradient(155deg, #2b1119 0%, #15131c 55%, #0f1018 100%)",
-      shadowLight: "5px 5px 0 #be123c",
-      shadowDark: "5px 5px 0 #fb7185",
-      ringBg: "#fecdd3",
-      wreathColor: "#e11d48",
+      pastelBar: "#fda4af",
+      pillBg: "#fff1f2",
+      pillText: "#9f1239",
+      pillBorder: "#fecdd3",
+      shadowLight: "#fecdd3",
+      darkAccent: "#fda4af",
+      darkPillBg: "rgba(253, 164, 175, 0.14)",
+      wreathLight: "#f43f5e",
+      wreathDark: "#fda4af",
     }
   }
   if (type === "patent") {
@@ -207,16 +205,15 @@ function parseLaurelVisual(item: LaurelItem): RankVisual {
       sublabel: "IP GRANT",
       isPodium: false,
       tier: "patent",
-      accent: "#ca8a04",
-      accentDark: "#facc15",
-      ribbonBg: "#eab308",
-      ribbonFg: "#0a0a0a",
-      surfaceLight: "linear-gradient(155deg, #fefce8 0%, #fef08a 45%, #ffffff 100%)",
-      surfaceDark: "linear-gradient(155deg, #262006 0%, #15141c 55%, #0f1018 100%)",
-      shadowLight: "5px 5px 0 #a16207",
-      shadowDark: "5px 5px 0 #facc15",
-      ringBg: "#fef08a",
-      wreathColor: "#ca8a04",
+      pastelBar: "#fde047",
+      pillBg: "#fefce8",
+      pillText: "#854d0e",
+      pillBorder: "#fef08a",
+      shadowLight: "#fef08a",
+      darkAccent: "#fde047",
+      darkPillBg: "rgba(253, 224, 71, 0.14)",
+      wreathLight: "#ca8a04",
+      wreathDark: "#fde047",
     }
   }
   if (type === "hackathon") {
@@ -225,16 +222,15 @@ function parseLaurelVisual(item: LaurelItem): RankVisual {
       sublabel: "TRIUMPH",
       isPodium: false,
       tier: "hack",
-      accent: "#0284c7",
-      accentDark: "#38bdf8",
-      ribbonBg: "#0284c7",
-      ribbonFg: "#ffffff",
-      surfaceLight: "linear-gradient(155deg, #f0f9ff 0%, #e0f2fe 50%, #ffffff 100%)",
-      surfaceDark: "linear-gradient(155deg, #0b202e 0%, #12131c 55%, #0f1018 100%)",
-      shadowLight: "5px 5px 0 #0369a1",
-      shadowDark: "5px 5px 0 #38bdf8",
-      ringBg: "#bae6fd",
-      wreathColor: "#0284c7",
+      pastelBar: "#7dd3fc",
+      pillBg: "#f0f9ff",
+      pillText: "#075985",
+      pillBorder: "#bae6fd",
+      shadowLight: "#bae6fd",
+      darkAccent: "#7dd3fc",
+      darkPillBg: "rgba(125, 211, 252, 0.14)",
+      wreathLight: "#0284c7",
+      wreathDark: "#7dd3fc",
     }
   }
   if (type === "talk") {
@@ -243,16 +239,15 @@ function parseLaurelVisual(item: LaurelItem): RankVisual {
       sublabel: "KEYNOTE",
       isPodium: false,
       tier: "talk",
-      accent: "#9333ea",
-      accentDark: "#c084fc",
-      ribbonBg: "#9333ea",
-      ribbonFg: "#ffffff",
-      surfaceLight: "linear-gradient(155deg, #faf5ff 0%, #f3e8ff 50%, #ffffff 100%)",
-      surfaceDark: "linear-gradient(155deg, #211233 0%, #14131c 55%, #0f1018 100%)",
-      shadowLight: "5px 5px 0 #7e22ce",
-      shadowDark: "5px 5px 0 #c084fc",
-      ringBg: "#e9d5ff",
-      wreathColor: "#9333ea",
+      pastelBar: "#d8b4fe",
+      pillBg: "#faf5ff",
+      pillText: "#6b21a8",
+      pillBorder: "#e9d5ff",
+      shadowLight: "#e9d5ff",
+      darkAccent: "#d8b4fe",
+      darkPillBg: "rgba(216, 180, 254, 0.14)",
+      wreathLight: "#9333ea",
+      wreathDark: "#d8b4fe",
     }
   }
   if (type === "fellowship") {
@@ -261,16 +256,15 @@ function parseLaurelVisual(item: LaurelItem): RankVisual {
       sublabel: "FELLOW",
       isPodium: false,
       tier: "fellowship",
-      accent: "#059669",
-      accentDark: "#34d399",
-      ribbonBg: "#059669",
-      ribbonFg: "#ffffff",
-      surfaceLight: "linear-gradient(155deg, #ecfdf5 0%, #d1fae5 50%, #ffffff 100%)",
-      surfaceDark: "linear-gradient(155deg, #09241a 0%, #12131c 55%, #0f1018 100%)",
-      shadowLight: "5px 5px 0 #047857",
-      shadowDark: "5px 5px 0 #34d399",
-      ringBg: "#a7f3d0",
-      wreathColor: "#059669",
+      pastelBar: "#6ee7b7",
+      pillBg: "#ecfdf5",
+      pillText: "#065f46",
+      pillBorder: "#a7f3d0",
+      shadowLight: "#a7f3d0",
+      darkAccent: "#6ee7b7",
+      darkPillBg: "rgba(110, 231, 183, 0.14)",
+      wreathLight: "#059669",
+      wreathDark: "#6ee7b7",
     }
   }
 
@@ -279,108 +273,99 @@ function parseLaurelVisual(item: LaurelItem): RankVisual {
     sublabel: "LAUREL",
     isPodium: false,
     tier: "academic",
-    accent: "#059669",
-    accentDark: "#34d399",
-    ribbonBg: "#059669",
-    ribbonFg: "#ffffff",
-    surfaceLight: "linear-gradient(155deg, #ecfdf5 0%, #fefce8 55%, #ffffff 100%)",
-    surfaceDark: "linear-gradient(155deg, #0e211b 0%, #14141d 55%, #0f1018 100%)",
-    shadowLight: "5px 5px 0 #000000",
-    shadowDark: "5px 5px 0 #34d399",
-    ringBg: "#d1fae5",
-    wreathColor: "#059669",
+    pastelBar: "#86efac",
+    pillBg: "#f0fdf4",
+    pillText: "#166534",
+    pillBorder: "#bbf7d0",
+    shadowLight: "#bbf7d0",
+    darkAccent: "#86efac",
+    darkPillBg: "rgba(134, 239, 172, 0.14)",
+    wreathLight: "#16a34a",
+    wreathDark: "#86efac",
   }
 }
 
 /**
- * Hand-drawn Laurel Wreath Emblem wrapping a rank badge or category icon!
+ * Delicate minimalist rosette seal with slender botanical laurel arcs.
  */
-function LaurelCrest({
+function LaurelSeal({
   visual,
   type,
+  dark,
 }: {
   visual: RankVisual
   type: string
+  dark: boolean
 }) {
   const showBigText = visual.isPodium || visual.tier === "rank"
   const norm = (type || "").toLowerCase().trim()
+  const strokeCol = dark ? visual.wreathDark : visual.wreathLight
 
   const icon = (() => {
-    if (norm === "paper") return <FileText className="w-6 h-6" />
-    if (norm === "book") return <BookOpen className="w-6 h-6" />
-    if (norm === "patent") return <Lightbulb className="w-6 h-6" />
-    if (norm === "talk") return <Mic className="w-6 h-6" />
-    if (norm === "hackathon") return <Rocket className="w-6 h-6" />
-    if (norm === "fellowship") return <GraduationCap className="w-6 h-6" />
-    if (norm === "article") return <Newspaper className="w-6 h-6" />
-    return <Trophy className="w-6 h-6" />
+    if (norm === "paper") return <FileText className="w-5 h-5" />
+    if (norm === "book") return <BookOpen className="w-5 h-5" />
+    if (norm === "patent") return <Lightbulb className="w-5 h-5" />
+    if (norm === "talk") return <Mic className="w-5 h-5" />
+    if (norm === "hackathon") return <Rocket className="w-5 h-5" />
+    if (norm === "fellowship") return <GraduationCap className="w-5 h-5" />
+    if (norm === "article") return <Newspaper className="w-5 h-5" />
+    return <Trophy className="w-5 h-5" />
   })()
 
   return (
-    <div className="relative inline-flex items-center justify-center w-[112px] h-[84px] shrink-0 select-none" aria-hidden="true">
-      {/* Hand-drawn symmetric laurel branches */}
+    <div
+      className="relative inline-flex items-center justify-center w-[76px] h-[68px] shrink-0 select-none"
+      aria-hidden="true"
+    >
       <svg
-        viewBox="0 0 120 90"
+        viewBox="0 0 92 76"
         className="absolute inset-0 w-full h-full overflow-visible transition-transform duration-300 group-hover/plaque:scale-105"
         fill="none"
         strokeLinecap="round"
         strokeLinejoin="round"
       >
-        {/* Left stem */}
-        <path
-          d="M 38 74 C 14 60 12 30 30 12"
-          stroke={visual.wreathColor}
-          className="dark:opacity-90"
-          strokeWidth="2.6"
-        />
-        {/* Left leaves */}
-        <path d="M 27 65 Q 14 65 12 56 Q 23 55 27 65 Z" fill={visual.wreathColor} stroke="#000" strokeWidth="1.4" />
-        <path d="M 19 52 Q 7 49 8 39 Q 19 41 19 52 Z" fill={visual.wreathColor} stroke="#000" strokeWidth="1.4" />
-        <path d="M 17 38 Q 7 32 10 22 Q 20 27 17 38 Z" fill={visual.wreathColor} stroke="#000" strokeWidth="1.4" />
-        <path d="M 22 24 Q 16 15 23 8 Q 29 17 22 24 Z" fill={visual.wreathColor} stroke="#000" strokeWidth="1.4" />
+        {/* Subtle left botanical sprig */}
+        <path d="M 30 66 C 11 54 9 28 24 12" stroke={strokeCol} strokeWidth="1.4" opacity="0.65" />
+        <ellipse cx="14" cy="48" rx="4.5" ry="2.4" transform="rotate(-35 14 48)" fill={strokeCol} fillOpacity="0.28" stroke={strokeCol} strokeWidth="0.9" />
+        <ellipse cx="10" cy="36" rx="4.5" ry="2.3" transform="rotate(-10 10 36)" fill={strokeCol} fillOpacity="0.28" stroke={strokeCol} strokeWidth="0.9" />
+        <ellipse cx="12" cy="24" rx="4.2" ry="2.2" transform="rotate(22 12 24)" fill={strokeCol} fillOpacity="0.28" stroke={strokeCol} strokeWidth="0.9" />
+        <ellipse cx="19" cy="14" rx="3.8" ry="2" transform="rotate(48 19 14)" fill={strokeCol} fillOpacity="0.28" stroke={strokeCol} strokeWidth="0.9" />
 
-        {/* Right stem */}
-        <path
-          d="M 82 74 C 106 60 108 30 90 12"
-          stroke={visual.wreathColor}
-          className="dark:opacity-90"
-          strokeWidth="2.6"
-        />
-        {/* Right leaves */}
-        <path d="M 93 65 Q 106 65 108 56 Q 97 55 93 65 Z" fill={visual.wreathColor} stroke="#000" strokeWidth="1.4" />
-        <path d="M 101 52 Q 113 49 112 39 Q 101 41 101 52 Z" fill={visual.wreathColor} stroke="#000" strokeWidth="1.4" />
-        <path d="M 103 38 Q 113 32 110 22 Q 100 27 103 38 Z" fill={visual.wreathColor} stroke="#000" strokeWidth="1.4" />
-        <path d="M 98 24 Q 104 15 97 8 Q 91 17 98 24 Z" fill={visual.wreathColor} stroke="#000" strokeWidth="1.4" />
-
-        {/* Tiny top sparkle star */}
-        <path
-          d="M 60 2 L 62 7 L 67 9 L 62 11 L 60 16 L 58 11 L 53 9 L 58 7 Z"
-          fill="#fbbf24"
-          stroke="#000"
-          strokeWidth="1.2"
-        />
+        {/* Subtle right botanical sprig */}
+        <path d="M 62 66 C 81 54 83 28 68 12" stroke={strokeCol} strokeWidth="1.4" opacity="0.65" />
+        <ellipse cx="78" cy="48" rx="4.5" ry="2.4" transform="rotate(35 78 48)" fill={strokeCol} fillOpacity="0.28" stroke={strokeCol} strokeWidth="0.9" />
+        <ellipse cx="82" cy="36" rx="4.5" ry="2.3" transform="rotate(10 82 36)" fill={strokeCol} fillOpacity="0.28" stroke={strokeCol} strokeWidth="0.9" />
+        <ellipse cx="80" cy="24" rx="4.2" ry="2.2" transform="rotate(-22 80 24)" fill={strokeCol} fillOpacity="0.28" stroke={strokeCol} strokeWidth="0.9" />
+        <ellipse cx="73" cy="14" rx="3.8" ry="2" transform="rotate(-48 73 14)" fill={strokeCol} fillOpacity="0.28" stroke={strokeCol} strokeWidth="0.9" />
       </svg>
 
-      {/* Center Medallion */}
+      {/* Clean Pastel Medallion Disc */}
       <div
-        className="relative z-10 w-[56px] h-[56px] rounded-full border-2 border-black dark:border-white flex flex-col items-center justify-center leading-none shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_rgba(255,255,255,0.65)] transition-transform duration-300 group-hover/plaque:rotate-[-4deg] group-hover/plaque:scale-105"
-        style={{ backgroundColor: visual.ringBg, color: "#0a0a0a" }}
+        className="relative z-10 w-[50px] h-[50px] rounded-full border flex flex-col items-center justify-center leading-none transition-transform duration-300 group-hover/plaque:-rotate-3 group-hover/plaque:scale-105"
+        style={{
+          backgroundColor: dark ? visual.darkPillBg : visual.pillBg,
+          borderColor: dark ? `${visual.darkAccent}66` : visual.pillBorder,
+          color: dark ? visual.darkAccent : visual.pillText,
+          boxShadow: dark
+            ? `inset 0 0 0 3px rgba(255,255,255,0.03), 0 0 18px -6px ${visual.darkAccent}66`
+            : `inset 0 0 0 3px rgba(255,255,255,0.75)`,
+        }}
       >
         {showBigText ? (
           <>
             <span
               className={`font-black tracking-[-0.04em] ${
-                visual.label.length > 3 ? "text-[13px]" : "text-[18px]"
+                visual.label.length > 3 ? "text-[11px]" : "text-[15.5px]"
               }`}
             >
               {visual.label}
             </span>
-            <span className="font-mono text-[6.5px] font-black uppercase tracking-[0.12em] opacity-75 mt-0.5">
+            <span className="font-mono text-[6px] font-bold uppercase tracking-[0.14em] opacity-75 mt-0.5">
               {visual.sublabel}
             </span>
           </>
         ) : (
-          <div style={{ color: visual.accent }}>{icon}</div>
+          icon
         )}
       </div>
     </div>
@@ -418,7 +403,7 @@ export function LaurelHonorCard({
 
   const dark = forceDark !== undefined ? forceDark : isDark
   const visual = parseLaurelVisual(item)
-  const hasLongDesc = Boolean(item.description && item.description.length > 130)
+  const hasLongDesc = Boolean(item.description && item.description.length > 180)
   const num = String(index + 1).padStart(2, "0")
   const typeLabel = item.type
     ? item.type.charAt(0).toUpperCase() + item.type.slice(1)
@@ -426,156 +411,186 @@ export function LaurelHonorCard({
 
   return (
     <article
-      className={`group/plaque relative h-full rounded-[26px] border-2 p-5 sm:p-6 flex flex-col justify-between gap-4 overflow-hidden transition-all duration-200 hover:-translate-y-1 ${
-        dark ? "border-white/85 text-white" : "border-black text-black"
+      className={`group/plaque relative h-full rounded-[24px] border overflow-hidden flex flex-col justify-between transition-all duration-200 hover:-translate-y-1 ${
+        dark
+          ? "bg-[#11121c] border-white/15 text-[#f4f1ea]"
+          : "bg-[#fffefa] border-stone-900/18 text-stone-900"
       } ${className}`}
       style={{
-        background: dark ? visual.surfaceDark : visual.surfaceLight,
-        boxShadow: dark ? visual.shadowDark : visual.shadowLight,
+        boxShadow: dark
+          ? `0 12px 32px -18px rgba(0,0,0,0.85), 4px 4px 0 ${visual.darkAccent}42`
+          : `0 10px 26px -14px rgba(15,23,42,0.12), 4px 4px 0 ${visual.shadowLight}`,
       }}
     >
-      {/* Subtle diagonal trophy glint stripe */}
-      <span
+      {/* Top sleek pastel ribbon bar */}
+      <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-10 -right-10 w-28 h-28 rounded-full opacity-25 blur-2xl"
-        style={{ backgroundColor: visual.ribbonBg }}
+        className="h-1.5 w-full shrink-0"
+        style={{
+          background: dark
+            ? `linear-gradient(90deg, ${visual.darkAccent}99 0%, ${visual.darkAccent}33 100%)`
+            : `linear-gradient(90deg, ${visual.pastelBar} 0%, ${visual.pillBg} 100%)`,
+        }}
       />
 
-      {/* Top Medal Ribbon Corner Tag */}
-      <div className="relative z-10 flex flex-col gap-4">
-        {/* Header Row: Year + Type Pill + Index */}
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 flex-wrap">
-            {item.date && (
-              <span
-                className={`px-2.5 py-0.5 rounded-full font-mono text-[10px] font-black border-[1.5px] ${
-                  dark
-                    ? "bg-white/10 border-white/40 text-white"
-                    : "bg-white border-black text-black shadow-[1.5px_1.5px_0_#000]"
-                }`}
-              >
-                {item.date}
-              </span>
-            )}
-            {item.badge && (
-              <span
-                className={`px-2.5 py-0.5 rounded-full font-mono text-[9.5px] font-black uppercase tracking-[0.06em] border ${
-                  dark
-                    ? "bg-white/[0.06] border-white/25 text-stone-200"
-                    : "bg-white/80 border-black/30 text-stone-800"
-                }`}
-              >
-                {item.badge}
-              </span>
-            )}
+      {/* Very soft pastel corner aura (airy, never heavy) */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-12 -left-10 w-36 h-36 rounded-full blur-3xl"
+        style={{
+          backgroundColor: dark ? visual.darkAccent : visual.pastelBar,
+          opacity: dark ? 0.12 : 0.22,
+        }}
+      />
+
+      {/* Main Content */}
+      <div className="relative z-10 flex-1 flex flex-col justify-between p-5 sm:p-6 gap-5">
+        <div className="space-y-4">
+          {/* Minimal Editorial Top Meta Row */}
+          <div className="flex items-center justify-between gap-2 pb-3 border-b border-dashed border-stone-900/10 dark:border-white/10">
+            <div className="flex items-center gap-2 min-w-0 flex-wrap font-mono text-[10px]">
+              {item.date && (
+                <span
+                  className={`font-black tracking-[0.06em] ${
+                    dark ? "text-stone-200" : "text-stone-800"
+                  }`}
+                >
+                  {item.date}
+                </span>
+              )}
+              {item.date && item.badge && (
+                <span className={dark ? "text-stone-600" : "text-stone-300"}>•</span>
+              )}
+              {item.badge && (
+                <span
+                  className={`font-semibold uppercase tracking-[0.08em] truncate ${
+                    dark ? "text-stone-400" : "text-stone-500"
+                  }`}
+                >
+                  {item.badge}
+                </span>
+              )}
+            </div>
+
+            <span
+              className="font-mono text-[10px] font-black tracking-[0.12em] uppercase shrink-0 px-2 py-0.5 rounded-full border"
+              style={{
+                backgroundColor: dark ? visual.darkPillBg : visual.pillBg,
+                borderColor: dark ? `${visual.darkAccent}40` : visual.pillBorder,
+                color: dark ? visual.darkAccent : visual.pillText,
+              }}
+            >
+              № {num}
+            </span>
           </div>
-          <span
-            className={`font-mono text-[10px] font-black uppercase tracking-[0.1em] ${
-              dark ? "text-stone-400" : "text-stone-500"
-            }`}
-          >
-            {typeLabel} #{num}
-          </span>
+
+          {/* Seal + Headline Lockup */}
+          <div className="flex items-start gap-3.5 sm:gap-4">
+            <LaurelSeal visual={visual} type={item.type} dark={dark} />
+
+            <div className="min-w-0 flex-1 space-y-2 pt-0.5">
+              {item.roleOrAward && (
+                <span
+                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border font-mono text-[10px] font-black uppercase tracking-[0.06em]"
+                  style={{
+                    backgroundColor: dark ? visual.darkPillBg : visual.pillBg,
+                    borderColor: dark ? `${visual.darkAccent}45` : visual.pillBorder,
+                    color: dark ? visual.darkAccent : visual.pillText,
+                  }}
+                >
+                  <Sparkles className="w-2.5 h-2.5 shrink-0" />
+                  <span>{item.roleOrAward}</span>
+                </span>
+              )}
+
+              <h4
+                className={`font-['Space_Grotesk'] text-[15.5px] sm:text-[17.5px] font-black uppercase tracking-[-0.02em] leading-[1.28] ${
+                  dark ? "text-white" : "text-stone-900"
+                }`}
+              >
+                {item.title}
+              </h4>
+            </div>
+          </div>
+
+          {/* Clean Readable Description */}
+          {item.description && (
+            <div className="space-y-1.5">
+              <p
+                className={`text-[12.5px] sm:text-[13px] leading-[1.65] font-sans ${
+                  dark ? "text-stone-300" : "text-stone-600"
+                } ${isExpanded || !hasLongDesc ? "" : "line-clamp-3"}`}
+              >
+                {item.description}
+              </p>
+              {hasLongDesc && (
+                <button
+                  type="button"
+                  onClick={onToggleExpand}
+                  className="font-mono text-[10px] font-bold uppercase tracking-[0.08em] hover:opacity-75 transition-opacity cursor-pointer"
+                  style={{ color: dark ? visual.darkAccent : visual.pillText }}
+                >
+                  {isExpanded ? "Show less ↑" : "Read more ↓"}
+                </button>
+              )}
+            </div>
+          )}
         </div>
 
-        {/* HERO LAUREL WREATH + TITLE */}
-        <div className="flex flex-col sm:flex-row items-center sm:items-center gap-4 text-center sm:text-left">
-          <LaurelCrest visual={visual} type={item.type} />
+        {/* Clean Footer Plaque */}
+        {(item.issuerOrPublisher || item.link) && (
+          <div className="pt-3 border-t border-stone-900/10 dark:border-white/10 flex items-center justify-between gap-3">
+            {item.issuerOrPublisher ? (
+              <div
+                className={`flex items-center gap-2 min-w-0 font-mono text-[10.5px] font-semibold ${
+                  dark ? "text-stone-300" : "text-stone-700"
+                }`}
+              >
+                <span
+                  className="w-6 h-6 rounded-full flex items-center justify-center shrink-0 border"
+                  style={{
+                    backgroundColor: dark ? visual.darkPillBg : visual.pillBg,
+                    borderColor: dark ? `${visual.darkAccent}45` : visual.pillBorder,
+                    color: dark ? visual.darkAccent : visual.pillText,
+                  }}
+                >
+                  {item.type === "paper" || item.type === "book" ? (
+                    <Bookmark className="w-3 h-3" />
+                  ) : (
+                    <Award className="w-3 h-3" />
+                  )}
+                </span>
+                <span className="truncate">{item.issuerOrPublisher}</span>
+              </div>
+            ) : (
+              <span />
+            )}
 
-          <div className="min-w-0 flex-1 space-y-2">
-            {item.roleOrAward && (
-              <span
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border-2 border-black dark:border-white font-mono text-[10.5px] font-black uppercase tracking-[0.08em]"
+            {item.link && (
+              <a
+                href={item.link}
+                target="_blank"
+                rel="noreferrer"
+                className="shrink-0 inline-flex items-center gap-1 px-3 py-1 rounded-full border font-mono text-[10px] font-black uppercase tracking-[0.06em] transition-all hover:-translate-y-0.5"
                 style={{
-                  backgroundColor: visual.ribbonBg,
-                  color: visual.ribbonFg,
-                  boxShadow: dark ? "2px 2px 0 rgba(255,255,255,0.8)" : "2px 2px 0 #000",
+                  backgroundColor: dark ? visual.darkPillBg : visual.pillBg,
+                  borderColor: dark ? `${visual.darkAccent}55` : visual.pillBorder,
+                  color: dark ? visual.darkAccent : visual.pillText,
                 }}
               >
-                <Sparkles className="w-3 h-3 shrink-0" />
-                <span>{item.roleOrAward}</span>
-              </span>
-            )}
-
-            <h4 className="text-base sm:text-[18px] font-black uppercase tracking-[-0.02em] leading-snug">
-              {item.title}
-            </h4>
-          </div>
-        </div>
-
-        {/* Description */}
-        {item.description && (
-          <div className="space-y-1.5 pt-1">
-            <p
-              className={`font-mono text-xs leading-relaxed ${
-                dark ? "text-stone-300" : "text-stone-700"
-              } ${isExpanded ? "" : "line-clamp-3"}`}
-            >
-              {item.description}
-            </p>
-            {hasLongDesc && (
-              <button
-                type="button"
-                onClick={onToggleExpand}
-                className="font-mono text-[10px] font-black uppercase tracking-[0.08em] underline decoration-dotted underline-offset-4 hover:opacity-75 cursor-pointer"
-                style={{ color: dark ? visual.accentDark : visual.accent }}
-              >
-                {isExpanded ? "Show less ↑" : "Read full note ↓"}
-              </button>
+                <span>
+                  {item.type === "award"
+                    ? "View"
+                    : item.type === "paper"
+                      ? "Paper"
+                      : item.type === "book"
+                        ? "Book"
+                        : typeLabel}
+                </span>
+                <ArrowUpRight className="w-3 h-3" />
+              </a>
             )}
           </div>
-        )}
-      </div>
-
-      {/* Bottom Embossed Issuer Plaque Bar + CTA */}
-      <div
-        className={`relative z-10 pt-3.5 border-t-2 border-dashed space-y-2.5 ${
-          dark ? "border-white/20" : "border-black/20"
-        }`}
-      >
-        {item.issuerOrPublisher && (
-          <div
-            className={`flex items-center gap-2 font-mono text-[10.5px] font-bold ${
-              dark ? "text-stone-200" : "text-stone-800"
-            }`}
-          >
-            <span
-              className="w-5 h-5 rounded-full flex items-center justify-center shrink-0 border border-black/40 dark:border-white/40"
-              style={{ backgroundColor: visual.ringBg, color: "#0a0a0a" }}
-            >
-              {item.type === "paper" || item.type === "book" ? (
-                <Bookmark className="w-2.5 h-2.5" />
-              ) : (
-                <Award className="w-2.5 h-2.5" />
-              )}
-            </span>
-            <span className="truncate">{item.issuerOrPublisher}</span>
-          </div>
-        )}
-
-        {item.link && (
-          <a
-            href={item.link}
-            target="_blank"
-            rel="noreferrer"
-            className="w-full py-2 px-3 rounded-xl border-2 border-black dark:border-white font-mono text-[10.5px] font-black uppercase tracking-[0.08em] flex items-center justify-center gap-1.5 transition-all hover:-translate-y-0.5 active:translate-y-0.5"
-            style={{
-              backgroundColor: visual.ribbonBg,
-              color: visual.ribbonFg,
-              boxShadow: dark ? "2.5px 2.5px 0 rgba(255,255,255,0.8)" : "2.5px 2.5px 0 #000",
-            }}
-          >
-            <span>
-              {item.type === "award"
-                ? "View Award Credential"
-                : item.type === "paper"
-                  ? "Read Research Paper"
-                  : item.type === "book"
-                    ? "View Publication / Book"
-                    : `Explore ${typeLabel}`}
-            </span>
-            <ArrowUpRight className="w-3.5 h-3.5" />
-          </a>
         )}
       </div>
     </article>
