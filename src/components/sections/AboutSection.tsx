@@ -1049,8 +1049,15 @@ export function AboutSection({ id = "about" }: { id?: string }) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Column: Unified Bespoke Physical Exhibition Frame (3D Flippable) */}
         <div className="lg:col-span-5 flex flex-col items-center sm:items-start space-y-3">
-          {/* Top Washi Tape (Realistic artist tape holding frame to graph paper) */}
-          <div className="w-28 sm:w-32 h-6 bg-[#fde047]/80 dark:bg-[#fde047]/45 border-t border-b border-black/25 shadow-xs rotate-[-1.5deg] mx-auto sm:ml-10 -mb-4 z-20 relative backdrop-blur-xs rounded-[2px] pointer-events-none" />
+          {/* Top Washi Tape (Photo-Adaptive translucent artist tape holding frame to graph paper) */}
+          <div
+            className="w-28 sm:w-32 h-6 border-t border-b border-black/25 dark:border-white/25 shadow-xs rotate-[-1.5deg] mx-auto sm:ml-10 -mb-4 z-20 relative backdrop-blur-sm rounded-[2px] pointer-events-none transition-colors duration-500"
+            style={{
+              backgroundImage: `repeating-linear-gradient(135deg, ${aboutPalette.dominant}a8 0px, ${aboutPalette.dominant}a8 8px, ${aboutPalette.secondary}99 8px, ${aboutPalette.secondary}99 16px)`,
+              boxShadow: `0 2px 6px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.45)`,
+            }}
+            aria-hidden="true"
+          />
 
           {/* 3D Perspective Wrapper */}
           <div

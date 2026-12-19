@@ -669,13 +669,18 @@ html.dark ::-webkit-scrollbar-thumb {
   animation: badge-radar 2s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
-/* ── Admin Panel Neo-Brutalist Drafting Studio Surface (Brand Kit Light & Dark) ── */
+/* ── Admin Panel Neo-Brutalist Drafting Studio Surface (Brand Kit + Active Tab Accent) ── */
 .admin-studio-shell {
+  --admin-accent: var(--brand-indigo);
+  --admin-accent-ink: #ffffff;
   background-color: var(--background);
   background-image:
+    radial-gradient(640px circle at 18% 0%, color-mix(in srgb, var(--admin-accent) 13%, transparent), transparent 65%),
+    radial-gradient(520px circle at 92% 6%, color-mix(in srgb, var(--admin-accent) 9%, transparent), transparent 60%),
     linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
     linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
-  background-size: 28px 28px;
+  background-size: auto, auto, 28px 28px, 28px 28px;
+  transition: background-image 250ms ease;
 }
 
 .admin-sidebar-nav {
@@ -693,11 +698,11 @@ html.dark ::-webkit-scrollbar-thumb {
   position: relative;
   border-radius: 20px;
   background: var(--surface);
-  border: 1.5px solid rgba(23, 23, 23, 0.18);
+  border: 1.5px solid color-mix(in srgb, var(--admin-accent) 22%, rgba(23, 23, 23, 0.16));
   box-shadow:
-    3px 3px 0 rgba(23, 23, 23, 0.08),
+    3px 3px 0 color-mix(in srgb, var(--admin-accent) 22%, rgba(23, 23, 23, 0.08)),
     0 10px 24px -16px rgba(23, 23, 23, 0.12);
-  transition: border-color 160ms ease, box-shadow 160ms ease;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
 }
 
 .admin-liquid-card::before,
@@ -713,33 +718,37 @@ html.dark ::-webkit-scrollbar-thumb {
 @media (hover: hover) and (pointer: fine) {
   .admin-studio-shell .admin-liquid-card:hover {
     transform: none !important;
-    border-color: rgba(23, 23, 23, 0.34);
+    border-color: color-mix(in srgb, var(--admin-accent) 55%, rgba(23, 23, 23, 0.25));
     box-shadow:
-      3.5px 3.5px 0 rgba(23, 23, 23, 0.12),
+      3.5px 3.5px 0 color-mix(in srgb, var(--admin-accent) 34%, rgba(23, 23, 23, 0.1)),
       0 14px 30px -16px rgba(23, 23, 23, 0.16);
   }
 }
 
 html.dark .admin-liquid-card {
-  background: var(--surface);
-  border: 1.5px solid var(--divider);
+  background: rgba(25, 27, 38, 0.92);
+  border: 1.5px solid color-mix(in srgb, var(--admin-accent) 26%, rgba(255, 255, 255, 0.14));
   box-shadow:
-    3px 3px 0 rgba(0, 0, 0, 0.45),
-    0 18px 40px -20px rgba(0, 0, 0, 0.78);
+    3px 3px 0 color-mix(in srgb, var(--admin-accent) 20%, rgba(0, 0, 0, 0.48)),
+    0 18px 40px -20px rgba(0, 0, 0, 0.8);
 }
 
 @media (hover: hover) and (pointer: fine) {
   html.dark .admin-studio-shell .admin-liquid-card:hover {
-    border-color: rgba(253, 224, 71, 0.4);
+    border-color: color-mix(in srgb, var(--admin-accent) 58%, rgba(255, 255, 255, 0.18));
     box-shadow:
-      3.5px 3.5px 0 rgba(253, 224, 71, 0.18),
-      0 20px 44px -18px rgba(0, 0, 0, 0.86);
+      3.5px 3.5px 0 color-mix(in srgb, var(--admin-accent) 34%, rgba(0, 0, 0, 0.4)),
+      0 20px 44px -18px rgba(0, 0, 0, 0.88);
   }
 }
 
-/* Dark Mode adaptive text, wells, modals & pastel chips inside Admin workspace (excluding live site mockups) */
-html.dark .admin-studio-shell :is(.text-slate-900, .text-stone-900, .text-slate-800, .text-stone-800):not(.bg-\[\#18181b\] *):not([data-preview-canvas] *):not([data-keep-ink]):not([data-keep-ink] *) {
-  color: var(--foreground) !important;
+/* Dark Mode adaptive text, recessed wells, modals & pastel chips inside Admin workspace (excluding live site mockups & bright pills) */
+html.dark .admin-studio-shell :is(.text-slate-950, .text-stone-950, .text-slate-900, .text-stone-900, .text-slate-800, .text-stone-800):not(.bg-\[\#18181b\] *):not([data-preview-canvas] *):not([data-keep-ink]):not([data-keep-ink] *):not(.bg-amber-200):not(.bg-amber-300):not(.bg-yellow-200):not(.bg-yellow-300):not(.bg-emerald-200):not(.bg-emerald-300):not(.bg-rose-200):not(.bg-sky-200):not(.bg-cyan-200):not(.bg-\[\#FDE047\]):not(.bg-\[\#fde047\]) {
+  color: #F5F5F4 !important;
+}
+
+html.dark .admin-studio-shell .text-black:not(.bg-\[\#18181b\] *):not([data-preview-canvas] *):not([data-keep-ink]):not([data-keep-ink] *):not(.bg-amber-200):not(.bg-amber-300):not(.bg-yellow-200):not(.bg-yellow-300):not(.bg-emerald-200):not(.bg-emerald-300):not(.bg-rose-200):not(.bg-sky-200):not(.bg-cyan-200):not(.bg-\[\#FDE047\]):not(.bg-\[\#fde047\]):not(.bg-white):not(.bg-\[\#FDE047\] *) {
+  color: #F5F5F4 !important;
 }
 
 html.dark .admin-studio-shell :is(.text-slate-700, .text-stone-700, .text-slate-600, .text-stone-600):not(.bg-\[\#18181b\] *):not([data-preview-canvas] *):not([data-keep-ink]):not([data-keep-ink] *) {
@@ -747,9 +756,10 @@ html.dark .admin-studio-shell :is(.text-slate-700, .text-stone-700, .text-slate-
 }
 
 html.dark .admin-studio-shell :is(.text-slate-500, .text-stone-500, .text-slate-400, .text-stone-400):not(.bg-\[\#18181b\] *):not([data-preview-canvas] *):not([data-keep-ink]):not([data-keep-ink] *) {
-  color: var(--muted-foreground) !important;
+  color: #B8BBC7 !important;
 }
 
+/* Recessed nested wells stay distinctly darker than parent cards (#191B26) so inner sections pop clearly */
 html.dark .admin-studio-shell :is(
   .bg-slate-50,
   .bg-slate-50\/90,
@@ -759,12 +769,20 @@ html.dark .admin-studio-shell :is(
   .bg-slate-50\/60,
   .bg-slate-50\/50,
   .bg-slate-100,
+  .bg-slate-200,
+  .bg-slate-200\/80,
   .bg-stone-50,
+  .bg-stone-50\/90,
   .bg-stone-50\/80,
   .bg-stone-50\/75,
   .bg-stone-50\/40,
   .bg-stone-100,
+  .bg-stone-100\/90,
   .bg-stone-200,
+  .bg-stone-200\/80,
+  .bg-black\/5,
+  .bg-slate-900\/5,
+  .bg-slate-950\/\[0\.04\],
   .bg-\[\#faf7f0\],
   .bg-\[\#faf7f0\]\/60,
   .bg-\[\#faf7f0\]\/65,
@@ -784,88 +802,101 @@ html.dark .admin-studio-shell :is(
   .bg-white\/65,
   .bg-white\/60,
   .bg-white\/50
-):not(.bg-\[\#18181b\] *):not([data-preview-canvas]):not([data-preview-canvas] *):not(aside):not(aside *) {
-  background-color: var(--surface) !important;
+):not(.bg-\[\#18181b\] *):not([data-preview-canvas]):not([data-preview-canvas] *):not(aside):not(aside *):not([data-keep-ink]) {
+  background-color: rgba(255, 255, 255, 0.045) !important;
 }
 
-/* Crisp Brand-Kit form inputs & focus glow inside Admin Dark Mode */
+/* Crisp Brand-Kit + Active-Tab-Accent form inputs & dropdowns inside Admin Dark Mode */
 html.dark .admin-studio-shell :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), textarea, select):not(.bg-\[\#18181b\] *):not([data-preview-canvas] *) {
-  background-color: var(--background) !important;
-  border-color: var(--divider) !important;
-  color: var(--foreground) !important;
+  background-color: #0D0E15 !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  color: #F5F5F4 !important;
+}
+
+html.dark .admin-studio-shell :is(input, textarea)::placeholder {
+  color: rgba(214, 211, 209, 0.45) !important;
+}
+
+html.dark .admin-studio-shell select option {
+  background-color: #191B26 !important;
+  color: #F5F5F4 !important;
 }
 
 html.dark .admin-studio-shell :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), textarea, select):focus {
-  border-color: var(--brand-primary) !important;
+  border-color: var(--admin-accent) !important;
   outline: none !important;
-  box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.22) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--admin-accent) 28%, transparent) !important;
 }
 
 /* Pastel status pills & section chips adapted for Dark Mode readability */
-html.dark .admin-studio-shell :is(.bg-indigo-50, .bg-indigo-50\/45, .bg-indigo-50\/70, .bg-indigo-100):not(.bg-\[\#18181b\] *):not([data-preview-canvas] *) {
-  background-color: rgba(99, 102, 241, 0.16) !important;
-  border-color: rgba(129, 140, 248, 0.34) !important;
+html.dark .admin-studio-shell :is(.bg-indigo-50, .bg-indigo-50\/45, .bg-indigo-50\/50, .bg-indigo-50\/70, .bg-indigo-100):not(.bg-\[\#18181b\] *):not([data-preview-canvas] *) {
+  background-color: rgba(99, 102, 241, 0.18) !important;
+  border-color: rgba(129, 140, 248, 0.4) !important;
   color: #c7d2fe !important;
 }
 html.dark .admin-studio-shell :is(.bg-violet-50, .bg-violet-100):not(.bg-\[\#18181b\] *):not([data-preview-canvas] *) {
-  background-color: rgba(139, 92, 246, 0.16) !important;
-  border-color: rgba(167, 139, 250, 0.34) !important;
+  background-color: rgba(139, 92, 246, 0.18) !important;
+  border-color: rgba(167, 139, 250, 0.4) !important;
   color: #ddd6fe !important;
 }
-html.dark .admin-studio-shell :is(.bg-emerald-50, .bg-emerald-100):not(.bg-\[\#18181b\] *):not([data-preview-canvas] *) {
-  background-color: rgba(16, 185, 129, 0.16) !important;
-  border-color: rgba(52, 211, 153, 0.34) !important;
+html.dark .admin-studio-shell :is(.bg-emerald-50, .bg-emerald-50\/50, .bg-emerald-100):not(.bg-\[\#18181b\] *):not([data-preview-canvas] *) {
+  background-color: rgba(16, 185, 129, 0.18) !important;
+  border-color: rgba(52, 211, 153, 0.4) !important;
   color: #a7f3d0 !important;
 }
-html.dark .admin-studio-shell :is(.bg-rose-50, .bg-rose-100):not(.bg-\[\#18181b\] *):not([data-preview-canvas] *) {
-  background-color: rgba(244, 63, 94, 0.16) !important;
-  border-color: rgba(251, 113, 133, 0.34) !important;
+html.dark .admin-studio-shell :is(.bg-rose-50, .bg-rose-50\/50, .bg-rose-100, .bg-pink-50, .bg-pink-100):not(.bg-\[\#18181b\] *):not([data-preview-canvas] *) {
+  background-color: rgba(244, 63, 94, 0.18) !important;
+  border-color: rgba(251, 113, 133, 0.4) !important;
   color: #fecdd3 !important;
 }
-html.dark .admin-studio-shell :is(.bg-amber-50, .bg-amber-50\/45, .bg-amber-50\/70, .bg-amber-100):not(.bg-\[\#18181b\] *):not([data-preview-canvas] *) {
-  background-color: rgba(245, 158, 11, 0.14) !important;
-  border-color: rgba(251, 191, 36, 0.32) !important;
+html.dark .admin-studio-shell :is(.bg-amber-50, .bg-amber-50\/45, .bg-amber-50\/50, .bg-amber-50\/70, .bg-amber-50\/80, .bg-amber-100, .bg-yellow-50, .bg-yellow-100, .bg-orange-50, .bg-orange-100):not(.bg-\[\#18181b\] *):not([data-preview-canvas] *) {
+  background-color: rgba(245, 158, 11, 0.16) !important;
+  border-color: rgba(251, 191, 36, 0.36) !important;
   color: #fde68a !important;
 }
-html.dark .admin-studio-shell :is(.bg-sky-50, .bg-sky-100, .bg-cyan-50, .bg-cyan-100):not(.bg-\[\#18181b\] *):not([data-preview-canvas] *) {
-  background-color: rgba(14, 165, 233, 0.15) !important;
-  border-color: rgba(56, 189, 248, 0.32) !important;
+html.dark .admin-studio-shell :is(.bg-sky-50, .bg-sky-100, .bg-cyan-50, .bg-cyan-100, .bg-teal-50, .bg-teal-100):not(.bg-\[\#18181b\] *):not([data-preview-canvas] *) {
+  background-color: rgba(14, 165, 233, 0.18) !important;
+  border-color: rgba(56, 189, 248, 0.38) !important;
   color: #bae6fd !important;
 }
 
-html.dark .admin-studio-shell :is(.text-indigo-800, .text-indigo-700, .text-indigo-600):not(.bg-\[\#18181b\] *):not([data-preview-canvas] *) {
+/* Readable dark-mode chromatic text across all admin tabs */
+html.dark .admin-studio-shell :is(.text-indigo-800, .text-indigo-700, .text-indigo-600):not(.bg-\[\#18181b\] *):not([data-preview-canvas] *):not([data-keep-ink]) {
   color: #a5b4fc !important;
 }
-html.dark .admin-studio-shell :is(.text-violet-700, .text-violet-800):not(.bg-\[\#18181b\] *):not([data-preview-canvas] *) {
+html.dark .admin-studio-shell :is(.text-violet-700, .text-violet-800, .text-violet-600):not(.bg-\[\#18181b\] *):not([data-preview-canvas] *):not([data-keep-ink]) {
   color: #c4b5fd !important;
 }
-html.dark .admin-studio-shell :is(.text-emerald-800, .text-emerald-700, .text-emerald-900):not(.bg-\[\#18181b\] *):not([data-preview-canvas] *) {
+html.dark .admin-studio-shell :is(.text-emerald-800, .text-emerald-700, .text-emerald-900, .text-teal-700, .text-teal-800):not(.bg-\[\#18181b\] *):not([data-preview-canvas] *):not([data-keep-ink]) {
   color: #6ee7b7 !important;
 }
-html.dark .admin-studio-shell :is(.text-rose-700, .text-rose-800, .text-rose-900):not(.bg-\[\#18181b\] *):not([data-preview-canvas] *) {
+html.dark .admin-studio-shell :is(.text-rose-700, .text-rose-800, .text-rose-900, .text-pink-600, .text-pink-700, .text-pink-800):not(.bg-\[\#18181b\] *):not([data-preview-canvas] *):not([data-keep-ink]) {
   color: #fda4af !important;
 }
-html.dark .admin-studio-shell :is(.text-amber-800, .text-amber-700, .text-amber-900):not(.bg-\[\#18181b\] *):not([data-preview-canvas] *) {
+html.dark .admin-studio-shell :is(.text-amber-800, .text-amber-700, .text-amber-900, .text-orange-600, .text-orange-700, .text-orange-800, .text-yellow-700, .text-yellow-800):not(.bg-\[\#18181b\] *):not([data-preview-canvas] *):not([data-keep-ink]) {
   color: #fcd34d !important;
 }
-html.dark .admin-studio-shell .text-pink-700:not(.bg-\[\#18181b\] *):not([data-preview-canvas] *) {
-  color: #f9a8d4 !important;
+html.dark .admin-studio-shell :is(.text-sky-700, .text-sky-800, .text-cyan-700, .text-cyan-800, .text-cyan-900, .text-cyan-950, .text-blue-700, .text-blue-800):not(.bg-\[\#18181b\] *):not([data-preview-canvas] *):not([data-keep-ink]) {
+  color: #7dd3fc !important;
 }
 
-/* Modal surfaces in dark mode need opaque backdrop so underlying cards never bleed through */
+/* Modal surfaces in dark mode need opaque backdrop & active-tab accent shadow */
 html.dark .admin-studio-shell .fixed.inset-0 > .relative {
   background-color: #11121c !important;
-  border: 2px solid rgba(255, 255, 255, 0.22) !important;
+  border: 2px solid color-mix(in srgb, var(--admin-accent) 45%, rgba(255, 255, 255, 0.22)) !important;
   box-shadow:
-    6px 6px 0 rgba(99, 102, 241, 0.5),
-    0 28px 64px -12px rgba(0, 0, 0, 0.9) !important;
+    6px 6px 0 color-mix(in srgb, var(--admin-accent) 55%, rgba(0, 0, 0, 0.6)),
+    0 28px 64px -12px rgba(0, 0, 0, 0.92) !important;
 }
 
 html.dark .admin-studio-shell :is(
+  .border-slate-400,
   .border-slate-300,
   .border-slate-200,
+  .border-stone-400,
   .border-stone-300,
   .border-stone-200,
+  .border-slate-900,
   .border-black,
   .border-black\/10,
   .border-black\/12,
@@ -873,11 +904,20 @@ html.dark .admin-studio-shell :is(
   .border-black\/20,
   .border-black\/25,
   .border-black\/30,
+  .border-black\/40,
+  .border-black\/50,
   .border-slate-900\/10,
   .border-slate-900\/12,
-  .border-slate-900\/15
-):not(.bg-\[\#18181b\] *):not([data-preview-canvas]):not([data-preview-canvas] *):not(aside):not(aside *) {
-  border-color: rgba(255, 255, 255, 0.18) !important;
+  .border-slate-900\/15,
+  .border-slate-900\/20,
+  .border-slate-900\/25
+):not(.bg-\[\#18181b\] *):not([data-preview-canvas]):not([data-preview-canvas] *):not(aside):not(aside *):not([data-keep-ink]) {
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+/* Keep solid dark utility buttons crisp inside dark cards */
+html.dark .admin-studio-shell .bg-slate-900:not([data-preview-canvas] *):not(aside *) {
+  border-color: rgba(255, 255, 255, 0.24) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -889,6 +929,43 @@ html.dark .admin-studio-shell :is(
     animation: none !important;
     transform: none !important;
   }
+}
+
+/* ── Laptop/Desktop Thematic Cursor & Caret ── */
+@media (hover: hover) and (pointer: fine) {
+  html.has-thematic-cursor,
+  html.has-thematic-cursor body,
+  html.has-thematic-cursor a,
+  html.has-thematic-cursor button,
+  html.has-thematic-cursor [role="button"],
+  html.has-thematic-cursor [role="switch"],
+  html.has-thematic-cursor [role="tab"],
+  html.has-thematic-cursor label,
+  html.has-thematic-cursor summary {
+    cursor: none !important;
+  }
+
+  html.has-thematic-cursor input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+  html.has-thematic-cursor textarea,
+  html.has-thematic-cursor [contenteditable="true"] {
+    cursor: text !important;
+  }
+
+  html.has-thematic-cursor select {
+    cursor: pointer !important;
+  }
+}
+
+input,
+textarea,
+[contenteditable="true"] {
+  caret-color: var(--admin-accent, var(--brand-indigo));
+}
+
+html.dark input,
+html.dark textarea,
+html.dark [contenteditable="true"] {
+  caret-color: var(--admin-accent, var(--brand-primary));
 }
 
 /* ── A4 Europass / ATS Resume Print Stylesheet ── */

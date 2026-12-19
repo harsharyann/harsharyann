@@ -129,6 +129,7 @@ export function ExperienceTab({
   const { theme } = useTheme();
   const modalPreviewDark = theme === "dark";
   const [modalPreviewFlipped, setModalPreviewFlipped] = useState(false);
+  const [designerPreviewSide, setDesignerPreviewSide] = useState<"both" | "front" | "back">("both");
 
   const experiences = useMemo(() => portfolio.experiences || [], [portfolio.experiences]);
   const isVisible = portfolio.personal?.showExperienceSection !== false;
@@ -1030,30 +1031,215 @@ export function ExperienceTab({
             </div>
           </div>
 
-          {/* Live 1:1 Back Pass Preview with Matching Ribbon Preview (4 cols) */}
-          <div className="lg:col-span-4 flex flex-col items-center justify-center p-4 rounded-2xl bg-slate-950/[0.04] dark:bg-white/[0.03] border border-slate-900/10 dark:border-white/10 space-y-2">
-            <span className="font-mono text-[9.5px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
-              Preview · {previewExp.company}
-            </span>
-            {/* Mini Ribbon Strap & Clip Indicator */}
-            <div className="flex flex-col items-center -mb-2 z-10">
-              <div
-                className="w-7 h-9 rounded-t-md border border-black/25 flex items-center justify-center font-mono text-[6px] font-black uppercase tracking-widest overflow-hidden shadow-xs"
-                style={{ backgroundColor: previewStrapColor, color: previewInkColor }}
-              >
-                <span className="-rotate-90 whitespace-nowrap">{previewExp.company.slice(0, 6)}</span>
+          {/* Live Front & Back Pass Preview with Matching Ribbon Preview (4 cols) */}
+          <div className="lg:col-span-4 flex flex-col items-center justify-center p-3.5 rounded-2xl bg-[var(--background)]/75 border border-[var(--divider)] space-y-2.5">
+            <div className="w-full flex flex-wrap items-center justify-between gap-2">
+              <span className="font-mono text-[9.5px] font-black uppercase tracking-widest text-[var(--muted-foreground)] truncate">
+                Preview · {previewExp.company}
+              </span>
+              <div className="inline-flex p-0.5 rounded-full bg-[var(--surface)] border border-[var(--divider)] shrink-0">
+                {(
+                  [
+                    { id: "both" as const, label: "Both" },
+                    { id: "front" as const, label: "Front" },
+                    { id: "back" as const, label: "Back" },
+                  ]
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setDesignerPreviewSide(opt.id)}
+                    className={`px-2 py-0.5 rounded-full font-mono text-[9px] font-black uppercase cursor-pointer transition-colors ${
+                      designerPreviewSide === opt.id
+                        ? "bg-[var(--brand-indigo)] text-white"
+                        : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
               </div>
-              <div className="w-3.5 h-2 rounded-b-sm bg-gradient-to-r from-stone-200 via-stone-400 to-stone-200 border border-black/30" />
             </div>
-            <div className="w-[218px] h-[324px] rounded-[14px] overflow-hidden shadow-[0_18px_40px_-12px_rgba(0,0,0,0.45)] border-2 border-[var(--border)]/25 dark:border-white/25 bg-[var(--surface)]">
-              <WorkPassBackFace
-                exp={previewExp}
-                personal={portfolio.personal}
-                highlights={previewExp.highlights || []}
-                skills={previewExp.skillsUsed || []}
-                isPreview
-              />
-            </div>
+
+            {(() => {
+              const previewAccent = (previewExp.ribbonColor || "").trim() || (previewIsCurr ? "#059669" : "#b59a6c");
+              const previewPeriod = formatExperiencePeriod(previewExp.period, previewIsCurr);
+              const previewHighlights = previewExp.highlights || [];
+              const previewSkills = previewExp.skillsUsed || [];
+              const isDarkPreview = modalPreviewDark;
+              const frontCard = (
+                <div
+                  className={`relative h-full w-full flex flex-col justify-between p-4 pt-5 select-none ${
+                    isDarkPreview ? "bg-[#191B26] text-[#F5F5F4]" : "bg-[#FAF8F3] text-[#171717]"
+                  }`}
+                >
+                  <div className="absolute top-0 inset-x-0 h-1.5" style={{ backgroundColor: previewAccent }} />
+                  <div
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute inset-2 rounded-[10px] border border-dashed ${
+                      isDarkPreview ? "border-white/12" : "border-black/12"
+                    }`}
+                  />
+                  <div className="relative flex flex-col gap-2.5 pt-1 min-h-0">
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full font-mono text-[9px] font-black uppercase tracking-[0.12em] leading-none border ${
+                          previewIsCurr
+                            ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-700"
+                            : "bg-stone-500/10 border-stone-500/25 opacity-80"
+                        }`}
+                        style={previewIsCurr && isDarkPreview ? { color: "#6ee7b7" } : undefined}
+                      >
+                        {previewIsCurr && <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />}
+                        <span>{previewIsCurr ? "Current" : "Archive"}</span>
+                      </span>
+                      <span className="font-mono text-[9px] font-bold uppercase tracking-[0.12em] opacity-70 truncate">
+                        {previewExp.type || "Experience"}
+                      </span>
+                    </div>
+
+                    <div className="space-y-0.5">
+                      <div className="font-mono text-[12px] font-black uppercase tracking-[0.06em] truncate">
+                        {previewExp.company}
+                      </div>
+                      {previewExp.location && (
+                        <div className="inline-flex items-center gap-1 font-mono text-[9.5px] font-semibold opacity-70 truncate max-w-full">
+                          <MapPin className="w-2.5 h-2.5 shrink-0" style={{ color: previewAccent }} />
+                          <span className="truncate">{previewExp.location}</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <h4
+                      className="text-[18px] font-extrabold tracking-[-0.025em] leading-[1.12] line-clamp-2"
+                      style={{ fontFamily: "'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif" }}
+                    >
+                      {previewExp.role}
+                    </h4>
+
+                    <div
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border font-mono text-[10px] font-bold leading-none max-w-full self-start"
+                      style={{
+                        borderColor: `${previewAccent}66`,
+                        backgroundColor: `${previewAccent}1A`,
+                      }}
+                    >
+                      <Calendar className="w-3 h-3 shrink-0" style={{ color: previewAccent }} />
+                      <span className="truncate">{previewPeriod}</span>
+                    </div>
+
+                    {previewExp.description && (
+                      <p className="text-[11px] leading-[1.4] opacity-80 line-clamp-2">
+                        {previewExp.description}
+                      </p>
+                    )}
+
+                    {previewHighlights[0] && (
+                      <div
+                        className="rounded-lg border-l-[3px] px-2.5 py-1.5 text-[10px] font-medium leading-[1.35] line-clamp-2"
+                        style={{
+                          borderLeftColor: previewAccent,
+                          backgroundColor: isDarkPreview ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)",
+                        }}
+                      >
+                        {previewHighlights[0]}
+                      </div>
+                    )}
+
+                    {previewSkills.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-1 pt-0.5">
+                        {previewSkills.slice(0, 3).map((sk) => (
+                          <span
+                            key={sk}
+                            className={`px-1.5 py-0.5 rounded border font-mono text-[8.5px] font-bold leading-none ${
+                              isDarkPreview ? "bg-[#0D0E15] border-white/15" : "bg-white border-black/15"
+                            }`}
+                          >
+                            {sk}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div
+                    className={`relative pt-2 border-t flex items-center justify-between gap-2 ${
+                      isDarkPreview ? "border-white/15" : "border-black/10"
+                    }`}
+                  >
+                    <div className="font-signature text-[16px] leading-none truncate">
+                      {portfolio.personal?.name || "Harsh Aryan"}
+                    </div>
+                    <span className="px-2 py-0.5 rounded-full border border-current/20 font-mono text-[8px] font-bold uppercase opacity-75">
+                      Front
+                    </span>
+                  </div>
+                </div>
+              );
+
+              const backCard = (
+                <WorkPassBackFace
+                  exp={previewExp}
+                  personal={portfolio.personal}
+                  highlights={previewHighlights}
+                  skills={previewSkills}
+                  isPreview
+                />
+              );
+
+              const strapHeader = (
+                <div className="flex flex-col items-center -mb-1.5 z-10 relative">
+                  <div
+                    className="w-6 h-7 rounded-t-md border border-black/25 flex items-center justify-center font-mono text-[5.5px] font-black uppercase tracking-widest overflow-hidden shadow-xs"
+                    style={{ backgroundColor: previewStrapColor, color: previewInkColor }}
+                  >
+                    <span className="-rotate-90 whitespace-nowrap">{previewExp.company.slice(0, 6)}</span>
+                  </div>
+                  <div className="w-3 h-1.5 rounded-b-sm bg-gradient-to-r from-stone-200 via-stone-400 to-stone-200 border border-black/30" />
+                </div>
+              );
+
+              if (designerPreviewSide === "both") {
+                return (
+                  <div className="w-full grid grid-cols-2 gap-2.5 items-start justify-items-center">
+                    <div className="flex flex-col items-center w-full">
+                      {strapHeader}
+                      <div className="relative w-[138px] h-[205px] rounded-[10px] overflow-hidden shadow-[0_12px_26px_-10px_rgba(0,0,0,0.4)] border border-[var(--border)]/25 dark:border-white/25 bg-[var(--surface)]">
+                        <div className="origin-top-left w-[218px] h-[324px] scale-[0.633]">
+                          {frontCard}
+                        </div>
+                      </div>
+                      <span className="mt-1 font-mono text-[8.5px] font-black uppercase tracking-wider text-[var(--muted-foreground)]">
+                        Front Side
+                      </span>
+                    </div>
+                    <div className="flex flex-col items-center w-full">
+                      {strapHeader}
+                      <div className="relative w-[138px] h-[205px] rounded-[10px] overflow-hidden shadow-[0_12px_26px_-10px_rgba(0,0,0,0.4)] border border-[var(--border)]/25 dark:border-white/25 bg-[var(--surface)]">
+                        <div className="origin-top-left w-[218px] h-[324px] scale-[0.633]">
+                          {backCard}
+                        </div>
+                      </div>
+                      <span className="mt-1 font-mono text-[8.5px] font-black uppercase tracking-wider text-[var(--muted-foreground)]">
+                        Back Side
+                      </span>
+                    </div>
+                  </div>
+                );
+              }
+
+              return (
+                <div className="flex flex-col items-center">
+                  {strapHeader}
+                  <div className="w-[218px] h-[324px] rounded-[14px] overflow-hidden shadow-[0_18px_40px_-12px_rgba(0,0,0,0.45)] border-2 border-[var(--border)]/25 dark:border-white/25 bg-[var(--surface)]">
+                    {designerPreviewSide === "front" ? frontCard : backCard}
+                  </div>
+                  <span className="mt-1.5 font-mono text-[9px] font-black uppercase tracking-wider text-[var(--muted-foreground)]">
+                    {designerPreviewSide === "front" ? "Front Side" : "Back Side"}
+                  </span>
+                </div>
+              );
+            })()}
           </div>
         </div>
       </div>

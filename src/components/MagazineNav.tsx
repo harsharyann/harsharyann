@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Sparkles, Home, User, FolderCode, Award, Mail, Sun, Moon } from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { useTheme } from "./ThemeProvider";
+import { getReadableInkOnHex } from "@/lib/colorExtractor";
 
 const emptySubscribe = () => () => {};
 
@@ -230,7 +231,10 @@ export function MagazineNav() {
       chapter: "01",
       badge: "Bio",
       shortLabel: "About",
-      accentHex: resolveAccentHex(personal?.aboutChapterColor, "#f59e0b"),
+      accentHex: resolveAccentHex(
+        personal?.aboutChapterColor || personal?.aboutPersonaColor,
+        "#f59e0b"
+      ),
       icon: (active) => (
         <User className={`w-4 h-4 transition-transform group-hover:scale-110 ${active ? "stroke-[2.5]" : "stroke-2"}`} />
       ),
@@ -316,6 +320,7 @@ export function MagazineNav() {
 
   const activePage = sections.find((s) => s.id === activeSection);
   const mobileDockAccent = activePage?.accentHex || "#f59e0b";
+  const desktopAccentInk = getReadableInkOnHex(mobileDockAccent, "#FFFFFF", "#171717");
   const showMobileDock = !isCoverOpen && (isScrolled || activeSection !== "cover");
 
   return (
@@ -330,19 +335,29 @@ export function MagazineNav() {
         {/* EXPANDABLE SKETCHBOOK DIRECTORY POPUP */}
         {isOpen && (
           <div
-            className="absolute right-0 top-full mt-3 w-80 bg-[var(--surface)] backdrop-blur-2xl border-2 border-[var(--border)] shadow-[6px_6px_0_var(--border)] dark:shadow-[6px_6px_0_var(--brand-primary)] rounded-2xl p-4 z-50 animate-in fade-in slide-in-from-top-3 duration-150 select-none"
+            className="absolute right-0 top-full mt-3 w-80 bg-[var(--surface)]/95 backdrop-blur-2xl border-2 rounded-2xl p-4 z-50 animate-in fade-in slide-in-from-top-3 duration-150 select-none transition-[border-color,box-shadow] duration-250"
+            style={{
+              borderColor: mobileDockAccent,
+              boxShadow: isLight
+                ? `6px 6px 0 ${mobileDockAccent}, 0 18px 36px -12px rgba(0,0,0,0.2)`
+                : `6px 6px 0 ${mobileDockAccent}, 0 20px 44px -12px rgba(0,0,0,0.75)`,
+            }}
             role="dialog"
             aria-label="Site Navigation Directory"
           >
-            {/* Playful washi tape on top of the directory modal */}
+            {/* Playful washi tape synced to current section accent */}
             <div
-              className="absolute -top-2 left-1/2 -translate-x-1/2 w-16 h-3 bg-amber-400 dark:bg-amber-400 border border-black/30 shadow-xs rotate-[-1deg] rounded-xs pointer-events-none z-10"
+              className="absolute -top-2 left-1/2 -translate-x-1/2 w-16 h-3 border border-black/30 shadow-xs rotate-[-1deg] rounded-xs pointer-events-none z-10 transition-colors duration-250"
+              style={{ backgroundColor: mobileDockAccent }}
               aria-hidden="true"
             />
 
             {/* Header */}
             <div className="flex items-center justify-between pb-3 mb-3 border-b-2 border-dashed border-black/15 dark:border-white/15 font-mono text-[11px] font-black uppercase">
-              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-black text-white dark:bg-white dark:text-black font-black text-[10px] -rotate-1 shadow-[1.5px_1.5px_0_#f59e0b]">
+              <span
+                className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#171717] text-white dark:bg-[#F5F5F4] dark:text-[#171717] font-black text-[10px] -rotate-1"
+                style={{ boxShadow: `2px 2px 0 ${mobileDockAccent}` }}
+              >
                 <span>📑</span> EXPLORE INDEX
               </span>
               <span className="px-2 py-0.5 rounded-full bg-stone-100 dark:bg-stone-800 border border-stone-300 dark:border-stone-700 text-[9px] font-mono text-stone-500 dark:text-stone-400 font-bold">
@@ -397,30 +412,53 @@ export function MagazineNav() {
               {/* Chapter Sections */}
               {sections.map((s) => {
                 const isActive = activeSection === s.id;
-                const theme = NAV_ITEM_THEMES[s.id] || NAV_ITEM_THEMES.about;
+                const rowAccent = s.accentHex;
+                const rowInk = getReadableInkOnHex(rowAccent, "#FFFFFF", "#171717");
                 return (
                   <button
                     key={s.id}
                     type="button"
                     onClick={(e) => handleNavClick(s.id, e)}
                     className={`w-full flex items-center justify-between p-2.5 rounded-xl border-2 transition-all duration-150 group font-mono text-xs font-bold cursor-pointer select-none ${
-                      isActive ? theme.active : theme.inactive
+                      isActive
+                        ? "hover:-translate-y-0.5"
+                        : "border-transparent hover:bg-black/[0.04] dark:hover:bg-white/[0.06] text-[var(--foreground)]"
                     }`}
+                    style={
+                      isActive
+                        ? {
+                            backgroundColor: rowAccent,
+                            color: rowInk,
+                            borderColor: isLight ? "#171717" : "#F5F5F4",
+                            boxShadow: isLight
+                              ? "3px 3px 0 #171717"
+                              : `3px 3px 0 ${rowAccent}66`,
+                          }
+                        : undefined
+                    }
                   >
                     <div className="flex items-center gap-2.5">
                       <span
-                        className={`text-[10px] font-black px-1.5 py-0.5 rounded border ${
+                        className="text-[10px] font-black px-1.5 py-0.5 rounded border"
+                        style={
                           isActive
-                            ? "bg-black text-white dark:bg-black dark:text-white border-black"
-                            : theme.numBadge
-                        }`}
+                            ? {
+                                backgroundColor: rowInk === "#FFFFFF" ? "#171717" : "#171717",
+                                color: rowAccent,
+                                borderColor: "#171717",
+                              }
+                            : {
+                                backgroundColor: `${rowAccent}${isLight ? "1F" : "2B"}`,
+                                color: rowAccent,
+                                borderColor: `${rowAccent}66`,
+                              }
+                        }
                       >
                         {s.chapter}
                       </span>
                       <span
-                        className={`flex items-center justify-center transition-transform group-hover:scale-110 ${
-                          isActive ? "text-black dark:text-black" : theme.iconColor
-                        }`}
+                        className="flex items-center justify-center transition-transform group-hover:scale-110"
+                        style={{ color: isActive ? rowInk : rowAccent }}
                       >
                         {s.icon(isActive)}
                       </span>
@@ -428,12 +466,17 @@ export function MagazineNav() {
                     </div>
 
                     {isActive ? (
-                      <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase text-black bg-white dark:bg-black dark:text-white px-2 py-0.5 rounded-full border border-black shadow-xs">
+                      <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase bg-white text-[#171717] px-2 py-0.5 rounded-full border border-[#171717] shadow-xs">
                         <span>✦</span> CURRENT
                       </span>
                     ) : (
                       <span
-                        className={`text-[9.5px] font-black uppercase px-2 py-0.5 rounded-full border ${theme.tagBadge}`}
+                        className="text-[9.5px] font-black uppercase px-2 py-0.5 rounded-full border"
+                        style={{
+                          backgroundColor: `${rowAccent}${isLight ? "1C" : "26"}`,
+                          color: rowAccent,
+                          borderColor: `${rowAccent}55`,
+                        }}
                       >
                         {s.badge}
                       </span>
@@ -447,23 +490,36 @@ export function MagazineNav() {
 
         {/* ── COMBINED FLOATING PILL: MENU BUTTON + INTEGRATED DESKTOP THEME TOGGLE ── */}
         <div
-          className={`inline-flex items-stretch h-10 rounded-full border-2 transform-gpu transition-[background-color,border-color,box-shadow] duration-200 select-none ${
+          className="inline-flex items-stretch h-10 rounded-full border-2 transform-gpu transition-[background-color,border-color,box-shadow,color] duration-200 select-none"
+          style={
             isOpen
-              ? "bg-[var(--brand-primary)] text-[#171717] border-[#171717] shadow-[3.5px_3.5px_0_#171717] dark:border-[#171717] dark:shadow-[3.5px_3.5px_0_var(--brand-primary)]"
-              : "bg-[var(--surface)] text-[var(--foreground)] border-[var(--border)] shadow-[3.5px_3.5px_0_var(--border)]"
-          }`}
+              ? {
+                  backgroundColor: mobileDockAccent,
+                  color: desktopAccentInk,
+                  borderColor: isLight ? "#171717" : "#F5F5F4",
+                  boxShadow: isLight
+                    ? "3.5px 3.5px 0 #171717"
+                    : `3.5px 3.5px 0 ${mobileDockAccent}88`,
+                }
+              : {
+                  backgroundColor: "var(--surface)",
+                  color: "var(--foreground)",
+                  borderColor: mobileDockAccent,
+                  boxShadow: `3.5px 3.5px 0 ${mobileDockAccent}`,
+                }
+          }
         >
           <button
             type="button"
             onClick={() => setIsOpen(!isOpen)}
-            className="group relative inline-flex items-center gap-2.5 h-full rounded-l-full font-mono text-xs font-black uppercase pl-4 pr-3 cursor-pointer transition-colors duration-150 hover:bg-black/5 dark:hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-indigo-600 dark:focus-visible:outline-amber-300"
+            className="group relative inline-flex items-center gap-2.5 h-full rounded-l-full font-mono text-xs font-black uppercase pl-4 pr-3 cursor-pointer transition-colors duration-150 hover:bg-black/5 dark:hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-[-3px]"
             aria-label="Toggle Menu"
             aria-expanded={isOpen}
           >
             {/* Active Chapter Dot */}
             <span
               className="w-2.5 h-2.5 rounded-full animate-pulse motion-reduce:animate-none flex-shrink-0"
-              style={{ backgroundColor: activePage?.accentHex || "#f59e0b" }}
+              style={{ backgroundColor: isOpen ? desktopAccentInk : mobileDockAccent }}
             />
 
             <span className="tracking-wide leading-none">
@@ -479,13 +535,13 @@ export function MagazineNav() {
             aria-checked={!isLight}
             aria-label={isLight ? "Switch to Dark Mode" : "Switch to Light Mode"}
             title={isLight ? "Switch to Dark Mode" : "Switch to Light Mode"}
-            className={`group/theme relative inline-flex items-center justify-center h-full w-10 pr-0.5 rounded-r-full border-l-[1.5px] cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[var(--brand-indigo)] dark:focus-visible:outline-[var(--brand-primary)] ${
-              isOpen
-                ? "border-[#171717]/20 hover:bg-black/10 text-[#171717]"
-                : isLight
-                  ? "border-[var(--divider)] hover:bg-[#FDE047]/35 text-[var(--highlight-text)]"
-                  : "border-[var(--divider)] hover:bg-white/10 text-[var(--brand-cyan)]"
-            }`}
+            className="group/theme relative inline-flex items-center justify-center h-full w-10 pr-0.5 rounded-r-full border-l-[1.5px] cursor-pointer transition-colors duration-150 hover:bg-black/10 dark:hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-[-3px]"
+            style={{
+              borderLeftColor: isOpen
+                ? `${desktopAccentInk}35`
+                : `${mobileDockAccent}55`,
+              color: isOpen ? desktopAccentInk : mobileDockAccent,
+            }}
           >
             <span className="relative flex items-center justify-center w-4 h-4">
               <Sun

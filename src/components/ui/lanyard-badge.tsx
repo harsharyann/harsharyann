@@ -106,6 +106,84 @@ export function spinStep(s: Spin, target: number, dt: number, drive: number) {
 export function swingAngle(top: Pt, bottom: Pt) {
   return Math.atan2(bottom.x - top.x, bottom.y - top.y)
 }
+
+/** Shared singleton gyroscope/tilt state so all hanging ID cards swing smoothly with phone motion */
+const phoneTilt = {
+  targetX: 0,
+  targetY: 0,
+  x: 0,
+  y: 0,
+  kick: 0,
+  listeners: 0,
+  bound: false,
+  permissionRequested: false,
+}
+
+let lastTiltGamma: number | null = null
+
+function handleDeviceOrientation(e: DeviceOrientationEvent) {
+  if (typeof e.gamma !== "number" || Number.isNaN(e.gamma)) return
+  const clampedGamma = Math.max(-40, Math.min(40, e.gamma))
+  phoneTilt.targetX = clampedGamma / 32
+  if (typeof e.beta === "number" && !Number.isNaN(e.beta)) {
+    const relBeta = Math.max(-35, Math.min(35, e.beta - 45))
+    phoneTilt.targetY = relBeta / 35
+  }
+  if (lastTiltGamma !== null) {
+    const dGamma = clampedGamma - lastTiltGamma
+    if (Math.abs(dGamma) > 0.3) {
+      phoneTilt.kick = Math.max(-2.2, Math.min(2.2, phoneTilt.kick + dGamma * 0.06))
+    }
+  }
+  lastTiltGamma = clampedGamma
+}
+
+function subscribePhoneTilt() {
+  if (typeof window === "undefined" || !("DeviceOrientationEvent" in window)) {
+    return () => {}
+  }
+  phoneTilt.listeners += 1
+  if (!phoneTilt.bound) {
+    const DOE = window.DeviceOrientationEvent as unknown as {
+      requestPermission?: () => Promise<"granted" | "denied">
+    }
+    if (typeof DOE.requestPermission !== "function") {
+      window.addEventListener("deviceorientation", handleDeviceOrientation, { passive: true })
+      phoneTilt.bound = true
+    }
+  }
+  return () => {
+    phoneTilt.listeners = Math.max(0, phoneTilt.listeners - 1)
+    if (phoneTilt.listeners === 0 && phoneTilt.bound) {
+      window.removeEventListener("deviceorientation", handleDeviceOrientation)
+      phoneTilt.bound = false
+      phoneTilt.targetX = 0
+      phoneTilt.targetY = 0
+      phoneTilt.x = 0
+      phoneTilt.y = 0
+      phoneTilt.kick = 0
+      lastTiltGamma = null
+    }
+  }
+}
+
+function requestPhoneTiltPermission() {
+  if (typeof window === "undefined" || phoneTilt.bound || phoneTilt.permissionRequested) return
+  if (!("DeviceOrientationEvent" in window)) return
+  const DOE = window.DeviceOrientationEvent as unknown as {
+    requestPermission?: () => Promise<"granted" | "denied">
+  }
+  if (typeof DOE.requestPermission !== "function") return
+  phoneTilt.permissionRequested = true
+  DOE.requestPermission()
+    .then((state) => {
+      if (state === "granted" && !phoneTilt.bound && phoneTilt.listeners > 0) {
+        window.addEventListener("deviceorientation", handleDeviceOrientation, { passive: true })
+        phoneTilt.bound = true
+      }
+    })
+    .catch(() => {})
+}
 // #endregion
 
 const DISPLAY = '"Oswald", "Bebas Neue", "Arial Narrow", Impact, sans-serif'
@@ -521,6 +599,7 @@ export default function LanyardBadge({
       // On touch devices, never capture or pin the card on pointerdown so native
       // vertical page scrolling and horizontal rack swiping work seamlessly.
       if (isTouch) {
+        requestPhoneTiltPermission()
         drag = { id: e.pointerId, ox: 0, oy: 0, tx: T.x, ty: T.y, sx: x, sy: y, moved: false, isTouch: true }
         return
       }
@@ -572,6 +651,9 @@ export default function LanyardBadge({
     card.addEventListener("pointerup", onUp)
     card.addEventListener("pointercancel", onUp)
 
+    // Subscribe to device orientation so tilting a phone swings the hanging lanyard naturally
+    const unsubscribeTilt = reduced ? () => {} : subscribePhoneTilt()
+
     // ---- loop --------------------------------------------------------------
     let raf = 0
     let acc = 0
@@ -585,6 +667,11 @@ export default function LanyardBadge({
         acc -= STEP
         steps++
         t += STEP
+        // Smoothly ease raw gyroscope tilt
+        phoneTilt.x += (phoneTilt.targetX - phoneTilt.x) * 0.08
+        phoneTilt.y += (phoneTilt.targetY - phoneTilt.y) * 0.08
+        phoneTilt.kick *= 0.9
+
         if (drag && !drag.isTouch) {
           const T = pts[iT]
           T.px = T.x
@@ -594,13 +681,27 @@ export default function LanyardBadge({
         }
         const C = pts[iC]
         if (!reduced && !drag) {
-          // a draught in the room, so the badge is never perfectly still
-          C.x += (22 * Math.sin(t * 0.7) + 12 * Math.sin(t * 1.9)) * STEP * STEP
+          // Gentle room draught + real phone tilt gravity force across strap & card
+          const draught = (22 * Math.sin(t * 0.7) + 12 * Math.sin(t * 1.9)) * STEP * STEP
+          const tiltForceX = phoneTilt.x * GRAVITY * 0.42 * STEP * STEP
+          const tiltForceY = phoneTilt.y * GRAVITY * 0.08 * STEP * STEP
+          for (const p of pts) {
+            if (!p.w) continue
+            p.x += tiltForceX * (p === C ? 1.25 : 0.7)
+            p.y += tiltForceY * 0.4
+          }
+          C.x += draught
         }
         integrate(pts, STEP, GRAVITY, 0.992)
         solve(pts, links, ITER)
         const vx = (C.x - C.px) / STEP
-        spinStep(spin, spinTarget, STEP, vx * 0.03 + (reduced ? 0 : 0.6 * Math.sin(t * 0.5)))
+        const tiltTwist = reduced ? 0 : phoneTilt.x * 0.28 + phoneTilt.kick
+        spinStep(
+          spin,
+          spinTarget,
+          STEP,
+          vx * 0.03 + tiltTwist + (reduced ? 0 : 0.6 * Math.sin(t * 0.5))
+        )
       }
       draw()
       place()
@@ -620,6 +721,7 @@ export default function LanyardBadge({
     observer.observe(root)
 
     return () => {
+      unsubscribeTilt()
       cancelAnimationFrame(raf)
       observer.disconnect()
       card.removeEventListener("pointerdown", onDown)

@@ -39,92 +39,35 @@ export const SKILL_ICON_PRESETS = [
 ];
 
 export const INK_INPUT_CLASS =
-  "w-full px-3.5 py-2.5 rounded-xl bg-[var(--background)] border-[1.5px] border-[var(--border)]/20 dark:border-[var(--divider)] font-mono text-xs text-[var(--foreground)] placeholder:text-[var(--muted-foreground)]/60 focus:bg-[var(--surface)] focus:border-[var(--brand-indigo)] dark:focus:border-[var(--brand-primary)] focus:ring-2 focus:ring-[var(--brand-indigo)]/15 dark:focus:ring-[var(--brand-primary)]/20 focus:outline-none transition-all";
+  "w-full px-3.5 py-2.5 rounded-xl bg-[var(--background)] border-[1.5px] border-[var(--border)]/20 dark:border-white/18 font-mono text-xs text-[var(--foreground)] placeholder:text-[var(--muted-foreground)]/65 focus:bg-[var(--surface)] focus:border-[var(--admin-accent,var(--brand-indigo))] focus:ring-2 focus:ring-[var(--admin-accent,var(--brand-indigo))]/20 focus:outline-none transition-all";
 
 export const INK_CARD_CLASS =
   "admin-liquid-card p-5 sm:p-6 rounded-2xl transition-all";
 
 export const INK_SUBCARD_CLASS =
-  "p-4 rounded-xl bg-[var(--background)] border-[1.5px] border-[var(--divider)] dark:border-[var(--divider)] transition-all";
+  "p-4 rounded-xl bg-[var(--background)]/85 dark:bg-white/[0.04] border-[1.5px] border-[var(--divider)] dark:border-white/15 transition-all";
 
 export const INK_BUTTON_PRIMARY =
-  "px-4 py-2.5 rounded-xl bg-[var(--brand-indigo)] hover:opacity-95 text-white font-mono text-xs font-black uppercase tracking-wider border-[1.5px] border-[#171717] dark:border-white/25 shadow-[2.5px_2.5px_0_#171717] dark:shadow-[2.5px_2.5px_0_rgba(253,224,71,0.35)] hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50";
+  "px-4 py-2.5 rounded-xl bg-[var(--admin-accent,var(--brand-indigo))] hover:brightness-105 text-[var(--admin-accent-ink,#FFFFFF)] font-mono text-xs font-black uppercase tracking-wider border-[1.5px] border-[#171717] dark:border-white/25 shadow-[2.5px_2.5px_0_#171717] dark:shadow-[2.5px_2.5px_0_rgba(0,0,0,0.55)] hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50";
 
 export const INK_BUTTON_SECONDARY =
-  "px-3.5 py-2.5 rounded-xl bg-[var(--surface)] hover:bg-[var(--background)] text-[var(--foreground)] font-mono text-xs font-bold border-[1.5px] border-[var(--border)]/25 dark:border-[var(--divider)] shadow-[2px_2px_0_rgba(23,23,23,0.08)] dark:shadow-none hover:border-[var(--border)]/60 dark:hover:border-[var(--brand-primary)]/50 hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50";
+  "px-3.5 py-2.5 rounded-xl bg-[var(--surface)] hover:bg-[var(--background)] text-[var(--foreground)] font-mono text-xs font-bold border-[1.5px] border-[var(--border)]/25 dark:border-white/18 shadow-[2px_2px_0_rgba(23,23,23,0.08)] dark:shadow-none hover:border-[var(--admin-accent,var(--brand-indigo))] hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50";
 
 export function AdminSectionBanner({
-  chapter,
-  title,
-  subtitle,
-  accentHex = "#6366f1",
-  icon,
   children,
 }: {
-  chapter: string;
-  title: string;
+  chapter?: string;
+  title?: string;
   subtitle?: string;
   accentHex?: string;
   icon?: React.ReactNode;
   children?: React.ReactNode;
 }) {
-  const cleanHex = normalizeHexForPicker(accentHex, "#6366f1");
-  const lightAccent = isLightHex(cleanHex);
+  if (!children) return null;
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border-[1.5px] border-[var(--border)]/20 dark:border-[var(--divider)] bg-[var(--surface)] shadow-[3px_3px_0_rgba(23,23,23,0.09)] dark:shadow-[3px_3px_0_rgba(0,0,0,0.45)]">
-      {/* Crisp Brand-Kit Accent Spine */}
-      <div
-        className="h-1 w-full"
-        style={{ backgroundColor: cleanHex }}
-        aria-hidden="true"
-      />
-      <div className="px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
-        <div className="flex items-start sm:items-center gap-3 min-w-0">
-          {icon && (
-            <div
-              className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl border-[1.5px] border-[#171717] dark:border-white/25 shadow-[2px_2px_0_#171717] dark:shadow-[2px_2px_0_rgba(0,0,0,0.5)] flex items-center justify-center shrink-0"
-              style={{
-                backgroundColor: cleanHex,
-                color: lightAccent ? "#171717" : "#FFFFFF",
-              }}
-              data-keep-ink
-            >
-              {icon}
-            </div>
-          )}
-          <div className="min-w-0 space-y-0.5">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span
-                className="px-2 py-0.5 rounded-md border-[1.5px] border-[#171717] dark:border-white/25 font-mono text-[9px] font-black uppercase tracking-[0.14em] leading-none"
-                style={{
-                  backgroundColor: cleanHex,
-                  color: lightAccent ? "#171717" : "#FFFFFF",
-                }}
-                data-keep-ink
-              >
-                {chapter}
-              </span>
-              <h2
-                className="text-lg sm:text-xl font-extrabold tracking-[-0.03em] text-[var(--foreground)] leading-tight truncate"
-                style={{ fontFamily: "'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif" }}
-              >
-                {title}
-              </h2>
-            </div>
-            {subtitle && (
-              <p className="text-xs text-[var(--muted-foreground)] leading-snug max-w-2xl">
-                {subtitle}
-              </p>
-            )}
-          </div>
-        </div>
-        {children && (
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            {children}
-          </div>
-        )}
-      </div>
+    <div className="flex flex-wrap items-center justify-end gap-2">
+      {children}
     </div>
   );
 }

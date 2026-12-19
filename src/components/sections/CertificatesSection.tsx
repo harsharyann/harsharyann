@@ -136,14 +136,38 @@ export function CertificatesSection({ id = "certificates" }: { id?: string }) {
   const safeIdx = filtered.length > 0 ? Math.min(vaultIndex, filtered.length - 1) : 0
   const currentCert = filtered[safeIdx]
 
+  const touchStartRef = React.useRef<{ x: number; y: number } | null>(null)
+  const [swipeDir, setSwipeDir] = useState<1 | -1>(1)
+
   const goPrev = () => {
     if (filtered.length <= 1) return
+    setSwipeDir(-1)
     setVaultIndex((prev) => (prev - 1 + filtered.length) % filtered.length)
   }
 
   const goNext = () => {
     if (filtered.length <= 1) return
+    setSwipeDir(1)
     setVaultIndex((prev) => (prev + 1) % filtered.length)
+  }
+
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (filtered.length <= 1 || e.touches.length !== 1) return
+    const t = e.touches[0]
+    touchStartRef.current = { x: t.clientX, y: t.clientY }
+  }
+
+  const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    const start = touchStartRef.current
+    touchStartRef.current = null
+    if (!start || filtered.length <= 1 || e.changedTouches.length !== 1) return
+    const t = e.changedTouches[0]
+    const dx = t.clientX - start.x
+    const dy = t.clientY - start.y
+    if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      if (dx < 0) goNext()
+      else goPrev()
+    }
   }
 
   const handleVaultKeyDown = (e: React.KeyboardEvent) => {
@@ -309,16 +333,18 @@ export function CertificatesSection({ id = "certificates" }: { id?: string }) {
         <div
           tabIndex={0}
           onKeyDown={handleVaultKeyDown}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
           aria-label="Certificate ticket vault"
-          className="space-y-5 outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/40"
+          className="space-y-5 touch-pan-y outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/40"
         >
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={`${currentCert.id}-${effectiveStock}-${sectionAccent}`}
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ opacity: 0, x: swipeDir * 36 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -swipeDir * 28 }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             >
               <CertificateTicketCard
                 certificate={currentCert}

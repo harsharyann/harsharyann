@@ -39,6 +39,7 @@ import {
 import { usePortfolio } from "@/context/PortfolioContext";
 import { PortfolioData } from "@/data/portfolioData";
 import { useTheme } from "@/components/ThemeProvider";
+import { getReadableInkOnHex, usePhotoPalette } from "@/lib/colorExtractor";
 import type { ContactMessage } from "./shared";
 import { SocialPlatformIcon } from "@/components/SocialIcons";
 import { resolveVisibleSocialLinks } from "@/lib/socialLinks";
@@ -166,6 +167,53 @@ const SIDEBAR_ITEM_THEMES: Record<AdminTab, SidebarTheme> = {
   },
 };
 
+function normalizeTabHex(raw: string | undefined, fallback: string): string {
+  const v = (raw || "").trim();
+  if (/^#[0-9a-fA-F]{6}$/.test(v)) return v;
+  if (/^#[0-9a-fA-F]{3}$/.test(v)) {
+    const [, r, g, b] = v;
+    return `#${r}${r}${g}${g}${b}${b}`;
+  }
+  return fallback;
+}
+
+/** Resolves each Admin tab's accent hex directly from the live main-page chapter/brand colors */
+function resolveLiveTabAccent(
+  tabId: AdminTab,
+  personal: PortfolioData["personal"] | undefined,
+  coverPhotoAccent: string
+): string {
+  switch (tabId) {
+    case "desktop-cover":
+    case "mobile-cover":
+      return normalizeTabHex(
+        personal?.coverNameAccentColor || personal?.coverRoleTrackColor || coverPhotoAccent,
+        "#f59e0b"
+      );
+    case "about":
+    case "skills":
+      return normalizeTabHex(
+        personal?.aboutChapterColor || personal?.aboutPersonaColor,
+        "#f59e0b"
+      );
+    case "experience":
+      return "#06b6d4";
+    case "projects":
+      return normalizeTabHex(personal?.projectsChapterColor, "#6366f1");
+    case "certificates":
+      return normalizeTabHex(personal?.certificatesChapterColor, "#10b981");
+    case "contact":
+    case "inquiries":
+      return normalizeTabHex(personal?.contactChapterColor, "#f43f5e");
+    case "resume":
+      return normalizeTabHex(personal?.resumeCvAccent, "#003399");
+    case "custom-sections":
+      return "#fde047";
+    default:
+      return "#6366f1";
+  }
+}
+
 function renderSidebarIcon(tabId: AdminTab, className = "w-4 h-4") {
   switch (tabId) {
     case "desktop-cover":
@@ -222,6 +270,12 @@ export default function AdminPage() {
 
   // Portfolio Form State & Smart Initialization (no render-time ref mutation)
   const [portfolio, setPortfolioState] = useState<PortfolioData>(initialData);
+  const coverPhotoSrc =
+    portfolio.personal?.coverPhotoUrl ||
+    portfolio.personal?.desktopPhotoUrl ||
+    portfolio.personal?.mobilePhotoUrl ||
+    "";
+  const coverPhotoPalette = usePhotoPalette(coverPhotoSrc || undefined);
   const [isDirty, setIsDirty] = useState(false);
   const isFormInitializedRef = useRef(false);
   const isDirtyRef = useRef(false);
@@ -885,10 +939,27 @@ export default function AdminPage() {
     g.items.map((item) => ({ ...item, groupLabel: g.groupLabel, chapterNum: g.chapterNum }))
   );
   const currentTabMeta = flatTabs.find((t) => t.id === activeTab) || flatTabs[0];
-  const currentTabTheme = SIDEBAR_ITEM_THEMES[currentTabMeta.id];
+  const adminAccent = resolveLiveTabAccent(
+    currentTabMeta.id,
+    portfolio.personal,
+    coverPhotoPalette.dominant
+  );
+  const adminAccentInk = getReadableInkOnHex(adminAccent, "#FFFFFF", "#171717");
+  const currentTabTheme = {
+    ...SIDEBAR_ITEM_THEMES[currentTabMeta.id],
+    accentHex: adminAccent,
+  };
 
   return (
-    <div className="admin-studio-shell min-h-screen text-[var(--foreground)] selection:bg-[var(--brand-primary)] selection:text-[#171717] font-sans flex flex-col md:flex-row relative">
+    <div
+      className="admin-studio-shell min-h-screen text-[var(--foreground)] selection:bg-[var(--admin-accent)] selection:text-[var(--admin-accent-ink)] font-sans flex flex-col md:flex-row relative"
+      style={
+        {
+          "--admin-accent": adminAccent,
+          "--admin-accent-ink": adminAccentInk,
+        } as React.CSSProperties
+      }
+    >
       <AdminPwaGuideModal
         open={pwa.showGuideModal}
         onClose={() => pwa.setShowGuideModal(false)}
@@ -1138,7 +1209,12 @@ export default function AdminPage() {
 
               {group.items.map((tab) => {
                 const isActive = activeTab === tab.id;
-                const themeStyles = SIDEBAR_ITEM_THEMES[tab.id];
+                const liveHex = resolveLiveTabAccent(
+                  tab.id,
+                  portfolio.personal,
+                  coverPhotoPalette.dominant
+                );
+                const liveInk = getReadableInkOnHex(liveHex, "#FFFFFF", "#171717");
                 const isInboxWithNew = tab.id === "inquiries" && unseenMailCount > 0;
                 const isLightDock = theme !== "dark";
                 return (
@@ -1167,11 +1243,11 @@ export default function AdminPage() {
                           backgroundColor: isLightDock
                             ? "rgba(255, 255, 255, 0.86)"
                             : "rgba(255, 255, 255, 0.10)",
-                          backgroundImage: `linear-gradient(135deg, ${themeStyles.accentHex}${isLightDock ? "2e" : "36"}, transparent 72%)`,
-                          borderColor: `${themeStyles.accentHex}99`,
+                          backgroundImage: `linear-gradient(135deg, ${liveHex}${isLightDock ? "2e" : "36"}, transparent 72%)`,
+                          borderColor: `${liveHex}99`,
                           boxShadow: isLightDock
-                            ? `inset 0 1.5px 1.5px 0 rgba(255,255,255,0.88), 0 3px 12px ${themeStyles.accentHex}30`
-                            : `inset 0 1.5px 1.5px 0 rgba(255,255,255,0.20), 0 3px 14px ${themeStyles.accentHex}40`,
+                            ? `inset 0 1.5px 1.5px 0 rgba(255,255,255,0.88), 0 3px 12px ${liveHex}30`
+                            : `inset 0 1.5px 1.5px 0 rgba(255,255,255,0.20), 0 3px 14px ${liveHex}40`,
                         }}
                       />
                     )}
@@ -1179,16 +1255,19 @@ export default function AdminPage() {
                     <div className={`relative z-10 flex items-center ${isSidebarCollapsed ? "justify-center" : "gap-2.5 min-w-0 flex-1"}`}>
                       <span
                         className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 transition-all duration-200 ${
-                          isActive ? "scale-105" : themeStyles.lightIconBg
+                          isActive ? "scale-105" : ""
                         }`}
                         style={
                           isActive
                             ? {
-                                backgroundColor: themeStyles.accentHex,
-                                color: themeStyles.accentHex.toLowerCase() === "#fde047" ? "#171717" : "#FFFFFF",
-                                boxShadow: `0 0 10px ${themeStyles.accentHex}66`,
+                                backgroundColor: liveHex,
+                                color: liveInk,
+                                boxShadow: `0 0 10px ${liveHex}66`,
                               }
-                            : undefined
+                            : {
+                                backgroundColor: `${liveHex}${isLightDock ? "1F" : "2E"}`,
+                                color: isLightDock ? liveHex : liveHex,
+                              }
                         }
                       >
                         {renderSidebarIcon(tab.id, "w-3.5 h-3.5")}
@@ -1216,8 +1295,8 @@ export default function AdminPage() {
                         <span
                           className="absolute bottom-1 right-1 w-1.5 h-1.5 rounded-full"
                           style={{
-                            backgroundColor: themeStyles.accentHex,
-                            boxShadow: `0 0 6px ${themeStyles.accentHex}`,
+                            backgroundColor: liveHex,
+                            boxShadow: `0 0 6px ${liveHex}`,
                           }}
                         />
                       ) : null
@@ -1234,8 +1313,8 @@ export default function AdminPage() {
                         style={
                           isActive
                             ? {
-                                backgroundColor: `${themeStyles.accentHex}24`,
-                                borderColor: `${themeStyles.accentHex}70`,
+                                backgroundColor: `${liveHex}24`,
+                                borderColor: `${liveHex}70`,
                                 color: isLightDock ? "#171717" : "#F5F5F4",
                               }
                             : {
@@ -1252,8 +1331,8 @@ export default function AdminPage() {
                           <span
                             className="w-1.5 h-1.5 rounded-full"
                             style={{
-                              backgroundColor: themeStyles.accentHex,
-                              boxShadow: `0 0 5px ${themeStyles.accentHex}`,
+                              backgroundColor: liveHex,
+                              boxShadow: `0 0 5px ${liveHex}`,
                             }}
                           />
                         )}
@@ -1263,8 +1342,8 @@ export default function AdminPage() {
                       <span
                         className="relative z-10 w-1.5 h-1.5 rounded-full shrink-0"
                         style={{
-                          backgroundColor: themeStyles.accentHex,
-                          boxShadow: `0 0 6px ${themeStyles.accentHex}`,
+                          backgroundColor: liveHex,
+                          boxShadow: `0 0 6px ${liveHex}`,
                         }}
                       />
                     ) : null}
@@ -1451,7 +1530,12 @@ export default function AdminPage() {
         }`}
       >
         {/* Sticky Desktop Command Bar */}
-        <header className="hidden md:flex sticky top-0 z-30 items-center justify-between gap-4 px-6 py-2.5 bg-[var(--background)]/88 backdrop-blur-md border-b border-[var(--divider)]">
+        <header
+          className="hidden md:flex sticky top-0 z-30 items-center justify-between gap-4 px-6 py-2.5 bg-[var(--background)]/82 backdrop-blur-xl border-b transition-colors duration-300"
+          style={{
+            borderBottomColor: `color-mix(in srgb, ${adminAccent} 38%, var(--divider))`,
+          }}
+        >
           <div className="flex items-center gap-2.5 min-w-0">
             <span
               className="px-2 py-0.5 rounded-md border-[1.5px] border-[#171717] dark:border-white/25 font-mono text-[9px] font-black uppercase tracking-[0.14em] leading-none shrink-0"
