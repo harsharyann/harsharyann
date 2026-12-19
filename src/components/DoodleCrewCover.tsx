@@ -12,7 +12,7 @@ import { resolveVisibleSocialLinks } from "@/lib/socialLinks"
 import { DailySpark } from "./DailySpark"
 import { buildPhotoFallbackChain, getPhotoFramingStyle } from "@/lib/photoFraming"
 import { CoverAffiliationBadge, CoverHeroName } from "./CoverIdentityBlocks"
-import { usePhotoPalette } from "@/lib/colorExtractor"
+import { getReadableInkOnHex, usePhotoPalette } from "@/lib/colorExtractor"
 import { CoverSkillPlayground } from "./CoverSkillPlayground"
 import { resolveValidResumeUrl } from "@/lib/coverSkills"
 import type { PortfolioData } from "@/data/portfolioData"
@@ -991,6 +991,15 @@ export function DoodleCrewCover({
       } ${className || ""}`}
       data-play={play || reduced ? "1" : "0"}
       data-interactive={interactive ? "1" : "0"}
+      style={
+        {
+          "--dcf-photo-primary": photoPalette.dominant,
+          "--dcf-photo-primary-ink": getReadableInkOnHex(photoPalette.dominant),
+          "--dcf-photo-secondary": photoPalette.secondary,
+          "--dcf-photo-secondary-ink": getReadableInkOnHex(photoPalette.secondary),
+          "--dcf-photo-accent": photoPalette.accent,
+        } as React.CSSProperties
+      }
       onPointerMove={onPointerMove}
       onPointerDown={onPointerMove}
       onPointerLeave={onPointerLeave}

@@ -13,7 +13,7 @@ import { buildPhotoFallbackChain, getPhotoFramingStyle } from "@/lib/photoFramin
 import { CoverAffiliationBadge, CoverHeroName } from "./CoverIdentityBlocks";
 import { CoverSkillPlayground } from "./CoverSkillPlayground";
 import { resolveValidResumeUrl } from "@/lib/coverSkills";
-import { extractPhotoPalette, PhotoPalette, DEFAULT_PHOTO_PALETTE } from "@/lib/colorExtractor";
+import { extractPhotoPalette, getReadableInkOnHex, PhotoPalette, DEFAULT_PHOTO_PALETTE } from "@/lib/colorExtractor";
 import type { PortfolioData } from "@/data/portfolioData";
 
 export function MobileDoodleCover({
@@ -201,6 +201,15 @@ export function MobileDoodleCover({
             : "dcf-preview-light dcf-preview-light-mobile"
           : ""
       } select-none bg-[var(--background)] text-[var(--foreground)] flex flex-col justify-between overflow-hidden transition-colors duration-300`}
+      style={
+        {
+          "--dcf-photo-primary": photoPalette.dominant,
+          "--dcf-photo-primary-ink": getReadableInkOnHex(photoPalette.dominant),
+          "--dcf-photo-secondary": photoPalette.secondary,
+          "--dcf-photo-secondary-ink": getReadableInkOnHex(photoPalette.secondary),
+          "--dcf-photo-accent": photoPalette.accent,
+        } as React.CSSProperties
+      }
       aria-label="Harsh Aryan Portfolio Mobile Cover"
     >
       {/* ── ADAPTIVE LIQUID GLASSMORPHISM WALLPAPER BACKDROP (Light & Dark Adaptive) ── */}

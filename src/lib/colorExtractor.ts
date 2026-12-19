@@ -348,6 +348,30 @@ export function hexToRgba(hex: string, alpha: number): string {
 }
 
 /**
+ * Returns a high-contrast ink hex (`#171717` or `#FAF8F3`) for text/icons placed
+ * on top of an arbitrary extracted photo color.
+ */
+export function getReadableInkOnHex(hex: string | undefined, lightInk = "#FAF8F3", darkInk = "#171717"): string {
+  const clean = (hex || "").replace("#", "").trim();
+  let r = 245;
+  let g = 158;
+  let b = 11;
+  if (clean.length === 3) {
+    r = parseInt(clean[0] + clean[0], 16);
+    g = parseInt(clean[1] + clean[1], 16);
+    b = parseInt(clean[2] + clean[2], 16);
+  } else if (clean.length === 6) {
+    r = parseInt(clean.slice(0, 2), 16);
+    g = parseInt(clean.slice(2, 4), 16);
+    b = parseInt(clean.slice(4, 6), 16);
+  }
+  if (Number.isNaN(r) || Number.isNaN(g) || Number.isNaN(b)) return darkInk;
+  // Relative luminance (sRGB)
+  const luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  return luminance > 0.56 ? darkInk : lightInk;
+}
+
+/**
  * React hook returning the dynamically extracted PhotoPalette for an image source.
  */
 export function usePhotoPalette(

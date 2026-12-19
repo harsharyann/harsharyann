@@ -695,14 +695,16 @@ html:not(.dark) .dcf-btn.is-contact:hover:not(.dcf-preview-dark *), .dcf-preview
 }
 
 html:not(.dark) .dcf-btn.is-resume:not(.dcf-preview-dark *), .dcf-preview-light .dcf-btn.is-resume{
-  background: #FDE047 !important;
+  background: var(--dcf-photo-primary, var(--brand-primary)) !important;
   border: 2px solid #171717 !important;
-  color: #171717 !important;
+  color: var(--dcf-photo-primary-ink, #171717) !important;
   box-shadow: 3px 3px 0 #171717 !important;
   font-weight: 800;
+  transition: background-color 0.3s ease, color 0.3s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 html:not(.dark) .dcf-btn.is-resume:hover:not(.dcf-preview-dark *), .dcf-preview-light .dcf-btn.is-resume:hover{
-  background: #FACC15 !important;
+  background: var(--dcf-photo-secondary, var(--dcf-photo-primary, var(--brand-primary))) !important;
+  color: var(--dcf-photo-secondary-ink, var(--dcf-photo-primary-ink, #171717)) !important;
   transform: translate(-2px, -2px) rotate(-1deg);
   box-shadow: 4.5px 4.5px 0 #171717 !important;
 }
@@ -711,13 +713,18 @@ html:not(.dark) .dcf-btn.is-resume:hover:not(.dcf-preview-dark *), .dcf-preview-
   align-items: center;
   padding: 2px 6px;
   border-radius: 999px;
-  background: #171717;
-  color: #FDE047;
+  background: var(--dcf-photo-primary-ink, #171717);
+  color: var(--dcf-photo-primary, #FDE047);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 9px;
   font-weight: 900;
   letter-spacing: 0.08em;
   line-height: 1;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+.dcf-btn.is-resume:hover .dcf-resume-tag {
+  background: var(--dcf-photo-secondary-ink, #171717);
+  color: var(--dcf-photo-secondary, var(--dcf-photo-primary, #FDE047));
 }
 
 /* Cute blushing cheeks */
@@ -1041,18 +1048,20 @@ html.dark .dcf-btn.is-outline:hover svg path:not([fill="none"]):not(.dcf-preview
 }
 
 html.dark .dcf-btn.is-resume:not(.dcf-preview-light *), .dcf-preview-dark .dcf-btn.is-resume{
-  background: #FDE047 !important;
-  color: #171717 !important;
-  border: 2px solid #FDE047 !important;
-  box-shadow: 3px 3px 0 #6366F1 !important;
+  background: var(--dcf-photo-primary, var(--brand-primary)) !important;
+  color: var(--dcf-photo-primary-ink, #171717) !important;
+  border: 2px solid var(--dcf-photo-primary, var(--brand-primary)) !important;
+  box-shadow: 3px 3px 0 var(--dcf-photo-secondary, var(--brand-indigo)) !important;
   font-weight: 800;
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 html.dark .dcf-btn.is-resume:hover:not(.dcf-preview-light *), .dcf-preview-dark .dcf-btn.is-resume:hover{
-  background: #FEF08A !important;
-  color: #171717 !important;
+  background: var(--dcf-photo-secondary, var(--dcf-photo-primary, var(--brand-primary))) !important;
+  color: var(--dcf-photo-secondary-ink, var(--dcf-photo-primary-ink, #171717)) !important;
+  border-color: var(--dcf-photo-secondary, var(--dcf-photo-primary, var(--brand-primary))) !important;
   transform: translate(-2px, -2px) rotate(-1deg);
-  box-shadow: 4.5px 4.5px 0 #6366F1 !important;
+  box-shadow: 4.5px 4.5px 0 var(--dcf-photo-primary, var(--brand-indigo)) !important;
 }
 
 html.dark .dcf-bubble:not(.dcf-preview-light *), .dcf-preview-dark .dcf-bubble{
@@ -1451,7 +1460,7 @@ html.dark .dcf-hero-headline-text:not(.dcf-preview-light *), .dcf-preview-dark .
   stroke: #ffffff;
 }
 
-/* Enter Portfolio Hero CTA Button — Crisp Editorial Neo-Brutalist Command Pill */
+/* Enter Portfolio Hero CTA Button — Photo-Adaptive Editorial Neo-Brutalist Command Pill */
 .dcf-enter-cta-btn {
   position: relative !important;
   display: inline-flex !important;
@@ -1465,16 +1474,16 @@ html.dark .dcf-hero-headline-text:not(.dcf-preview-light *), .dcf-preview-dark .
   color: var(--background) !important;
   border: 2px solid var(--foreground) !important;
   border-radius: 999px !important;
-  box-shadow: 4px 4px 0 var(--brand-primary) !important;
+  box-shadow: 4px 4px 0 var(--dcf-photo-primary, var(--brand-primary)) !important;
   font-family: 'Space Grotesk', system-ui, sans-serif !important;
   cursor: pointer !important;
   user-select: none !important;
   transform: translate3d(0, 0, 0);
   transition:
     transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
     color 0.24s ease,
-    border-color 0.24s ease !important;
+    border-color 0.28s ease !important;
 }
 
 .dcf-enter-cta-btn::before {
@@ -1482,16 +1491,16 @@ html.dark .dcf-hero-headline-text:not(.dcf-preview-light *), .dcf-preview-dark .
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--brand-primary);
+  background: var(--dcf-photo-primary, var(--brand-primary));
   transform: translate3d(0, 102%, 0);
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
 }
 
 .dcf-enter-cta-btn:hover {
-  color: #171717 !important;
+  color: var(--dcf-photo-primary-ink, #171717) !important;
   border-color: #171717 !important;
   transform: translate3d(-2px, -2px, 0) !important;
-  box-shadow: 6px 6px 0 #171717 !important;
+  box-shadow: 6px 6px 0 var(--dcf-photo-secondary, #171717) !important;
 }
 
 .dcf-enter-cta-btn:hover::before {
@@ -1500,7 +1509,7 @@ html.dark .dcf-hero-headline-text:not(.dcf-preview-light *), .dcf-preview-dark .
 
 .dcf-enter-cta-btn:active {
   transform: translate3d(2px, 2px, 0) !important;
-  box-shadow: 1.5px 1.5px 0 #171717 !important;
+  box-shadow: 1.5px 1.5px 0 var(--dcf-photo-secondary, #171717) !important;
   transition-duration: 0.08s !important;
 }
 
@@ -1520,18 +1529,18 @@ html.dark .dcf-hero-headline-text:not(.dcf-preview-light *), .dcf-preview-dark .
   width: 32px;
   height: 32px;
   border-radius: 999px;
-  background: var(--brand-primary);
-  color: #171717;
+  background: var(--dcf-photo-primary, var(--brand-primary));
+  color: var(--dcf-photo-primary-ink, #171717);
   flex-shrink: 0;
   transition:
     transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 0.24s ease,
-    color 0.24s ease;
+    background-color 0.28s ease,
+    color 0.28s ease;
 }
 
 .dcf-enter-cta-btn:hover .dcf-enter-cta-icon {
-  background: #171717;
-  color: var(--brand-primary);
+  background: var(--dcf-photo-primary-ink, #171717);
+  color: var(--dcf-photo-primary, var(--brand-primary));
   transform: translate3d(0, 2px, 0) scale(1.04);
 }
 
@@ -1548,31 +1557,31 @@ html.dark .dcf-enter-cta-btn:not(.dcf-preview-light *),
   background: #FAF8F3 !important;
   color: #171717 !important;
   border: 2px solid #FAF8F3 !important;
-  box-shadow: 4px 4px 0 var(--brand-primary) !important;
+  box-shadow: 4px 4px 0 var(--dcf-photo-primary, var(--brand-primary)) !important;
 }
 
 html.dark .dcf-enter-cta-btn:hover:not(.dcf-preview-light *),
 .dcf-preview-dark .dcf-enter-cta-btn:hover {
-  color: #171717 !important;
-  border-color: var(--brand-primary) !important;
-  box-shadow: 6px 6px 0 var(--brand-indigo) !important;
+  color: var(--dcf-photo-primary-ink, #171717) !important;
+  border-color: var(--dcf-photo-primary, var(--brand-primary)) !important;
+  box-shadow: 6px 6px 0 var(--dcf-photo-secondary, var(--brand-indigo)) !important;
 }
 
 html.dark .dcf-enter-cta-btn:active:not(.dcf-preview-light *),
 .dcf-preview-dark .dcf-enter-cta-btn:active {
-  box-shadow: 1.5px 1.5px 0 var(--brand-indigo) !important;
+  box-shadow: 1.5px 1.5px 0 var(--dcf-photo-secondary, var(--brand-indigo)) !important;
 }
 
 html.dark .dcf-enter-cta-btn:not(.dcf-preview-light *) .dcf-enter-cta-icon,
 .dcf-preview-dark .dcf-enter-cta-btn .dcf-enter-cta-icon {
-  background: #171717;
-  color: var(--brand-primary);
+  background: var(--dcf-photo-primary, #171717);
+  color: var(--dcf-photo-primary-ink, var(--brand-primary));
 }
 
 html.dark .dcf-enter-cta-btn:hover:not(.dcf-preview-light *) .dcf-enter-cta-icon,
 .dcf-preview-dark .dcf-enter-cta-btn:hover .dcf-enter-cta-icon {
-  background: #171717;
-  color: #FAF8F3;
+  background: var(--dcf-photo-primary-ink, #171717);
+  color: var(--dcf-photo-primary, #FAF8F3);
 }
 
 @media (prefers-reduced-motion: reduce) {
