@@ -12,7 +12,7 @@ import { resolveVisibleSocialLinks } from "@/lib/socialLinks"
 import { DailySpark } from "./DailySpark"
 import { buildPhotoFallbackChain, getPhotoFramingStyle } from "@/lib/photoFraming"
 import { CoverAffiliationBadge, CoverHeroName } from "./CoverIdentityBlocks"
-import { getReadableInkOnHex, usePhotoPalette } from "@/lib/colorExtractor"
+import { getReadableInkOnHex, hexToRgba, usePhotoPalette } from "@/lib/colorExtractor"
 import { CoverSkillPlayground } from "./CoverSkillPlayground"
 import { resolveValidResumeUrl } from "@/lib/coverSkills"
 import type { PortfolioData } from "@/data/portfolioData"
@@ -1082,10 +1082,14 @@ export function DoodleCrewCover({
                   : "max-w-[265px] sm:max-w-[295px] lg:max-w-[325px]"
               }`}
             >
-              {/* Subtle Washi Tape Pin */}
+              {/* Subtle Photo-Adaptive Washi Tape Pin */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -top-2.5 left-1/2 -translate-x-1/2 w-20 h-4 bg-[#FDE047]/65 dark:bg-[#A78BFA]/45 border border-dashed border-[#171717]/30 dark:border-white/35 rounded-[2px] rotate-[1.4deg] z-20"
+                className="pointer-events-none absolute -top-2.5 left-1/2 -translate-x-1/2 w-20 h-4 border border-dashed rounded-[2px] rotate-[1.4deg] z-20 transition-colors duration-500 backdrop-blur-[2px]"
+                style={{
+                  backgroundColor: hexToRgba(photoPalette.dominant, isDark ? 0.52 : 0.62),
+                  borderColor: isDark ? "rgba(255,255,255,0.38)" : "rgba(23,23,23,0.3)",
+                }}
               />
               {/* Photo Inset Frame */}
               <div className={`relative w-full rounded-2xl overflow-hidden border-2 border-black/20 dark:border-white/20 bg-stone-200 dark:bg-stone-900 shadow-inner group ${isCentered ? "aspect-square" : "aspect-[4/5]"}`}>

@@ -363,7 +363,11 @@ export default async function RootLayout({
                   var isMobileViewport = window.matchMedia('(max-width: 767px)').matches;
                   var saved = localStorage.getItem('portfolio-theme');
                   var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                  var useDark = isMobileViewport ? prefersDark : (saved === 'dark' || (!saved && prefersDark));
+                  var hash = window.location.hash;
+                  var coverDismissed = sessionStorage.getItem('socius_cover_dismissed') === 'true' || Boolean(hash && hash !== '#cover' && hash !== '#');
+                  var useDark = (isMobileViewport && !coverDismissed)
+                    ? prefersDark
+                    : (saved === 'dark' || (!saved && prefersDark));
                   if (useDark) {
                     document.documentElement.classList.add('dark');
                     document.documentElement.classList.remove('light');

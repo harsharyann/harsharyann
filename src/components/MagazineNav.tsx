@@ -589,7 +589,7 @@ export function MagazineNav() {
               key={s.id}
               type="button"
               onClick={(e) => handleNavClick(s.id, e)}
-              className={`flex-1 relative flex flex-col items-center justify-center py-1.5 px-2 rounded-full transition-all duration-300 active:scale-90 cursor-pointer overflow-hidden border ${
+              className={`flex-1 min-w-0 relative flex flex-col items-center justify-center py-1.5 px-1 rounded-full transition-all duration-300 active:scale-90 cursor-pointer overflow-hidden border ${
                 isActive
                   ? "text-black dark:text-white font-black bg-white/90 dark:bg-white/15 backdrop-blur-xl"
                   : "border-transparent text-stone-500 dark:text-stone-400 hover:text-black dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10"
@@ -620,7 +620,7 @@ export function MagazineNav() {
                 {s.icon(isActive)}
               </span>
               <span
-                className="relative z-10 text-[9.5px] font-mono tracking-tight font-black uppercase mt-0.5 transition-colors duration-300"
+                className="relative z-10 text-[8.5px] min-[390px]:text-[9px] font-mono tracking-tight font-black uppercase mt-0.5 transition-colors duration-300 truncate max-w-full"
                 style={{ color: isActive ? (isLight ? "#171717" : "#f5f5f4") : undefined }}
               >
                 {s.shortLabel}
@@ -639,6 +639,28 @@ export function MagazineNav() {
             </button>
           );
         })}
+
+        {/* Compact Mobile Dock Theme Toggle (Light / Dark) */}
+        <button
+          type="button"
+          onClick={toggleTheme}
+          role="switch"
+          aria-checked={!isLight}
+          aria-label={isLight ? "Switch to Dark Mode" : "Switch to Light Mode"}
+          title={isLight ? "Switch to Dark Mode" : "Switch to Light Mode"}
+          className="shrink-0 w-8 h-8 rounded-full border-[1.5px] flex items-center justify-center cursor-pointer active:scale-90 transition-all duration-200 ml-0.5 mr-0.5"
+          style={{
+            borderColor: `${mobileDockAccent}66`,
+            backgroundColor: isLight ? "rgba(255,253,250,0.92)" : "rgba(25,27,38,0.92)",
+            color: mobileDockAccent,
+          }}
+        >
+          {isLight ? (
+            <Sun className="w-3.5 h-3.5 stroke-[2.4]" aria-hidden="true" />
+          ) : (
+            <Moon className="w-3.5 h-3.5 stroke-[2.4]" aria-hidden="true" />
+          )}
+        </button>
       </nav>
     </>
   );

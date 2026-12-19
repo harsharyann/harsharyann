@@ -104,7 +104,7 @@ export function SiteFooter() {
             <nav
               aria-label="Site Directory"
               onMouseLeave={() => setHoveredId(null)}
-              className="flex items-center justify-start lg:justify-center gap-1 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden py-0.5"
+              className="flex flex-wrap items-center justify-center gap-1 sm:gap-1.5 py-0.5"
             >
               {directoryItems.map((item) => {
                 const isHovered = hoveredId === item.id;

@@ -666,15 +666,22 @@ html:not(.dark) .dcf-squiggle-line path:not(.dcf-preview-dark *) { stroke: #ea58
 
 /* Action Buttons in Light Mode — Clear Hierarchy: Primary Projects / Calm Secondary Outlines / Subtle Résumé */
 html:not(.dark) .dcf-btn.is-projects:not(.dcf-preview-dark *), .dcf-preview-light .dcf-btn.is-projects{
-  background: var(--brand-indigo) !important;
-  border: 2px solid #000000 !important;
-  color: #ffffff !important;
-  box-shadow: 3px 3px 0 #1e1b4b !important;
+  background: var(--dcf-photo-secondary, var(--brand-indigo)) !important;
+  border: 2px solid #171717 !important;
+  color: var(--dcf-photo-secondary-ink, #ffffff) !important;
+  box-shadow: 3px 3px 0 #171717 !important;
   font-weight: 800;
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+html:not(.dark) .dcf-btn.is-projects svg path:not(.dcf-preview-dark *), .dcf-preview-light .dcf-btn.is-projects svg path{
+  fill: currentColor !important;
+  stroke: currentColor !important;
 }
 html:not(.dark) .dcf-btn.is-projects:hover:not(.dcf-preview-dark *), .dcf-preview-light .dcf-btn.is-projects:hover{
-  background: #4f46e5 !important;
-  box-shadow: 4.5px 4.5px 0 #1e1b4b !important;
+  background: var(--dcf-photo-primary, #4f46e5) !important;
+  color: var(--dcf-photo-primary-ink, #171717) !important;
+  transform: translate(-2px, -2px) rotate(1deg);
+  box-shadow: 4.5px 4.5px 0 #171717 !important;
 }
 
 html:not(.dark) .dcf-btn.is-about:not(.dcf-preview-dark *), .dcf-preview-light .dcf-btn.is-about,
@@ -1003,19 +1010,23 @@ html.dark .dcf-squiggle-line path:not(.dcf-preview-light *), .dcf-preview-dark .
 }
 
 html.dark .dcf-btn.is-solid:not(.dcf-preview-light *), .dcf-preview-dark .dcf-btn.is-solid {
-  background: var(--brand-indigo);
-  color: #ffffff;
-  border-color: #ffffff;
-  box-shadow: 3px 3px 0 #ffffff;
+  background: var(--dcf-photo-secondary, var(--brand-indigo));
+  color: var(--dcf-photo-secondary-ink, #ffffff);
+  border-color: var(--dcf-photo-secondary, #ffffff);
+  box-shadow: 3px 3px 0 var(--dcf-photo-primary, var(--brand-primary));
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 html.dark .dcf-btn.is-solid svg path:not(.dcf-preview-light *), .dcf-preview-dark .dcf-btn.is-solid svg path {
-  fill: #ffffff;
-  stroke: #ffffff;
+  fill: currentColor;
+  stroke: currentColor;
 }
 
 html.dark .dcf-btn.is-solid:hover:not(.dcf-preview-light *), .dcf-preview-dark .dcf-btn.is-solid:hover{
-  box-shadow: 5px 5px 0 #ffffff;
+  background: var(--dcf-photo-primary, var(--brand-primary));
+  color: var(--dcf-photo-primary-ink, #171717);
+  border-color: var(--dcf-photo-primary, var(--brand-primary));
+  box-shadow: 5px 5px 0 var(--dcf-photo-secondary, #ffffff);
 }
 
 html.dark .dcf-btn.is-outline:not(.dcf-preview-light *), .dcf-preview-dark .dcf-btn.is-outline{

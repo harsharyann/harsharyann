@@ -11,7 +11,7 @@ import { buildPhotoFallbackChain, getPhotoFramingStyle } from "@/lib/photoFramin
 import { CoverAffiliationBadge, CoverHeroName } from "./CoverIdentityBlocks";
 import { CoverSkillPlayground } from "./CoverSkillPlayground";
 import { resolveValidResumeUrl } from "@/lib/coverSkills";
-import { extractPhotoPalette, getReadableInkOnHex, PhotoPalette, DEFAULT_PHOTO_PALETTE } from "@/lib/colorExtractor";
+import { extractPhotoPalette, getReadableInkOnHex, hexToRgba, PhotoPalette, DEFAULT_PHOTO_PALETTE } from "@/lib/colorExtractor";
 import type { PortfolioData } from "@/data/portfolioData";
 
 export function MobileDoodleCover({
@@ -33,6 +33,17 @@ export function MobileDoodleCover({
 
   useEffect(() => {
     if (isPreview || typeof window === "undefined") return;
+    // Only force OS theme while the mobile cover is actually active (never clobber user's in-portfolio choice on refresh)
+    const hash = window.location.hash;
+    const isAlreadyInside =
+      sessionStorage.getItem("socius_cover_dismissed") === "true" ||
+      Boolean(hash && hash !== "#cover" && hash !== "#");
+    if (isAlreadyInside) {
+      queueMicrotask(() => {
+        setSystemIsDark(document.documentElement.classList.contains("dark"));
+      });
+      return;
+    }
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
     const syncToDeviceTheme = (dark: boolean) => {
       setSystemIsDark(dark);
@@ -177,11 +188,27 @@ export function MobileDoodleCover({
 
   useEffect(() => {
     let alive = true;
-    if (displayPhotoSrc) {
-      extractPhotoPalette(displayPhotoSrc, DEFAULT_PHOTO_PALETTE).then((pal) => {
-        if (alive && pal) setPhotoPalette(pal);
-      });
-    }
+    if (!displayPhotoSrc) return;
+    const cacheKey = `cover_palette_v1:${displayPhotoSrc}`;
+    try {
+      const cached = sessionStorage.getItem(cacheKey);
+      if (cached) {
+        const parsed = JSON.parse(cached) as PhotoPalette;
+        if (parsed?.dominant && parsed?.secondary && parsed?.accent) {
+          queueMicrotask(() => {
+            if (alive) setPhotoPalette(parsed);
+          });
+        }
+      }
+    } catch {}
+    extractPhotoPalette(displayPhotoSrc, DEFAULT_PHOTO_PALETTE).then((pal) => {
+      if (alive && pal) {
+        setPhotoPalette(pal);
+        try {
+          sessionStorage.setItem(cacheKey, JSON.stringify(pal));
+        } catch {}
+      }
+    });
     return () => {
       alive = false;
     };
@@ -307,16 +334,16 @@ export function MobileDoodleCover({
         />
       ))}
 
-      {/* ── 1. TOP BAR: CENTERED CANDY SOCIAL ICONS (Theme auto-follows phone settings) ── */}
+      {/* ── 1. TOP BAR: LEFT-ALIGNED CANDY SOCIAL ICONS (Theme auto-follows phone settings) ── */}
       <header
         onClick={(e) => e.stopPropagation()}
         onTouchStart={(e) => e.stopPropagation()}
         onTouchEnd={(e) => e.stopPropagation()}
-        className={`relative z-30 w-full flex items-center justify-center gap-2 px-4 ${
-          isPreview ? "pt-4" : "pt-3.5"
+        className={`relative z-30 w-full flex items-center justify-start gap-2 px-4 ${
+          isPreview ? "pt-4 pb-1" : "pt-4 pb-2"
         } shrink-0`}
       >
-        <div className="flex flex-wrap items-center justify-center gap-2 max-w-full">
+        <div className="flex flex-wrap items-center justify-start gap-2 max-w-full">
           {visibleSocials.map((item) => (
             <a
               key={item.id}
@@ -342,11 +369,15 @@ export function MobileDoodleCover({
       </header>
 
       {/* ── 2. STUDIO PORTRAIT PHOTO PLAQUE (Full Hero Proportions on Phone + Liquid Glass Surface) ── */}
-      <div className="relative z-20 flex-1 min-h-0 w-full flex items-center justify-center px-4 py-2">
+      <div className="relative z-20 flex-1 min-h-0 w-full flex items-center justify-center px-4 py-3">
         <div className="relative w-full max-w-[305px] h-full max-h-[365px] min-h-[140px] -rotate-[1deg] rounded-3xl bg-[var(--surface)]/92 backdrop-blur-xl border-2 border-[var(--border)] shadow-[6px_6px_0_var(--border),inset_0_1px_0_rgba(255,255,255,0.65)] dark:shadow-[6px_6px_0_var(--border),inset_0_1px_0_rgba(255,255,255,0.12)] p-2.5 flex flex-col gap-2">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-2 left-1/2 -translate-x-1/2 w-16 h-3.5 bg-[#FDE047]/65 dark:bg-[#A78BFA]/45 border border-dashed border-[#171717]/30 dark:border-white/35 rounded-[2px] rotate-[1.2deg] z-20"
+            className="pointer-events-none absolute -top-2 left-1/2 -translate-x-1/2 w-16 h-3.5 border border-dashed rounded-[2px] rotate-[1.2deg] z-20 transition-colors duration-500 backdrop-blur-[2px]"
+            style={{
+              backgroundColor: hexToRgba(photoPalette.dominant, isDark ? 0.52 : 0.62),
+              borderColor: isDark ? "rgba(255,255,255,0.38)" : "rgba(23,23,23,0.3)",
+            }}
           />
           {/* Photo Inset Frame */}
           <div className="relative flex-1 min-h-0 w-full rounded-2xl overflow-hidden border-2 border-black/20 dark:border-white/20 bg-stone-200 dark:bg-stone-900 shadow-inner">
@@ -435,18 +466,31 @@ export function MobileDoodleCover({
           onTouchStart={(e) => e.stopPropagation()}
           onTouchEnd={(e) => e.stopPropagation()}
         >
-          <a
-            href="#projects"
-            onClick={(e) => {
-              e.preventDefault();
-              leaveToSection("projects");
-            }}
-            className="inline-flex items-center gap-1 h-8 px-2.5 rounded-full border-2 border-black dark:border-white bg-indigo-600 dark:bg-white text-white dark:text-black font-['Space_Grotesk'] text-[10.5px] min-[400px]:text-[11px] font-extrabold shadow-[2.5px_2.5px_0_#1e1b4b] dark:shadow-[2.5px_2.5px_0_#6366f1] active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-amber-300 transition-all cursor-pointer whitespace-nowrap"
-          >
-            <Zap className="w-3 h-3 fill-current shrink-0" aria-hidden="true" />
-            <span>{portfolio?.personal?.desktopProjectsBtnText || "Explore Projects"}</span>
-            <span className="text-[10px]" aria-hidden="true">↗</span>
-          </a>
+          {(() => {
+            const secondaryBg = photoPalette.secondary;
+            const secondaryInk = getReadableInkOnHex(secondaryBg, "#FFFFFF", "#171717");
+            const shadowColor = isDark ? photoPalette.dominant : "#171717";
+            return (
+              <a
+                href="#projects"
+                onClick={(e) => {
+                  e.preventDefault();
+                  leaveToSection("projects");
+                }}
+                className="inline-flex items-center gap-1 h-8 px-2.5 rounded-full border-2 font-['Space_Grotesk'] text-[10.5px] min-[400px]:text-[11px] font-extrabold active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-amber-300 transition-all duration-300 cursor-pointer whitespace-nowrap"
+                style={{
+                  backgroundColor: secondaryBg,
+                  color: secondaryInk,
+                  borderColor: isDark && secondaryInk === "#FFFFFF" ? "rgba(255,255,255,0.65)" : "#171717",
+                  boxShadow: `2.5px 2.5px 0 ${shadowColor}`,
+                }}
+              >
+                <Zap className="w-3 h-3 fill-current shrink-0" aria-hidden="true" />
+                <span>{portfolio?.personal?.desktopProjectsBtnText || "Explore Projects"}</span>
+                <span className="text-[10px]" aria-hidden="true">↗</span>
+              </a>
+            );
+          })()}
 
           <a
             href="#about"
@@ -472,24 +516,39 @@ export function MobileDoodleCover({
             <span>{portfolio?.personal?.desktopContactBtnText || "Contact Desk"}</span>
           </a>
 
-          {validResumeUrl && (
-            <a
-              href={validResumeUrl}
-              target={validResumeUrl.startsWith("http") ? "_blank" : undefined}
-              rel={validResumeUrl.startsWith("http") ? "noopener noreferrer" : undefined}
-              onClick={(e) => {
-                if (isPreview) e.preventDefault();
-              }}
-              aria-label="Open Resume"
-              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border-2 border-[#171717] bg-[#FDE047] text-[#171717] shadow-[2.5px_2.5px_0_#171717] dark:shadow-[2.5px_2.5px_0_#6366F1] font-['Space_Grotesk'] text-[11px] font-extrabold active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-amber-300 transition-all cursor-pointer whitespace-nowrap"
-            >
-              <FileText className="w-3 h-3 shrink-0" aria-hidden="true" />
-              <span>Resume</span>
-              <span className="px-1.5 py-[1px] rounded-full bg-[#171717] text-[#FDE047] font-mono text-[8px] font-black leading-none tracking-wider" aria-hidden="true">
-                CV
-              </span>
-            </a>
-          )}
+          {validResumeUrl && (() => {
+            const primaryBg = photoPalette.dominant;
+            const primaryInk = getReadableInkOnHex(primaryBg, "#FFFFFF", "#171717");
+            const shadowColor = isDark ? photoPalette.secondary : "#171717";
+            return (
+              <a
+                href={validResumeUrl}
+                target={validResumeUrl.startsWith("http") ? "_blank" : undefined}
+                rel={validResumeUrl.startsWith("http") ? "noopener noreferrer" : undefined}
+                onClick={(e) => {
+                  if (isPreview) e.preventDefault();
+                }}
+                aria-label="Open Resume"
+                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border-2 font-['Space_Grotesk'] text-[11px] font-extrabold active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-amber-300 transition-all duration-300 cursor-pointer whitespace-nowrap"
+                style={{
+                  backgroundColor: primaryBg,
+                  color: primaryInk,
+                  borderColor: isDark && primaryInk === "#FFFFFF" ? "rgba(255,255,255,0.65)" : "#171717",
+                  boxShadow: `2.5px 2.5px 0 ${shadowColor}`,
+                }}
+              >
+                <FileText className="w-3 h-3 shrink-0" aria-hidden="true" />
+                <span>Resume</span>
+                <span
+                  className="px-1.5 py-[1px] rounded-full font-mono text-[8px] font-black leading-none tracking-wider transition-colors duration-300"
+                  style={{ backgroundColor: primaryInk, color: primaryBg }}
+                  aria-hidden="true"
+                >
+                  CV
+                </span>
+              </a>
+            );
+          })()}
         </nav>
 
         {/* ── CRISP EDITORIAL NEO-BRUTALIST ENTER PORTFOLIO CTA ── */}

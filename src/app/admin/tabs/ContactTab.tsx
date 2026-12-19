@@ -192,52 +192,49 @@ export function ContactTab({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-                    Station / Role Title:
+                    Station / Role Title (Synced: Cover · About · Contact):
                   </label>
                   <input
                     type="text"
-                    value={
-                      portfolio.personal.contactStationRole !== undefined
-                        ? portfolio.personal.contactStationRole
-                        : (portfolio.personal.aboutCurrentWork ?? portfolio.personal.role ?? "")
-                    }
-                    onChange={(e) =>
+                    value={portfolio.personal.aboutCurrentWork ?? portfolio.personal.role ?? ""}
+                    onChange={(e) => {
+                      const val = e.target.value;
                       setPortfolio((prev) => ({
                         ...prev,
-                        personal: { ...prev.personal, contactStationRole: e.target.value },
-                      }))
-                    }
-                    placeholder={
-                      (portfolio.personal.aboutCurrentWork ?? portfolio.personal.role ?? "").trim()
-                        ? `Auto-sync: ${portfolio.personal.aboutCurrentWork ?? portfolio.personal.role}`
-                        : "Leave blank to auto-sync with Cover Studio"
-                    }
+                        personal: {
+                          ...prev.personal,
+                          aboutCurrentWork: val,
+                          role: val,
+                          aboutFlipJobTitle: val,
+                          contactStationRole: val,
+                        },
+                      }));
+                    }}
+                    placeholder="Data Engineer"
                     className={INK_INPUT_CLASS}
                   />
                 </div>
 
                 <div>
                   <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-                    Organization / Workplace (@ Tag):
+                    Organization / Workplace (@ Tag · Synced):
                   </label>
                   <input
                     type="text"
-                    value={
-                      portfolio.personal.contactStationOrg !== undefined
-                        ? portfolio.personal.contactStationOrg
-                        : (portfolio.personal.aboutWorkPlace ?? "")
-                    }
-                    onChange={(e) =>
+                    value={portfolio.personal.aboutWorkPlace ?? ""}
+                    onChange={(e) => {
+                      const val = e.target.value;
                       setPortfolio((prev) => ({
                         ...prev,
-                        personal: { ...prev.personal, contactStationOrg: e.target.value },
-                      }))
-                    }
-                    placeholder={
-                      (portfolio.personal.aboutWorkPlace ?? "").trim()
-                        ? `Auto-sync: ${portfolio.personal.aboutWorkPlace}`
-                        : "Leave blank to auto-sync with Cover Studio"
-                    }
+                        personal: {
+                          ...prev.personal,
+                          aboutWorkPlace: val,
+                          aboutFlipJobOrg: val,
+                          contactStationOrg: val,
+                        },
+                      }));
+                    }}
+                    placeholder="Microsoft"
                     className={INK_INPUT_CLASS}
                   />
                 </div>
@@ -595,15 +592,9 @@ export function ContactTab({
                               .join(", ")
                       ).trim();
                       const previewRole = (
-                        portfolio.personal.contactStationRole !== undefined
-                          ? portfolio.personal.contactStationRole
-                          : portfolio.personal.aboutCurrentWork ?? portfolio.personal.role ?? ""
+                        portfolio.personal.aboutCurrentWork ?? portfolio.personal.role ?? ""
                       ).trim();
-                      const previewOrg = (
-                        portfolio.personal.contactStationOrg !== undefined
-                          ? portfolio.personal.contactStationOrg
-                          : portfolio.personal.aboutWorkPlace ?? ""
-                      ).trim();
+                      const previewOrg = (portfolio.personal.aboutWorkPlace ?? "").trim();
                       const showPreviewRole =
                         portfolio.personal.showContactStationRole !== false &&
                         (Boolean(previewRole) || Boolean(previewOrg));

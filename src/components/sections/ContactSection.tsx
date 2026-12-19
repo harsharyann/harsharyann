@@ -307,14 +307,8 @@ export function ContactSection({ id = "contact" }: { id?: string }) {
     return "";
   })();
 
-  const stationRole =
-    personal?.contactStationRole !== undefined
-      ? personal.contactStationRole.trim()
-      : (personal?.aboutCurrentWork || personal?.role || "").trim();
-  const stationOrg =
-    personal?.contactStationOrg !== undefined
-      ? personal.contactStationOrg.trim()
-      : (personal?.aboutWorkPlace || "").trim();
+  const stationRole = (personal?.aboutCurrentWork || personal?.role || "").trim();
+  const stationOrg = (personal?.aboutWorkPlace || "").trim();
 
   const showLocationSticky = Boolean(formattedLocation);
   const showRoleSticky =

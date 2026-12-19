@@ -1041,16 +1041,19 @@ export function DesktopCoverStudioTab({
                 <input
                   type="text"
                   value={portfolio.personal.aboutCurrentWork ?? portfolio.personal.role ?? ""}
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    const val = e.target.value;
                     setPortfolio((prev) => ({
                       ...prev,
                       personal: {
                         ...prev.personal,
-                        aboutCurrentWork: e.target.value,
-                        role: e.target.value,
+                        aboutCurrentWork: val,
+                        role: val,
+                        aboutFlipJobTitle: val,
+                        contactStationRole: val,
                       },
-                    }))
-                  }
+                    }));
+                  }}
                   placeholder="Data Science & AI Student"
                   className={INK_INPUT_CLASS}
                 />
@@ -1063,12 +1066,18 @@ export function DesktopCoverStudioTab({
                 <input
                   type="text"
                   value={portfolio.personal.aboutWorkPlace ?? ""}
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    const val = e.target.value;
                     setPortfolio((prev) => ({
                       ...prev,
-                      personal: { ...prev.personal, aboutWorkPlace: e.target.value },
-                    }))
-                  }
+                      personal: {
+                        ...prev.personal,
+                        aboutWorkPlace: val,
+                        aboutFlipJobOrg: val,
+                        contactStationOrg: val,
+                      },
+                    }));
+                  }}
                   placeholder="IIT Madras"
                   className={INK_INPUT_CLASS}
                 />
@@ -1913,7 +1922,7 @@ export function DesktopCoverStudioTab({
                 />
               </LiveCoverViewport>
             ) : (
-              <div className="py-5 px-4 flex items-center justify-center bg-[#121318]">
+              <div className="py-5 px-4 flex flex-col items-center justify-center bg-[#121318]">
                 <div className="w-[295px] rounded-[34px] border-[5px] border-stone-700 bg-black p-1.5 shadow-2xl">
                   <div className="w-full aspect-[390/760] rounded-[26px] overflow-hidden">
                     <LiveCoverViewport virtualWidth={390} virtualHeight={760}>
@@ -1925,6 +1934,9 @@ export function DesktopCoverStudioTab({
                     </LiveCoverViewport>
                   </div>
                 </div>
+                <p className="mt-2.5 font-mono text-[9.5px] text-stone-400 text-center max-w-[295px] leading-relaxed">
+                  Mobile cover follows the phone&apos;s OS Dark/Light theme automatically. Washi tape, <span className="text-stone-200 font-bold">Resume CV</span> &amp; <span className="text-stone-200 font-bold">Explore Projects</span> adapt to 2 distinct photo palette colors.
+                </p>
               </div>
             )}
           </div>

@@ -977,8 +977,8 @@ export function AboutSection({ id = "about" }: { id?: string }) {
     [socialLinks, personal.email]
   )
 
-  const flipJobTitle = (personal?.aboutFlipJobTitle || personal?.aboutCurrentWork || personal?.role || "").trim()
-  const flipJobOrg = (personal?.aboutFlipJobOrg || personal?.aboutWorkPlace || "").trim()
+  const flipJobTitle = (personal?.aboutCurrentWork || personal?.role || "").trim()
+  const flipJobOrg = (personal?.aboutWorkPlace || "").trim()
   const flipJobPeriod = (personal?.aboutFlipJobPeriod || "Current").trim()
   const flipJobLocation = (personal?.aboutFlipJobLocation || personal?.location || "").trim()
   const flipJobSummary = (personal?.aboutFlipJobSummary || "").trim()
@@ -2062,71 +2062,76 @@ export function AboutSection({ id = "about" }: { id?: string }) {
             </div>
           </div>
 
-          {/* Quick Stats Grid (Colourful Sketchbook Sticker Cards — Dynamically Synced) */}
-          {quickStats.length > 0 && (
-          <div className="space-y-3 pt-3">
-            <div>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-mono text-[10px] sm:text-[11px] font-black uppercase tracking-wider shadow-[2px_2px_0_#f59e0b] -rotate-1 select-none">
-                <span>🏷️</span>
-                <span>KEY BENCHMARKS</span>
-              </span>
-            </div>
-
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5 pt-1.5">
-              {quickStats?.map((st, i) => {
-                const theme = getBenchmarkStickerTheme(st, i);
-                return (
-                  <div
-                    key={i}
-                    className={`group relative pt-3.5 pb-2.5 px-3 sm:px-3.5 rounded-2xl border-2 ${theme.border} ${theme.bg} ${theme.shadow} ${theme.hoverShadow} ${theme.tilt} transition-all duration-200 hover:rotate-0 hover:-translate-y-1.5 hover:scale-[1.03] select-none cursor-default`}
+          {/* Quick Stats Grid (Photo-Adaptive Sketchbook Sticker Cards — Dynamically Synced) */}
+          {quickStats.length > 0 && (() => {
+            const bmPalette = [
+              aboutPalette.dominant,
+              aboutPalette.secondary,
+              aboutPalette.accent,
+              `color-mix(in srgb, ${aboutPalette.dominant} 50%, ${aboutPalette.secondary})`,
+            ];
+            return (
+              <div className="space-y-3 pt-3">
+                <div>
+                  <span
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-mono text-[10px] sm:text-[11px] font-black uppercase tracking-wider -rotate-1 select-none transition-shadow duration-300"
+                    style={{ boxShadow: `2px 2px 0 ${aboutPalette.dominant}` }}
                   >
-                    {/* Realistic Washi Tape pinned at top */}
-                    <div
-                      className={`absolute -top-1.5 left-1/2 -translate-x-1/2 w-10 sm:w-12 h-2.5 ${theme.tape} border border-black/25 dark:border-white/20 shadow-xs rotate-[-1deg] rounded-xs backdrop-blur-xs pointer-events-none z-10`}
-                      aria-hidden="true"
-                    />
+                    <span>🏷️</span>
+                    <span>KEY BENCHMARKS</span>
+                  </span>
+                </div>
 
-                    {/* Top Row: Mini Tag Badge & Index */}
-                    <div className="flex items-center justify-between gap-1 mb-1.5">
-                      <span
-                        className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[8.5px] sm:text-[9px] font-mono font-black uppercase tracking-wider border ${theme.badgeBg}`}
-                      >
-                        {theme.icon && <span>{theme.icon}</span>}
-                        <span>{st.tag || theme.tag}</span>
-                      </span>
-                      <span className="text-[9.5px] font-mono font-bold text-black/35 dark:text-white/40">
-                        #{String(i + 1).padStart(2, "0")}
-                      </span>
-                    </div>
-
-                    {/* Big Metric Value */}
-                    <div
-                      className={`text-xl sm:text-2xl font-black font-mono tracking-tight leading-none ${theme.valueText}`}
-                    >
-                      {st.value}
-                    </div>
-
-                    {/* Label */}
-                    <div
-                      className={`text-[10.5px] sm:text-[11px] font-mono font-black uppercase tracking-wider mt-1.5 leading-tight ${theme.labelText}`}
-                    >
-                      {st.label}
-                    </div>
-
-                    {/* Sublabel */}
-                    {st.sublabel && (
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5 pt-1.5">
+                  {quickStats?.map((st, i) => {
+                    const theme = getBenchmarkStickerTheme(st, i);
+                    const bmColor = bmPalette[i % bmPalette.length];
+                    return (
                       <div
-                        className={`text-[9px] font-mono truncate mt-0.5 leading-tight font-medium ${theme.sublabel}`}
+                        key={i}
+                        className={`benchmark-adaptive-card group relative pt-3.5 pb-2.5 px-3 sm:px-3.5 rounded-2xl border-2 ${theme.tilt} transition-all duration-200 hover:rotate-0 hover:-translate-y-1.5 hover:scale-[1.03] select-none cursor-default`}
+                        style={{ "--bm-color": bmColor } as React.CSSProperties}
                       >
-                        {st.sublabel}
+                        {/* Photo-Adaptive Washi Tape pinned at top */}
+                        <div
+                          className="benchmark-adaptive-tape absolute -top-1.5 left-1/2 -translate-x-1/2 w-10 sm:w-12 h-2.5 border shadow-xs rotate-[-1deg] rounded-xs backdrop-blur-xs pointer-events-none z-10 transition-colors duration-300"
+                          aria-hidden="true"
+                        />
+
+                        {/* Top Row: Mini Tag Badge & Index */}
+                        <div className="flex items-center justify-between gap-1 mb-1.5">
+                          <span className="benchmark-adaptive-badge inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[8.5px] sm:text-[9px] font-mono font-black uppercase tracking-wider border transition-colors duration-300">
+                            {theme.icon && <span>{theme.icon}</span>}
+                            <span>{st.tag || theme.tag}</span>
+                          </span>
+                          <span className="text-[9.5px] font-mono font-bold text-black/35 dark:text-white/40">
+                            #{String(i + 1).padStart(2, "0")}
+                          </span>
+                        </div>
+
+                        {/* Big Metric Value */}
+                        <div className="benchmark-adaptive-value text-xl sm:text-2xl font-black font-mono tracking-tight leading-none transition-colors duration-300">
+                          {st.value}
+                        </div>
+
+                        {/* Label */}
+                        <div className="benchmark-adaptive-label text-[10.5px] sm:text-[11px] font-mono font-black uppercase tracking-wider mt-1.5 leading-tight transition-colors duration-300">
+                          {st.label}
+                        </div>
+
+                        {/* Sublabel */}
+                        {st.sublabel && (
+                          <div className="benchmark-adaptive-sublabel text-[9px] font-mono truncate mt-0.5 leading-tight font-medium transition-colors duration-300">
+                            {st.sublabel}
+                          </div>
+                        )}
                       </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-          )}
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })()}
         </div>
       </div>
 

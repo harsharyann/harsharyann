@@ -27,7 +27,6 @@ import {
   AdminSectionBanner,
   PhotoFramingControls,
   ColorPickerField,
-  ADMIN_PALETTE_COLORS,
   INK_CARD_CLASS,
   INK_INPUT_CLASS,
   INK_BUTTON_PRIMARY,
@@ -444,35 +443,48 @@ export function AboutTab({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
                   <label className="block font-mono text-[10px] font-bold text-stone-700 mb-0.5">
-                    Job Title / Role:
+                    Job Title / Role (Synced: Cover · About · Contact):
                   </label>
                   <input
                     type="text"
-                    value={portfolio.personal.aboutFlipJobTitle ?? ""}
-                    onChange={(e) =>
+                    value={portfolio.personal.aboutCurrentWork ?? portfolio.personal.role ?? ""}
+                    onChange={(e) => {
+                      const val = e.target.value;
                       setPortfolio((prev) => ({
                         ...prev,
-                        personal: { ...prev.personal, aboutFlipJobTitle: e.target.value },
-                      }))
-                    }
-                    placeholder={portfolio.personal.aboutCurrentWork || portfolio.personal.role || "AI|ML Scientist"}
+                        personal: {
+                          ...prev.personal,
+                          aboutCurrentWork: val,
+                          role: val,
+                          aboutFlipJobTitle: val,
+                          contactStationRole: val,
+                        },
+                      }));
+                    }}
+                    placeholder="Data Engineer"
                     className={INK_INPUT_CLASS}
                   />
                 </div>
                 <div>
                   <label className="block font-mono text-[10px] font-bold text-stone-700 mb-0.5">
-                    Company / Organization:
+                    Company / Organization (Synced: Cover · About · Contact):
                   </label>
                   <input
                     type="text"
-                    value={portfolio.personal.aboutFlipJobOrg ?? ""}
-                    onChange={(e) =>
+                    value={portfolio.personal.aboutWorkPlace ?? ""}
+                    onChange={(e) => {
+                      const val = e.target.value;
                       setPortfolio((prev) => ({
                         ...prev,
-                        personal: { ...prev.personal, aboutFlipJobOrg: e.target.value },
-                      }))
-                    }
-                    placeholder={portfolio.personal.aboutWorkPlace || "Google"}
+                        personal: {
+                          ...prev.personal,
+                          aboutWorkPlace: val,
+                          aboutFlipJobOrg: val,
+                          contactStationOrg: val,
+                        },
+                      }));
+                    }}
+                    placeholder="Microsoft"
                     className={INK_INPUT_CLASS}
                   />
                 </div>
@@ -976,11 +988,24 @@ export function AboutTab({
           {/* 4. Key Benchmarks & Stat Capsules */}
           <div className={`${INK_CARD_CLASS} space-y-4`}>
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b-2 border-black/10">
-              <div className="flex items-center gap-2">
-                <BarChart3 className="w-4 h-4 text-emerald-600" />
+              <div className="flex flex-wrap items-center gap-2">
+                <BarChart3 className="w-4 h-4" style={{ color: previewPalette.dominant }} />
                 <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-stone-900">
                   4. Key Benchmarks &amp; Stat Capsules ({portfolio.quickStats?.length || 0})
                 </h3>
+                <span
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-black/20 font-mono text-[9.5px] font-black uppercase tracking-wider"
+                  style={{
+                    backgroundColor: hexToRgba(previewPalette.dominant, 0.16),
+                    color: "var(--foreground)",
+                  }}
+                >
+                  <span
+                    className="w-2 h-2 rounded-full"
+                    style={{ backgroundColor: previewPalette.dominant }}
+                  />
+                  <span>Photo-Adaptive</span>
+                </span>
               </div>
               <button
                 type="button"
@@ -994,20 +1019,27 @@ export function AboutTab({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               {(portfolio.quickStats || []).map((stat, idx) => {
-                const colorObj =
-                  ADMIN_PALETTE_COLORS.find((c) => c.id === stat.color) ||
-                  ADMIN_PALETTE_COLORS[idx % ADMIN_PALETTE_COLORS.length];
+                const adaptiveSlots = [
+                  { label: "Primary", bg: previewPalette.dominant },
+                  { label: "Secondary", bg: previewPalette.secondary },
+                  { label: "Accent", bg: previewPalette.accent },
+                  {
+                    label: "Blend",
+                    bg: `color-mix(in srgb, ${previewPalette.dominant} 50%, ${previewPalette.secondary})`,
+                  },
+                ];
+                const slot = adaptiveSlots[idx % adaptiveSlots.length];
 
                 return (
                   <div
                     key={idx}
                     className="p-3.5 rounded-2xl bg-[#fdfbf7] border-2 border-black space-y-2.5"
-                    style={{ boxShadow: `4px 4px 0 ${colorObj.hex}` }}
+                    style={{ boxShadow: `4px 4px 0 ${slot.bg}` }}
                   >
                     <div className="flex items-center justify-between pb-2 border-b border-black/10">
                       <span
                         className="px-2 py-0.5 rounded-full border border-black font-mono text-[10px] font-black uppercase text-black"
-                        style={{ backgroundColor: `${colorObj.hex}44` }}
+                        style={{ backgroundColor: `color-mix(in srgb, ${slot.bg} 28%, #FFFFFF)` }}
                       >
                         {stat.icon || "✨"} STAT #{idx + 1}
                       </span>
@@ -1088,28 +1120,14 @@ export function AboutTab({
                         />
                       </div>
 
-                      <div>
-                        <label className="block font-mono text-[10px] font-bold text-stone-600 mb-1">
-                          Color:
-                        </label>
-                        <div className="flex flex-wrap gap-1">
-                          {ADMIN_PALETTE_COLORS.slice(0, 6).map((c) => (
-                            <button
-                              key={c.id}
-                              type="button"
-                              onClick={() => {
-                                const next = [...(portfolio.quickStats || [])];
-                                next[idx] = { ...next[idx], color: c.id };
-                                setPortfolio((prev) => ({ ...prev, quickStats: next }));
-                              }}
-                              className={`w-5 h-5 rounded-full border-2 cursor-pointer ${
-                                (stat.color || "amber") === c.id ? "border-black scale-110" : "border-black/20"
-                              }`}
-                              style={{ backgroundColor: c.hex }}
-                              title={c.name}
-                            />
-                          ))}
-                        </div>
+                      <div className="flex items-center justify-between gap-2 pt-1 font-mono text-[10px] text-stone-500 dark:text-stone-400">
+                        <span className="inline-flex items-center gap-1.5">
+                          <span
+                            className="w-3 h-3 rounded-full border border-black/25 dark:border-white/30 shrink-0"
+                            style={{ backgroundColor: slot.bg }}
+                          />
+                          <span>Auto-synced to photo palette · {slot.label}</span>
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -1317,14 +1335,12 @@ export function AboutTab({
                                   <span>{portfolio.personal.aboutFlipJobPeriod || "Current"}</span>
                                 </div>
                                 <div className={`font-['Space_Grotesk'] text-[11.5px] font-black uppercase ${previewDark ? "text-white" : "text-black"}`}>
-                                  {portfolio.personal.aboutFlipJobTitle ||
-                                    portfolio.personal.aboutCurrentWork ||
+                                  {portfolio.personal.aboutCurrentWork ||
                                     portfolio.personal.role ||
                                     "Teaching Assistant"}{" "}
                                   <span className={`font-mono text-[9px] font-bold ${previewDark ? "text-stone-200" : "text-stone-800"}`}>
                                     @
-                                    {portfolio.personal.aboutFlipJobOrg ||
-                                      portfolio.personal.aboutWorkPlace ||
+                                    {portfolio.personal.aboutWorkPlace ||
                                       "IIT Madras"}
                                   </span>
                                 </div>

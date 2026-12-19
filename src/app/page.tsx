@@ -13,6 +13,8 @@ import { ContactSection } from "@/components/sections/ContactSection";
 import { SiteFooter } from "@/components/SiteFooter";
 import { usePortfolio } from "@/context/PortfolioContext";
 
+const emptySubscribe = () => () => {};
+
 const subscribeDesktop = (cb: () => void) => {
   if (typeof window === "undefined") return () => {};
   const mq = window.matchMedia("(min-width: 768px)");
@@ -82,6 +84,11 @@ export default function Home() {
     "Direct Communications and Dispatch",
     "#f43f5e"
   );
+  const hasMounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
   const isDesktopViewport = useSyncExternalStore(
     subscribeDesktop,
     () => (typeof window !== "undefined" ? window.matchMedia("(min-width: 768px)").matches : true),
@@ -143,7 +150,9 @@ export default function Home() {
             style={{ transformOrigin: "50% 0%" }}
             className="fixed inset-0 z-50 w-full h-[100dvh] overflow-hidden touch-none select-none bg-[var(--background)] text-[var(--foreground)] shadow-[0_28px_80px_rgba(0,0,0,0.28)] dark:shadow-[0_28px_90px_rgba(0,0,0,0.65)] transition-colors duration-300 will-change-transform"
           >
-            {isDesktopViewport ? (
+            {!hasMounted ? (
+              <div className="w-full h-full bg-[var(--background)]" aria-hidden="true" />
+            ) : isDesktopViewport ? (
               <div className="w-full h-full">
                 <DoodleCrewCover />
               </div>
