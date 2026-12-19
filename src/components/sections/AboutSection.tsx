@@ -2056,9 +2056,15 @@ export function AboutSection({ id = "about" }: { id?: string }) {
               <div className="pb-5 border-b border-black/10 dark:border-white/10">
                 <div className="space-y-2">
                   {expEyebrow && (
-                    <div className="inline-flex items-center gap-2 font-mono text-[10.5px] font-bold uppercase tracking-[0.22em] text-stone-600 dark:text-stone-300">
+                    <div
+                      className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full border font-mono text-[10px] font-black uppercase tracking-[0.18em] text-[#0e7490] dark:text-[#67e8f9]"
+                      style={{
+                        backgroundColor: "rgba(6, 182, 212, 0.1)",
+                        borderColor: "rgba(6, 182, 212, 0.42)",
+                      }}
+                    >
                       <span
-                        className="w-2 h-2 rounded-full shrink-0"
+                        className="w-1.5 h-1.5 rounded-full shrink-0 animate-pulse motion-reduce:animate-none"
                         style={{ backgroundColor: "#06b6d4" }}
                         aria-hidden="true"
                       />

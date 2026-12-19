@@ -8,7 +8,6 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import { PortfolioProvider } from "@/context/PortfolioContext";
 import { ServerPortfolioHydrator } from "@/components/ServerPortfolioHydrator";
 import { FluidBackground } from "@/components/FluidBackground";
-import { ThematicCursor } from "@/components/ThematicCursor";
 import {
   PORTFOLIO_CACHE_TAG,
   getCachedPublicPortfolio,
@@ -387,7 +386,6 @@ export default async function RootLayout({
               <ServerPortfolioHydrator />
             </Suspense>
             <FluidBackground />
-            <ThematicCursor />
             <ScrollProgressBar />
             <MagazineNav />
             <div className="relative z-10 flex-1 flex flex-col">{children}</div>

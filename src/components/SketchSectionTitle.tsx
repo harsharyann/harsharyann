@@ -60,14 +60,14 @@ export function SketchSectionTitle({
 
   const accentStyle: React.CSSProperties = bright
     ? {
-        backgroundImage: `linear-gradient(180deg, transparent 54%, ${color}cc 54%, ${color}cc 92%, transparent 92%)`,
-        paddingInline: "0.08em",
+        position: "relative",
+        display: "inline-block",
       }
     : {
+        position: "relative",
+        display: "inline-block",
         color,
-        backgroundImage: `linear-gradient(180deg, transparent 66%, ${color}24 66%, ${color}24 94%, transparent 94%)`,
-        paddingInline: "0.06em",
-        filter: "drop-shadow(0 1px 0 rgba(0,0,0,0.08))",
+        filter: "drop-shadow(0 1px 0 rgba(0,0,0,0.1))",
       };
 
   return (
@@ -75,10 +75,38 @@ export function SketchSectionTitle({
       <span>
         {leadText ? <>{leadText} </> : null}
         <span
-          className={bright ? "text-[#171717] dark:text-white rounded-[3px]" : "rounded-[3px]"}
+          className={bright ? "text-[#171717] dark:text-[#171717] px-1.5 -mx-0.5" : "px-0.5"}
           style={accentStyle}
         >
-          {accentWord}
+          {/* Organic hand-drawn brush swoop attached tightly behind the word (never detached) */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 120 28"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute -bottom-[0.06em] left-[-2%] right-[-2%] w-[104%] -z-10"
+            style={{
+              height: bright ? "0.86em" : "0.3em",
+              color,
+            }}
+          >
+            {bright ? (
+              <path
+                d="M 4 6 Q 36 2 68 5 Q 100 2 117 7 L 115 23 Q 84 27 52 24 Q 20 27 3 22 Z"
+                fill="currentColor"
+                fillOpacity="0.88"
+              />
+            ) : (
+              <path
+                d="M 2 18 Q 34 8 64 15 Q 94 21 118 11"
+                fill="none"
+                stroke="currentColor"
+                strokeOpacity="0.28"
+                strokeWidth="12"
+                strokeLinecap="round"
+              />
+            )}
+          </svg>
+          <span className="relative z-10">{accentWord}</span>
         </span>
       </span>
       {children}

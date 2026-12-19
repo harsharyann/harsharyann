@@ -931,31 +931,7 @@ html.dark .admin-studio-shell .bg-slate-900:not([data-preview-canvas] *):not(asi
   }
 }
 
-/* ── Laptop/Desktop Thematic Cursor & Caret ── */
-@media (hover: hover) and (pointer: fine) {
-  html.has-thematic-cursor,
-  html.has-thematic-cursor body,
-  html.has-thematic-cursor a,
-  html.has-thematic-cursor button,
-  html.has-thematic-cursor [role="button"],
-  html.has-thematic-cursor [role="switch"],
-  html.has-thematic-cursor [role="tab"],
-  html.has-thematic-cursor label,
-  html.has-thematic-cursor summary {
-    cursor: none !important;
-  }
-
-  html.has-thematic-cursor input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
-  html.has-thematic-cursor textarea,
-  html.has-thematic-cursor [contenteditable="true"] {
-    cursor: text !important;
-  }
-
-  html.has-thematic-cursor select {
-    cursor: pointer !important;
-  }
-}
-
+/* ── Accent-matched typing caret inside inputs ── */
 input,
 textarea,
 [contenteditable="true"] {
