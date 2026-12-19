@@ -898,6 +898,8 @@ export function ExperienceTab({
                       <button
                         key={th.id}
                         type="button"
+                        data-preview-canvas="true"
+                        data-keep-ink="true"
                         onClick={() => {
                           if (selectedExp) {
                             updateSelectedExp({
@@ -1216,7 +1218,10 @@ export function ExperienceTab({
                   <div className="w-full grid grid-cols-2 gap-2.5 items-start justify-items-center">
                     <div className="flex flex-col items-center w-full">
                       {strapHeader}
-                      <div className="relative w-[138px] h-[205px] rounded-[10px] overflow-hidden shadow-[0_12px_26px_-10px_rgba(0,0,0,0.4)] border border-[var(--border)]/25 dark:border-white/25 bg-[var(--surface)]">
+                      <div
+                        data-preview-canvas="true"
+                        className="relative w-[138px] h-[205px] rounded-[10px] overflow-hidden shadow-[0_12px_26px_-10px_rgba(0,0,0,0.4)] border border-[var(--border)]/25 dark:border-white/25 bg-[var(--surface)]"
+                      >
                         <div className="origin-top-left w-[218px] h-[324px] scale-[0.633]">
                           {frontCard}
                         </div>
@@ -1227,7 +1232,10 @@ export function ExperienceTab({
                     </div>
                     <div className="flex flex-col items-center w-full">
                       {strapHeader}
-                      <div className="relative w-[138px] h-[205px] rounded-[10px] overflow-hidden shadow-[0_12px_26px_-10px_rgba(0,0,0,0.4)] border border-[var(--border)]/25 dark:border-white/25 bg-[var(--surface)]">
+                      <div
+                        data-preview-canvas="true"
+                        className="relative w-[138px] h-[205px] rounded-[10px] overflow-hidden shadow-[0_12px_26px_-10px_rgba(0,0,0,0.4)] border border-[var(--border)]/25 dark:border-white/25 bg-[var(--surface)]"
+                      >
                         <div className="origin-top-left w-[218px] h-[324px] scale-[0.633]">
                           {backCard}
                         </div>
@@ -1243,7 +1251,10 @@ export function ExperienceTab({
               return (
                 <div className="flex flex-col items-center">
                   {strapHeader}
-                  <div className="w-[218px] h-[324px] rounded-[14px] overflow-hidden shadow-[0_18px_40px_-12px_rgba(0,0,0,0.45)] border-2 border-[var(--border)]/25 dark:border-white/25 bg-[var(--surface)]">
+                  <div
+                    data-preview-canvas="true"
+                    className="w-[218px] h-[324px] rounded-[14px] overflow-hidden shadow-[0_18px_40px_-12px_rgba(0,0,0,0.45)] border-2 border-[var(--border)]/25 dark:border-white/25 bg-[var(--surface)]"
+                  >
                     {designerPreviewSide === "front" ? frontCard : backCard}
                   </div>
                   <span className="mt-1.5 font-mono text-[9px] font-black uppercase tracking-wider text-[var(--muted-foreground)]">

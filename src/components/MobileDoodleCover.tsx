@@ -6,9 +6,7 @@ import { motion } from "framer-motion";
 import { Zap, Star, Send, FileText } from "lucide-react";
 import { SocialPlatformIcon } from "./SocialIcons";
 import { resolveVisibleSocialLinks } from "@/lib/socialLinks";
-import { ThemeToggle } from "./ThemeToggle";
 import { usePortfolio } from "@/context/PortfolioContext";
-import { useTheme } from "./ThemeProvider";
 import { buildPhotoFallbackChain, getPhotoFramingStyle } from "@/lib/photoFraming";
 import { CoverAffiliationBadge, CoverHeroName } from "./CoverIdentityBlocks";
 import { CoverSkillPlayground } from "./CoverSkillPlayground";
@@ -28,8 +26,28 @@ export function MobileDoodleCover({
 } = {}) {
   const { data: contextPortfolio, closeCover, verifiedLocalResumeUrl } = usePortfolio();
   const portfolio = previewData ?? contextPortfolio;
-  const { theme } = useTheme();
-  const isDark = previewDark !== undefined ? previewDark : theme === "dark";
+  const sectionRef = useRef<HTMLElement | null>(null);
+
+  // Mobile cover always follows the phone's OS/system theme automatically (unless Admin previewDark is passed)
+  const [systemIsDark, setSystemIsDark] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (isPreview || typeof window === "undefined") return;
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const syncToDeviceTheme = (dark: boolean) => {
+      setSystemIsDark(dark);
+      const root = document.documentElement;
+      root.classList.toggle("dark", dark);
+      root.classList.toggle("light", !dark);
+      root.setAttribute("data-theme", dark ? "dark" : "light");
+    };
+    syncToDeviceTheme(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => syncToDeviceTheme(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, [isPreview]);
+
+  const isDark = previewDark !== undefined ? previewDark : systemIsDark;
   const validResumeUrl = React.useMemo(
     () => resolveValidResumeUrl(portfolio?.personal?.resumeUrl, verifiedLocalResumeUrl),
     [portfolio?.personal?.resumeUrl, verifiedLocalResumeUrl]
@@ -100,6 +118,19 @@ export function MobileDoodleCover({
     }
   };
 
+  // Prevent wheel scrolling on mobile cover using a non-passive listener (avoids React passive listener warning)
+  useEffect(() => {
+    if (isPreview) return;
+    const el = sectionRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, [isPreview]);
+
   const handleTouchEnd = (e: React.TouchEvent<HTMLElement>) => {
     if (touchStartY === null || touchStartX === null) return;
     const endX = e.changedTouches[0].clientX;
@@ -109,6 +140,7 @@ export function MobileDoodleCover({
     const swipedUp = touchStartY - endY > 45 && diffY > diffX;
 
     if ((!hasMoved && diffX < 10 && diffY < 10) || swipedUp) {
+      ignoreNextClickRef.current = true;
       triggerRipple(endX, endY, e.currentTarget);
       if (!isPreview) {
         setTimeout(() => {
@@ -179,18 +211,11 @@ export function MobileDoodleCover({
 
   return (
     <section
+      ref={sectionRef}
       onClick={handleCoverClick}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
-      onWheel={
-        isPreview
-          ? undefined
-          : (e) => {
-              e.preventDefault();
-              e.stopPropagation();
-            }
-      }
       className={`relative w-full ${
         isPreview ? "h-full" : "h-[100dvh] touch-none"
       } ${
@@ -282,20 +307,16 @@ export function MobileDoodleCover({
         />
       ))}
 
-      {/* ── 1. TOP BAR: THEME TOGGLE & CANDY SOCIAL ICONS (Matches Desktop Header) ── */}
+      {/* ── 1. TOP BAR: CENTERED CANDY SOCIAL ICONS (Theme auto-follows phone settings) ── */}
       <header
         onClick={(e) => e.stopPropagation()}
         onTouchStart={(e) => e.stopPropagation()}
         onTouchEnd={(e) => e.stopPropagation()}
-        className={`relative z-30 w-full flex items-center justify-between gap-2 px-4 ${
+        className={`relative z-30 w-full flex items-center justify-center gap-2 px-4 ${
           isPreview ? "pt-4" : "pt-3.5"
         } shrink-0`}
       >
-        <div className="shrink-0">
-          {!isPreview && <ThemeToggle />}
-        </div>
-
-        <div className="flex flex-wrap items-center justify-end gap-1.5 max-w-[68%]">
+        <div className="flex flex-wrap items-center justify-center gap-2 max-w-full">
           {visibleSocials.map((item) => (
             <a
               key={item.id}

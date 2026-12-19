@@ -360,8 +360,11 @@ export default async function RootLayout({
             __html: `
               (function() {
                 try {
+                  var isMobileViewport = window.matchMedia('(max-width: 767px)').matches;
                   var saved = localStorage.getItem('portfolio-theme');
-                  if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                  var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                  var useDark = isMobileViewport ? prefersDark : (saved === 'dark' || (!saved && prefersDark));
+                  if (useDark) {
                     document.documentElement.classList.add('dark');
                     document.documentElement.classList.remove('light');
                     document.documentElement.setAttribute('data-theme', 'dark');

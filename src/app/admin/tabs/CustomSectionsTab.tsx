@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 import {
   BaseTabProps,
-  AdminSectionBanner,
   ChapterRibbonEditor,
   ColorPickerField,
   INK_CARD_CLASS,
@@ -287,34 +286,99 @@ export function CustomSectionsTab({
 
   return (
     <div className="space-y-6">
-      <AdminSectionBanner
-        chapter="EXTRA"
-        title="Chapters"
-        subtitle="Create additional portfolio chapters like Research Notes, Open Source, Speaking, or Hackathons."
-        accentHex="#fde047"
-        icon={<Sparkles className="w-5 h-5" />}
-      >
-        <span className="px-2.5 py-1 rounded-lg bg-[var(--background)] border border-[var(--divider)] font-mono text-[10px] font-black text-[var(--foreground)]">
-          {sections.length} Chapters
-        </span>
-        <button
-          type="button"
-          onClick={openNewSectionModal}
-          className={INK_BUTTON_PRIMARY}
-        >
-          <Plus className="w-4 h-4 stroke-[3]" />
-          <span>New Section</span>
-        </button>
-      </AdminSectionBanner>
+      {/* Rainbow Chapter Spectrum Header Bar */}
+      <div className="relative overflow-hidden rounded-[26px] border-2 border-[var(--border)]/20 dark:border-white/15 bg-[var(--surface)] shadow-sm">
+        <div
+          aria-hidden="true"
+          className="h-2 w-full"
+          style={{
+            backgroundImage:
+              "linear-gradient(90deg, #f43f5e 0%, #f97316 17%, #eab308 34%, #10b981 51%, #06b6d4 68%, #6366f1 84%, #a855f7 100%)",
+          }}
+        />
+        <div className="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-start gap-3.5 min-w-0">
+            <span
+              className="w-11 h-11 rounded-2xl border-2 border-black dark:border-white/70 flex items-center justify-center shrink-0 text-white shadow-[3px_3px_0_rgba(0,0,0,0.45)]"
+              style={{
+                backgroundImage:
+                  "linear-gradient(135deg, #f43f5e 0%, #f59e0b 28%, #10b981 55%, #06b6d4 76%, #8b5cf6 100%)",
+              }}
+              aria-hidden="true"
+            >
+              <Sparkles className="w-5 h-5" />
+            </span>
+            <div className="space-y-0.5 min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span
+                  className="px-2 py-0.5 rounded-md font-mono text-[9.5px] font-black uppercase tracking-[0.14em] text-white"
+                  style={{
+                    backgroundImage:
+                      "linear-gradient(90deg, #f43f5e, #f59e0b, #10b981, #06b6d4, #6366f1, #a855f7)",
+                  }}
+                >
+                  RAINBOW MAP
+                </span>
+                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">
+                  {4 + sections.length} Chapters · Sections &amp; Sub-Sections
+                </span>
+              </div>
+              <h2 className="font-['Space_Grotesk'] text-xl sm:text-2xl font-black uppercase tracking-tight text-[var(--foreground)]">
+                Chapters Studio
+              </h2>
+              <p className="font-mono text-[11.5px] text-[var(--muted-foreground)] max-w-2xl">
+                Every chapter&apos;s main section, sub-sections, live counts, bookmark pill, and custom chapters in one colorful map.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <span className="px-2.5 py-1 rounded-lg bg-[var(--background)] border border-[var(--divider)] font-mono text-[10px] font-black text-[var(--foreground)]">
+              {4 + sections.length} Chapters
+            </span>
+            <button
+              type="button"
+              onClick={openNewSectionModal}
+              className={INK_BUTTON_PRIMARY}
+            >
+              <Plus className="w-4 h-4 stroke-[3]" />
+              <span>New Chapter</span>
+            </button>
+          </div>
+        </div>
+      </div>
 
       {/* ── CUSTOM SECTIONS LIST ── */}
       {sections.length === 0 ? (
-        <div className={`${INK_CARD_CLASS} p-10 text-center border-dashed font-mono space-y-3`}>
-          <Sparkles className="w-7 h-7 mx-auto text-indigo-500" />
-          <p className="text-sm font-black text-slate-900">No chapters created yet</p>
-          <p className="text-xs text-stone-500 max-w-md mx-auto">
-            Create custom portfolio chapters like Open Source, Research Notes, Hackathons, or Speaking. They sync live onto your homepage!
-          </p>
+        <div className={`${INK_CARD_CLASS} p-5 flex flex-wrap items-center justify-between gap-3 border-dashed font-mono`}>
+          <div className="flex items-center gap-3 min-w-0">
+            <span
+              className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-white"
+              style={{
+                backgroundImage:
+                  "linear-gradient(135deg, #f43f5e, #f59e0b, #10b981, #06b6d4, #6366f1, #a855f7)",
+              }}
+              aria-hidden="true"
+            >
+              <Sparkles className="w-4 h-4" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-xs font-black text-[var(--foreground)]">
+                4 built-in chapters active (#01–#04) · No extra custom chapters yet
+              </p>
+              <p className="text-[11px] text-[var(--muted-foreground)]">
+                Add optional chapters like Open Source, Research Notes, Hackathons, or Speaking below.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={openNewSectionModal}
+            className={INK_BUTTON_SECONDARY}
+          >
+            <Plus className="w-3.5 h-3.5 stroke-[3]" />
+            <span>Add Chapter #05</span>
+          </button>
         </div>
       ) : (
         <div className="space-y-5">
@@ -546,15 +610,29 @@ export function CustomSectionsTab({
         </div>
       )}
 
-      {/* ── CHAPTER BOOKMARKS STUDIO (#01 - #04 + CUSTOM CHAPTERS) ── */}
-      <div className={`${INK_CARD_CLASS} space-y-4`}>
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-900/10">
+      {/* ── CHAPTER BOOKMARKS & HIERARCHY STUDIO (#01 - #04 + CUSTOM CHAPTERS) ── */}
+      <div className={`${INK_CARD_CLASS} space-y-5 relative overflow-hidden`}>
+        <div
+          aria-hidden="true"
+          className="absolute top-0 inset-x-0 h-1.5"
+          style={{
+            backgroundImage:
+              "linear-gradient(90deg, #f43f5e, #f97316, #eab308, #10b981, #06b6d4, #6366f1, #a855f7)",
+          }}
+        />
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1 pb-3 border-b border-[var(--divider)]">
           <div>
-            <h3 className="font-['Space_Grotesk'] text-lg font-black uppercase text-slate-900">
-              Chapter Bookmarks Studio (#01 – #0{4 + sections.length})
+            <h3
+              className="font-['Space_Grotesk'] text-lg font-black uppercase bg-clip-text text-transparent"
+              style={{
+                backgroundImage:
+                  "linear-gradient(90deg, #f43f5e, #f59e0b, #10b981, #06b6d4, #818cf8, #c084fc)",
+              }}
+            >
+              Chapter Map &amp; Bookmarks (#01 – #0{4 + sections.length})
             </h3>
-            <p className="font-mono text-[11px] text-stone-600 mt-0.5">
-              Customize top bookmark pills (#01–#04) and custom chapters. Section headings, subtitles, and accent colors live inside each chapter&apos;s own tab.
+            <p className="font-mono text-[11px] text-[var(--muted-foreground)] mt-0.5">
+              See every chapter&apos;s main section &amp; sub-sections, jump straight to edit them, or customize top bookmark pills.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -576,124 +654,242 @@ export function CustomSectionsTab({
           </div>
         </div>
 
+        {/* ── Built-in Chapters (#01 - #04) with Rainbow Bars & Sub-Section Trees ── */}
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-          <div className="space-y-2.5 p-3.5 rounded-2xl border border-black/15 bg-[#faf7f0]/60">
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-[10px] font-black uppercase tracking-wider text-violet-700">
-                Chapter 01 · About &amp; Work
-              </span>
-              {onNavigateTab && (
-                <button
-                  type="button"
-                  onClick={() => onNavigateTab("about")}
-                  className="font-mono text-[9.5px] font-bold text-indigo-700 hover:underline cursor-pointer shrink-0"
-                >
-                  Edit Heading &amp; Subtitle →
-                </button>
-              )}
-            </div>
-            <ChapterRibbonEditor
-              portfolio={portfolio}
-              setPortfolio={setPortfolio}
-              showKey="showAboutChapterRibbon"
-              numberKey="aboutChapterNumber"
-              titleKey="aboutChapterTitle"
-              colorKey="aboutChapterColor"
-              defaultNumber="01"
-              defaultTitle="The Mind Behind the Architecture"
-              defaultColor="#f59e0b"
-            />
-          </div>
+          {([
+            {
+              key: "ch-01",
+              eyebrow: "Chapter 01 · About & Work",
+              gradient: "linear-gradient(90deg, #f59e0b, #f97316, #fb7185)",
+              labelColor: "#f59e0b",
+              mainHeading: (portfolio.personal?.aboutHeading || "Behind the Terminal").trim(),
+              editLabel: "Edit About →",
+              editTab: "about" as const,
+              subSections: [
+                {
+                  name: "Bio & Profile Frame",
+                  count: "Hero Card",
+                  tab: "about" as const,
+                  dot: "#f59e0b",
+                },
+                {
+                  name: "Key Benchmarks",
+                  count: `${(portfolio.quickStats || []).length} Stats`,
+                  tab: "about" as const,
+                  dot: "#f97316",
+                },
+                {
+                  name: "Technical Arsenal",
+                  count: `${(portfolio.skills || []).length} Groups`,
+                  tab: "skills" as const,
+                  dot: "#eab308",
+                },
+                {
+                  name: "Work & Journey",
+                  count: `${(portfolio.experiences || []).length} Passes`,
+                  tab: "experience" as const,
+                  dot: "#06b6d4",
+                },
+              ],
+              editor: (
+                <ChapterRibbonEditor
+                  portfolio={portfolio}
+                  setPortfolio={setPortfolio}
+                  showKey="showAboutChapterRibbon"
+                  numberKey="aboutChapterNumber"
+                  titleKey="aboutChapterTitle"
+                  colorKey="aboutChapterColor"
+                  defaultNumber="01"
+                  defaultTitle="The Mind Behind the Architecture"
+                  defaultColor="#f59e0b"
+                />
+              ),
+            },
+            {
+              key: "ch-02",
+              eyebrow: "Chapter 02 · Projects Lab",
+              gradient: "linear-gradient(90deg, #6366f1, #8b5cf6, #06b6d4)",
+              labelColor: "#818cf8",
+              mainHeading: (portfolio.personal?.projectsHeading || "Projects and Builds").trim(),
+              editLabel: "Edit Projects →",
+              editTab: "projects" as const,
+              subSections: [
+                {
+                  name: "Projects Showcase",
+                  count: `${(portfolio.projects || []).filter((p) => p.isVisible !== false).length} Visible`,
+                  tab: "projects" as const,
+                  dot: "#6366f1",
+                },
+                {
+                  name: "View Layout",
+                  count: portfolio.personal?.projectsViewMode === "grid" ? "All Grid" : "Single Deck",
+                  tab: "projects" as const,
+                  dot: "#8b5cf6",
+                },
+              ],
+              editor: (
+                <ChapterRibbonEditor
+                  portfolio={portfolio}
+                  setPortfolio={setPortfolio}
+                  showKey="showProjectsChapterRibbon"
+                  numberKey="projectsChapterNumber"
+                  titleKey="projectsChapterTitle"
+                  colorKey="projectsChapterColor"
+                  defaultNumber="02"
+                  defaultTitle="Project Lab and Code"
+                  defaultColor="#6366f1"
+                  hideColorPicker
+                  syncedColorLabel="Projects"
+                  onEditColor={onNavigateTab ? () => onNavigateTab("projects") : undefined}
+                />
+              ),
+            },
+            {
+              key: "ch-03",
+              eyebrow: "Chapter 03 · Credentials & Laurels",
+              gradient: "linear-gradient(90deg, #10b981, #14b8a6, #06b6d4)",
+              labelColor: "#10b981",
+              mainHeading: (portfolio.personal?.certificatesHeading || "Certifications and Laurels").trim(),
+              editLabel: "Edit Certs & Laurels →",
+              editTab: "certificates" as const,
+              subSections: [
+                {
+                  name: "Certifications Vault",
+                  count: `${(portfolio.certificates || []).filter((c) => c.isVisible !== false).length} Certs`,
+                  tab: "certificates" as const,
+                  dot: "#10b981",
+                },
+                {
+                  name: "Laurels & Honors",
+                  count:
+                    portfolio.personal?.showLaurelsSection === false
+                      ? "Hidden"
+                      : `${(portfolio.laurelItems || []).filter((l) => l.isVisible !== false).length} Honors`,
+                  tab: "certificates" as const,
+                  dot: "#f59e0b",
+                },
+              ],
+              editor: (
+                <ChapterRibbonEditor
+                  portfolio={portfolio}
+                  setPortfolio={setPortfolio}
+                  showKey="showCertificatesChapterRibbon"
+                  numberKey="certificatesChapterNumber"
+                  titleKey="certificatesChapterTitle"
+                  colorKey="certificatesChapterColor"
+                  defaultNumber="03"
+                  defaultTitle="Certifications and Laurels"
+                  defaultColor="#10b981"
+                  hideColorPicker
+                  syncedColorLabel="Certificates"
+                  onEditColor={onNavigateTab ? () => onNavigateTab("certificates") : undefined}
+                />
+              ),
+            },
+            {
+              key: "ch-04",
+              eyebrow: "Chapter 04 · Contact & Dispatch",
+              gradient: "linear-gradient(90deg, #f43f5e, #ec4899, #a855f7)",
+              labelColor: "#f43f5e",
+              mainHeading: (portfolio.personal?.contactTitle || "Send a Dispatch").trim(),
+              editLabel: "Edit Contact →",
+              editTab: "contact" as const,
+              subSections: [
+                {
+                  name: "Direct Inquiry Form",
+                  count: "Live Form",
+                  tab: "contact" as const,
+                  dot: "#f43f5e",
+                },
+                {
+                  name: "Live Station Pinboard",
+                  count: (portfolio.personal?.currentCity || "Station").trim(),
+                  tab: "contact" as const,
+                  dot: "#ec4899",
+                },
+                {
+                  name: "Inquiries Mailbox",
+                  count: "Open Inbox",
+                  tab: "inquiries" as const,
+                  dot: "#a855f7",
+                },
+              ],
+              editor: (
+                <ChapterRibbonEditor
+                  portfolio={portfolio}
+                  setPortfolio={setPortfolio}
+                  showKey="showContactChapterRibbon"
+                  numberKey="contactChapterNumber"
+                  titleKey="contactChapterTitle"
+                  colorKey="contactChapterColor"
+                  defaultNumber={String(4 + sections.filter((s) => s.isVisible !== false).length).padStart(2, "0")}
+                  defaultTitle="Direct Communications and Dispatch"
+                  defaultColor="#f43f5e"
+                />
+              ),
+            },
+          ]).map((ch) => (
+            <div
+              key={ch.key}
+              className="relative overflow-hidden rounded-2xl border border-[var(--divider)] bg-[var(--background)]/55 flex flex-col"
+            >
+              {/* Rainbow Chapter Top Accent Strip */}
+              <div
+                aria-hidden="true"
+                className="h-1.5 w-full shrink-0"
+                style={{ backgroundImage: ch.gradient }}
+              />
 
-          <div className="space-y-2.5 p-3.5 rounded-2xl border border-black/15 bg-[#faf7f0]/60">
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-[10px] font-black uppercase tracking-wider text-indigo-700">
-                Chapter 02 · Projects Lab
-              </span>
-              {onNavigateTab && (
-                <button
-                  type="button"
-                  onClick={() => onNavigateTab("projects")}
-                  className="font-mono text-[9.5px] font-bold text-indigo-700 hover:underline cursor-pointer shrink-0"
-                >
-                  Edit Heading &amp; Accent →
-                </button>
-              )}
-            </div>
-            <ChapterRibbonEditor
-              portfolio={portfolio}
-              setPortfolio={setPortfolio}
-              showKey="showProjectsChapterRibbon"
-              numberKey="projectsChapterNumber"
-              titleKey="projectsChapterTitle"
-              colorKey="projectsChapterColor"
-              defaultNumber="02"
-              defaultTitle="Project Lab and Code"
-              defaultColor="#6366f1"
-              hideColorPicker
-              syncedColorLabel="Projects"
-              onEditColor={onNavigateTab ? () => onNavigateTab("projects") : undefined}
-            />
-          </div>
+              <div className="p-3.5 sm:p-4 space-y-3 flex-1 flex flex-col">
+                {/* Chapter Header */}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <span
+                      className="font-mono text-[10px] font-black uppercase tracking-wider block"
+                      style={{ color: ch.labelColor }}
+                    >
+                      {ch.eyebrow}
+                    </span>
+                    <span className="font-['Space_Grotesk'] text-sm font-black uppercase text-[var(--foreground)] truncate block">
+                      {ch.mainHeading}
+                    </span>
+                  </div>
+                  {onNavigateTab && (
+                    <button
+                      type="button"
+                      onClick={() => onNavigateTab(ch.editTab)}
+                      className="px-2.5 py-1 rounded-full border border-[var(--divider)] bg-[var(--surface)] hover:border-[var(--foreground)]/40 font-mono text-[9.5px] font-black text-[var(--foreground)] cursor-pointer shrink-0 transition-colors"
+                    >
+                      {ch.editLabel}
+                    </button>
+                  )}
+                </div>
 
-          <div className="space-y-2.5 p-3.5 rounded-2xl border border-black/15 bg-[#faf7f0]/60">
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-[10px] font-black uppercase tracking-wider text-emerald-700">
-                Chapter 03 · Credentials &amp; Laurels
-              </span>
-              {onNavigateTab && (
-                <button
-                  type="button"
-                  onClick={() => onNavigateTab("certificates")}
-                  className="font-mono text-[9.5px] font-bold text-indigo-700 hover:underline cursor-pointer shrink-0"
-                >
-                  Edit Headings &amp; Laurels →
-                </button>
-              )}
-            </div>
-            <ChapterRibbonEditor
-              portfolio={portfolio}
-              setPortfolio={setPortfolio}
-              showKey="showCertificatesChapterRibbon"
-              numberKey="certificatesChapterNumber"
-              titleKey="certificatesChapterTitle"
-              colorKey="certificatesChapterColor"
-              defaultNumber="03"
-              defaultTitle="Certifications and Laurels"
-              defaultColor="#10b981"
-              hideColorPicker
-              syncedColorLabel="Certificates"
-              onEditColor={onNavigateTab ? () => onNavigateTab("certificates") : undefined}
-            />
-          </div>
+                {/* Live Sub-Sections Tree Chips */}
+                <div className="flex flex-wrap items-center gap-1.5 pb-1">
+                  {ch.subSections.map((sub) => (
+                    <button
+                      key={sub.name}
+                      type="button"
+                      onClick={() => onNavigateTab?.(sub.tab)}
+                      className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border border-[var(--divider)] bg-[var(--surface)] hover:border-[var(--foreground)]/40 font-mono text-[9.5px] transition-colors cursor-pointer"
+                      title={`Open ${sub.name}`}
+                    >
+                      <span
+                        className="w-2 h-2 rounded-full shrink-0"
+                        style={{ backgroundColor: sub.dot }}
+                      />
+                      <span className="font-bold text-[var(--foreground)]">{sub.name}</span>
+                      <span className="text-[var(--muted-foreground)] font-semibold">· {sub.count}</span>
+                    </button>
+                  ))}
+                </div>
 
-          <div className="space-y-2.5 p-3.5 rounded-2xl border border-black/15 bg-[#faf7f0]/60">
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-[10px] font-black uppercase tracking-wider text-pink-700">
-                Chapter 04 · Contact &amp; Dispatch
-              </span>
-              {onNavigateTab && (
-                <button
-                  type="button"
-                  onClick={() => onNavigateTab("contact")}
-                  className="font-mono text-[9.5px] font-bold text-indigo-700 hover:underline cursor-pointer shrink-0"
-                >
-                  Edit Heading &amp; Subtitle →
-                </button>
-              )}
+                {/* Ribbon Editor */}
+                {ch.editor}
+              </div>
             </div>
-            <ChapterRibbonEditor
-              portfolio={portfolio}
-              setPortfolio={setPortfolio}
-              showKey="showContactChapterRibbon"
-              numberKey="contactChapterNumber"
-              titleKey="contactChapterTitle"
-              colorKey="contactChapterColor"
-              defaultNumber={String(4 + sections.filter((s) => s.isVisible !== false).length).padStart(2, "0")}
-              defaultTitle="Direct Communications and Dispatch"
-              defaultColor="#f43f5e"
-            />
-          </div>
+          ))}
 
           {/* Dynamic Custom Chapter Bookmark Cards */}
           {sections.map((sec, sIdx) => {
@@ -702,110 +898,155 @@ export function CustomSectionsTab({
             const titleVal = sec.bookmarkTitle !== undefined ? sec.bookmarkTitle : sec.chapterTitle;
             const colorVal = (sec.bookmarkColor || "").trim() || resolveSectionAccentHex(sec.accentColor);
             const isShown = sec.showBookmarkRibbon !== false;
+            const secItems = sec.items || [];
 
             return (
-              <div key={sec.id} className="space-y-1.5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[10px] font-black uppercase tracking-wider text-amber-700 truncate flex items-center gap-1.5">
-                    <CustomSectionIcon icon={sec.icon} className="w-3.5 h-3.5 shrink-0" />
-                    <span className="truncate">Custom Chapter {defaultNum} · {sec.chapterTitle}</span>
-                  </span>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => handleMoveSection(sIdx, -1)}
-                      disabled={sIdx === 0}
-                      className="p-1 rounded-md border border-black/15 dark:border-white/20 bg-white dark:bg-white/10 disabled:opacity-35 cursor-pointer"
-                      title="Move Chapter Up"
+              <div
+                key={sec.id}
+                className="relative overflow-hidden rounded-2xl border border-[var(--divider)] bg-[var(--background)]/55 flex flex-col"
+              >
+                <div
+                  aria-hidden="true"
+                  className="h-1.5 w-full shrink-0"
+                  style={{
+                    backgroundImage: `linear-gradient(90deg, ${colorVal}, #f59e0b, #10b981, #06b6d4, #a855f7)`,
+                  }}
+                />
+                <div className="p-3.5 sm:p-4 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className="font-mono text-[10px] font-black uppercase tracking-wider truncate flex items-center gap-1.5"
+                      style={{ color: colorVal }}
                     >
-                      <ArrowUp className="w-3 h-3" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleMoveSection(sIdx, 1)}
-                      disabled={sIdx === sections.length - 1}
-                      className="p-1 rounded-md border border-black/15 dark:border-white/20 bg-white dark:bg-white/10 disabled:opacity-35 cursor-pointer"
-                      title="Move Chapter Down"
-                    >
-                      <ArrowDown className="w-3 h-3" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => openEditSectionModal(sec)}
-                      className="font-mono text-[9.5px] font-bold text-indigo-700 hover:underline cursor-pointer"
-                    >
-                      Edit ↗
-                    </button>
+                      <CustomSectionIcon icon={sec.icon} className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate">Custom Chapter {defaultNum} · {sec.chapterTitle}</span>
+                    </span>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => handleMoveSection(sIdx, -1)}
+                        disabled={sIdx === 0}
+                        className="p-1 rounded-md border border-[var(--divider)] bg-[var(--surface)] disabled:opacity-35 cursor-pointer"
+                        title="Move Chapter Up"
+                      >
+                        <ArrowUp className="w-3 h-3" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleMoveSection(sIdx, 1)}
+                        disabled={sIdx === sections.length - 1}
+                        className="p-1 rounded-md border border-[var(--divider)] bg-[var(--surface)] disabled:opacity-35 cursor-pointer"
+                        title="Move Chapter Down"
+                      >
+                        <ArrowDown className="w-3 h-3" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openEditSectionModal(sec)}
+                        className="px-2 py-0.5 rounded-full border border-[var(--divider)] bg-[var(--surface)] font-mono text-[9.5px] font-black text-[var(--foreground)] cursor-pointer"
+                      >
+                        Edit ↗
+                      </button>
+                    </div>
                   </div>
-                </div>
 
-                <div className="p-3.5 rounded-2xl bg-amber-50/45 border-[1.5px] border-black/15 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="font-mono text-[10px] font-black uppercase tracking-wider text-slate-700">
-                        Top Bookmark Pill:
+                  {/* Live Sub-Section / Entries Preview */}
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="px-2 py-0.5 rounded-md border border-[var(--divider)] bg-[var(--surface)] font-mono text-[9.5px] font-bold text-[var(--foreground)]">
+                      {sec.layout === "timeline" ? "Timeline Layout" : "Cards Grid"}
+                    </span>
+                    {secItems.slice(0, 3).map((it) => (
+                      <button
+                        key={it.id}
+                        type="button"
+                        onClick={() => openEditItemModal(sec.id, it)}
+                        className="px-2 py-0.5 rounded-md border border-[var(--divider)] bg-[var(--surface)] font-mono text-[9.5px] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer truncate max-w-[140px]"
+                      >
+                        • {it.title}
+                      </button>
+                    ))}
+                    {secItems.length > 3 && (
+                      <span className="font-mono text-[9.5px] font-bold text-[var(--muted-foreground)]">
+                        +{secItems.length - 3} more
                       </span>
-                      {isShown && (numVal.trim() || titleVal.trim()) ? (
-                        <span
-                          className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border-2 border-black text-[10px] font-black uppercase truncate"
-                          style={{ boxShadow: `2.5px 2.5px 0 ${colorVal}` }}
-                        >
-                          {numVal.trim() && (
-                            <span
-                              className="px-1.5 py-0.2 rounded-full text-[8.5px] text-white font-mono"
-                              style={{ backgroundColor: colorVal }}
-                            >
-                              #{numVal.trim()}
-                            </span>
-                          )}
-                          <span className="truncate">{titleVal.trim()}</span>
-                          <span style={{ color: colorVal }}>✦</span>
-                        </span>
-                      ) : (
-                        <span className="font-mono text-[10px] text-stone-500 italic">Hidden</span>
-                      )}
-                    </div>
-
+                    )}
                     <button
                       type="button"
-                      onClick={() => updateSectionBookmark(sec.id, { showBookmarkRibbon: !isShown })}
-                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border font-mono text-[9.5px] font-bold cursor-pointer transition-colors ${
-                        isShown
-                          ? "bg-emerald-50 border-emerald-400 text-emerald-800 hover:bg-emerald-100"
-                          : "bg-rose-50 border-rose-300 text-rose-700 hover:bg-rose-100"
-                      }`}
+                      onClick={() => openNewItemModal(sec.id)}
+                      className="px-2 py-0.5 rounded-md border border-dashed border-[var(--divider)] hover:border-[var(--foreground)] font-mono text-[9.5px] font-bold text-[var(--foreground)] cursor-pointer"
                     >
-                      {isShown ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
-                      <span>{isShown ? "Pill Shown" : "Pill Hidden"}</span>
+                      + Entry
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
-                    <div className="sm:col-span-3">
-                      <label className="block font-mono text-[10px] font-bold text-stone-700 mb-1">
-                        Badge #
-                      </label>
-                      <input
-                        type="text"
-                        value={numVal}
-                        onChange={(e) => updateSectionBookmark(sec.id, { bookmarkNumber: e.target.value })}
-                        placeholder={defaultNum}
-                        className={INK_INPUT_CLASS}
-                      />
+                  <div className="p-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--divider)] space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="font-mono text-[10px] font-black uppercase tracking-wider text-[var(--muted-foreground)]">
+                          Top Bookmark Pill:
+                        </span>
+                        {isShown && (numVal.trim() || titleVal.trim()) ? (
+                          <span
+                            className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white dark:bg-slate-900 border-2 border-black dark:border-white/30 text-[10px] font-black uppercase truncate"
+                            style={{ boxShadow: `2.5px 2.5px 0 ${colorVal}` }}
+                          >
+                            {numVal.trim() && (
+                              <span
+                                className="px-1.5 py-0.2 rounded-full text-[8.5px] text-white font-mono"
+                                style={{ backgroundColor: colorVal }}
+                              >
+                                #{numVal.trim()}
+                              </span>
+                            )}
+                            <span className="truncate">{titleVal.trim()}</span>
+                            <span style={{ color: colorVal }}>✦</span>
+                          </span>
+                        ) : (
+                          <span className="font-mono text-[10px] text-[var(--muted-foreground)] italic">Hidden</span>
+                        )}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => updateSectionBookmark(sec.id, { showBookmarkRibbon: !isShown })}
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border font-mono text-[9.5px] font-bold cursor-pointer transition-colors ${
+                          isShown
+                            ? "bg-emerald-50 border-emerald-400 text-emerald-800 hover:bg-emerald-100"
+                            : "bg-rose-50 border-rose-300 text-rose-700 hover:bg-rose-100"
+                        }`}
+                      >
+                        {isShown ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
+                        <span>{isShown ? "Pill Shown" : "Pill Hidden"}</span>
+                      </button>
                     </div>
-                    <div className="sm:col-span-5">
-                      <label className="block font-mono text-[10px] font-bold text-stone-700 mb-1">
-                        Pill Title
-                      </label>
-                      <input
-                        type="text"
-                        value={titleVal}
-                        onChange={(e) => updateSectionBookmark(sec.id, { bookmarkTitle: e.target.value })}
-                        placeholder={sec.chapterTitle}
-                        className={INK_INPUT_CLASS}
-                      />
-                    </div>
-                    <div className="sm:col-span-4">
+
+                    <div className="space-y-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+                        <div className="sm:col-span-3">
+                          <label className="block font-mono text-[10px] font-bold text-[var(--muted-foreground)] mb-1">
+                            Badge #
+                          </label>
+                          <input
+                            type="text"
+                            value={numVal}
+                            onChange={(e) => updateSectionBookmark(sec.id, { bookmarkNumber: e.target.value })}
+                            placeholder={defaultNum}
+                            className={INK_INPUT_CLASS}
+                          />
+                        </div>
+                        <div className="sm:col-span-9">
+                          <label className="block font-mono text-[10px] font-bold text-[var(--muted-foreground)] mb-1">
+                            Pill Title
+                          </label>
+                          <input
+                            type="text"
+                            value={titleVal}
+                            onChange={(e) => updateSectionBookmark(sec.id, { bookmarkTitle: e.target.value })}
+                            placeholder={sec.chapterTitle}
+                            className={INK_INPUT_CLASS}
+                          />
+                        </div>
+                      </div>
                       <ColorPickerField
                         label="Accent Color"
                         value={colorVal}
@@ -818,21 +1059,39 @@ export function CustomSectionsTab({
             );
           })}
 
-          {/* Quick Dashed "+ Add New Chapter" Tile inside the Bookmarks Grid */}
+          {/* Rainbow Dashed "+ Add New Chapter" Tile inside the Bookmarks Grid */}
           <button
             type="button"
             onClick={openNewSectionModal}
-            className="min-h-[152px] rounded-2xl border-2 border-dashed border-black/20 hover:border-indigo-500 bg-slate-50/50 hover:bg-indigo-50/45 p-5 flex flex-col items-center justify-center gap-2 text-center transition-all cursor-pointer group"
+            className="relative min-h-[172px] rounded-2xl p-[2px] cursor-pointer group transition-transform duration-200 hover:-translate-y-0.5"
+            style={{
+              backgroundImage:
+                "linear-gradient(135deg, #f43f5e, #f97316, #eab308, #10b981, #06b6d4, #6366f1, #a855f7)",
+            }}
           >
-            <span className="w-10 h-10 rounded-full bg-white border-2 border-black shadow-[2px_2px_0_#000] group-hover:bg-indigo-600 group-hover:text-white flex items-center justify-center transition-colors">
-              <Plus className="w-5 h-5 stroke-[2.6]" />
-            </span>
-            <span className="font-['Space_Grotesk'] text-sm font-black uppercase text-slate-900">
-              Add New Chapter (#0{5 + sections.length})
-            </span>
-            <span className="font-mono text-[10px] text-stone-500 max-w-xs">
-              Create a new portfolio section with its own custom top bookmark pill &amp; colorway.
-            </span>
+            <div className="h-full w-full rounded-[14px] bg-[var(--surface)]/96 group-hover:bg-[var(--surface)]/90 p-5 flex flex-col items-center justify-center gap-2.5 text-center transition-colors">
+              <span
+                className="w-11 h-11 rounded-full border-2 border-black dark:border-white/75 text-white shadow-[3px_3px_0_rgba(0,0,0,0.45)] flex items-center justify-center group-hover:scale-110 transition-transform"
+                style={{
+                  backgroundImage:
+                    "linear-gradient(135deg, #f43f5e, #f59e0b, #10b981, #06b6d4, #6366f1, #a855f7)",
+                }}
+              >
+                <Plus className="w-5 h-5 stroke-[2.8]" />
+              </span>
+              <span
+                className="font-['Space_Grotesk'] text-sm font-black uppercase bg-clip-text text-transparent"
+                style={{
+                  backgroundImage:
+                    "linear-gradient(90deg, #f43f5e, #f59e0b, #10b981, #06b6d4, #818cf8, #c084fc)",
+                }}
+              >
+                Add New Chapter (#0{5 + sections.length})
+              </span>
+              <span className="font-mono text-[10.5px] text-[var(--muted-foreground)] max-w-xs">
+                Create a new portfolio section with its own custom top bookmark pill &amp; rainbow colorway.
+              </span>
+            </div>
           </button>
         </div>
       </div>

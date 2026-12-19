@@ -136,7 +136,7 @@ export function CoverHeroName({
         letterSpacing: fontDef.tracking,
       }}
     >
-      {firstPart ? <span>{firstPart} </span> : null}
+      {firstPart ? <span className="inline-block mr-[0.22em]">{firstPart}</span> : null}
       <span
         className="relative inline-block transition-colors duration-500"
         style={accentStyle === "solid" ? { color: textAccentHex } : undefined}

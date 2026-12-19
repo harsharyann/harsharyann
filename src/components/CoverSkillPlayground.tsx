@@ -687,7 +687,23 @@ export function CoverSkillPlayground({
         compact ? "pb-2 pt-0.5" : "pb-2.5 sm:pb-3 pt-1"
       }`}
     >
-      {/* Discreet corner Pause/Play toggle (accessibility without cluttering the artwork) */}
+      {/* Subtle right/left edge fade masks so scrolling artwork never clashes with Pause button */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 left-0 w-6 z-20"
+        style={{
+          background: "linear-gradient(to right, var(--background), transparent)",
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 right-0 w-12 z-20"
+        style={{
+          background: "linear-gradient(to left, var(--background) 45%, transparent)",
+        }}
+      />
+
+      {/* Discreet corner Pause/Play toggle (solid surface so it never overlaps label text) */}
       <button
         type="button"
         onClick={(e) => {
@@ -697,7 +713,7 @@ export function CoverSkillPlayground({
         aria-pressed={isPausedByUser}
         aria-label={isPausedByUser ? `Resume ${labTitle} animation` : `Pause ${labTitle} animation`}
         title={isPausedByUser ? "Resume animation" : "Pause animation"}
-        className="absolute bottom-2 right-3 z-30 inline-flex items-center justify-center w-6 h-6 rounded-full border border-[var(--divider)] bg-[var(--surface)]/80 backdrop-blur-sm text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--border)] transition-colors cursor-pointer opacity-60 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-indigo)]"
+        className="absolute bottom-2 right-2.5 z-30 inline-flex items-center justify-center w-6 h-6 rounded-full border border-[var(--border)]/35 bg-[var(--surface)]/95 shadow-xs backdrop-blur-sm text-[var(--foreground)]/80 hover:text-[var(--foreground)] hover:border-[var(--border)] transition-colors cursor-pointer opacity-90 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-indigo)]"
       >
         {isPausedByUser ? (
           <Play className="w-2.5 h-2.5 fill-current ml-0.5" aria-hidden="true" />

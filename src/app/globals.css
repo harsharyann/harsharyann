@@ -747,7 +747,7 @@ html.dark .admin-studio-shell :is(.text-slate-950, .text-stone-950, .text-slate-
   color: #F5F5F4 !important;
 }
 
-html.dark .admin-studio-shell .text-black:not(.bg-\[\#18181b\] *):not([data-preview-canvas] *):not([data-keep-ink]):not([data-keep-ink] *):not(.bg-amber-200):not(.bg-amber-300):not(.bg-yellow-200):not(.bg-yellow-300):not(.bg-emerald-200):not(.bg-emerald-300):not(.bg-rose-200):not(.bg-sky-200):not(.bg-cyan-200):not(.bg-\[\#FDE047\]):not(.bg-\[\#fde047\]):not(.bg-white):not(.bg-\[\#FDE047\] *) {
+html.dark .admin-studio-shell .text-black:not(.bg-\[\#18181b\] *):not([data-preview-canvas] *):not([data-keep-ink]):not([data-keep-ink] *):not(.bg-amber-200):not(.bg-amber-300):not(.bg-yellow-200):not(.bg-yellow-300):not(.bg-emerald-200):not(.bg-emerald-300):not(.bg-teal-200):not(.bg-teal-300):not(.bg-rose-200):not(.bg-sky-200):not(.bg-cyan-200):not(.bg-\[\#FDE047\]):not(.bg-\[\#fde047\]):not(.bg-white):not(.bg-\[\#FDE047\] *) {
   color: #F5F5F4 !important;
 }
 
@@ -802,7 +802,7 @@ html.dark .admin-studio-shell :is(
   .bg-white\/65,
   .bg-white\/60,
   .bg-white\/50
-):not(.bg-\[\#18181b\] *):not([data-preview-canvas]):not([data-preview-canvas] *):not(aside):not(aside *):not([data-keep-ink]) {
+):not(.bg-\[\#18181b\] *):not([data-preview-canvas]):not([data-preview-canvas] *):not(aside):not(aside *):not([data-keep-ink]):not([data-solid-surface]) {
   background-color: rgba(255, 255, 255, 0.045) !important;
 }
 

@@ -399,27 +399,36 @@ export function InquiriesTab({ onMessagesSync }: InquiriesTabProps) {
             return (
               <article
                 key={msg.id}
-                className={`group rounded-[22px] bg-[#fffdf8] border transition-all overflow-hidden ${
+                data-solid-surface="true"
+                className={`group rounded-[22px] bg-[#fffdf8] dark:bg-[#141621] border transition-all overflow-hidden ${
                   isUnseen
-                    ? "border-rose-400/70 ring-2 ring-rose-500/15 shadow-[0_14px_32px_-12px_rgba(244,63,94,0.2)]"
-                    : "border-slate-900/15 shadow-sm opacity-95"
+                    ? "border-rose-400/70 dark:border-rose-400/60 ring-2 ring-rose-500/15 dark:ring-rose-500/20 shadow-[0_14px_32px_-12px_rgba(244,63,94,0.2)] dark:shadow-[0_14px_32px_-12px_rgba(0,0,0,0.65)]"
+                    : "border-slate-900/15 dark:border-white/15 shadow-sm dark:shadow-[0_12px_28px_-14px_rgba(0,0,0,0.75)] opacity-95"
                 }`}
               >
                 {/* Classic Airmail Barber Stripe */}
                 <div
-                  className="h-1.5 w-full opacity-90"
+                  className="h-1.5 w-full opacity-90 dark:hidden"
                   style={{
                     backgroundImage:
                       "repeating-linear-gradient(135deg, #f43f5e 0px, #f43f5e 10px, #fffdf8 10px, #fffdf8 18px, #0d9488 18px, #0d9488 28px, #fffdf8 28px, #fffdf8 36px)",
                   }}
                   aria-hidden="true"
                 />
+                <div
+                  className="hidden dark:block h-1.5 w-full opacity-85"
+                  style={{
+                    backgroundImage:
+                      "repeating-linear-gradient(135deg, #f43f5e 0px, #f43f5e 10px, #141621 10px, #141621 18px, #14b8a6 18px, #14b8a6 28px, #141621 28px, #141621 36px)",
+                  }}
+                  aria-hidden="true"
+                />
 
                 {/* Top Sender & Action Strip */}
-                <div className="px-4 sm:px-5 pt-3.5 pb-3 flex flex-wrap items-center justify-between gap-3 border-b border-dashed border-black/15">
+                <div className="px-4 sm:px-5 pt-3.5 pb-3 flex flex-wrap items-center justify-between gap-3 border-b border-dashed border-black/15 dark:border-white/15">
                   <div className="flex items-center gap-3 min-w-0">
                     <div
-                      className={`w-12 h-12 rounded-2xl border-2 border-black shadow-[2px_2px_0_#000] flex items-center justify-center shrink-0 -rotate-2 group-hover:rotate-0 transition-transform ${stampStyle}`}
+                      className={`w-12 h-12 rounded-2xl border-2 border-black dark:border-white/75 shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_rgba(255,255,255,0.4)] flex items-center justify-center shrink-0 -rotate-2 group-hover:rotate-0 transition-transform ${stampStyle}`}
                       title="Message Dispatch"
                     >
                       <MessageStampDoodle />
@@ -431,7 +440,7 @@ export function InquiriesTab({ onMessagesSync }: InquiriesTabProps) {
                           className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-mono text-[9.5px] font-black uppercase ${
                             isUnseen
                               ? "bg-rose-500 text-white"
-                              : "bg-emerald-500/15 text-emerald-700 border border-emerald-500/30"
+                              : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30"
                           }`}
                         >
                           {isUnseen ? (
@@ -446,10 +455,13 @@ export function InquiriesTab({ onMessagesSync }: InquiriesTabProps) {
                             </>
                           )}
                         </span>
-                        <h3 className="font-['Space_Grotesk'] text-base sm:text-[17px] font-black text-stone-950 truncate leading-none">
+                        <h3 className="font-['Space_Grotesk'] text-base sm:text-[17px] font-black text-stone-950 dark:text-stone-100 truncate leading-none">
                           {msg.name || "Anonymous Sender"}
                         </h3>
-                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-stone-100 border border-black/15 font-mono text-[9.5px] font-black text-stone-600">
+                        <span
+                          data-solid-surface="true"
+                          className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-stone-100 dark:bg-white/10 border border-black/15 dark:border-white/20 font-mono text-[9.5px] font-black text-stone-600 dark:text-stone-300"
+                        >
                           <Hash className="w-2.5 h-2.5" />
                           <span>{dispatchNum}</span>
                         </span>
@@ -463,21 +475,22 @@ export function InquiriesTab({ onMessagesSync }: InquiriesTabProps) {
                       <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
                         <a
                           href={`mailto:${msg.email}`}
-                          className="inline-flex items-center gap-1 text-teal-800 hover:underline font-bold truncate"
+                          className="inline-flex items-center gap-1 text-teal-800 dark:text-emerald-300 hover:underline font-bold truncate"
                         >
                           <Mail className="w-3 h-3 text-rose-500 shrink-0" />
                           <span className="truncate">{msg.email}</span>
                         </a>
                         <button
                           type="button"
+                          data-solid-surface="true"
                           onClick={() => void handleCopyText(`email-${msg.id}`, msg.email)}
-                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-stone-100 hover:bg-stone-200 border border-black/15 text-[9.5px] font-bold text-stone-700 cursor-pointer"
+                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-stone-100 hover:bg-stone-200 dark:bg-white/10 dark:hover:bg-white/15 border border-black/15 dark:border-white/20 text-[9.5px] font-bold text-stone-700 dark:text-stone-200 cursor-pointer"
                           title="Copy email address"
                         >
                           {emailCopied ? (
                             <>
-                              <Check className="w-2.5 h-2.5 text-emerald-600" />
-                              <span className="text-emerald-700">Copied</span>
+                              <Check className="w-2.5 h-2.5 text-emerald-600 dark:text-emerald-400" />
+                              <span className="text-emerald-700 dark:text-emerald-300">Copied</span>
                             </>
                           ) : (
                             <>
@@ -487,7 +500,7 @@ export function InquiriesTab({ onMessagesSync }: InquiriesTabProps) {
                           )}
                         </button>
                         <span className="text-stone-400 hidden sm:inline">·</span>
-                        <span className="inline-flex items-center gap-1 text-[10px] text-stone-500">
+                        <span className="inline-flex items-center gap-1 text-[10px] text-stone-500 dark:text-stone-400">
                           <Clock className="w-2.5 h-2.5" />
                           <span>{formattedDate}</span>
                         </span>
@@ -503,7 +516,7 @@ export function InquiriesTab({ onMessagesSync }: InquiriesTabProps) {
                       className={`px-2.5 py-1.5 rounded-xl border font-mono text-[10.5px] font-black inline-flex items-center gap-1 cursor-pointer transition-colors ${
                         isUnseen
                           ? "bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-500/40 text-emerald-800 dark:text-emerald-200"
-                          : "bg-slate-900/5 hover:bg-slate-900/10 border-slate-900/15 text-slate-600 dark:text-slate-300"
+                          : "bg-slate-900/5 hover:bg-slate-900/10 dark:bg-white/8 dark:hover:bg-white/14 border-slate-900/15 dark:border-white/20 text-slate-600 dark:text-stone-200"
                       }`}
                       title={isUnseen ? "Mark as Seen" : "Mark as Unseen"}
                     >
@@ -529,7 +542,8 @@ export function InquiriesTab({ onMessagesSync }: InquiriesTabProps) {
                       onClick={() => {
                         if (isUnseen) void handleToggleRead(msg.id, true);
                       }}
-                      className="px-3 py-1.5 rounded-xl bg-teal-300 hover:bg-teal-400 border border-black font-mono text-[11px] font-black text-black inline-flex items-center gap-1.5 transition-all"
+                      data-keep-ink="true"
+                      className="px-3 py-1.5 rounded-xl bg-teal-300 hover:bg-teal-400 border border-black dark:border-teal-100/80 shadow-[2px_2px_0_rgba(0,0,0,0.45)] dark:shadow-[2px_2px_0_rgba(255,255,255,0.28)] font-mono text-[11px] font-black text-black inline-flex items-center gap-1.5 transition-all"
                     >
                       <Send className="w-3 h-3" />
                       <span>Reply</span>
@@ -548,7 +562,10 @@ export function InquiriesTab({ onMessagesSync }: InquiriesTabProps) {
                 </div>
 
                 {/* Subject Banner + Lined Paper Message Sheet */}
-                <div className="p-4 sm:p-5 space-y-3 bg-[#faf7f0]/65">
+                <div
+                  data-solid-surface="true"
+                  className="p-4 sm:p-5 space-y-3 bg-[#faf7f0]/65 dark:bg-[#10121b]"
+                >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 border border-black/25 font-mono text-[11px] font-black text-stone-900">
                       <span className="text-[9.5px] uppercase tracking-wider text-amber-800">
@@ -559,13 +576,14 @@ export function InquiriesTab({ onMessagesSync }: InquiriesTabProps) {
 
                     <button
                       type="button"
+                      data-solid-surface="true"
                       onClick={() => void handleCopyText(`msg-${msg.id}`, msg.message)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-stone-100 border border-black/20 font-mono text-[10px] font-bold text-stone-700 cursor-pointer transition-colors"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-stone-100 dark:bg-white/10 dark:hover:bg-white/15 border border-black/20 dark:border-white/20 font-mono text-[10px] font-bold text-stone-700 dark:text-stone-200 cursor-pointer transition-colors"
                     >
                       {msgCopied ? (
                         <>
-                          <Check className="w-3 h-3 text-emerald-600" />
-                          <span className="text-emerald-700">Copied Message</span>
+                          <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                          <span className="text-emerald-700 dark:text-emerald-300">Copied Message</span>
                         </>
                       ) : (
                         <>
@@ -577,10 +595,11 @@ export function InquiriesTab({ onMessagesSync }: InquiriesTabProps) {
                   </div>
 
                   <div
-                    className="relative p-3.5 sm:p-4 rounded-xl bg-white border-2 border-black/15 shadow-inner font-mono text-xs sm:text-[13px] text-stone-900 leading-relaxed whitespace-pre-wrap break-words"
+                    data-solid-surface="true"
+                    className="relative p-3.5 sm:p-4 rounded-xl bg-white dark:bg-[#0b0d14] border-2 border-black/15 dark:border-white/15 shadow-inner font-mono text-xs sm:text-[13px] text-stone-900 dark:text-stone-100 leading-relaxed whitespace-pre-wrap break-words"
                     style={{
                       backgroundImage:
-                        "linear-gradient(to bottom, transparent 27px, rgba(0,0,0,0.035) 28px)",
+                        "linear-gradient(to bottom, transparent 27px, rgba(148,163,184,0.12) 28px)",
                       backgroundSize: "100% 28px",
                     }}
                   >
