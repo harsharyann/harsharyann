@@ -240,57 +240,167 @@ function ThinkerLightbulbDoodle({
 }
 
 /**
- * Handcrafted Bespoke Doodle #3 — The Paper Plane Flight
+ * Handcrafted Bespoke Doodle #2 — The Toolkit Gear & Code Spark (For Technical Arsenal)
  */
-function PaperPlaneFlightDoodle({ className = "" }: { className?: string }) {
+function ToolkitGearDoodle({
+  accent = "#f59e0b",
+  className = "",
+}: {
+  accent?: string
+  className?: string
+}) {
+  const safeAccent = accent.startsWith("#") ? accent : "#f59e0b"
   return (
-    <div className={`relative inline-flex items-center gap-2 ${className}`} aria-hidden="true">
+    <div className={`relative inline-flex items-center gap-2.5 shrink-0 ${className}`} aria-hidden="true">
       <svg
-        viewBox="0 0 140 50"
-        className="w-28 sm:w-36 h-12 overflow-visible"
+        viewBox="0 0 88 54"
+        className="w-20 sm:w-24 h-12 sm:h-14 overflow-visible animate-doodle-float shrink-0"
         fill="none"
         stroke="currentColor"
-        strokeWidth="2.2"
+        strokeWidth="2.1"
         strokeLinecap="round"
         strokeLinejoin="round"
       >
-        <path
-          d="M 6 38 Q 28 46 44 32 Q 58 18 48 10 Q 38 4 36 22 Q 38 38 68 30 Q 88 24 104 22"
-          stroke="#06b6d4"
-          strokeWidth="2.2"
-          strokeDasharray="3 3.5"
-          className="dark:stroke-cyan-400"
-        />
-        <g transform="translate(104, 8) rotate(-14)">
-          <polygon
-            points="0,14 26,0 12,18 0,14"
-            fill="#ffffff"
-            stroke="#000000"
-            strokeWidth="2.2"
-            className="dark:fill-stone-900 dark:stroke-white"
-          />
-          <polygon
-            points="12,18 26,0 20,20 12,18"
-            fill="#e0f2fe"
-            stroke="#000000"
-            strokeWidth="2.2"
-            className="dark:fill-cyan-900/60 dark:stroke-white"
-          />
-          <polygon
-            points="12,18 16,22 17,19"
-            fill="#38bdf8"
-            stroke="#000000"
-            strokeWidth="1.8"
-            className="dark:stroke-white"
-          />
+        {/* Hand-drawn code gear (back) */}
+        <g transform="translate(26, 28)">
+          <circle cx="0" cy="0" r="11.5" fill={hexToRgba(safeAccent, 0.24)} stroke="var(--foreground)" strokeWidth="2.1" />
+          <circle cx="0" cy="0" r="4.8" fill="var(--surface)" stroke="var(--foreground)" strokeWidth="1.9" />
+          {/* Gear teeth */}
+          <path d="M0 -15.5 V-12 M0 12 V15.5 M-15.5 0 H-12 M12 0 H15.5 M-11 -11 L-8.5 -8.5 M8.5 8.5 L11 11 M11 -11 L8.5 -8.5 M-8.5 8.5 L-11 11" stroke="var(--foreground)" strokeWidth="2.2" />
         </g>
+        {/* Floating tilted wrench / tool tile */}
+        <g transform="translate(56, 22) rotate(-8)">
+          <rect
+            x="-16"
+            y="-12"
+            width="32"
+            height="24"
+            rx="6"
+            fill="var(--surface)"
+            stroke="var(--foreground)"
+            strokeWidth="2"
+          />
+          <rect
+            x="-13"
+            y="-9"
+            width="26"
+            height="18"
+            rx="4"
+            fill={hexToRgba(safeAccent, 0.16)}
+            stroke="none"
+          />
+          {/* Tiny </> glyph */}
+          <path d="M-6 -4 L-10 0 L-6 4" stroke={safeAccent} strokeWidth="2.2" />
+          <path d="M6 -4 L10 0 L6 4" stroke={safeAccent} strokeWidth="2.2" />
+          <path d="M1.8 -5 L-1.8 5" stroke="var(--foreground)" strokeWidth="1.9" />
+        </g>
+        {/* 4-point sparkle accent */}
+        <path
+          d="M78 8 L79.3 11.4 L82.6 12.6 L79.3 13.8 L78 17.2 L76.7 13.8 L73.4 12.6 L76.7 11.4 Z"
+          fill={safeAccent}
+          stroke="none"
+          className="animate-spark-glow"
+        />
+        {/* Tiny dotted ink trail */}
+        <circle cx="8" cy="14" r="1.5" fill={safeAccent} stroke="none" />
+        <circle cx="14" cy="9" r="1.1" fill="var(--foreground)" opacity="0.5" stroke="none" />
       </svg>
-      <span
-        className="text-xs sm:text-sm font-bold text-cyan-700 dark:text-cyan-300 rotate-[1.5deg] animate-doodle-float inline-block transition-transform duration-200 hover:scale-105 cursor-default"
-        style={{ fontFamily: "'Patrick Hand', cursive" }}
+
+      <div
+        className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-[1.8px] border-[var(--border)] -rotate-[1.5deg] animate-doodle-float-reverse transition-transform duration-200 hover:rotate-0"
+        style={{
+          backgroundColor: "var(--surface)",
+          backgroundImage: `linear-gradient(135deg, ${hexToRgba(safeAccent, 0.18)} 0%, ${hexToRgba(safeAccent, 0.06)} 100%)`,
+          boxShadow: `2.5px 2.5px 0 ${safeAccent}`,
+        }}
       >
-        ready for launch ✈️
-      </span>
+        <span
+          className="w-1.5 h-1.5 rounded-full shrink-0"
+          style={{ backgroundColor: safeAccent }}
+        />
+        <span
+          className="text-[13.5px] font-bold tracking-wide text-[var(--foreground)] whitespace-nowrap leading-none"
+          style={{ fontFamily: "'Patrick Hand', cursive" }}
+        >
+          built to solve
+        </span>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Handcrafted Bespoke Doodle #3 — The Journey Route & Milestone Pin (For Experience & Credentials)
+ */
+function JourneyRouteDoodle({
+  accent = "#06b6d4",
+  className = "",
+}: {
+  accent?: string
+  className?: string
+}) {
+  const safeAccent = accent.startsWith("#") ? accent : "#06b6d4"
+  return (
+    <div className={`relative inline-flex items-center gap-2.5 shrink-0 ${className}`} aria-hidden="true">
+      <svg
+        viewBox="0 0 112 52"
+        className="w-24 sm:w-28 h-12 sm:h-14 overflow-visible animate-doodle-float shrink-0"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        {/* Dashed ascending milestone route */}
+        <path
+          d="M 8 42 Q 26 42 32 30 Q 40 16 56 26 Q 70 34 86 18"
+          stroke={safeAccent}
+          strokeWidth="2.2"
+          strokeDasharray="3.5 3.5"
+        />
+        {/* Past milestone stops */}
+        <circle cx="8" cy="42" r="3.6" fill="var(--surface)" stroke="var(--foreground)" strokeWidth="2" />
+        <circle cx="32" cy="30" r="3.6" fill={hexToRgba(safeAccent, 0.35)} stroke="var(--foreground)" strokeWidth="2" />
+        <circle cx="56" cy="26" r="3.6" fill={hexToRgba(safeAccent, 0.65)} stroke="var(--foreground)" strokeWidth="2" />
+        {/* Current destination map pin */}
+        <g transform="translate(86, 17)">
+          <path
+            d="M 0 0 C -7 -8 -8 -15 0 -15 C 8 -15 7 -8 0 0 Z"
+            fill={safeAccent}
+            stroke="var(--foreground)"
+            strokeWidth="2"
+          />
+          <circle cx="0" cy="-9.5" r="2.6" fill="var(--surface)" stroke="var(--foreground)" strokeWidth="1.4" />
+        </g>
+        {/* Mini sparkle beside pin */}
+        <path
+          d="M101 5 L102.2 8.2 L105.4 9.4 L102.2 10.6 L101 13.8 L99.8 10.6 L96.6 9.4 L99.8 8.2 Z"
+          fill={safeAccent}
+          stroke="none"
+          className="animate-spark-glow"
+        />
+        <circle cx="19" cy="18" r="1.3" fill={safeAccent} stroke="none" opacity="0.7" />
+      </svg>
+
+      <div
+        className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-[1.8px] border-[var(--border)] rotate-[1.4deg] animate-doodle-float-reverse transition-transform duration-200 hover:rotate-0"
+        style={{
+          backgroundColor: "var(--surface)",
+          backgroundImage: `linear-gradient(135deg, ${hexToRgba(safeAccent, 0.18)} 0%, ${hexToRgba(safeAccent, 0.06)} 100%)`,
+          boxShadow: `2.5px 2.5px 0 ${safeAccent}`,
+        }}
+      >
+        <span
+          className="w-1.5 h-1.5 rounded-full shrink-0"
+          style={{ backgroundColor: safeAccent }}
+        />
+        <span
+          className="text-[13.5px] font-bold tracking-wide text-[var(--foreground)] whitespace-nowrap leading-none"
+          style={{ fontFamily: "'Patrick Hand', cursive" }}
+        >
+          stop by stop
+        </span>
+      </div>
     </div>
   )
 }
@@ -1998,7 +2108,9 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                 "Languages, frameworks, data tools, and core foundations powering my projects and research."}
             </p>
           </div>
-          <PaperPlaneFlightDoodle />
+          <ToolkitGearDoodle
+            accent={(personal.aboutChapterColor || personal.aboutPersonaColor || "#f59e0b").trim()}
+          />
         </div>
 
         {(!skills || skills.length === 0) ? (
@@ -2094,7 +2206,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
             if (!expEyebrow && !expTitle && !expSubtitle) return null;
 
             return (
-              <div className="pb-4 border-b border-black/10 dark:border-white/10">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-black/10 dark:border-white/10">
                 <div className="space-y-1.5">
                   <div className="flex items-center gap-2.5 flex-wrap">
                     <span className="sketch-stamp font-black">
@@ -2112,6 +2224,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                     </p>
                   )}
                 </div>
+                <JourneyRouteDoodle accent={activePassControlColor} />
               </div>
             );
           })()}
@@ -2129,13 +2242,15 @@ export function AboutSection({ id = "about" }: { id?: string }) {
             </div>
           ) : (
             <div className="space-y-8">
-              {/* ── TOP: OPEN-AIR CLASSIC HANGING LANYARD PASSES (Single-Line Swipeable Rack on Mobile & Desktop) ── */}
+              {/* ── TOP: OPEN-AIR CLASSIC HANGING LANYARD PASSES (Full-Bleed Free-Swing Stage) ── */}
               <div className="space-y-3">
                 <div
                   ref={passRackRef}
                   onScroll={handlePassRackScroll}
-                  className={`flex flex-nowrap overflow-x-auto overflow-y-hidden overscroll-x-contain snap-x snap-mandatory gap-4 lg:gap-5 px-5 md:px-4 -mx-4 md:mx-0 pb-5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden items-start scroll-smooth ${
-                    orderedJourneyStops.length <= 4 ? "xl:justify-center" : "justify-start"
+                  className={`relative left-1/2 -translate-x-1/2 w-screen flex flex-nowrap overflow-x-auto overflow-y-hidden overscroll-x-contain snap-x snap-mandatory gap-4 lg:gap-6 px-6 md:px-10 xl:px-12 pt-1 pb-12 -mb-7 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden items-start scroll-smooth ${
+                    orderedJourneyStops.length <= 4
+                      ? "xl:overflow-visible xl:justify-center xl:pb-6 xl:mb-0"
+                      : "justify-start"
                   }`}
                   style={{ WebkitOverflowScrolling: "touch" }}
                 >
@@ -2358,7 +2473,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
 
                 {/* Single-Line Swipe Dots & Arrows (Ribbon-Color Adaptive) */}
                 {orderedJourneyStops.length > 1 && (
-                  <div className="flex items-center justify-center gap-3 pt-1 font-mono">
+                  <div className="relative z-10 flex items-center justify-center gap-3 pt-1 font-mono">
                     <button
                       type="button"
                       disabled={activeBadgeIndex <= 0}
