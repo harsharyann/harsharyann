@@ -4,7 +4,7 @@ import React, { useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import { Project } from "@/data/portfolioData"
 import { usePortfolio } from "@/context/PortfolioContext"
-import { ArrowLeft, ArrowRight, FolderGit2 } from "lucide-react"
+import { ArrowLeft, ArrowRight, FolderGit2, LayoutGrid, Ticket } from "lucide-react"
 import { ProjectTicketCard } from "@/components/ProjectTicketCard"
 import {
   contrastInk,
@@ -114,9 +114,11 @@ export function ProjectsSection({ id = "projects" }: { id?: string }) {
 
   const [activeCategory, setActiveCategory] = useState("All")
   const [deckIndex, setDeckIndex] = useState(0)
+  const [viewOverride, setViewOverride] = useState<"auto" | "deck" | "grid">("auto")
 
-  // All display settings are controlled from Admin; stock auto-adapts to Light/Dark theme
-  const viewMode: "deck" | "grid" = p?.projectsViewMode === "grid" ? "grid" : "deck"
+  // Default view mode comes from Admin; visitors can toggle Single Deck vs All Grid anytime
+  const defaultViewMode: "deck" | "grid" = p?.projectsViewMode === "grid" ? "grid" : "deck"
+  const viewMode: "deck" | "grid" = viewOverride === "auto" ? defaultViewMode : viewOverride
   const effectiveStock = useEffectiveStock("auto")
   const isCrimson = effectiveStock === "crimson"
   const sectionAccent = (p?.projectsChapterColor || "#6366f1").trim()
@@ -139,7 +141,7 @@ export function ProjectsSection({ id = "projects" }: { id?: string }) {
 
   const categories = React.useMemo(() => {
     return [
-      { label: "All", name: "ALL STUBS" },
+      { label: "All", name: "ALL PROJECTS" },
       ...dynamicCategoryNames.map((name) => ({
         label: name,
         name: name.toUpperCase(),
@@ -209,44 +211,97 @@ export function ProjectsSection({ id = "projects" }: { id?: string }) {
           </div>
         </div>
 
-        {/* ── CLEAN NEO-BRUTALIST FILTER PILLS ── */}
-        {projectsList.length > 0 && categories.length > 2 && (
-          <div className="pt-2 flex flex-wrap items-center gap-2 font-mono text-xs uppercase">
-            {categories.map((cat) => {
-              const count =
-                cat.label === "All"
-                  ? projectsList.length
-                  : projectsList.filter((item) => item.category === cat.label).length
-              const isActive = effectiveCategory === cat.label
+        {/* ── CLEAN NEO-BRUTALIST FILTER PILLS + VIEW ALL / DECK SWITCHER ── */}
+        {projectsList.length > 0 && (categories.length > 2 || filtered.length > 1) && (
+          <div className="pt-2 flex flex-wrap items-center justify-between gap-3 font-mono text-xs uppercase">
+            <div className="flex flex-wrap items-center gap-2">
+              {categories.length > 2 &&
+                categories.map((cat) => {
+                  const count =
+                    cat.label === "All"
+                      ? projectsList.length
+                      : projectsList.filter((item) => item.category === cat.label).length
+                  const isActive = effectiveCategory === cat.label
 
-              return (
+                  return (
+                    <button
+                      key={cat.label}
+                      type="button"
+                      onClick={() => {
+                        setActiveCategory(cat.label)
+                        setDeckIndex(0)
+                      }}
+                      className={`px-3.5 py-1 rounded-full border-2 border-black dark:border-white font-black tracking-wider transition-all duration-150 cursor-pointer inline-flex items-center gap-1.5 ${
+                        isActive
+                          ? "-translate-y-[1px]"
+                          : "bg-white text-black dark:bg-[#11121c] dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_rgba(255,255,255,0.4)]"
+                      }`}
+                      style={
+                        isActive
+                          ? {
+                              backgroundColor: sectionAccent,
+                              color: accentFg,
+                              boxShadow: isCrimson ? "2.5px 2.5px 0 #fff" : "2.5px 2.5px 0 #000",
+                            }
+                          : undefined
+                      }
+                    >
+                      <span>{cat.name}</span>
+                      <span className="text-[10px] opacity-80 font-bold">({count})</span>
+                    </button>
+                  )
+                })}
+            </div>
+
+            {filtered.length > 1 && (
+              <div className="flex items-center gap-2 ml-auto">
+                {viewMode === "deck" && (
+                  <div className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full border-2 border-black dark:border-white bg-white dark:bg-[#11121c] shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_rgba(255,255,255,0.4)]">
+                    <button
+                      type="button"
+                      onClick={goPrev}
+                      aria-label="Previous project"
+                      className="p-1 rounded-full hover:bg-black/8 dark:hover:bg-white/10 cursor-pointer"
+                    >
+                      <ArrowLeft className="w-3.5 h-3.5" />
+                    </button>
+                    <span className="px-1.5 font-mono text-[10.5px] font-black tabular-nums">
+                      {String(safeIdx + 1).padStart(2, "0")}/{String(filtered.length).padStart(2, "0")}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={goNext}
+                      aria-label="Next project"
+                      className="p-1 rounded-full hover:bg-black/8 dark:hover:bg-white/10 cursor-pointer"
+                    >
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
+
                 <button
-                  key={cat.label}
                   type="button"
-                  onClick={() => {
-                    setActiveCategory(cat.label)
-                    setDeckIndex(0)
-                  }}
-                  className={`px-3.5 py-1 rounded-full border-2 border-black dark:border-white font-black tracking-wider transition-all duration-150 cursor-pointer inline-flex items-center gap-1.5 ${
-                    isActive
-                      ? "-translate-y-[1px]"
-                      : "bg-white text-black dark:bg-[#11121c] dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_rgba(255,255,255,0.4)]"
-                  }`}
+                  onClick={() => setViewOverride(viewMode === "grid" ? "deck" : "grid")}
+                  className="px-3.5 py-1.5 rounded-full border-2 border-black dark:border-white font-mono text-[10.5px] font-black uppercase tracking-wider inline-flex items-center gap-1.5 cursor-pointer transition-all hover:-translate-y-0.5"
                   style={
-                    isActive
+                    viewMode === "grid"
                       ? {
                           backgroundColor: sectionAccent,
                           color: accentFg,
-                          boxShadow: isCrimson ? "2.5px 2.5px 0 #fff" : "2.5px 2.5px 0 #000",
+                          boxShadow: isCrimson ? "2px 2px 0 #fff" : "2px 2px 0 #000",
                         }
-                      : undefined
+                      : {
+                          backgroundColor: "var(--surface)",
+                          color: "var(--foreground)",
+                          boxShadow: isCrimson ? "2px 2px 0 #fff" : "2px 2px 0 #000",
+                        }
                   }
                 >
-                  <span>{cat.name}</span>
-                  <span className="text-[10px] opacity-80 font-bold">({count})</span>
+                  {viewMode === "grid" ? <Ticket className="w-3.5 h-3.5" /> : <LayoutGrid className="w-3.5 h-3.5" />}
+                  <span>{viewMode === "grid" ? "Single View" : `View All (${filtered.length})`}</span>
                 </button>
-              )
-            })}
+              </div>
+            )}
           </div>
         )}
       </div>

@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { ChevronDown, ChevronUp, Eye, LayoutGrid, Moon, Save, Sparkles, Sun, Ticket, Type } from "lucide-react"
+import { ArrowLeft, ArrowRight, ChevronDown, ChevronUp, Eye, LayoutGrid, Moon, Save, Sparkles, Sun, Ticket, Type } from "lucide-react"
 import { Certificate, LaurelItem, PortfolioData, Project } from "@/data/portfolioData"
 import { ProjectTicketCard } from "@/components/ProjectTicketCard"
 import { CertificateTicketCard } from "@/components/CertificateTicketCard"
@@ -81,6 +81,7 @@ export function TicketStudioPanel({
   const [selectedProjectId, setSelectedProjectId] = React.useState<string>("")
   const [selectedCertId, setSelectedCertId] = React.useState<string>("")
   const [selectedLaurelId, setSelectedLaurelId] = React.useState<string>("")
+  const [previewAll, setPreviewAll] = React.useState(false)
 
   const viewMode = isProjects
     ? p.projectsViewMode === "grid"
@@ -110,35 +111,57 @@ export function TicketStudioPanel({
   const allCerts = portfolio.certificates || []
   const allLaurels = portfolio.laurelItems || []
 
-  const sampleProjectIndex = Math.max(
-    0,
-    allProjects.findIndex((item) => item.id === selectedProjectId)
-  )
   const sampleProject =
     allProjects.find((item) => item.id === selectedProjectId) ||
     allProjects.find((item) => item.isVisible !== false) ||
     allProjects[0] ||
     SAMPLE_PROJECT
-
-  const sampleCertIndex = Math.max(
+  const sampleProjectIndex = Math.max(
     0,
-    allCerts.findIndex((item) => item.id === selectedCertId)
+    allProjects.findIndex((item) => item.id === sampleProject.id)
   )
+
   const sampleCert =
     allCerts.find((item) => item.id === selectedCertId) ||
     allCerts.find((item) => item.isVisible !== false) ||
     allCerts[0] ||
     SAMPLE_CERT
-
-  const sampleLaurelIndex = Math.max(
+  const sampleCertIndex = Math.max(
     0,
-    allLaurels.findIndex((item) => item.id === selectedLaurelId)
+    allCerts.findIndex((item) => item.id === sampleCert.id)
   )
+
   const sampleLaurel =
     allLaurels.find((item) => item.id === selectedLaurelId) ||
     allLaurels.find((item) => item.isVisible !== false) ||
     allLaurels[0] ||
     SAMPLE_LAUREL
+  const sampleLaurelIndex = Math.max(
+    0,
+    allLaurels.findIndex((item) => item.id === sampleLaurel.id)
+  )
+
+  const activePreviewList = isProjects
+    ? allProjects
+    : previewTab === "laurel"
+      ? allLaurels
+      : allCerts
+  const activePreviewIdx = isProjects
+    ? sampleProjectIndex
+    : previewTab === "laurel"
+      ? sampleLaurelIndex
+      : sampleCertIndex
+  const isShowingAll = viewMode === "grid" || previewAll
+
+  const jumpPreviewByIndex = (nextIdx: number) => {
+    if (activePreviewList.length === 0) return
+    const wrapped = (nextIdx + activePreviewList.length) % activePreviewList.length
+    const target = activePreviewList[wrapped]
+    if (!target) return
+    if (isProjects) setSelectedProjectId(target.id)
+    else if (previewTab === "laurel") setSelectedLaurelId(target.id)
+    else setSelectedCertId(target.id)
+  }
 
   const updatePersonal = (patch: Partial<PortfolioData["personal"]>) => {
     setPortfolio((prev) => ({
@@ -485,30 +508,82 @@ export function TicketStudioPanel({
             </div>
           </div>
 
-          {/* Live Rendered Ticket Card */}
+          {/* Live Rendered Ticket Card(s) — Single Deck/Vault or All Grid */}
           {isProjects ? (
-            <div className={viewMode === "grid" ? "max-w-md" : "w-full"}>
-              <ProjectTicketCard
-                project={sampleProject}
-                index={sampleProjectIndex}
-                total={Math.max(1, allProjects.length)}
-                variant={effectivePreviewVariant}
-                layout={viewMode === "grid" ? "grid" : "featured"}
-                sectionAccent={effectiveAccent}
-                showBarcode
-                showSplats={false}
-                tilt={3}
-              />
-            </div>
+            isShowingAll && allProjects.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
+                {allProjects.map((item, idx) => (
+                  <ProjectTicketCard
+                    key={item.id}
+                    project={item}
+                    index={idx}
+                    total={allProjects.length}
+                    variant={effectivePreviewVariant}
+                    layout="grid"
+                    sectionAccent={effectiveAccent}
+                    showBarcode
+                    showSplats={false}
+                    tilt={2}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className={viewMode === "grid" ? "max-w-md" : "w-full"}>
+                <ProjectTicketCard
+                  project={sampleProject}
+                  index={sampleProjectIndex}
+                  total={Math.max(1, allProjects.length)}
+                  variant={effectivePreviewVariant}
+                  layout={viewMode === "grid" ? "grid" : "featured"}
+                  sectionAccent={effectiveAccent}
+                  showBarcode
+                  showSplats={false}
+                  tilt={3}
+                />
+              </div>
+            )
           ) : previewTab === "laurel" ? (
-            <div className="max-w-md">
-              <LaurelHonorCard
-                item={sampleLaurel}
-                index={sampleLaurelIndex}
-                forceDark={previewDark}
-                isExpanded={false}
-                onToggleExpand={() => {}}
-              />
+            isShowingAll && allLaurels.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
+                {allLaurels.map((item, idx) => (
+                  <LaurelHonorCard
+                    key={item.id}
+                    item={item}
+                    index={idx}
+                    forceDark={previewDark}
+                    isExpanded={false}
+                    onToggleExpand={() => {}}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="max-w-md">
+                <LaurelHonorCard
+                  item={sampleLaurel}
+                  index={sampleLaurelIndex}
+                  forceDark={previewDark}
+                  isExpanded={false}
+                  onToggleExpand={() => {}}
+                />
+              </div>
+            )
+          ) : isShowingAll && allCerts.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 items-stretch">
+              {allCerts.map((item, idx) => (
+                <CertificateTicketCard
+                  key={item.id}
+                  certificate={item}
+                  index={idx}
+                  total={allCerts.length}
+                  variant={effectivePreviewVariant}
+                  layout="grid"
+                  sectionAccent={effectiveAccent}
+                  showBarcode
+                  showSplats={false}
+                  tilt={2}
+                  onInspect={() => {}}
+                />
+              ))}
             </div>
           ) : (
             <div className={viewMode === "grid" ? "max-w-sm" : "w-full"}>
@@ -524,6 +599,79 @@ export function TicketStudioPanel({
                 tilt={3}
                 onInspect={() => {}}
               />
+            </div>
+          )}
+
+          {/* Live Preview Browse Controls: 01, 02, 03..., Prev/Next, and Show All Toggle */}
+          {activePreviewList.length > 1 && (
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-current/12">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {!isShowingAll &&
+                  activePreviewList.map((item, idx) => {
+                    const isCurrent = idx === activePreviewIdx
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => jumpPreviewByIndex(idx)}
+                        className={`px-2.5 py-1 rounded-full font-mono text-[10px] font-black border transition-all cursor-pointer ${
+                          isCurrent
+                            ? "border-transparent text-white"
+                            : "border-current/25 opacity-75 hover:opacity-100"
+                        }`}
+                        style={isCurrent ? { backgroundColor: effectiveAccent } : undefined}
+                        title={item.title}
+                      >
+                        {String(idx + 1).padStart(2, "0")}
+                      </button>
+                    )
+                  })}
+                {isShowingAll && (
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider opacity-70">
+                    Showing all {activePreviewList.length}{" "}
+                    {isProjects ? "projects" : previewTab === "laurel" ? "laurels" : "certificates"}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2 flex-wrap">
+                {!isShowingAll && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => jumpPreviewByIndex(activePreviewIdx - 1)}
+                      className="px-3 py-1 rounded-full border border-current/30 font-mono text-[10px] font-black uppercase inline-flex items-center gap-1 hover:opacity-80 cursor-pointer"
+                    >
+                      <ArrowLeft className="w-3 h-3" />
+                      <span>Prev</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => jumpPreviewByIndex(activePreviewIdx + 1)}
+                      className="px-3 py-1 rounded-full border border-current/30 font-mono text-[10px] font-black uppercase inline-flex items-center gap-1 hover:opacity-80 cursor-pointer"
+                    >
+                      <span>Next</span>
+                      <ArrowRight className="w-3 h-3" />
+                    </button>
+                  </>
+                )}
+
+                {viewMode !== "grid" && (
+                  <button
+                    type="button"
+                    onClick={() => setPreviewAll((prev) => !prev)}
+                    className="px-3 py-1 rounded-full border font-mono text-[10px] font-black uppercase inline-flex items-center gap-1.5 cursor-pointer transition-all"
+                    style={
+                      previewAll
+                        ? { backgroundColor: effectiveAccent, borderColor: effectiveAccent, color: "#fff" }
+                        : { borderColor: effectiveAccent, color: effectiveAccent }
+                    }
+                  >
+                    {previewAll ? <Ticket className="w-3 h-3" /> : <LayoutGrid className="w-3 h-3" />}
+                    <span>{previewAll ? "Single Card" : `View All (${activePreviewList.length})`}</span>
+                  </button>
+                )}
+              </div>
             </div>
           )}
         </div>
