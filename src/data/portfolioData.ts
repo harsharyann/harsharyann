@@ -418,6 +418,38 @@ export interface PortfolioData {
     contactFormTitle?: string;
     contactMailboxNote?: string;
     contactButtonText?: string;
+    // Built-in Adaptive Europass Resume / CV settings (persisted in personal JSON)
+    resumeCvEnabled?: boolean;
+    resumeCvTemplate?: "europass" | "ats";
+    resumeCvAccent?: string;
+    resumeCvSubtitle?: string;
+    resumeCvSummary?: string;
+    resumeCvPhone?: string;
+    resumeCvAddress?: string;
+    resumeCvNationality?: string;
+    resumeCvWebsite?: string;
+    resumeCvLanguages?: string;
+    resumeCvEducation?: {
+      id: string;
+      degree: string;
+      institution: string;
+      period: string;
+      location?: string;
+      score?: string;
+      details?: string;
+    }[];
+    resumeCvShowPhoto?: boolean;
+    resumeCvShowSummary?: boolean;
+    resumeCvShowEducation?: boolean;
+    resumeCvShowExperience?: boolean;
+    resumeCvShowProjects?: boolean;
+    resumeCvShowSkills?: boolean;
+    resumeCvShowCerts?: boolean;
+    resumeCvShowLaurels?: boolean;
+    resumeCvShowLanguages?: boolean;
+    resumeCvMaxProjects?: number;
+    resumeCvMaxCerts?: number;
+    resumeCvCompact?: boolean;
     contactSuccessMessage?: string;
     contactEmailLabel?: string;
     contactCoordinatesTitle?: string;

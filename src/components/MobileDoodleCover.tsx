@@ -471,12 +471,12 @@ export function MobileDoodleCover({
           {validResumeUrl && (
             <a
               href={validResumeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+              target={validResumeUrl.startsWith("http") ? "_blank" : undefined}
+              rel={validResumeUrl.startsWith("http") ? "noopener noreferrer" : undefined}
               onClick={(e) => {
                 if (isPreview) e.preventDefault();
               }}
-              aria-label="View Résumé (opens in a new tab)"
+              aria-label="View Résumé"
               className="inline-flex items-center gap-1 h-8 px-2.5 rounded-full border-[1.5px] border-dashed border-stone-900 dark:border-white/70 bg-transparent text-stone-900 dark:text-stone-100 font-['Space_Grotesk'] text-[10.5px] min-[400px]:text-[11px] font-bold active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-amber-300 transition-all cursor-pointer whitespace-nowrap"
             >
               <FileText className="w-3 h-3 shrink-0" aria-hidden="true" />

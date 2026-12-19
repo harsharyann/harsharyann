@@ -327,7 +327,18 @@ export function resolveValidResumeUrl(
   verifiedLocalResumeUrl?: string | null
 ): string | null {
   const trimmed = (rawUrl || "").trim();
-  if (!trimmed || trimmed === "#" || trimmed.toLowerCase().startsWith("javascript:")) {
+  const lower = trimmed.toLowerCase();
+
+  if (lower === "none" || lower === "hidden" || lower === "off") {
+    return null;
+  }
+
+  // Built-in adaptive Europass CV page route
+  if (!trimmed || trimmed === "#" || lower === "/resume") {
+    return "/resume";
+  }
+
+  if (lower.startsWith("javascript:")) {
     return null;
   }
 
@@ -347,8 +358,9 @@ export function resolveValidResumeUrl(
     if (verifiedLocalResumeUrl && verifiedLocalResumeUrl.trim() === trimmed) {
       return trimmed;
     }
-    return null;
+    // Fall back to the live built-in Europass CV page when a static PDF isn't present
+    return "/resume";
   }
 
-  return null;
+  return "/resume";
 }

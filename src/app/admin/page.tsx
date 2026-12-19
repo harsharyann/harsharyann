@@ -34,6 +34,7 @@ import {
   ArrowUpRight,
   LogOut,
   CloudDownload,
+  FileText,
 } from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { PortfolioData } from "@/data/portfolioData";
@@ -52,6 +53,7 @@ import { CertificatesTab } from "./tabs/CertificatesTab";
 import { SkillsTab } from "./tabs/SkillsTab";
 import { CustomSectionsTab } from "./tabs/CustomSectionsTab";
 import { ContactTab } from "./tabs/ContactTab";
+import { ResumeTab } from "./tabs/ResumeTab";
 import {
   AdminPwaGuideModal,
   cleanupAdminPwa,
@@ -68,7 +70,8 @@ export type AdminTab =
   | "skills"
   | "custom-sections"
   | "contact"
-  | "inquiries";
+  | "inquiries"
+  | "resume";
 
 type VersionedPortfolio = PortfolioData & { _lastSavedAt?: number };
 
@@ -156,6 +159,11 @@ const SIDEBAR_ITEM_THEMES: Record<AdminTab, SidebarTheme> = {
     dotBg: "bg-[#fde047]",
     lightIconBg: "bg-[#fde047]/30 text-[#854d0e] dark:bg-[#fde047]/20 dark:text-[#fde047]",
   },
+  resume: {
+    accentHex: "#003399",
+    dotBg: "bg-[#003399]",
+    lightIconBg: "bg-[#003399]/12 text-[#003399] dark:bg-[#6366f1]/25 dark:text-[#a5b4fc]",
+  },
 };
 
 function renderSidebarIcon(tabId: AdminTab, className = "w-4 h-4") {
@@ -179,6 +187,8 @@ function renderSidebarIcon(tabId: AdminTab, className = "w-4 h-4") {
       return <Inbox className={className} />;
     case "custom-sections":
       return <Sparkles className={className} />;
+    case "resume":
+      return <FileText className={className} />;
   }
 }
 
@@ -851,9 +861,15 @@ export default function AdminPage() {
       ],
     },
     {
-      chapterNum: "✦",
-      groupLabel: "EXTRAS",
+      chapterNum: "CV",
+      groupLabel: "EUROPASS & EXTRAS",
       items: [
+        {
+          id: "resume",
+          label: "Resume / CV Builder",
+          shortLabel: "CV",
+          badge: "A4 PDF",
+        },
         {
           id: "custom-sections",
           label: "Custom Sections",
@@ -1522,6 +1538,14 @@ export default function AdminPage() {
                   setPortfolio={setPortfolio}
                   saveInstantly={saveInstantly}
                   onMessagesSync={setInboxMessages}
+                />
+              )}
+
+              {activeTab === "resume" && (
+                <ResumeTab
+                  portfolio={portfolio}
+                  setPortfolio={setPortfolio}
+                  saveInstantly={saveInstantly}
                 />
               )}
             </motion.div>

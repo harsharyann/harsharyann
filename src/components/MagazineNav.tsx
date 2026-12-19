@@ -192,7 +192,7 @@ export function MagazineNav() {
   }, [activeSection, isCoverOpen]);
 
   // Hidden on admin route
-  if (pathname === "/admin") {
+  if (pathname === "/admin" || pathname === "/resume") {
     return null;
   }
 

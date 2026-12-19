@@ -270,7 +270,7 @@ export function FluidBackground() {
   if (!mounted) {
     return (
       <div
-        className="fixed inset-0 pointer-events-none z-0 overflow-hidden bg-[#FAF8F3] dark:bg-[#0D0E15]"
+        className="fixed inset-0 pointer-events-none z-0 overflow-hidden bg-[#FAF8F3] dark:bg-[#0D0E15] print:hidden"
         aria-hidden="true"
       />
     );
@@ -281,7 +281,7 @@ export function FluidBackground() {
 
   return (
     <div
-      className="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none bg-[#FAF8F3] dark:bg-[#0D0E15] transition-colors duration-200"
+      className="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none bg-[#FAF8F3] dark:bg-[#0D0E15] transition-colors duration-200 print:hidden"
       style={{ contain: "strict" }}
       aria-hidden="true"
     >

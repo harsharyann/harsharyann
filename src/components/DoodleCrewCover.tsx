@@ -1285,12 +1285,12 @@ export function DoodleCrewCover({
                 {validResumeUrl && (
                   <a
                     href={validResumeUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    target={validResumeUrl.startsWith("http") ? "_blank" : undefined}
+                    rel={validResumeUrl.startsWith("http") ? "noopener noreferrer" : undefined}
                     onClick={(e) => {
                       if (isPreview) e.preventDefault();
                     }}
-                    aria-label="View Résumé (opens in a new tab)"
+                    aria-label="View Résumé"
                     className="dcf-btn is-resume cursor-pointer"
                   >
                     <FileText className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />

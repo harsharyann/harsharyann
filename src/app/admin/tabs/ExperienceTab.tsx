@@ -19,6 +19,10 @@ import {
   Sparkles,
   RotateCw,
   Briefcase,
+  Search,
+  Copy,
+  Sun,
+  Moon,
 } from "lucide-react";
 import { Experience } from "@/data/portfolioData";
 import { WorkPassBackFace } from "@/components/WorkPassBackFace";
@@ -40,6 +44,15 @@ import {
 } from "@/lib/experiencePeriod";
 
 const YEAR_OPTIONS = Array.from({ length: 16 }, (_, i) => String(2018 + i));
+const ROLE_TYPE_PRESETS = [
+  "Internship",
+  "Research",
+  "Full-Time",
+  "Part-Time",
+  "Freelance",
+  "Teaching Assistant",
+  "Leadership",
+];
 
 interface ExpFormState {
   id: string;
@@ -109,10 +122,13 @@ export function ExperienceTab({
   saveInstantly,
 }: BaseTabProps) {
   const [filterMode, setFilterMode] = useState<"all" | "current" | "past">("all");
+  const [searchQuery, setSearchQuery] = useState("");
   const [designerTargetId, setDesignerTargetId] = useState<string>("__global__");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<ExpFormState>(EMPTY_FORM);
+  const [modalPreviewDark, setModalPreviewDark] = useState(false);
+  const [modalPreviewFlipped, setModalPreviewFlipped] = useState(false);
 
   const experiences = useMemo(() => portfolio.experiences || [], [portfolio.experiences]);
   const isVisible = portfolio.personal?.showExperienceSection !== false;
@@ -144,10 +160,21 @@ export function ExperienceTab({
   );
 
   const filteredList = useMemo(() => {
-    if (filterMode === "current") return chronologicalList.filter(isCurrentRole);
-    if (filterMode === "past") return chronologicalList.filter((e) => !isCurrentRole(e));
-    return chronologicalList;
-  }, [chronologicalList, filterMode]);
+    const q = searchQuery.trim().toLowerCase();
+    return chronologicalList.filter((e) => {
+      if (filterMode === "current" && !isCurrentRole(e)) return false;
+      if (filterMode === "past" && isCurrentRole(e)) return false;
+      if (!q) return true;
+      return (
+        e.role.toLowerCase().includes(q) ||
+        e.company.toLowerCase().includes(q) ||
+        (e.location || "").toLowerCase().includes(q) ||
+        (e.type || "").toLowerCase().includes(q) ||
+        (e.description || "").toLowerCase().includes(q) ||
+        (e.skillsUsed || []).some((s) => s.toLowerCase().includes(q))
+      );
+    });
+  }, [chronologicalList, filterMode, searchQuery]);
 
   const [startMonth, setStartMonth] = useState("");
   const [startYear, setStartYear] = useState("");
@@ -268,12 +295,28 @@ export function ExperienceTab({
   };
 
   const handleDeleteRole = (id: string) => {
+    if (!confirm("Delete this career journey entry?")) return;
     const updated = {
       ...portfolio,
       experiences: experiences.filter((item) => item.id !== id),
     };
     setPortfolio(updated);
     void saveInstantly(updated, "Removed career journey entry.");
+  };
+
+  const handleDuplicateRole = (exp: Experience) => {
+    const duplicate: Experience = {
+      ...exp,
+      id: `exp-${Date.now()}`,
+      role: `${exp.role} (Copy)`,
+      isCurrent: false,
+    };
+    const updated = {
+      ...portfolio,
+      experiences: [...experiences, duplicate],
+    };
+    setPortfolio(updated);
+    void saveInstantly(updated, `Duplicated "${exp.role}"!`);
   };
 
   const handleToggleCurrent = (id: string) => {
@@ -326,6 +369,7 @@ export function ExperienceTab({
 
   const activeCount = experiences.filter(isCurrentRole).length;
   const pastCount = experiences.length - activeCount;
+  const incompleteDateCount = experiences.filter((e) => isIncompletePeriod(e.period)).length;
 
   const selectedExp =
     designerTargetId !== "__global__"
@@ -404,13 +448,24 @@ export function ExperienceTab({
 
   return (
     <div className="space-y-6">
-      <AdminSectionBanner
+        <AdminSectionBanner
         chapter="CH. 01"
         title="Work & Journey"
         subtitle="Manage your hanging ID-card experience timeline, back-face dossier layouts, and ribbon colors inside About."
         accentHex="#06b6d4"
         icon={<Briefcase className="w-5 h-5" />}
       >
+        <span className="px-2.5 py-1 rounded-lg bg-[#10b981]/14 border border-[#10b981]/40 font-mono text-[10px] font-black text-[#047857] dark:text-[#6ee7b7]">
+          {activeCount} Active
+        </span>
+        <span className="px-2.5 py-1 rounded-lg bg-[var(--background)] border border-[var(--divider)] font-mono text-[10px] font-bold text-[var(--muted-foreground)]">
+          {pastCount} Completed
+        </span>
+        {incompleteDateCount > 0 && (
+          <span className="px-2.5 py-1 rounded-lg bg-amber-100 border border-amber-400 font-mono text-[10px] font-black text-amber-900">
+            {incompleteDateCount} Incomplete Date{incompleteDateCount > 1 ? "s" : ""}
+          </span>
+        )}
         <button
           type="button"
           onClick={handleToggleVisibility}
@@ -1027,6 +1082,16 @@ export function ExperienceTab({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 text-[var(--muted-foreground)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search role, company, skill..."
+              className={`${INK_INPUT_CLASS} pl-8 py-1.5 w-52 sm:w-60`}
+            />
+          </div>
           {hasCustomOrder && (
             <button
               type="button"
@@ -1131,6 +1196,14 @@ export function ExperienceTab({
                       </button>
                       <button
                         type="button"
+                        onClick={() => handleDuplicateRole(exp)}
+                        className="p-2 rounded-xl bg-white/80 dark:bg-white/10 hover:bg-amber-50 dark:hover:bg-amber-500/20 border border-slate-900/15 dark:border-white/15 text-slate-700 dark:text-white cursor-pointer transition-colors"
+                        title="Duplicate Role"
+                      >
+                        <Copy className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
                         onClick={() => handleDeleteRole(exp.id)}
                         className="p-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-600 dark:text-rose-300 cursor-pointer transition-colors"
                         title="Delete Role"
@@ -1209,14 +1282,49 @@ export function ExperienceTab({
         </div>
       )}
 
-      {/* ── ADD / EDIT MODAL ── */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
-          <div className="relative w-full max-w-2xl rounded-3xl bg-white dark:bg-[#111520] border-2 border-slate-900 dark:border-white/30 shadow-2xl p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-900/10 dark:border-white/10">
+      {/* ── SPLIT-PANE ADD / EDIT MODAL WITH LIVE ID CARD PREVIEW ── */}
+      {isModalOpen && (() => {
+        const modalHighlights = form.highlightsText
+          .split("\n")
+          .map((s) => s.trim())
+          .filter(Boolean);
+        const modalSkills = form.skillsText
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean);
+        const modalAccent =
+          (form.ribbonColor || "").trim() || (form.isCurrent ? "#059669" : "#b59a6c");
+        const modalFormattedPeriod = formatExperiencePeriod(form.period, form.isCurrent);
+        const modalPreviewExp: Experience = {
+          id: editingId || form.id || "preview",
+          role: form.role.trim() || "Role / Position Title",
+          company: form.company.trim() || "Organization",
+          companyUrl: form.companyUrl.trim() || undefined,
+          location: form.location.trim() || undefined,
+          period: modalFormattedPeriod,
+          type: form.type.trim() || undefined,
+          isCurrent: form.isCurrent,
+          description: form.description.trim(),
+          highlights: modalHighlights,
+          skillsUsed: modalSkills,
+          backContentModeOverride: form.backContentModeOverride,
+          backLayoutOverride: form.backLayoutOverride,
+          backThemeOverride: form.backThemeOverride,
+          backCustomNote: form.backCustomNote.trim() || undefined,
+          ribbonColor: form.ribbonColor.trim() || undefined,
+          ribbonInkColor: form.ribbonInkColor.trim() || undefined,
+        };
+
+        return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/65 backdrop-blur-sm">
+          <div className="relative w-full max-w-5xl rounded-3xl bg-[var(--surface)] border-2 border-[#171717] dark:border-[var(--divider)] shadow-2xl p-5 sm:p-6 space-y-4 max-h-[92vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--divider)]">
               <div className="flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-sky-500" />
-                <h3 className="font-['Space_Grotesk'] text-lg font-black uppercase text-slate-900 dark:text-white">
+                <h3
+                  className="text-lg font-extrabold tracking-tight text-[var(--foreground)]"
+                  style={{ fontFamily: "'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif" }}
+                >
                   {editingId ? "Edit Career Stop" : "Add Career Journey Stop"}
                 </h3>
               </div>
@@ -1229,7 +1337,9 @@ export function ExperienceTab({
               </button>
             </div>
 
-            <div className="space-y-3.5 font-mono text-xs">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            {/* LEFT: FORM FIELDS (7 cols) */}
+            <div className="lg:col-span-7 space-y-3.5 font-mono text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
@@ -1361,6 +1471,22 @@ export function ExperienceTab({
                     placeholder="Internship / Research"
                     className={INK_INPUT_CLASS}
                   />
+                  <div className="flex flex-wrap gap-1 mt-1.5">
+                    {ROLE_TYPE_PRESETS.map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => setForm((p) => ({ ...p, type: preset }))}
+                        className={`px-2 py-0.5 rounded-full text-[9px] font-bold border cursor-pointer transition-colors ${
+                          form.type.toLowerCase() === preset.toLowerCase()
+                            ? "bg-[var(--brand-primary)] border-[#171717] text-[#171717]"
+                            : "bg-[var(--background)] border-[var(--divider)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                        }`}
+                      >
+                        {preset}
+                      </button>
+                    ))}
+                  </div>
                 </div>
                 <div>
                   <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
@@ -1569,7 +1695,186 @@ export function ExperienceTab({
               </div>
             </div>
 
-            <div className="pt-3 border-t border-slate-900/10 dark:border-white/10 flex items-center justify-end gap-2">
+            {/* RIGHT: LIVE HANGING ID CARD PREVIEW (5 cols) */}
+            <div className="lg:col-span-5 space-y-3 lg:sticky lg:top-0" data-preview-canvas="true">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-[10px] font-black uppercase tracking-wider text-[var(--muted-foreground)]">
+                  Live ID Card Preview
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setModalPreviewFlipped((v) => !v)}
+                    className="px-2.5 py-1 rounded-lg bg-[var(--background)] border border-[var(--divider)] font-mono text-[9.5px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <RotateCw className="w-3 h-3" />
+                    <span>{modalPreviewFlipped ? "Front" : "Back"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setModalPreviewDark((v) => !v)}
+                    className="w-7 h-7 rounded-lg bg-[var(--background)] border border-[var(--divider)] inline-flex items-center justify-center cursor-pointer"
+                    title="Toggle preview theme"
+                  >
+                    {modalPreviewDark ? (
+                      <Sun className="w-3.5 h-3.5 text-[#FDE047]" />
+                    ) : (
+                      <Moon className="w-3.5 h-3.5 text-slate-700" />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              <div
+                className={`rounded-2xl border p-5 flex items-center justify-center transition-colors ${
+                  modalPreviewDark
+                    ? "bg-[#0D0E15] border-white/15"
+                    : "bg-[#FAF8F3] border-black/15"
+                }`}
+              >
+                <div className="w-[268px] h-[396px] rounded-[16px] overflow-hidden shadow-[0_18px_36px_-14px_rgba(0,0,0,0.4)] relative">
+                  {modalPreviewFlipped ? (
+                    <WorkPassBackFace
+                      exp={modalPreviewExp}
+                      personal={portfolio.personal}
+                      highlights={modalHighlights}
+                      skills={modalSkills}
+                      isPreview
+                    />
+                  ) : (
+                    <div
+                      className={`relative h-full w-full flex flex-col justify-between p-4 pt-5 select-none ${
+                        modalPreviewDark
+                          ? "bg-[#191B26] text-[#F5F5F4]"
+                          : "bg-[#FAF8F3] text-[#171717]"
+                      }`}
+                    >
+                      <div
+                        className="absolute top-0 inset-x-0 h-1.5"
+                        style={{ backgroundColor: modalAccent }}
+                      />
+                      <div
+                        aria-hidden="true"
+                        className={`pointer-events-none absolute inset-2 rounded-[10px] border border-dashed ${
+                          modalPreviewDark ? "border-white/12" : "border-black/10"
+                        }`}
+                      />
+
+                      <div className="relative flex flex-col gap-2.5 pt-1 min-h-0">
+                        <div className="flex items-center justify-between gap-2">
+                          <span
+                            className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full font-mono text-[9.5px] font-black uppercase tracking-[0.12em] leading-none border ${
+                              form.isCurrent
+                                ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-700"
+                                : "bg-stone-500/10 border-stone-500/25 opacity-80"
+                            }`}
+                            style={
+                              form.isCurrent && modalPreviewDark
+                                ? { color: "#6ee7b7" }
+                                : undefined
+                            }
+                          >
+                            {form.isCurrent && (
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                            )}
+                            <span>{form.isCurrent ? "Current" : "Archive"}</span>
+                          </span>
+                          <span className="font-mono text-[9.5px] font-bold uppercase tracking-[0.12em] opacity-70 truncate">
+                            {form.type || "Experience"}
+                          </span>
+                        </div>
+
+                        <div className="space-y-0.5">
+                          <div className="font-mono text-[12px] font-black uppercase tracking-[0.06em] truncate">
+                            {modalPreviewExp.company}
+                          </div>
+                          {modalPreviewExp.location && (
+                            <div className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold opacity-70 truncate max-w-full">
+                              <MapPin className="w-2.5 h-2.5 shrink-0" style={{ color: modalAccent }} />
+                              <span className="truncate">{modalPreviewExp.location}</span>
+                            </div>
+                          )}
+                        </div>
+
+                        <h4
+                          className="text-[19px] font-extrabold tracking-[-0.025em] leading-[1.12] line-clamp-2"
+                          style={{ fontFamily: "'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif" }}
+                        >
+                          {modalPreviewExp.role}
+                        </h4>
+
+                        <div
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border font-mono text-[10.5px] font-bold leading-none max-w-full self-start"
+                          style={{
+                            borderColor: `${modalAccent}66`,
+                            backgroundColor: `${modalAccent}1A`,
+                          }}
+                        >
+                          <Calendar className="w-3 h-3 shrink-0" style={{ color: modalAccent }} />
+                          <span className="truncate">{modalFormattedPeriod}</span>
+                        </div>
+
+                        {modalPreviewExp.description && (
+                          <p className="text-[11.5px] leading-[1.42] opacity-80 line-clamp-2">
+                            {modalPreviewExp.description}
+                          </p>
+                        )}
+
+                        {modalHighlights[0] && (
+                          <div
+                            className="rounded-lg border-l-[3px] px-2.5 py-1.5 text-[10.5px] font-medium leading-[1.35] line-clamp-2"
+                            style={{
+                              borderLeftColor: modalAccent,
+                              backgroundColor: modalPreviewDark
+                                ? "rgba(255,255,255,0.06)"
+                                : "rgba(0,0,0,0.04)",
+                            }}
+                          >
+                            {modalHighlights[0]}
+                          </div>
+                        )}
+
+                        {modalSkills.length > 0 && (
+                          <div className="flex flex-wrap items-center gap-1 pt-0.5">
+                            {modalSkills.slice(0, 3).map((sk) => (
+                              <span
+                                key={sk}
+                                className={`px-1.5 py-0.5 rounded border font-mono text-[9px] font-bold leading-none ${
+                                  modalPreviewDark
+                                    ? "bg-[#0D0E15] border-white/15"
+                                    : "bg-white border-black/15"
+                                }`}
+                              >
+                                {sk}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+
+                      <div
+                        className={`relative pt-2 border-t flex items-center justify-between gap-2 ${
+                          modalPreviewDark ? "border-white/15" : "border-black/10"
+                        }`}
+                      >
+                        <div className="font-signature text-[17px] leading-none truncate">
+                          {portfolio.personal?.name || "Harsh Aryan"}
+                        </div>
+                        <span className="px-2 py-0.5 rounded-full border border-current/20 font-mono text-[8.5px] font-bold uppercase opacity-75">
+                          Flip
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+              <p className="font-mono text-[10px] text-center text-[var(--muted-foreground)]">
+                First highlight line appears right on the front of the card.
+              </p>
+            </div>
+            </div>
+
+            <div className="pt-3 border-t border-[var(--divider)] flex items-center justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
@@ -1589,7 +1894,8 @@ export function ExperienceTab({
             </div>
           </div>
         </div>
-      )}
+        );
+      })()}
     </div>
   );
 }

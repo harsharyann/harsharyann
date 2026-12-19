@@ -583,7 +583,7 @@ export interface BaseTabProps {
   portfolio: PortfolioData;
   setPortfolio: React.Dispatch<React.SetStateAction<PortfolioData>>;
   saveInstantly: (dataToSave?: PortfolioData, successMsg?: string) => Promise<void>;
-  onNavigateTab?: (tabId: "desktop-cover" | "mobile-cover" | "about" | "experience" | "projects" | "certificates" | "skills" | "custom-sections" | "contact" | "inquiries") => void;
+  onNavigateTab?: (tabId: "desktop-cover" | "mobile-cover" | "about" | "experience" | "projects" | "certificates" | "skills" | "custom-sections" | "contact" | "inquiries" | "resume") => void;
 }
 
 type ChapterShowKey =

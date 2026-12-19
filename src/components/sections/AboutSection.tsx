@@ -29,12 +29,14 @@ import {
   ArrowLeft,
   RotateCw,
   Calendar,
+  FileText,
 } from "lucide-react"
 import { SocialPlatformIcon } from "@/components/SocialIcons"
 import { resolveVisibleSocialLinks } from "@/lib/socialLinks"
 import { usePhotoPalette, hexToRgba } from "@/lib/colorExtractor"
 import { resolveSyncedQuickStats } from "@/lib/portfolioStats"
 import { formatExperiencePeriod } from "@/lib/experiencePeriod"
+import { resolveValidResumeUrl } from "@/lib/coverSkills"
 
 /**
  * Handcrafted Bespoke Doodle #1 — The Thinker's Spark (Section-Adaptive)
@@ -789,13 +791,17 @@ export function getSkillGroupTheme(group: { color?: string } | undefined, idx: n
 }
 
 export function AboutSection({ id = "about" }: { id?: string }) {
-  const { data: portfolio } = usePortfolio()
+  const { data: portfolio, verifiedLocalResumeUrl } = usePortfolio()
   const { personal, skills, experiences, socialLinks } = portfolio
   const quickStats = resolveSyncedQuickStats(portfolio)
+  const aboutResumeUrl = React.useMemo(
+    () => resolveValidResumeUrl(personal.resumeUrl, verifiedLocalResumeUrl),
+    [personal.resumeUrl, verifiedLocalResumeUrl]
+  )
 
   const aboutPhotoCandidates = React.useMemo(
-    () => buildPhotoFallbackChain(personal?.aboutPhotoUrl, personal?.coverPhotoUrl),
-    [personal?.aboutPhotoUrl, personal?.coverPhotoUrl]
+    () => buildPhotoFallbackChain(personal.aboutPhotoUrl, personal.coverPhotoUrl),
+    [personal.aboutPhotoUrl, personal.coverPhotoUrl]
   )
   const [failedAboutUrls, setFailedAboutUrls] = React.useState<string[]>([])
   const aboutPhotoSrc =
@@ -1275,9 +1281,9 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                     );
                   })()}
 
-                  {/* Location + Flip Trigger */}
-                  {(personal.location || canFlipPhoto) && (
-                    <div className="pt-2 border-t border-stone-200 dark:border-stone-800/80 flex items-center justify-between gap-2 text-[11px] font-mono text-stone-600 dark:text-stone-400">
+                  {/* Location + Resume CTA + Flip Trigger */}
+                  {(personal.location || aboutResumeUrl || canFlipPhoto) && (
+                    <div className="pt-2 border-t border-stone-200 dark:border-stone-800/80 flex items-center justify-between gap-2 text-[11px] font-mono text-stone-600 dark:text-stone-400 flex-wrap">
                       {personal.location ? (
                         <div className="flex items-center gap-1.5 min-w-0">
                           <MapPin className="w-3.5 h-3.5 text-rose-500 shrink-0" />
@@ -1287,12 +1293,44 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                         <span />
                       )}
 
-                      {canFlipPhoto && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-stone-100 dark:bg-stone-800/90 border border-black/15 dark:border-white/20 text-[10px] font-bold text-stone-700 dark:text-stone-200 shrink-0 group-hover:bg-amber-100 dark:group-hover:bg-stone-700 transition-colors">
-                          <RotateCw className="w-3 h-3" />
-                          <span>Flip</span>
-                        </span>
-                      )}
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {aboutResumeUrl && (() => {
+                          const raw = (aboutPalette.dominant || "#FDE047").trim();
+                          const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(raw) ? raw : "#FDE047";
+                          const full =
+                            hex.length === 4
+                              ? `#${hex[1]}${hex[1]}${hex[2]}${hex[2]}${hex[3]}${hex[3]}`
+                              : hex;
+                          const r = parseInt(full.slice(1, 3), 16);
+                          const g = parseInt(full.slice(3, 5), 16);
+                          const b = parseInt(full.slice(5, 7), 16);
+                          const fg = (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.58 ? "#171717" : "#FFFFFF";
+                          return (
+                            <Link
+                              href={aboutResumeUrl}
+                              target={aboutResumeUrl.startsWith("http") ? "_blank" : undefined}
+                              rel={aboutResumeUrl.startsWith("http") ? "noopener noreferrer" : undefined}
+                              onClick={(e) => e.stopPropagation()}
+                              className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border-[1.5px] border-[var(--border)] text-[10px] font-black uppercase tracking-wider shrink-0 transition-all hover:-translate-y-0.5 hover:opacity-95"
+                              style={{
+                                backgroundColor: hex,
+                                color: fg,
+                                boxShadow: "1.5px 1.5px 0 var(--border)",
+                              }}
+                            >
+                              <FileText className="w-2.5 h-2.5" />
+                              <span>CV / Résumé</span>
+                            </Link>
+                          );
+                        })()}
+
+                        {canFlipPhoto && (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-stone-100 dark:bg-stone-800/90 border border-black/15 dark:border-white/20 text-[10px] font-bold text-stone-700 dark:text-stone-200 shrink-0 group-hover:bg-amber-100 dark:group-hover:bg-stone-700 transition-colors">
+                            <RotateCw className="w-3 h-3" />
+                            <span>Flip</span>
+                          </span>
+                        )}
+                      </div>
                     </div>
                   )}
                 </div>
