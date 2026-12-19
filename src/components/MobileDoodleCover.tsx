@@ -195,7 +195,11 @@ export function MobileDoodleCover({
       className={`relative w-full ${
         isPreview ? "h-full" : "h-[100dvh] touch-none"
       } ${
-        isPreview && isDark ? "dark" : ""
+        isPreview
+          ? isDark
+            ? "dark dcf-preview-dark dcf-preview-dark-mobile"
+            : "dcf-preview-light dcf-preview-light-mobile"
+          : ""
       } select-none bg-[var(--background)] text-[var(--foreground)] flex flex-col justify-between overflow-hidden transition-colors duration-300`}
       aria-label="Harsh Aryan Portfolio Mobile Cover"
     >
@@ -381,7 +385,7 @@ export function MobileDoodleCover({
 
           {/* Lower Plaque inside Frame */}
           <div className="pt-2 border-t-2 border-dashed border-stone-300 dark:border-stone-700/80 flex items-center justify-between gap-2 shrink-0">
-            <span className="font-signature text-2xl font-bold tracking-wide italic text-black dark:text-white leading-none rotate-[-1deg] truncate">
+            <span className="font-signature text-2xl font-bold tracking-wide italic text-[var(--foreground)] leading-none rotate-[-1deg] truncate">
               {signature}
             </span>
             {Boolean(photoTag) && (

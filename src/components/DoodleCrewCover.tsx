@@ -1184,7 +1184,7 @@ export function DoodleCrewCover({
 
               {/* Lower Plaque inside Frame */}
               <div className="pt-1.5 border-t-2 border-dashed border-[var(--divider)] flex items-center justify-between font-mono text-xs font-bold">
-                <span className="font-signature text-2xl sm:text-[1.7rem] font-bold tracking-wide italic text-black dark:text-white leading-none rotate-[-1deg]">
+                <span className="font-signature text-2xl sm:text-[1.7rem] font-bold tracking-wide italic text-[var(--foreground)] leading-none rotate-[-1deg]">
                   {portfolio?.personal?.desktopPhotoSignature || portfolio?.personal?.name || "Harsh Aryan"}
                 </span>
                 {Boolean((portfolio?.personal?.desktopPhotoTag || "").trim()) && (

@@ -911,50 +911,10 @@ export function DesktopCoverStudioTab({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-                  Track Mode:
-                </label>
-                <select
-                  value={portfolio.personal.aboutRoleType || "auto"}
-                  onChange={(e) =>
-                    setPortfolio((prev) => ({
-                      ...prev,
-                      personal: { ...prev.personal, aboutRoleType: e.target.value },
-                    }))
-                  }
-                  className={INK_INPUT_CLASS}
-                >
-                  <option value="auto">Auto-Detect</option>
-                  <option value="research">Research</option>
-                  <option value="internship">Internship</option>
-                  <option value="job">Job / Engineering</option>
-                  <option value="academic">Academic</option>
-                  <option value="fellowship">Fellowship</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-                  Custom Beacon Label:
-                </label>
-                <input
-                  type="text"
-                  value={portfolio.personal.aboutRoleStatusText ?? ""}
-                  onChange={(e) =>
-                    setPortfolio((prev) => ({
-                      ...prev,
-                      personal: { ...prev.personal, aboutRoleStatusText: e.target.value },
-                    }))
-                  }
-                  placeholder="e.g. Research · Active"
-                  className={INK_INPUT_CLASS}
-                />
-              </div>
-
+            {/* Badge Accent Color + Style Selector + Brand Swatches */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
               <ColorPickerField
-                label="Track Accent Hex"
+                label="Badge Accent Color"
                 value={portfolio.personal.coverRoleTrackColor || "#10b981"}
                 onChange={(val) =>
                   setPortfolio((prev) => ({
@@ -963,65 +923,67 @@ export function DesktopCoverStudioTab({
                   }))
                 }
               />
-            </div>
 
-            {/* Badge Style Selector + Brand Swatches */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="font-mono text-[10px] font-bold uppercase text-slate-600 mr-1">
-                  Badge Style:
-                </span>
-                {(
-                  [
-                    { id: "editorial", label: "Editorial Pill" },
-                    { id: "brutalist", label: "Neo-Brutalist" },
-                    { id: "inline", label: "Minimal Inline" },
-                  ] as const
-                ).map((opt) => {
-                  const active = (portfolio.personal.coverBadgeStyle || "editorial") === opt.id;
-                  return (
+              <div className="flex flex-col justify-end gap-2">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="font-mono text-[10px] font-bold uppercase text-slate-600 dark:text-slate-300 mr-1">
+                    Badge Style:
+                  </span>
+                  {(
+                    [
+                      { id: "editorial", label: "Editorial Pill" },
+                      { id: "brutalist", label: "Neo-Brutalist" },
+                      { id: "inline", label: "Minimal Inline" },
+                    ] as const
+                  ).map((opt) => {
+                    const active = (portfolio.personal.coverBadgeStyle || "editorial") === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() =>
+                          setPortfolio((prev) => ({
+                            ...prev,
+                            personal: { ...prev.personal, coverBadgeStyle: opt.id },
+                          }))
+                        }
+                        className={`px-2.5 py-1 rounded-lg font-mono text-[10.5px] font-bold border cursor-pointer transition-all ${
+                          active
+                            ? "bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-900 dark:border-white"
+                            : "bg-white dark:bg-slate-900/60 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-white/15 hover:border-slate-500"
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <span className="font-mono text-[9.5px] font-bold uppercase text-slate-500 dark:text-slate-400 mr-1">
+                    Presets:
+                  </span>
+                  {["#10B981", "#6366F1", "#06B6D4", "#F472B6", "#FB923C"].map((hex) => (
                     <button
-                      key={opt.id}
+                      key={hex}
                       type="button"
                       onClick={() =>
                         setPortfolio((prev) => ({
                           ...prev,
-                          personal: { ...prev.personal, coverBadgeStyle: opt.id },
+                          personal: { ...prev.personal, coverRoleTrackColor: hex },
                         }))
                       }
-                      className={`px-2.5 py-1 rounded-lg font-mono text-[10.5px] font-bold border cursor-pointer transition-all ${
-                        active
-                          ? "bg-slate-900 text-white border-slate-900"
-                          : "bg-white text-slate-700 border-slate-300 hover:border-slate-500"
+                      className={`w-5 h-5 rounded-full border cursor-pointer hover:scale-110 transition-transform ${
+                        (portfolio.personal.coverRoleTrackColor || "").toUpperCase() === hex
+                          ? "border-slate-900 dark:border-white ring-2 ring-indigo-300"
+                          : "border-black/20 dark:border-white/25"
                       }`}
-                    >
-                      {opt.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="flex items-center gap-1.5">
-                {["#10B981", "#6366F1", "#06B6D4", "#F472B6", "#FB923C"].map((hex) => (
-                  <button
-                    key={hex}
-                    type="button"
-                    onClick={() =>
-                      setPortfolio((prev) => ({
-                        ...prev,
-                        personal: { ...prev.personal, coverRoleTrackColor: hex },
-                      }))
-                    }
-                    className={`w-5 h-5 rounded-full border cursor-pointer hover:scale-110 transition-transform ${
-                      (portfolio.personal.coverRoleTrackColor || "").toUpperCase() === hex
-                        ? "border-slate-900 ring-2 ring-indigo-300"
-                        : "border-black/20"
-                    }`}
-                    style={{ backgroundColor: hex }}
-                    title={hex}
-                    aria-label={`Set badge accent ${hex}`}
-                  />
-                ))}
+                      style={{ backgroundColor: hex }}
+                      title={hex}
+                      aria-label={`Set badge accent ${hex}`}
+                    />
+                  ))}
+                </div>
               </div>
             </div>
           </div>

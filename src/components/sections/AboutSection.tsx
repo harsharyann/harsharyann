@@ -1200,459 +1200,415 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                 </div>
               </div>
 
-              {/* ── BACK FACE: Photo-Synchronized Adaptive Specimen Ticket & Timeline Dossier ── */}
+              {/* ── BACK FACE: Crisp Photo-Adaptive Backstage Pass & Timeline Dossier ── */}
               {canFlipPhoto && (
                 <div
-                  className={`absolute inset-0 w-full h-full rounded-2xl bg-[#fffdf8] dark:bg-[#0e1017] text-stone-900 dark:text-[#f5f2eb] border-2 sm:border-3 border-black dark:border-white/85 shadow-[8px_8px_0_#000] dark:shadow-[8px_8px_0_#fff] flex flex-col justify-between overflow-hidden [backface-visibility:hidden] ${
+                  className={`absolute inset-0 w-full h-full rounded-2xl bg-[#FFFDFA] dark:bg-[#11131C] text-[var(--foreground)] border-2 sm:border-3 border-black dark:border-white/85 shadow-[8px_8px_0_#000] dark:shadow-[8px_8px_0_#fff] flex flex-col overflow-hidden [backface-visibility:hidden] ${
                     isFlipped ? "pointer-events-auto" : "pointer-events-none"
                   }`}
                   style={{ transform: "rotateY(180deg)" }}
                 >
-                  {/* Subtle Blurred Photo Bleed Backdrop so the back breathes the portrait's colors */}
-                  {aboutPhotoSrc && (
-                    <Image
-                      src={aboutPhotoSrc}
-                      alt=""
-                      fill
-                      unoptimized
-                      aria-hidden="true"
-                      className="object-cover scale-125 blur-3xl opacity-[0.11] dark:opacity-[0.16] saturate-150 pointer-events-none select-none"
-                    />
-                  )}
-
-                  {/* Top Photo-Synced Chromatic Specimen Stripe */}
+                  {/* Subtle drafting dot-grid micro-texture */}
                   <div
                     aria-hidden="true"
-                    className="relative z-20 h-1.5 w-full shrink-0 border-b border-black/15 dark:border-white/15"
+                    className="pointer-events-none absolute inset-0 opacity-45 dark:opacity-25"
+                    style={{
+                      backgroundImage: "radial-gradient(currentColor 0.75px, transparent 0.75px)",
+                      backgroundSize: "14px 14px",
+                      color: hexToRgba(aboutPalette.dominant, 0.35),
+                    }}
+                  />
+
+                  {/* Top Photo-Synced Accent Bar */}
+                  <div
+                    aria-hidden="true"
+                    className="relative z-20 h-1.5 w-full shrink-0"
                     style={{ background: aboutPalette.gradient }}
                   />
 
-                  {/* Soft Adaptive Corner Washes & Photo-Tinted Registration Frame */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -top-14 -right-14 w-48 h-48 rounded-full blur-2xl"
-                    style={{
-                      background: `radial-gradient(circle, ${hexToRgba(aboutPalette.dominant, 0.34)} 0%, transparent 72%)`,
-                    }}
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -bottom-14 -left-14 w-48 h-48 rounded-full blur-2xl"
-                    style={{
-                      background: `radial-gradient(circle, ${hexToRgba(aboutPalette.secondary, 0.3)} 0%, transparent 72%)`,
-                    }}
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-2.5 top-4 rounded-xl border"
-                    style={{ borderColor: hexToRgba(aboutPalette.dominant, 0.28) }}
-                  />
-
-                  {/* Top Section: Masthead + Connected Timeline Track */}
-                  <div className="relative z-10 p-4 sm:p-5 pb-2 pt-3 flex-1 flex flex-col justify-between min-h-0">
-                    {/* Header: Orbital Mini Portrait + Name + Palette Swatches + Flip Pill */}
-                    <div
-                      className="flex items-center justify-between gap-2 pb-2.5 border-b"
-                      style={{ borderColor: hexToRgba(aboutPalette.dominant, 0.22) }}
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <div
-                          className="relative w-9 h-9 rounded-full overflow-hidden border-2 bg-stone-200 dark:bg-stone-800 shrink-0"
-                          style={{
-                            borderColor: aboutPalette.dominant,
-                            boxShadow: `0 0 0 3px ${hexToRgba(aboutPalette.dominant, 0.22)}`,
-                          }}
-                        >
-                          <Image
-                            src={aboutPhotoSrc}
-                            alt={personal.name || "Harsh Aryan"}
-                            fill
-                            unoptimized
-                            sizes="36px"
-                            className="object-cover"
-                            style={getPhotoFramingStyle(
-                              personal.aboutPhotoZoom,
-                              personal.aboutPhotoPositionX,
-                              personal.aboutPhotoPositionY
-                            )}
-                            onError={markAboutPhotoFailed}
-                          />
-                        </div>
-                        <div className="min-w-0">
-                          <h4 className="font-signature text-xl sm:text-2xl font-bold text-black dark:text-[#f7f4ec] leading-none truncate">
-                            {personal.name || "Harsh Aryan"}
-                          </h4>
+                  {/* Header: Mini Portrait + Signature + Live Palette Dots + Front Flip Pill */}
+                  <div className="relative z-10 px-3.5 sm:px-4 pt-2.5 pb-2 border-b border-dashed border-[var(--divider)] flex items-center justify-between gap-2 shrink-0 bg-[#FFFDFA]/85 dark:bg-[#11131C]/85 backdrop-blur-sm">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <div
+                        className="relative w-8 h-8 rounded-full overflow-hidden border-2 bg-stone-200 dark:bg-stone-800 shrink-0"
+                        style={{
+                          borderColor: aboutPalette.dominant,
+                          boxShadow: `0 0 0 2px ${hexToRgba(aboutPalette.dominant, 0.22)}`,
+                        }}
+                      >
+                        <Image
+                          src={aboutPhotoSrc}
+                          alt={personal.name || "Harsh Aryan"}
+                          fill
+                          unoptimized
+                          sizes="32px"
+                          className="object-cover"
+                          style={getPhotoFramingStyle(
+                            personal.aboutPhotoZoom,
+                            personal.aboutPhotoPositionX,
+                            personal.aboutPhotoPositionY
+                          )}
+                          onError={markAboutPhotoFailed}
+                        />
+                      </div>
+                      <div className="min-w-0 flex flex-col">
+                        <h4 className="font-signature text-[19px] sm:text-[21px] font-bold text-[var(--foreground)] leading-none truncate">
+                          {personal.name || "Harsh Aryan"}
+                        </h4>
+                        <div className="flex items-center gap-1 mt-0.5" aria-hidden="true">
+                          {[aboutPalette.dominant, aboutPalette.secondary, aboutPalette.accent].map((hex, i) => (
+                            <span
+                              key={i}
+                              className="w-1.5 h-1.5 rounded-full"
+                              style={{ backgroundColor: hex }}
+                            />
+                          ))}
                         </div>
                       </div>
-
-                      <span
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black text-white dark:bg-white/[0.12] dark:text-white border border-black dark:border-white/25 font-mono text-[9px] font-black uppercase tracking-wider shrink-0 transition-transform"
-                        style={{ boxShadow: `2px 2px 0 ${aboutPalette.dominant}` }}
-                      >
-                        <RotateCw className="w-2.5 h-2.5" />
-                        <span>Front</span>
-                      </span>
                     </div>
 
-                    {/* Connected Vertical Timeline Track Harmonized to Photo Colors */}
-                    <div className="relative flex-1 flex flex-col justify-center py-2 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                      {(() => {
-                        const hasJobNode =
-                          showFlipJob &&
-                          (Boolean(flipJobTitle) || Boolean(flipJobOrg) || Boolean(flipJobSummary));
-                        const hasEduNode =
-                          showFlipEdu &&
-                          (Boolean(flipEduDegree) || Boolean(flipEduCollege) || Boolean(flipEduSummary));
-                        const hasExtraNode =
-                          showFlipExtra &&
-                          (Boolean(flipExtraTitle) || Boolean(flipExtraSummary) || flipExtraTags.length > 0);
-                        const activeNodesCount =
-                          (hasJobNode ? 1 : 0) + (hasEduNode ? 1 : 0) + (hasExtraNode ? 1 : 0);
-
-                        if (activeNodesCount === 0) {
-                          return (
-                            /* Photo-Synced Editorial Spotlight Card when all timeline nodes are hidden */
-                            <div
-                              className="relative overflow-hidden rounded-2xl border-2 bg-white/80 dark:bg-white/[0.05] backdrop-blur-md p-4 text-center space-y-2.5 shadow-sm"
-                              style={{
-                                borderColor: hexToRgba(aboutPalette.dominant, 0.45),
-                                backgroundImage: `linear-gradient(135deg, ${hexToRgba(aboutPalette.dominant, 0.12)} 0%, ${hexToRgba(aboutPalette.secondary, 0.1)} 100%)`,
-                              }}
-                            >
-                              <div
-                                aria-hidden="true"
-                                className="absolute inset-x-0 top-0 h-1"
-                                style={{ background: aboutPalette.gradient }}
-                              />
-                              <div
-                                className="w-8 h-8 rounded-full mx-auto flex items-center justify-center border"
-                                style={{
-                                  backgroundColor: hexToRgba(aboutPalette.dominant, 0.18),
-                                  borderColor: hexToRgba(aboutPalette.dominant, 0.45),
-                                  color: aboutPalette.dominant,
-                                }}
-                              >
-                                <Sparkles className="w-4 h-4" />
-                              </div>
-                              <p className="font-['Space_Grotesk'] text-xs sm:text-[13px] font-bold text-stone-900 dark:text-stone-100 leading-relaxed">
-                                &ldquo;{personal.headline || "Profile details can be customized from the Admin Panel."}&rdquo;
-                              </p>
-                              <div className="flex items-center justify-center gap-1.5 pt-0.5">
-                                <span
-                                  className="h-1 w-8 rounded-full"
-                                  style={{ background: aboutPalette.gradient }}
-                                />
-                              </div>
-                            </div>
-                          );
-                        }
-
-                        return (
-                          <div className="relative pl-6 space-y-3.5">
-                            {/* Refined Vertical Architectural Timeline Spine */}
-                            {activeNodesCount >= 2 && (
-                              <div
-                                aria-hidden="true"
-                                className="absolute left-[7px] top-3.5 bottom-3.5 w-[2px] rounded-full opacity-70"
-                                style={{
-                                  background: `linear-gradient(180deg, ${aboutPalette.dominant}, ${aboutPalette.secondary}, ${aboutPalette.accent})`,
-                                }}
-                              />
-                            )}
-
-                            {/* Track Node 01: Current Job */}
-                            {hasJobNode && (
-                              <div className="group/node relative space-y-1.5">
-                                <span
-                                  aria-hidden="true"
-                                  className="absolute -left-6 top-0.5 w-4 h-4 rounded-full bg-[var(--surface)] border-2 flex items-center justify-center shadow-xs"
-                                  style={{ borderColor: aboutPalette.dominant }}
-                                >
-                                  <span
-                                    className="w-1.5 h-1.5 rounded-full animate-pulse motion-reduce:animate-none"
-                                    style={{ backgroundColor: aboutPalette.dominant }}
-                                  />
-                                </span>
-
-                                <div className="flex items-center justify-between gap-2 font-mono">
-                                  <span className="inline-flex items-center gap-1.5 text-[9px] font-black uppercase tracking-[0.16em] text-[var(--foreground)]">
-                                    <span className="opacity-40 font-bold">01</span>
-                                    <span className="opacity-30">/</span>
-                                    <Briefcase className="w-2.5 h-2.5 shrink-0" style={{ color: aboutPalette.dominant }} aria-hidden="true" />
-                                    <span>Current Role</span>
-                                  </span>
-                                  {flipJobPeriod && (
-                                    <span
-                                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[8.5px] font-black uppercase tracking-wider text-[var(--foreground)] leading-none"
-                                      style={{
-                                        backgroundColor: hexToRgba(aboutPalette.dominant, 0.14),
-                                        borderColor: hexToRgba(aboutPalette.dominant, 0.45),
-                                      }}
-                                    >
-                                      {flipJobPeriod}
-                                    </span>
-                                  )}
-                                </div>
-
-                                <div
-                                  className="relative flex items-stretch gap-2.5 rounded-2xl bg-[var(--surface)] border-[1.5px] border-[var(--border)]/20 dark:border-white/15 px-3 py-2.5 transition-transform duration-150 group-hover/node:-translate-y-0.5"
-                                  style={{
-                                    boxShadow: `3px 3px 0 ${hexToRgba(aboutPalette.dominant, 0.28)}`,
-                                  }}
-                                >
-                                  <span
-                                    aria-hidden="true"
-                                    className="w-1 rounded-full shrink-0"
-                                    style={{ backgroundColor: aboutPalette.dominant }}
-                                  />
-                                  <div className="flex-1 min-w-0 space-y-1.5">
-                                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                                      {flipJobTitle && (
-                                        <span className="text-[15px] sm:text-[16px] font-bold tracking-[-0.025em] text-[var(--foreground)] leading-tight" style={{ fontFamily: "'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif" }}>
-                                          {flipJobTitle}
-                                        </span>
-                                      )}
-                                      {flipJobOrg && (
-                                        <span
-                                          className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full border font-mono text-[9px] font-black tracking-wide text-[var(--foreground)] leading-none"
-                                          style={{
-                                            backgroundColor: hexToRgba(aboutPalette.dominant, 0.14),
-                                            borderColor: hexToRgba(aboutPalette.dominant, 0.42),
-                                          }}
-                                        >
-                                          <span className="font-sans font-bold" style={{ color: aboutPalette.dominant }} aria-hidden="true">@</span>
-                                          <span>{flipJobOrg}</span>
-                                        </span>
-                                      )}
-                                    </div>
-
-                                    {flipJobLocation && (
-                                      <div className="flex items-center gap-1 font-mono text-[9.5px] font-semibold text-[var(--muted-foreground)] leading-none">
-                                        <MapPin className="w-2.5 h-2.5 shrink-0" style={{ color: aboutPalette.accent }} aria-hidden="true" />
-                                        <span>{flipJobLocation}</span>
-                                      </div>
-                                    )}
-
-                                    {flipJobSummary && (
-                                      <p className="pt-1.5 border-t border-dashed border-[var(--divider)] text-[11px] font-medium text-[var(--muted-foreground)] leading-relaxed line-clamp-2" style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
-                                        {flipJobSummary}
-                                      </p>
-                                    )}
-                                  </div>
-                                </div>
-                              </div>
-                            )}
-
-                            {/* Track Node 02: Current Education */}
-                            {hasEduNode && (
-                              <div className="group/node relative space-y-1.5">
-                                <span
-                                  aria-hidden="true"
-                                  className="absolute -left-6 top-0.5 w-4 h-4 rounded-full bg-[var(--surface)] border-2 flex items-center justify-center shadow-xs"
-                                  style={{ borderColor: aboutPalette.secondary }}
-                                >
-                                  <span
-                                    className="w-1.5 h-1.5 rounded-full"
-                                    style={{ backgroundColor: aboutPalette.secondary }}
-                                  />
-                                </span>
-
-                                <div className="flex items-center justify-between gap-2 font-mono">
-                                  <span className="inline-flex items-center gap-1.5 text-[9px] font-black uppercase tracking-[0.16em] text-[var(--foreground)]">
-                                    <span className="opacity-40 font-bold">02</span>
-                                    <span className="opacity-30">/</span>
-                                    <GraduationCap className="w-3 h-3 shrink-0" style={{ color: aboutPalette.secondary }} aria-hidden="true" />
-                                    <span>Education</span>
-                                  </span>
-                                  {(flipEduPeriod || flipEduStatus) && (
-                                    <span
-                                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[8.5px] font-black uppercase tracking-wider text-[var(--foreground)] leading-none"
-                                      style={{
-                                        backgroundColor: hexToRgba(aboutPalette.secondary, 0.14),
-                                        borderColor: hexToRgba(aboutPalette.secondary, 0.45),
-                                      }}
-                                    >
-                                      {flipEduPeriod || flipEduStatus}
-                                    </span>
-                                  )}
-                                </div>
-
-                                <div
-                                  className="relative flex items-stretch gap-2.5 rounded-2xl bg-[var(--surface)] border-[1.5px] border-[var(--border)]/20 dark:border-white/15 px-3 py-2.5 transition-transform duration-150 group-hover/node:-translate-y-0.5"
-                                  style={{
-                                    boxShadow: `3px 3px 0 ${hexToRgba(aboutPalette.secondary, 0.28)}`,
-                                  }}
-                                >
-                                  <span
-                                    aria-hidden="true"
-                                    className="w-1 rounded-full shrink-0"
-                                    style={{ backgroundColor: aboutPalette.secondary }}
-                                  />
-                                  <div className="flex-1 min-w-0 space-y-1.5">
-                                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                                      {flipEduDegree && (
-                                        <span className="text-[15px] sm:text-[16px] font-bold tracking-[-0.025em] text-[var(--foreground)] leading-tight" style={{ fontFamily: "'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif" }}>
-                                          {flipEduDegree}
-                                        </span>
-                                      )}
-                                      {flipEduCollege && (
-                                        <span
-                                          className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full border font-mono text-[9px] font-black tracking-wide text-[var(--foreground)] leading-none"
-                                          style={{
-                                            backgroundColor: hexToRgba(aboutPalette.secondary, 0.14),
-                                            borderColor: hexToRgba(aboutPalette.secondary, 0.42),
-                                          }}
-                                        >
-                                          <span className="font-sans font-bold" style={{ color: aboutPalette.secondary }} aria-hidden="true">@</span>
-                                          <span>{flipEduCollege}</span>
-                                        </span>
-                                      )}
-                                    </div>
-
-                                    {flipEduStatus && flipEduPeriod && (
-                                      <div className="inline-flex items-center gap-1.5 font-mono text-[9.5px] font-semibold text-[var(--muted-foreground)] leading-none">
-                                        <span className="w-1.5 h-1.5 rounded-full shrink-0 opacity-75" style={{ backgroundColor: aboutPalette.secondary }} aria-hidden="true" />
-                                        <span>{flipEduStatus}</span>
-                                      </div>
-                                    )}
-
-                                    {flipEduSummary && (
-                                      <p className="pt-1.5 border-t border-dashed border-[var(--divider)] text-[11px] font-medium text-[var(--muted-foreground)] leading-relaxed line-clamp-2" style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
-                                        {flipEduSummary}
-                                      </p>
-                                    )}
-                                  </div>
-                                </div>
-                              </div>
-                            )}
-
-                            {/* Track Node 03: Customizable Focus / Highlight / Stack Section */}
-                            {hasExtraNode && (
-                              <div className="group/node relative space-y-1.5">
-                                <span
-                                  aria-hidden="true"
-                                  className="absolute -left-6 top-0.5 w-4 h-4 rounded-full bg-[var(--surface)] border-2 flex items-center justify-center shadow-xs"
-                                  style={{ borderColor: aboutPalette.accent }}
-                                >
-                                  <span
-                                    className="w-1.5 h-1.5 rounded-full"
-                                    style={{ backgroundColor: aboutPalette.accent }}
-                                  />
-                                </span>
-
-                                <div className="flex items-center justify-between gap-2 font-mono">
-                                  <span className="inline-flex items-center gap-1.5 text-[9px] font-black uppercase tracking-[0.16em] text-[var(--foreground)]">
-                                    <span className="opacity-40 font-bold">03</span>
-                                    <span className="opacity-30">/</span>
-                                    <Sparkles className="w-2.5 h-2.5 shrink-0" style={{ color: aboutPalette.accent }} aria-hidden="true" />
-                                    <span>{flipExtraLabel || "Highlights"}</span>
-                                  </span>
-                                  {flipExtraBadge && (
-                                    <span
-                                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[8.5px] font-black uppercase tracking-wider text-[var(--foreground)] leading-none"
-                                      style={{
-                                        backgroundColor: hexToRgba(aboutPalette.accent, 0.14),
-                                        borderColor: hexToRgba(aboutPalette.accent, 0.45),
-                                      }}
-                                    >
-                                      {flipExtraBadge}
-                                    </span>
-                                  )}
-                                </div>
-
-                                <div
-                                  className="relative flex items-stretch gap-2.5 rounded-2xl bg-[var(--surface)] border-[1.5px] border-[var(--border)]/20 dark:border-white/15 px-3 py-2.5 transition-transform duration-150 group-hover/node:-translate-y-0.5"
-                                  style={{
-                                    boxShadow: `3px 3px 0 ${hexToRgba(aboutPalette.accent, 0.28)}`,
-                                  }}
-                                >
-                                  <span
-                                    aria-hidden="true"
-                                    className="w-1 rounded-full shrink-0"
-                                    style={{ backgroundColor: aboutPalette.accent }}
-                                  />
-                                  <div className="flex-1 min-w-0 space-y-1.5">
-                                    {flipExtraTitle && (
-                                      <div className="text-[14.5px] sm:text-[15.5px] font-bold tracking-[-0.025em] text-[var(--foreground)] leading-tight" style={{ fontFamily: "'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif" }}>
-                                        {flipExtraTitle}
-                                      </div>
-                                    )}
-
-                                    {flipExtraSummary && (
-                                      <p className="text-[11px] font-medium text-[var(--muted-foreground)] leading-relaxed line-clamp-2" style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
-                                        {flipExtraSummary}
-                                      </p>
-                                    )}
-
-                                    {flipExtraTags.length > 0 && (
-                                      <div className="flex flex-wrap gap-1.5 pt-1 border-t border-dashed border-[var(--divider)]">
-                                        {flipExtraTags.map((tag) => (
-                                          <span
-                                            key={tag}
-                                            className="px-2 py-0.5 rounded-lg border font-mono text-[9px] font-bold tracking-tight text-[var(--foreground)] leading-none"
-                                            style={{
-                                              backgroundColor: hexToRgba(aboutPalette.accent, 0.12),
-                                              borderColor: hexToRgba(aboutPalette.accent, 0.4),
-                                              boxShadow: `1.5px 1.5px 0 ${hexToRgba(aboutPalette.accent, 0.25)}`,
-                                            }}
-                                          >
-                                            {tag}
-                                          </span>
-                                        ))}
-                                      </div>
-                                    )}
-                                  </div>
-                                </div>
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })()}
-                    </div>
+                    <span
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--foreground)] text-[var(--background)] font-mono text-[8.5px] font-black uppercase tracking-wider shrink-0"
+                      style={{ boxShadow: `2px 2px 0 ${aboutPalette.dominant}` }}
+                    >
+                      <RotateCw className="w-2.5 h-2.5" />
+                      <span>Front</span>
+                    </span>
                   </div>
 
-                  {/* Clean Footer Dock: Inset Dashed Divider + Brand-Kit Socials & Flip Bar */}
-                  <div className="relative z-10 shrink-0 mt-auto">
-                    <div className="mx-4 sm:mx-5 border-t border-dashed border-[var(--divider)]" aria-hidden="true" />
+                  {/* Body: Connected Timeline Cards (Zero top/bottom clipping!) */}
+                  <div className="relative z-10 flex-1 min-h-0 px-3.5 sm:px-4 py-2.5 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden flex flex-col">
+                    {(() => {
+                      const hasJobNode =
+                        showFlipJob &&
+                        (Boolean(flipJobTitle) || Boolean(flipJobOrg) || Boolean(flipJobSummary));
+                      const hasEduNode =
+                        showFlipEdu &&
+                        (Boolean(flipEduDegree) || Boolean(flipEduCollege) || Boolean(flipEduSummary));
+                      const hasExtraNode =
+                        showFlipExtra &&
+                        (Boolean(flipExtraTitle) || Boolean(flipExtraSummary) || flipExtraTags.length > 0);
+                      const activeNodesCount =
+                        (hasJobNode ? 1 : 0) + (hasEduNode ? 1 : 0) + (hasExtraNode ? 1 : 0);
 
-                    <div className="px-4 sm:px-5 pt-3 pb-3.5 space-y-2.5 bg-[var(--background)]/70 dark:bg-white/[0.025]">
-                      {showFlipSocials && providedFlipSocials.length > 0 && (
-                        <div className="flex items-center justify-between gap-3">
-                          <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-black uppercase tracking-[0.16em] text-[var(--muted-foreground)] shrink-0">
-                            <span>Connect</span>
-                            <span className="text-[var(--highlight-text)]" aria-hidden="true">✦</span>
-                          </span>
-
-                          <div className="flex flex-wrap items-center justify-end gap-1.5">
-                            {providedFlipSocials.map((item) => (
-                              <a
-                                key={item.id}
-                                href={item.href}
-                                target={item.platform === "email" ? undefined : "_blank"}
-                                rel={item.platform === "email" ? undefined : "noopener noreferrer"}
-                                onClick={(e) => e.stopPropagation()}
-                                title={item.label}
-                                aria-label={item.label}
-                                className="w-8 h-8 rounded-xl border-[1.5px] border-[var(--border)] bg-[var(--surface)] text-[var(--foreground)] shadow-[2px_2px_0_var(--border)] flex items-center justify-center transition-all duration-150 hover:-translate-y-0.5 hover:bg-[var(--brand-primary)] hover:text-[#171717] hover:border-[#171717] hover:shadow-[2.5px_2.5px_0_#171717] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-indigo)]"
-                              >
-                                {item.icon}
-                              </a>
-                            ))}
+                      if (activeNodesCount === 0) {
+                        return (
+                          <div
+                            className="my-auto relative overflow-hidden rounded-xl border border-[var(--border)]/20 bg-[var(--surface)] p-4 text-center space-y-2"
+                            style={{
+                              boxShadow: `3px 3px 0 ${hexToRgba(aboutPalette.dominant, 0.25)}`,
+                            }}
+                          >
+                            <div
+                              className="w-8 h-8 rounded-full mx-auto flex items-center justify-center border"
+                              style={{
+                                backgroundColor: hexToRgba(aboutPalette.dominant, 0.14),
+                                borderColor: hexToRgba(aboutPalette.dominant, 0.4),
+                                color: aboutPalette.dominant,
+                              }}
+                            >
+                              <Sparkles className="w-4 h-4" />
+                            </div>
+                            <p
+                              className="text-xs font-semibold text-[var(--foreground)] leading-relaxed"
+                              style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}
+                            >
+                              &ldquo;{personal.headline || "Profile details can be customized from the Admin Panel."}&rdquo;
+                            </p>
                           </div>
+                        );
+                      }
+
+                      return (
+                        <div className="relative pl-5 my-auto flex flex-col gap-2.5">
+                          {/* Vertical Photo-Synced Spine */}
+                          {activeNodesCount >= 2 && (
+                            <div
+                              aria-hidden="true"
+                              className="absolute left-[5.5px] top-3 bottom-3 w-[1.5px] rounded-full opacity-70"
+                              style={{
+                                background: `linear-gradient(180deg, ${aboutPalette.dominant}, ${aboutPalette.secondary}, ${aboutPalette.accent})`,
+                              }}
+                            />
+                          )}
+
+                          {/* 01 · Current Role */}
+                          {hasJobNode && (
+                            <div className="group/node relative">
+                              <span
+                                aria-hidden="true"
+                                className="absolute -left-5 top-2.5 w-3 h-3 rounded-full bg-[var(--surface)] border-2 flex items-center justify-center"
+                                style={{ borderColor: aboutPalette.dominant }}
+                              >
+                                <span
+                                  className="w-1 h-1 rounded-full animate-pulse motion-reduce:animate-none"
+                                  style={{ backgroundColor: aboutPalette.dominant }}
+                                />
+                              </span>
+
+                              <div
+                                className="relative flex items-stretch gap-2 rounded-xl bg-[var(--surface)] border border-[var(--border)]/18 dark:border-white/14 px-2.5 py-2 transition-transform duration-150 group-hover/node:-translate-y-0.5"
+                                style={{ boxShadow: `2.5px 2.5px 0 ${hexToRgba(aboutPalette.dominant, 0.25)}` }}
+                              >
+                                <span
+                                  aria-hidden="true"
+                                  className="w-[3px] rounded-full shrink-0"
+                                  style={{ backgroundColor: aboutPalette.dominant }}
+                                />
+                                <div className="flex-1 min-w-0 space-y-1">
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span className="inline-flex items-center gap-1 font-mono text-[8.5px] font-black uppercase tracking-[0.14em] text-[var(--muted-foreground)] leading-none">
+                                      <Briefcase className="w-2.5 h-2.5 shrink-0" style={{ color: aboutPalette.dominant }} aria-hidden="true" />
+                                      <span>01 · Role</span>
+                                    </span>
+                                    {flipJobPeriod && (
+                                      <span
+                                        className="px-1.5 py-0.5 rounded-full border font-mono text-[7.5px] font-black uppercase tracking-wider leading-none text-[var(--foreground)]"
+                                        style={{
+                                          backgroundColor: hexToRgba(aboutPalette.dominant, 0.14),
+                                          borderColor: hexToRgba(aboutPalette.dominant, 0.4),
+                                        }}
+                                      >
+                                        {flipJobPeriod}
+                                      </span>
+                                    )}
+                                  </div>
+
+                                  <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                                    {flipJobTitle && (
+                                      <span
+                                        className="text-[13.5px] sm:text-[14.5px] font-bold tracking-[-0.025em] text-[var(--foreground)] leading-tight"
+                                        style={{ fontFamily: "'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif" }}
+                                      >
+                                        {flipJobTitle}
+                                      </span>
+                                    )}
+                                    {flipJobOrg && (
+                                      <span
+                                        className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md border font-mono text-[8.5px] font-extrabold text-[var(--foreground)] leading-none"
+                                        style={{
+                                          backgroundColor: hexToRgba(aboutPalette.dominant, 0.13),
+                                          borderColor: hexToRgba(aboutPalette.dominant, 0.36),
+                                        }}
+                                      >
+                                        <span style={{ color: aboutPalette.dominant }} aria-hidden="true">@</span>
+                                        <span>{flipJobOrg}</span>
+                                      </span>
+                                    )}
+                                    {flipJobLocation && (
+                                      <span className="inline-flex items-center gap-0.5 font-mono text-[8.5px] font-medium text-[var(--muted-foreground)] leading-none">
+                                        <MapPin className="w-2.5 h-2.5 shrink-0" style={{ color: aboutPalette.dominant }} aria-hidden="true" />
+                                        <span>{flipJobLocation}</span>
+                                      </span>
+                                    )}
+                                  </div>
+
+                                  {flipJobSummary && (
+                                    <p
+                                      className="text-[10.5px] font-medium text-[var(--muted-foreground)] leading-snug line-clamp-2"
+                                      style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}
+                                    >
+                                      {flipJobSummary}
+                                    </p>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          )}
+
+                          {/* 02 · Education */}
+                          {hasEduNode && (
+                            <div className="group/node relative">
+                              <span
+                                aria-hidden="true"
+                                className="absolute -left-5 top-2.5 w-3 h-3 rounded-full bg-[var(--surface)] border-2 flex items-center justify-center"
+                                style={{ borderColor: aboutPalette.secondary }}
+                              >
+                                <span
+                                  className="w-1 h-1 rounded-full"
+                                  style={{ backgroundColor: aboutPalette.secondary }}
+                                />
+                              </span>
+
+                              <div
+                                className="relative flex items-stretch gap-2 rounded-xl bg-[var(--surface)] border border-[var(--border)]/18 dark:border-white/14 px-2.5 py-2 transition-transform duration-150 group-hover/node:-translate-y-0.5"
+                                style={{ boxShadow: `2.5px 2.5px 0 ${hexToRgba(aboutPalette.secondary, 0.25)}` }}
+                              >
+                                <span
+                                  aria-hidden="true"
+                                  className="w-[3px] rounded-full shrink-0"
+                                  style={{ backgroundColor: aboutPalette.secondary }}
+                                />
+                                <div className="flex-1 min-w-0 space-y-1">
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span className="inline-flex items-center gap-1 font-mono text-[8.5px] font-black uppercase tracking-[0.14em] text-[var(--muted-foreground)] leading-none">
+                                      <GraduationCap className="w-2.5 h-2.5 shrink-0" style={{ color: aboutPalette.secondary }} aria-hidden="true" />
+                                      <span>02 · Education</span>
+                                    </span>
+                                    {(flipEduPeriod || flipEduStatus) && (
+                                      <span
+                                        className="px-1.5 py-0.5 rounded-full border font-mono text-[7.5px] font-black uppercase tracking-wider leading-none text-[var(--foreground)]"
+                                        style={{
+                                          backgroundColor: hexToRgba(aboutPalette.secondary, 0.14),
+                                          borderColor: hexToRgba(aboutPalette.secondary, 0.4),
+                                        }}
+                                      >
+                                        {flipEduPeriod || flipEduStatus}
+                                      </span>
+                                    )}
+                                  </div>
+
+                                  <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                                    {flipEduDegree && (
+                                      <span
+                                        className="text-[13.5px] sm:text-[14.5px] font-bold tracking-[-0.025em] text-[var(--foreground)] leading-tight"
+                                        style={{ fontFamily: "'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif" }}
+                                      >
+                                        {flipEduDegree}
+                                      </span>
+                                    )}
+                                    {flipEduCollege && (
+                                      <span
+                                        className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md border font-mono text-[8.5px] font-extrabold text-[var(--foreground)] leading-none"
+                                        style={{
+                                          backgroundColor: hexToRgba(aboutPalette.secondary, 0.13),
+                                          borderColor: hexToRgba(aboutPalette.secondary, 0.36),
+                                        }}
+                                      >
+                                        <span style={{ color: aboutPalette.secondary }} aria-hidden="true">@</span>
+                                        <span>{flipEduCollege}</span>
+                                      </span>
+                                    )}
+                                    {flipEduStatus && flipEduPeriod && (
+                                      <span className="font-mono text-[8.5px] font-medium text-[var(--muted-foreground)] leading-none">
+                                        · {flipEduStatus}
+                                      </span>
+                                    )}
+                                  </div>
+
+                                  {flipEduSummary && (
+                                    <p
+                                      className="text-[10.5px] font-medium text-[var(--muted-foreground)] leading-snug line-clamp-2"
+                                      style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}
+                                    >
+                                      {flipEduSummary}
+                                    </p>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          )}
+
+                          {/* 03 · Focus / Highlights */}
+                          {hasExtraNode && (
+                            <div className="group/node relative">
+                              <span
+                                aria-hidden="true"
+                                className="absolute -left-5 top-2.5 w-3 h-3 rounded-full bg-[var(--surface)] border-2 flex items-center justify-center"
+                                style={{ borderColor: aboutPalette.accent }}
+                              >
+                                <span
+                                  className="w-1 h-1 rounded-full"
+                                  style={{ backgroundColor: aboutPalette.accent }}
+                                />
+                              </span>
+
+                              <div
+                                className="relative flex items-stretch gap-2 rounded-xl bg-[var(--surface)] border border-[var(--border)]/18 dark:border-white/14 px-2.5 py-2 transition-transform duration-150 group-hover/node:-translate-y-0.5"
+                                style={{ boxShadow: `2.5px 2.5px 0 ${hexToRgba(aboutPalette.accent, 0.25)}` }}
+                              >
+                                <span
+                                  aria-hidden="true"
+                                  className="w-[3px] rounded-full shrink-0"
+                                  style={{ backgroundColor: aboutPalette.accent }}
+                                />
+                                <div className="flex-1 min-w-0 space-y-1">
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span className="inline-flex items-center gap-1 font-mono text-[8.5px] font-black uppercase tracking-[0.14em] text-[var(--muted-foreground)] leading-none">
+                                      <Sparkles className="w-2.5 h-2.5 shrink-0" style={{ color: aboutPalette.accent }} aria-hidden="true" />
+                                      <span>03 · {flipExtraLabel || "Focus"}</span>
+                                    </span>
+                                    {flipExtraBadge && (
+                                      <span
+                                        className="px-1.5 py-0.5 rounded-full border font-mono text-[7.5px] font-black uppercase tracking-wider leading-none text-[var(--foreground)]"
+                                        style={{
+                                          backgroundColor: hexToRgba(aboutPalette.accent, 0.14),
+                                          borderColor: hexToRgba(aboutPalette.accent, 0.4),
+                                        }}
+                                      >
+                                        {flipExtraBadge}
+                                      </span>
+                                    )}
+                                  </div>
+
+                                  {flipExtraTitle && (
+                                    <div
+                                      className="text-[13.5px] sm:text-[14.5px] font-bold tracking-[-0.025em] text-[var(--foreground)] leading-tight"
+                                      style={{ fontFamily: "'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif" }}
+                                    >
+                                      {flipExtraTitle}
+                                    </div>
+                                  )}
+
+                                  {flipExtraSummary && (
+                                    <p
+                                      className="text-[10.5px] font-medium text-[var(--muted-foreground)] leading-snug line-clamp-2"
+                                      style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}
+                                    >
+                                      {flipExtraSummary}
+                                    </p>
+                                  )}
+
+                                  {flipExtraTags.length > 0 && (
+                                    <div className="flex flex-wrap gap-1 pt-0.5">
+                                      {flipExtraTags.map((tag) => (
+                                        <span
+                                          key={tag}
+                                          className="px-1.5 py-0.5 rounded-md border font-mono text-[8.5px] font-bold leading-none text-[var(--foreground)]"
+                                          style={{
+                                            backgroundColor: hexToRgba(aboutPalette.accent, 0.12),
+                                            borderColor: hexToRgba(aboutPalette.accent, 0.36),
+                                          }}
+                                        >
+                                          {tag}
+                                        </span>
+                                      ))}
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          )}
                         </div>
-                      )}
+                      );
+                    })()}
+                  </div>
 
-                      <div className="flex items-center justify-between gap-2 pt-0.5">
-                        <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-medium text-[var(--muted-foreground)] truncate">
-                          <MapPin className="w-3 h-3 shrink-0 text-[var(--brand-rose)]" aria-hidden="true" />
-                          <span className="truncate">{(personal.location || "India").replace(/,(\S)/g, ", $1")}</span>
-                        </span>
+                  {/* Sleek Single-Row Footer Dock */}
+                  <div className="relative z-10 shrink-0 px-3.5 sm:px-4 py-2.5 border-t border-dashed border-[var(--divider)] bg-[var(--background)]/80 dark:bg-white/[0.025] flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold text-[var(--muted-foreground)] truncate">
+                      <MapPin className="w-3 h-3 shrink-0" style={{ color: aboutPalette.accent }} aria-hidden="true" />
+                      <span className="truncate">{(personal.location || "India").replace(/,(\S)/g, ", $1")}</span>
+                    </span>
 
-                        <span className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-[var(--divider)] bg-[var(--surface)] text-[var(--muted-foreground)] font-mono text-[8.5px] font-bold uppercase tracking-wider leading-none">
-                          Flip back ↺
-                        </span>
+                    {showFlipSocials && providedFlipSocials.length > 0 && (
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {providedFlipSocials.map((item) => (
+                          <a
+                            key={item.id}
+                            href={item.href}
+                            target={item.platform === "email" ? undefined : "_blank"}
+                            rel={item.platform === "email" ? undefined : "noopener noreferrer"}
+                            onClick={(e) => e.stopPropagation()}
+                            title={item.label}
+                            aria-label={item.label}
+                            className="w-7 h-7 rounded-lg border-[1.5px] border-[var(--border)] bg-[var(--surface)] text-[var(--foreground)] shadow-[1.5px_1.5px_0_var(--border)] flex items-center justify-center transition-all duration-150 hover:-translate-y-0.5 hover:bg-[var(--brand-primary)] hover:text-[#171717] hover:border-[#171717] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-indigo)]"
+                          >
+                            {item.icon}
+                          </a>
+                        ))}
                       </div>
-                    </div>
+                    )}
                   </div>
                 </div>
               )}

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useCallback, useSyncExternalStore } from "react";
 
 type Theme = "light" | "dark";
 
@@ -16,6 +16,39 @@ const ThemeContext = createContext<ThemeContextType>({
   setTheme: () => {},
 });
 
+const listeners = new Set<() => void>();
+
+function notifyThemeListeners() {
+  listeners.forEach((cb) => cb());
+}
+
+function subscribeTheme(callback: () => void) {
+  listeners.add(callback);
+  if (typeof document === "undefined") {
+    return () => {
+      listeners.delete(callback);
+    };
+  }
+  const observer = new MutationObserver(callback);
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["class"],
+  });
+  return () => {
+    listeners.delete(callback);
+    observer.disconnect();
+  };
+}
+
+function getThemeSnapshot(): Theme {
+  if (typeof document === "undefined") return "light";
+  return document.documentElement.classList.contains("dark") ? "dark" : "light";
+}
+
+function getServerThemeSnapshot(): Theme {
+  return "light";
+}
+
 function applyTheme(t: Theme) {
   if (typeof document === "undefined") return;
   const root = document.documentElement;
@@ -28,35 +61,27 @@ function applyTheme(t: Theme) {
     root.classList.remove("dark");
     root.setAttribute("data-theme", "light");
   }
+  notifyThemeListeners();
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>("light");
+  const theme = useSyncExternalStore(
+    subscribeTheme,
+    getThemeSnapshot,
+    getServerThemeSnapshot
+  );
 
-  useEffect(() => {
-    const checkTheme = () => {
-      const isDark = document.documentElement.classList.contains("dark");
-      setThemeState(isDark ? "dark" : "light");
-    };
-    const t = setTimeout(checkTheme, 0);
-    const observer = new MutationObserver(checkTheme);
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-    return () => {
-      clearTimeout(t);
-      observer.disconnect();
-    };
+  const setTheme = useCallback((newTheme: Theme) => {
+    try {
+      localStorage.setItem("portfolio-theme", newTheme);
+    } catch {}
+    applyTheme(newTheme);
   }, []);
 
-  const setTheme = (newTheme: Theme) => {
-    setThemeState(newTheme);
-    localStorage.setItem("portfolio-theme", newTheme);
-    applyTheme(newTheme);
-  };
-
-  const toggleTheme = () => {
-    const next = theme === "light" ? "dark" : "light";
-    setTheme(next);
-  };
+  const toggleTheme = useCallback(() => {
+    const current = getThemeSnapshot();
+    setTheme(current === "light" ? "dark" : "light");
+  }, [setTheme]);
 
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme, setTheme }}>

@@ -318,7 +318,7 @@ export function DailySpark({
               </>
             ) : (
               <>
-                <SparkleIcon className="w-3 h-3" color={isDark ? "#ffffff" : "#000000"} />
+                <SparkleIcon className="w-3 h-3" color="currentColor" />
                 <span>Copy</span>
               </>
             )}
@@ -339,10 +339,14 @@ export function DailySpark({
             </span>
           </div>
 
-          {/* Persona Tag (Follows exact active persona color) */}
+          {/* Persona Tag (Follows exact active persona color with safe light/dark contrast) */}
           {(() => {
-            const personaBg = isDark ? `${activeColor}28` : `${activeColor}15`
-            const personaTextColor = isDark ? (activeColor === "#000000" ? "#ffffff" : activeColor) : activeColor
+            const normHex = activeColor.toLowerCase();
+            const isLightYellow = normHex === "#eab308" || normHex === "#facc15" || normHex === "#fde047";
+            const personaBg = isDark ? `${activeColor}28` : `${activeColor}1a`
+            const personaTextColor = isDark
+              ? (normHex === "#000000" ? "#ffffff" : activeColor)
+              : (isLightYellow ? "#854D0E" : activeColor)
             const personaBorderColor = activeColor
 
             return (
@@ -351,11 +355,11 @@ export function DailySpark({
                 style={{
                   backgroundColor: personaBg,
                   color: personaTextColor,
-                  borderColor: personaBorderColor,
-                  boxShadow: isDark ? `2px 2px 0 ${activeColor}60` : `2px 2px 0 #000`,
+                  borderColor: isDark ? `${activeColor}99` : personaBorderColor,
+                  boxShadow: isDark ? `2px 2px 0 ${activeColor}60` : `2px 2px 0 #171717`,
                 }}
               >
-                <span className="daily-spark-persona-spark" style={{ color: activeColor }} aria-hidden="true">✦</span>
+                <span className="daily-spark-persona-spark" style={{ color: personaTextColor }} aria-hidden="true">✦</span>
                 <span className="daily-spark-persona-text">{activePersona}</span>
               </div>
             );

@@ -617,12 +617,6 @@ export function CoverSkillPlayground({
       className={`clab-root relative z-20 w-full shrink-0 overflow-hidden select-none ${
         compact ? "pb-2 pt-0.5" : "pb-2.5 sm:pb-3 pt-1"
       }`}
-      style={
-        {
-          ["--clab-ink" as string]: isDark ? "#F5F5F4" : "#171717",
-          ["--clab-paper" as string]: isDark ? "#0D0E15" : "#FAF8F3",
-        } as React.CSSProperties
-      }
     >
       {/* Discreet corner Pause/Play toggle (accessibility without cluttering the artwork) */}
       <button

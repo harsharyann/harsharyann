@@ -39,29 +39,39 @@ export const SKILL_ICON_PRESETS = [
 ];
 
 export const INK_INPUT_CLASS =
-  "w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-950/70 backdrop-blur-md border border-slate-900/15 dark:border-white/15 font-mono text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-900 focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition-all";
+  "w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface)] backdrop-blur-md border border-[var(--border)]/20 dark:border-white/18 font-mono text-xs text-[var(--foreground)] placeholder:text-[var(--muted-foreground)]/60 focus:bg-[var(--surface)] focus:border-[var(--brand-indigo)] focus:ring-2 focus:ring-[var(--brand-indigo)]/20 focus:outline-none transition-all";
 
 export const INK_CARD_CLASS =
   "admin-liquid-card liquid-bento-card p-5 sm:p-6 rounded-3xl transition-all";
 
 export const INK_SUBCARD_CLASS =
-  "p-4 rounded-2xl bg-slate-50/85 dark:bg-white/[0.04] backdrop-blur-md border border-slate-900/10 dark:border-white/12 transition-all";
+  "p-4 rounded-2xl bg-[var(--background)]/80 dark:bg-white/[0.04] backdrop-blur-md border border-[var(--divider)] dark:border-white/12 transition-all";
 
 export const INK_BUTTON_PRIMARY =
-  "px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400 text-white font-mono text-xs font-black uppercase tracking-wider border border-indigo-700/20 dark:border-white/20 shadow-[0_8px_18px_-6px_rgba(79,70,229,0.5)] hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50";
+  "px-4 py-2.5 rounded-xl bg-[var(--brand-indigo)] hover:opacity-95 text-white font-mono text-xs font-black uppercase tracking-wider border border-[var(--border)]/20 shadow-[0_8px_18px_-6px_rgba(99,102,241,0.5)] hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50";
 
 export const INK_BUTTON_SECONDARY =
-  "px-3.5 py-2.5 rounded-xl bg-white dark:bg-white/[0.08] backdrop-blur-md hover:bg-slate-50 dark:hover:bg-white/[0.15] text-slate-800 dark:text-slate-100 font-mono text-xs font-bold border border-slate-900/12 dark:border-white/16 shadow-2xs hover:border-indigo-400/50 hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50";
+  "px-3.5 py-2.5 rounded-xl bg-[var(--surface)] backdrop-blur-md hover:bg-[var(--background)] text-[var(--foreground)] font-mono text-xs font-bold border border-[var(--border)]/20 dark:border-white/18 shadow-2xs hover:border-[var(--brand-indigo)]/60 hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50";
 
 const QUICK_COLOR_SWATCHES = [
-  "#6366f1",
-  "#8b5cf6",
-  "#06b6d4",
-  "#10b981",
-  "#f43f5e",
-  "#0f172a",
-  "#ffffff",
+  "#fde047", // Brand Primary Yellow
+  "#6366f1", // Brand Indigo
+  "#10b981", // Brand Emerald
+  "#06b6d4", // Brand Cyan
+  "#f472b6", // Brand Rose
+  "#fb923c", // Brand Orange
+  "#171717", // Ink Dark
+  "#fffdfa", // Paper Light
 ];
+
+function isLightHex(hex: string): boolean {
+  const clean = hex.replace("#", "").trim();
+  if (clean.length !== 6) return false;
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  return (r * 299 + g * 587 + b * 114) / 1000 > 180;
+}
 
 /**
  * Normalizes any hex color (#RGB or #RRGGBB) into a valid 6-digit hex string
@@ -121,7 +131,13 @@ export function ColorPickerField({
           style={{ backgroundColor: pickerHex }}
           title="Pick custom color"
         >
-          <Pipette className="w-3 h-3 text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)] pointer-events-none" />
+          <Pipette
+            className={`w-3 h-3 pointer-events-none ${
+              isLightHex(pickerHex)
+                ? "text-[#171717]"
+                : "text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]"
+            }`}
+          />
           <input
             type="color"
             value={pickerHex}

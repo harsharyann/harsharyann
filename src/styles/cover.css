@@ -719,11 +719,33 @@ html:not(.dark) .dcf-btn.is-resume:hover:not(.dcf-preview-dark *), .dcf-preview-
   opacity: 0.88;
 }
 
-/* Dark Mode: Crisp B&W Aesthetic with Radiant Neon Wordmark */
-html.dark .dcf-root:not(.dcf-preview-light *), .dcf-preview-dark .dcf-root{
+/* Dark Mode: Crisp Brand-Kit Theme + Isolated Preview Tokens */
+.dcf-root.dcf-preview-light {
+  --background: #FAF8F3;
+  --surface: #FFFDFA;
+  --foreground: #171717;
+  --muted-foreground: #57534E;
+  --highlight-text: #854D0E;
+  --border: #171717;
+  --grid-color: #E7E5E4;
+  --divider: #D6D3D1;
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+html.dark .dcf-root:not(.dcf-preview-light),
+.dcf-root.dcf-preview-dark {
+  --background: #0D0E15;
+  --surface: #191B26;
+  --foreground: #F5F5F4;
+  --muted-foreground: #B8BBC7;
+  --highlight-text: #FDE047;
+  --border: #E7E5E4;
+  --grid-color: #252733;
+  --divider: #353746;
   background-color: var(--background);
   background-image: none;
-  color: #ffffff;
+  color: var(--foreground);
 }
 
 html.dark .dcf-brand-stamp:not(.dcf-preview-light *), .dcf-preview-dark .dcf-brand-stamp{
@@ -941,16 +963,16 @@ html.dark .dcf-squiggle-line path:not(.dcf-preview-light *), .dcf-preview-dark .
   stroke: #ffffff !important;
 }
 
-html.dark .dcf-btn.is-solid:not(.dcf-preview-light *), .dcf-preview-dark .dcf-btn.is-solid{
-  background: #ffffff;
-  color: #000000;
+html.dark .dcf-btn.is-solid:not(.dcf-preview-light *), .dcf-preview-dark .dcf-btn.is-solid {
+  background: var(--brand-indigo);
+  color: #ffffff;
   border-color: #ffffff;
-  box-shadow: 3px 3px 0 #888888;
+  box-shadow: 3px 3px 0 #ffffff;
 }
 
-html.dark .dcf-btn.is-solid svg path:not(.dcf-preview-light *), .dcf-preview-dark .dcf-btn.is-solid svg path{
-  fill: #000000;
-  stroke: #000000;
+html.dark .dcf-btn.is-solid svg path:not(.dcf-preview-light *), .dcf-preview-dark .dcf-btn.is-solid svg path {
+  fill: #ffffff;
+  stroke: #ffffff;
 }
 
 html.dark .dcf-btn.is-solid:hover:not(.dcf-preview-light *), .dcf-preview-dark .dcf-btn.is-solid:hover{
@@ -2328,15 +2350,14 @@ html.dark .dcf-social-link:focus-visible:not(.dcf-preview-light *), .dcf-preview
 }
 
 /* Dark Mode Polish */
-html.dark .daily-spark-card:not(.daily-spark-preview-light *), .daily-spark-preview-dark .daily-spark-card{
-  background: linear-gradient(135deg, rgba(26, 27, 34, 0.70) 0%, rgba(16, 17, 22, 0.55) 100%);
-  backdrop-filter: blur(32px) saturate(210%);
-  -webkit-backdrop-filter: blur(32px) saturate(210%);
-  box-shadow: 4px 4px 0 #ffffff, inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.25);
-  background-image: none;
-  color: #ffffff;
-  border-color: #ffffff;
-  box-shadow: 4px 4px 0 #ffffff;
+html.dark .daily-spark-card:not(.daily-spark-preview-light *),
+.daily-spark-preview-dark .daily-spark-card {
+  background: rgba(25, 27, 38, 0.88);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  color: var(--foreground);
+  border-color: var(--border);
+  box-shadow: 4px 4px 0 var(--border);
 }
 
 html.dark .daily-spark-card:hover:not(.daily-spark-preview-light *), .daily-spark-preview-dark .daily-spark-card:hover{
@@ -2487,6 +2508,17 @@ html.dark .daily-spark-signature:not(.daily-spark-preview-light *), .daily-spark
 
 
 /* ── The Curious Lab (Hand-Drawn Animated Scientific Sketchbook) ── */
+.clab-root {
+  --clab-ink: #171717;
+  --clab-paper: #FAF8F3;
+}
+
+html.dark .clab-root:not(.dcf-preview-light *),
+.dcf-preview-dark .clab-root {
+  --clab-ink: #F5F5F4;
+  --clab-paper: #0D0E15;
+}
+
 .clab-viewport {
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -2788,4 +2820,26 @@ html.dark .daily-spark-signature:not(.daily-spark-preview-light *), .daily-spark
   .clab-burst {
     animation: none !important;
   }
+}
+
+.dcf-preview-light-mobile {
+  --background: #FAF8F3;
+  --surface: #FFFDFA;
+  --foreground: #171717;
+  --muted-foreground: #57534E;
+  --highlight-text: #854D0E;
+  --border: #171717;
+  --grid-color: #E7E5E4;
+  --divider: #D6D3D1;
+}
+
+.dcf-preview-dark-mobile {
+  --background: #0D0E15;
+  --surface: #191B26;
+  --foreground: #F5F5F4;
+  --muted-foreground: #B8BBC7;
+  --highlight-text: #FDE047;
+  --border: #E7E5E4;
+  --grid-color: #252733;
+  --divider: #353746;
 }
