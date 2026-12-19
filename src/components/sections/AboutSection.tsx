@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from "framer-motion"
 import { buildPhotoFallbackChain, getPhotoFramingStyle } from "@/lib/photoFraming"
 import { resolveRoleTrack } from "@/lib/roleTrack"
 import LanyardBadge from "@/components/ui/lanyard-badge"
+import MatchboxCarousel, { MatchboxItem } from "@/components/ui/matchbox-carousel"
 import { WorkPassBackFace } from "@/components/WorkPassBackFace"
 import { SketchAccentUnderline, SketchSectionTitle } from "@/components/SketchSectionTitle"
 import {
@@ -31,6 +32,8 @@ import {
   RotateCw,
   Calendar,
   FileText,
+  Box,
+  LayoutGrid,
 } from "lucide-react"
 import { SocialPlatformIcon } from "@/components/SocialIcons"
 import { resolveVisibleSocialLinks } from "@/lib/socialLinks"
@@ -961,7 +964,106 @@ export function AboutSection({ id = "about" }: { id?: string }) {
   }
 
   const [isPhotoFlipped, setIsPhotoFlipped] = React.useState(false)
+  const [skillsViewMode, setSkillsViewMode] = React.useState<"matchbox" | "grid">("matchbox")
   const aboutPalette = usePhotoPalette(aboutPhotoSrc)
+
+  const skillMatchboxItems = React.useMemo<MatchboxItem[]>(() => {
+    if (!skills || skills.length === 0) return []
+    return skills.map((group, idx) => {
+      const photoAccentHex = resolvePhotoPaletteColor(group.color, aboutPalette)
+      const rawHex = (group.color || "").trim()
+      const t = getSkillGroupTheme(group, idx)
+      const tint = photoAccentHex || (/^#[0-9a-fA-F]{6}$/.test(rawHex) ? rawHex : t.hex)
+      const count = group.items?.length || 0
+
+      return {
+        eyebrow: `CAP. ${String(idx + 1).padStart(2, "0")}`,
+        title: group.category,
+        detail: `${count} ${count === 1 ? "tool" : "tools"}`,
+        tint,
+        icon: renderSkillIcon(group.icon, "w-4 h-4 shrink-0"),
+        content: (
+          <div className="h-full flex flex-col justify-between gap-2 font-mono">
+            <div className="min-h-0 flex-1 flex flex-col">
+              {/* Perforated ticket-stub header with tear-seam registration dots */}
+              <div className="relative flex items-center justify-between gap-2 pb-1 mb-1.5 border-b-2 border-dashed border-stone-900/20 dark:border-white/18 shrink-0">
+                <span
+                  aria-hidden="true"
+                  className="absolute -bottom-[4px] -left-0.5 w-1.5 h-1.5 rounded-full border border-black/80"
+                  style={{ backgroundColor: tint }}
+                />
+                <span
+                  aria-hidden="true"
+                  className="absolute -bottom-[4px] -right-0.5 w-1.5 h-1.5 rounded-full border border-black/80"
+                  style={{ backgroundColor: tint }}
+                />
+                <span className="inline-flex items-center gap-1.5 text-[9px] font-black uppercase tracking-[0.14em] text-stone-700 dark:text-stone-200 pl-2">
+                  <span
+                    className="w-1.5 h-1.5 rounded-full shrink-0"
+                    style={{ backgroundColor: tint }}
+                  />
+                  <span>Stub · {String(idx + 1).padStart(2, "0")}</span>
+                </span>
+                <span
+                  className="text-[8.5px] font-black uppercase tracking-[0.1em] px-1.5 py-0 rounded border pr-1.5 shrink-0"
+                  style={{
+                    borderColor: hexToRgba(tint, 0.55),
+                    backgroundColor: hexToRgba(tint, 0.14),
+                    color: `var(--mbx-accent-text, ${tint})`,
+                  }}
+                >
+                  {count} {count === 1 ? "tool" : "tools"}
+                </span>
+              </div>
+
+              {/* Crisp numbered specimen rows */}
+              <div className="flex flex-col divide-y divide-dashed divide-stone-900/15 dark:divide-white/12 my-auto px-0.5">
+                {(group.items || []).map((item, i) => (
+                  <div
+                    key={item}
+                    className="group/row flex items-center gap-2 py-[3px] sm:py-1 px-1 transition-transform duration-150 hover:translate-x-1"
+                  >
+                    <span
+                      className="text-[9px] font-black tabular-nums w-4 shrink-0"
+                      style={{ color: `var(--mbx-accent-text, ${tint})` }}
+                    >
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span className="text-[10.5px] sm:text-[11px] font-bold text-stone-900 dark:text-stone-100 leading-tight truncate">
+                      {item}
+                    </span>
+                    <span
+                      className="ml-auto text-[9px] opacity-0 group-hover/row:opacity-100 transition-opacity shrink-0"
+                      style={{ color: tint }}
+                      aria-hidden="true"
+                    >
+                      ✦
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Ticket stub bottom rail with tiny handwritten note */}
+            <div className="hidden sm:flex items-center justify-between gap-2 pt-1 px-1 border-t border-dashed border-stone-900/15 dark:border-white/15 shrink-0">
+              <span
+                className="text-[11px] font-bold -rotate-1 leading-none"
+                style={{
+                  fontFamily: "'Patrick Hand', cursive",
+                  color: `var(--mbx-accent-text, ${tint})`,
+                }}
+              >
+                packed & ready ✦
+              </span>
+              <span className="text-[8px] font-black uppercase tracking-[0.16em] text-stone-500 dark:text-stone-400">
+                CAP · {String(idx + 1).padStart(2, "0")}
+              </span>
+            </div>
+          </div>
+        ),
+      }
+    })
+  }, [skills, aboutPalette])
   const canFlipPhoto = personal?.enableAboutPhotoFlip !== false
   const isFlipped = canFlipPhoto && isPhotoFlipped
   const showFlipJob = personal?.showAboutFlipJob !== false
@@ -2155,10 +2257,45 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                 />
               </div>
             </div>
-            <p className="text-xs sm:text-sm font-mono text-stone-600 dark:text-stone-400 max-w-2xl">
-              {(personal?.skillsSubtitle || "").trim() ||
-                "Languages, frameworks, data tools, and core foundations powering my projects and research."}
-            </p>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-0.5">
+              <p className="text-xs sm:text-sm font-mono text-stone-600 dark:text-stone-400 max-w-2xl">
+                {(personal?.skillsSubtitle || "").trim() ||
+                  "Languages, frameworks, data tools, and core foundations powering my projects and research."}
+              </p>
+
+              {skills && skills.length > 0 && (
+                <div
+                  role="group"
+                  aria-label="Technical arsenal view mode"
+                  className="inline-flex items-center self-start sm:self-auto p-0.5 rounded-xl border-2 border-black dark:border-white/35 bg-white dark:bg-[#141621] shadow-[2.5px_2.5px_0_#000] dark:shadow-[2.5px_2.5px_0_rgba(99,102,241,0.5)] shrink-0"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setSkillsViewMode("matchbox")}
+                    className={`px-2.5 py-1 rounded-lg font-mono text-[10px] font-black uppercase tracking-wider inline-flex items-center gap-1.5 transition-all cursor-pointer ${
+                      skillsViewMode === "matchbox"
+                        ? "bg-black text-white dark:bg-white dark:text-black"
+                        : "text-stone-600 dark:text-stone-300 hover:text-black dark:hover:text-white"
+                    }`}
+                  >
+                    <Box className="w-3 h-3" />
+                    <span>Boxes</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSkillsViewMode("grid")}
+                    className={`px-2.5 py-1 rounded-lg font-mono text-[10px] font-black uppercase tracking-wider inline-flex items-center gap-1.5 transition-all cursor-pointer ${
+                      skillsViewMode === "grid"
+                        ? "bg-black text-white dark:bg-white dark:text-black"
+                        : "text-stone-600 dark:text-stone-300 hover:text-black dark:hover:text-white"
+                    }`}
+                  >
+                    <LayoutGrid className="w-3 h-3" />
+                    <span>Grid</span>
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
           <div className="hidden sm:block shrink-0">
             <ToolkitGearDoodle
@@ -2170,6 +2307,18 @@ export function AboutSection({ id = "about" }: { id?: string }) {
         {(!skills || skills.length === 0) ? (
           <div className="p-8 text-center rounded-2xl bg-white/50 dark:bg-stone-900/40 border border-dashed border-stone-300 dark:border-stone-700 font-mono text-xs text-stone-500">
             Technical skills will be listed here soon.
+          </div>
+        ) : skillsViewMode === "matchbox" ? (
+          <div className="-mx-4 sm:-mx-6 lg:-mx-8 pt-1">
+            <MatchboxCarousel
+              items={skillMatchboxItems}
+              variant="sketchbook"
+              view="angle"
+              autoplay={false}
+              defaultOpen={false}
+              showControls={false}
+              label="Technical Arsenal"
+            />
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-5 sm:gap-6 pt-2">

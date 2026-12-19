@@ -364,7 +364,17 @@ export default async function RootLayout({
                   var saved = localStorage.getItem('portfolio-theme');
                   var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
                   var hash = window.location.hash;
-                  var coverDismissed = sessionStorage.getItem('socius_cover_dismissed') === 'true' || Boolean(hash && hash !== '#cover' && hash !== '#');
+                  var hasHash = Boolean(hash && hash !== '#cover' && hash !== '#');
+                  var lastSec = sessionStorage.getItem('socius_last_section');
+                  var coverDismissed = hash !== '#cover' && (sessionStorage.getItem('socius_cover_dismissed') === 'true' || hasHash || Boolean(lastSec && lastSec !== 'cover'));
+                  if (coverDismissed) {
+                    document.documentElement.setAttribute('data-cover-dismissed', '1');
+                  } else {
+                    document.documentElement.removeAttribute('data-cover-dismissed');
+                  }
+                  if ('scrollRestoration' in window.history) {
+                    window.history.scrollRestoration = 'manual';
+                  }
                   var useDark = (isMobileViewport && !coverDismissed)
                     ? prefersDark
                     : (saved === 'dark' || (!saved && prefersDark));
@@ -383,7 +393,7 @@ export default async function RootLayout({
           }}
         />
       </head>
-      <body className="min-h-screen bg-news-texture flex flex-col antialiased selection:bg-indigo-600 selection:text-white dark:selection:bg-white dark:selection:text-black transition-colors duration-200 pb-24 md:pb-0">
+      <body className="min-h-screen bg-news-texture flex flex-col antialiased selection:bg-indigo-600 selection:text-white dark:selection:bg-white dark:selection:text-black transition-colors duration-200">
         <ThemeProvider>
           <PortfolioProvider
             initialData={initialPortfolioData}

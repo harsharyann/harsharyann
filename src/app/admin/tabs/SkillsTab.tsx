@@ -11,6 +11,8 @@ import {
   X,
   Sparkles,
   Cpu,
+  Box,
+  LayoutGrid,
 } from "lucide-react";
 import {
   ADMIN_PALETTE_COLORS,
@@ -26,13 +28,20 @@ import {
   usePhotoPalette,
   getPhotoPaletteSlots,
   resolvePhotoPaletteColor,
+  hexToRgba,
 } from "@/lib/colorExtractor";
+import MatchboxCarousel, { MatchboxItem } from "@/components/ui/matchbox-carousel";
+import { renderSkillIcon, getSkillGroupTheme } from "@/components/sections/AboutSection";
+import { useTheme } from "@/components/ThemeProvider";
 
 export function SkillsTab({
   portfolio,
   setPortfolio,
   saveInstantly,
 }: BaseTabProps) {
+  const { theme } = useTheme();
+  const previewDark = theme === "dark";
+  const [previewMode, setPreviewMode] = useState<"boxes" | "grid">("boxes");
   const [editingSkillCatIdx, setEditingSkillCatIdx] = useState<number | null>(null);
   const [newCatNameInput, setNewCatNameInput] = useState("");
   const [newSkillItemInput, setNewSkillItemInput] = useState<{ [catIdx: number]: string }>({});
@@ -122,6 +131,86 @@ export function SkillsTab({
     (sum, cat) => sum + (cat.items?.length || 0),
     0
   );
+
+  const previewMatchboxItems = React.useMemo<MatchboxItem[]>(() => {
+    const list = portfolio.skills || [];
+    if (list.length === 0) return [];
+    return list.map((group, idx) => {
+      const photoAccentHex = resolvePhotoPaletteColor(group.color, photoPalette);
+      const rawHex = (group.color || "").trim();
+      const t = getSkillGroupTheme(group, idx);
+      const tint = photoAccentHex || (/^#[0-9a-fA-F]{6}$/.test(rawHex) ? rawHex : t.hex);
+      const count = group.items?.length || 0;
+
+      return {
+        eyebrow: `CAP. ${String(idx + 1).padStart(2, "0")}`,
+        title: group.category || `Stack ${idx + 1}`,
+        detail: `${count} ${count === 1 ? "tool" : "tools"}`,
+        tint,
+        icon: renderSkillIcon(group.icon, "w-4 h-4 shrink-0"),
+        content: (
+          <div className="h-full flex flex-col justify-between gap-2 font-mono">
+            <div className="min-h-0 flex-1 flex flex-col">
+              <div className="relative flex items-center justify-between gap-2 pb-1 mb-1.5 border-b-2 border-dashed border-stone-900/20 dark:border-white/18 shrink-0">
+                <span
+                  aria-hidden="true"
+                  className="absolute -bottom-[4px] -left-0.5 w-1.5 h-1.5 rounded-full border border-black/80"
+                  style={{ backgroundColor: tint }}
+                />
+                <span
+                  aria-hidden="true"
+                  className="absolute -bottom-[4px] -right-0.5 w-1.5 h-1.5 rounded-full border border-black/80"
+                  style={{ backgroundColor: tint }}
+                />
+                <span className="inline-flex items-center gap-1.5 text-[9px] font-black uppercase tracking-[0.14em] text-stone-700 dark:text-stone-200 pl-2">
+                  <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: tint }} />
+                  <span>Stub · {String(idx + 1).padStart(2, "0")}</span>
+                </span>
+                <span
+                  className="text-[8.5px] font-black uppercase tracking-[0.1em] px-1.5 py-0 rounded border pr-1.5 shrink-0"
+                  style={{
+                    borderColor: hexToRgba(tint, 0.55),
+                    backgroundColor: hexToRgba(tint, 0.14),
+                    color: `var(--mbx-accent-text, ${tint})`,
+                  }}
+                >
+                  {count} {count === 1 ? "tool" : "tools"}
+                </span>
+              </div>
+
+              <div className="flex flex-col divide-y divide-dashed divide-stone-900/15 dark:divide-white/12 my-auto px-0.5">
+                {(group.items || []).map((item, i) => (
+                  <div key={`${item}-${i}`} className="flex items-center gap-2 py-[3px] sm:py-1 px-1">
+                    <span
+                      className="text-[9px] font-black tabular-nums w-4 shrink-0"
+                      style={{ color: `var(--mbx-accent-text, ${tint})` }}
+                    >
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span className="text-[10.5px] sm:text-[11px] font-bold text-stone-900 dark:text-stone-100 leading-tight truncate">
+                      {item}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="hidden sm:flex items-center justify-between gap-2 pt-1 px-1 border-t border-dashed border-stone-900/15 dark:border-white/15 shrink-0">
+              <span
+                className="text-[11px] font-bold -rotate-1 leading-none"
+                style={{ fontFamily: "'Patrick Hand', cursive", color: `var(--mbx-accent-text, ${tint})` }}
+              >
+                packed & ready ✦
+              </span>
+              <span className="text-[8px] font-black uppercase tracking-[0.16em] text-stone-500 dark:text-stone-400">
+                CAP · {String(idx + 1).padStart(2, "0")}
+              </span>
+            </div>
+          </div>
+        ),
+      };
+    });
+  }, [portfolio.skills, photoPalette]);
 
   return (
     <div className="space-y-6">
@@ -235,6 +324,136 @@ export function SkillsTab({
               />
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* ── LIVE MATCHBOX / GRID ARSENAL PREVIEW (Synced with AboutSection) ── */}
+      <div className="rounded-3xl border-2 border-[var(--border)]/25 dark:border-[var(--divider)] bg-[var(--surface)] shadow-[5px_5px_0_rgba(23,23,23,0.12)] dark:shadow-[5px_5px_0_rgba(0,0,0,0.5)] overflow-hidden">
+        <div className="px-4 py-2.5 bg-[var(--background)] border-b border-[var(--divider)] flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="font-mono text-[10px] font-black uppercase tracking-wider text-[var(--foreground)]">
+              Technical Arsenal · Live Preview
+            </span>
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-mono text-[9px] font-black">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span>SYNCED</span>
+            </span>
+          </div>
+
+          <div
+            role="group"
+            aria-label="Preview mode"
+            className="inline-flex items-center p-0.5 rounded-lg border border-[var(--border)]/40 bg-[var(--surface)]"
+          >
+            <button
+              type="button"
+              onClick={() => setPreviewMode("boxes")}
+              className={`px-2 py-0.5 rounded-md font-mono text-[9.5px] font-black uppercase inline-flex items-center gap-1 cursor-pointer transition-colors ${
+                previewMode === "boxes"
+                  ? "bg-black text-white dark:bg-white dark:text-black"
+                  : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+              }`}
+            >
+              <Box className="w-3 h-3" />
+              <span>Boxes</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setPreviewMode("grid")}
+              className={`px-2 py-0.5 rounded-md font-mono text-[9.5px] font-black uppercase inline-flex items-center gap-1 cursor-pointer transition-colors ${
+                previewMode === "grid"
+                  ? "bg-black text-white dark:bg-white dark:text-black"
+                  : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+              }`}
+            >
+              <LayoutGrid className="w-3 h-3" />
+              <span>Grid</span>
+            </button>
+          </div>
+        </div>
+
+        <div
+          data-preview-canvas="true"
+          className={`p-4 sm:p-5 space-y-3 transition-colors ${
+            previewDark ? "bg-[#0D0E15] text-[#F5F5F4]" : "bg-[#FAF8F3] text-[#171717]"
+          }`}
+        >
+          <div className="space-y-1">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <span className="sketch-stamp font-black text-[10px]">
+                {(portfolio.personal?.skillsBadge || "CORE CAPABILITIES").trim()}
+              </span>
+              <span className="font-mono text-xs font-black uppercase opacity-75">
+                {`// ${(portfolio.personal?.skillsHeading || "TECHNICAL ARSENAL").trim()}`}
+              </span>
+            </div>
+            <p className="text-[11px] font-mono opacity-70 max-w-2xl">
+              {(portfolio.personal?.skillsSubtitle || "").trim() ||
+                "Languages, frameworks, data tools, and core foundations powering my projects and research."}
+            </p>
+          </div>
+
+          {previewMatchboxItems.length === 0 ? (
+            <div className="p-6 text-center rounded-2xl border border-dashed border-current/25 font-mono text-xs opacity-60">
+              Add a skill stack below to preview the Matchbox × Ticket display.
+            </div>
+          ) : previewMode === "boxes" ? (
+            <div className="-mx-2 sm:-mx-3 pt-1">
+              <MatchboxCarousel
+                items={previewMatchboxItems}
+                variant="sketchbook"
+                view="angle"
+                autoplay={false}
+                defaultOpen={false}
+                showControls={false}
+                label="Technical Arsenal Preview"
+              />
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-1">
+              {(portfolio.skills || []).map((group, idx) => {
+                const photoAccentHex = resolvePhotoPaletteColor(group.color, photoPalette);
+                const rawHex = (group.color || "").trim();
+                const t = getSkillGroupTheme(group, idx);
+                const hex = photoAccentHex || (/^#[0-9a-fA-F]{6}$/.test(rawHex) ? rawHex : t.hex);
+                return (
+                  <div
+                    key={idx}
+                    className={`rounded-2xl border-2 p-3 space-y-2 ${
+                      previewDark ? "bg-[#151824] border-white/25" : "bg-white border-black"
+                    }`}
+                    style={{ boxShadow: `3px 3px 0 ${hex}` }}
+                  >
+                    <div className="flex items-center gap-2">
+                      <span
+                        className="w-7 h-7 rounded-lg border border-black/30 inline-flex items-center justify-center shrink-0"
+                        style={{ backgroundColor: hexToRgba(hex, 0.2), color: hex }}
+                      >
+                        {renderSkillIcon(group.icon, "w-3.5 h-3.5")}
+                      </span>
+                      <span className="font-mono text-[11px] font-black uppercase truncate">
+                        {group.category || `Stack ${idx + 1}`}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap gap-1">
+                      {(group.items || []).map((item, i) => (
+                        <span
+                          key={`${item}-${i}`}
+                          className={`px-2 py-0.5 rounded-full font-mono text-[9.5px] font-bold border ${
+                            previewDark
+                              ? "bg-white/[0.06] border-white/15 text-stone-200"
+                              : "bg-stone-50 border-black/20 text-stone-800"
+                          }`}
+                        >
+                          {item}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
 

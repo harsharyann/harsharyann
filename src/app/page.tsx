@@ -23,7 +23,7 @@ const subscribeDesktop = (cb: () => void) => {
 };
 
 export default function Home() {
-  const { isCoverOpen, data } = usePortfolio();
+  const { isCoverOpen, instantCoverDismiss, data } = usePortfolio();
   const prefersReducedMotion = useReducedMotion();
   const visibleCustomSections = (data?.customSections || []).filter((s) => s.isVisible !== false);
   const p = data?.personal;
@@ -98,7 +98,8 @@ export default function Home() {
   // Lock document scroll completely while the Cover Portal is active so scrolling CANNOT reach About
   useEffect(() => {
     if (typeof document === "undefined") return;
-    if (isCoverOpen) {
+    const isAlreadyDismissed = document.documentElement.getAttribute("data-cover-dismissed") === "1";
+    if (isCoverOpen && !isAlreadyDismissed) {
       document.documentElement.style.overflow = "hidden";
       document.body.style.overflow = "hidden";
     } else {
@@ -137,18 +138,20 @@ export default function Home() {
                   }
             }
             exit={
-              prefersReducedMotion
-                ? { opacity: 0, transition: { duration: 0.2 } }
-                : {
-                    y: "-106%",
-                    scale: 0.96,
-                    borderBottomLeftRadius: 42,
-                    borderBottomRightRadius: 42,
-                    transition: { duration: 0.68, ease: [0.76, 0, 0.24, 1] },
-                  }
+              instantCoverDismiss
+                ? { opacity: 0, transition: { duration: 0 } }
+                : prefersReducedMotion
+                  ? { opacity: 0, transition: { duration: 0.2 } }
+                  : {
+                      y: "-106%",
+                      scale: 0.96,
+                      borderBottomLeftRadius: 42,
+                      borderBottomRightRadius: 42,
+                      transition: { duration: 0.68, ease: [0.76, 0, 0.24, 1] },
+                    }
             }
             style={{ transformOrigin: "50% 0%" }}
-            className="fixed inset-0 z-50 w-full h-[100dvh] overflow-hidden touch-none select-none bg-[var(--background)] text-[var(--foreground)] shadow-[0_28px_80px_rgba(0,0,0,0.28)] dark:shadow-[0_28px_90px_rgba(0,0,0,0.65)] transition-colors duration-300 will-change-transform"
+            className="fixed inset-0 z-50 w-full h-[100dvh] overflow-hidden touch-none select-none bg-[var(--background)] text-[var(--foreground)] shadow-[0_28px_80px_rgba(0,0,0,0.28)] dark:shadow-[0_28px_90px_rgba(0,0,0,0.65)] transition-colors duration-300 will-change-transform [html[data-cover-dismissed='1']_&]:hidden"
           >
             {!hasMounted ? (
               <div className="w-full h-full bg-[var(--background)]" aria-hidden="true" />
@@ -173,7 +176,7 @@ export default function Home() {
 
       {/* Subtle brand-accented wipe ribbon that trails the lifting cover sheet */}
       <AnimatePresence initial={false}>
-        {isCoverOpen && !prefersReducedMotion && (
+        {isCoverOpen && !prefersReducedMotion && !instantCoverDismiss && (
           <motion.div
             key="cover-trailing-ribbon"
             aria-hidden="true"
@@ -194,8 +197,8 @@ export default function Home() {
         key="portfolio-main-body"
         initial={false}
         animate={
-          prefersReducedMotion
-            ? { opacity: isCoverOpen ? 0 : 1, y: 0, scale: 1 }
+          prefersReducedMotion || instantCoverDismiss
+            ? { opacity: isCoverOpen && !instantCoverDismiss ? 0 : 1, y: 0, scale: 1, transition: { duration: instantCoverDismiss ? 0 : 0.2 } }
             : !isCoverOpen
               ? {
                   opacity: 1,
@@ -212,7 +215,7 @@ export default function Home() {
         }
         style={{ transformOrigin: "50% 18%" }}
         inert={isCoverOpen ? true : undefined}
-        className={`w-full will-change-transform ${
+        className={`w-full will-change-transform [html[data-cover-dismissed='1']_&]:!opacity-100 [html[data-cover-dismissed='1']_&]:!transform-none ${
           isCoverOpen ? "pointer-events-none" : ""
         }`}
       >

@@ -23,6 +23,7 @@ interface PortfolioContextType {
   syncServerSnapshot: (serverData: PortfolioData, verifiedLocalResume?: string | null) => void;
   verifiedLocalResumeUrl: string | null;
   isCoverOpen: boolean;
+  instantCoverDismiss: boolean;
   openCover: () => void;
   closeCover: () => void;
 }
@@ -38,6 +39,7 @@ const PortfolioContext = createContext<PortfolioContextType>({
   syncServerSnapshot: () => {},
   verifiedLocalResumeUrl: null,
   isCoverOpen: true,
+  instantCoverDismiss: false,
   openCover: () => {},
   closeCover: () => {},
 });
@@ -46,6 +48,17 @@ const LOCAL_STORAGE_KEY = "harsh_portfolio_data_v3";
 const BROADCAST_CHANNEL_NAME = "socius_portfolio_sync";
 const COVER_SESSION_KEY = "socius_cover_dismissed";
 const LAST_SECTION_KEY = "socius_last_section";
+const LAST_SCROLL_KEY = "socius_last_scroll_y";
+
+function getElementDocumentTop(el: HTMLElement): number {
+  let top = 0;
+  let curr: HTMLElement | null = el;
+  while (curr) {
+    top += curr.offsetTop;
+    curr = curr.offsetParent as HTMLElement | null;
+  }
+  return top;
+}
 
 export function PortfolioProvider({
   children,
@@ -64,6 +77,7 @@ export function PortfolioProvider({
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [lastSaveError, setLastSaveError] = useState<string | null>(null);
   const [isCoverOpen, setIsCoverOpen] = useState<boolean>(true);
+  const [instantCoverDismiss, setInstantCoverDismiss] = useState<boolean>(false);
 
   const isSavingRef = useRef(false);
   const lastRefreshTimeRef = useRef(0);
@@ -132,52 +146,141 @@ export function PortfolioProvider({
     } catch {}
   }, []);
 
-  // Sync Cover State on initial load / refresh so user STAYS on the page they were on
+  // Sync Cover State & exact scroll position on initial load / refresh so user STAYS on the page they were on
   useEffect(() => {
     if (typeof window === "undefined") return;
+    let cancelled = false;
+    const timers: number[] = [];
+    let rafId = 0;
+
+    const cancelAutoScroll = () => {
+      cancelled = true;
+      timers.forEach((id) => window.clearTimeout(id));
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+
     try {
-      const isDismissed = sessionStorage.getItem(COVER_SESSION_KEY) === "true";
-      const hash = window.location.hash;
-      const hasSpecificSectionHash = Boolean(hash && hash !== "#cover" && hash !== "#");
-      const isNotHomeRoot = window.location.pathname !== "/";
-
-      // If already dismissed in this session, or user has section hash, or is on another route:
-      if (isDismissed || hasSpecificSectionHash || isNotHomeRoot) {
-        queueMicrotask(() => setIsCoverOpen(false));
-
-        // If there is a section hash (e.g. #projects, #about, #contact, #certificates), scroll right to it!
-        if (hasSpecificSectionHash) {
-          const targetId = hash.replace("#", "");
-          setTimeout(() => {
-            const targetEl = document.getElementById(targetId);
-            if (targetEl) {
-              targetEl.scrollIntoView({ behavior: "instant" });
-            }
-          }, 80);
-        } else {
-          // If no hash in URL, check if there was a recorded last section
-          const lastSec = sessionStorage.getItem(LAST_SECTION_KEY);
-          if (lastSec && lastSec !== "cover") {
-            setTimeout(() => {
-              const targetEl = document.getElementById(lastSec);
-              if (targetEl) {
-                targetEl.scrollIntoView({ behavior: "instant" });
-              }
-            }, 80);
-          }
-        }
+      if ("scrollRestoration" in window.history) {
+        window.history.scrollRestoration = "manual";
       }
+
+      const rawHash = window.location.hash;
+      const cleanHash = rawHash.replace(/^#/, "").trim();
+      const isExplicitCoverHash = cleanHash === "cover";
+      const hasSpecificSectionHash = Boolean(cleanHash && cleanHash !== "cover");
+      const isNotHomeRoot = window.location.pathname !== "/";
+      const storedLastSec = sessionStorage.getItem(LAST_SECTION_KEY);
+      const isDismissed = sessionStorage.getItem(COVER_SESSION_KEY) === "true";
+
+      if (isExplicitCoverHash) {
+        sessionStorage.removeItem(COVER_SESSION_KEY);
+        sessionStorage.removeItem(LAST_SECTION_KEY);
+        sessionStorage.removeItem(LAST_SCROLL_KEY);
+        document.documentElement.removeAttribute("data-cover-dismissed");
+        return;
+      }
+
+      // If on a non-home route (e.g. /admin, /resume), simply keep cover closed without touching scroll
+      if (isNotHomeRoot) {
+        document.documentElement.setAttribute("data-cover-dismissed", "1");
+        queueMicrotask(() => {
+          setInstantCoverDismiss(true);
+          setIsCoverOpen(false);
+        });
+        return;
+      }
+
+      const targetId = hasSpecificSectionHash
+        ? cleanHash
+        : isDismissed || (storedLastSec && storedLastSec !== "cover")
+          ? storedLastSec && storedLastSec !== "cover"
+            ? storedLastSec
+            : "about"
+          : null;
+
+      if (!targetId) {
+        document.documentElement.removeAttribute("data-cover-dismissed");
+        return;
+      }
+
+      // Read saved pixel scroll BEFORE any scroll events overwrite it
+      let savedScroll: { section?: string; y?: number; isMobile?: boolean } | null = null;
+      try {
+        const rawSaved = sessionStorage.getItem(LAST_SCROLL_KEY);
+        if (rawSaved) savedScroll = JSON.parse(rawSaved);
+      } catch {}
+
+      document.documentElement.setAttribute("data-cover-dismissed", "1");
+      document.documentElement.style.overflow = "";
+      document.body.style.overflow = "";
+      sessionStorage.setItem(COVER_SESSION_KEY, "true");
+      sessionStorage.setItem(LAST_SECTION_KEY, targetId);
+      if (window.location.hash !== `#${targetId}`) {
+        window.history.replaceState(null, "", `/#${targetId}`);
+      }
+
+      queueMicrotask(() => {
+        setInstantCoverDismiss(true);
+        setIsCoverOpen(false);
+      });
+
+      const isMobileNow = window.matchMedia("(max-width: 767px)").matches;
+      const scrollToTarget = () => {
+        if (cancelled) return;
+        const targetEl = document.getElementById(targetId);
+        if (!targetEl) return;
+
+        document.documentElement.style.overflow = "";
+        document.body.style.overflow = "";
+
+        const elTop = getElementDocumentTop(targetEl);
+        const elHeight = targetEl.offsetHeight || 0;
+        if (
+          savedScroll &&
+          savedScroll.section === targetId &&
+          savedScroll.isMobile === isMobileNow &&
+          typeof savedScroll.y === "number" &&
+          savedScroll.y >= Math.max(0, elTop - 16) &&
+          savedScroll.y <= elTop + Math.max(0, elHeight - 80)
+        ) {
+          window.scrollTo({ top: savedScroll.y, behavior: "instant" });
+        } else {
+          window.scrollTo({ top: elTop, behavior: "instant" });
+        }
+      };
+
+      // Cancel auto-realign the instant the user starts interacting
+      window.addEventListener("wheel", cancelAutoScroll, { passive: true, once: true });
+      window.addEventListener("touchstart", cancelAutoScroll, { passive: true, once: true });
+      window.addEventListener("keydown", cancelAutoScroll, { once: true });
+
+      rafId = window.requestAnimationFrame(() => {
+        scrollToTarget();
+        timers.push(window.setTimeout(scrollToTarget, 60));
+        timers.push(window.setTimeout(scrollToTarget, 200));
+        timers.push(window.setTimeout(scrollToTarget, 450));
+      });
+
+      return () => {
+        cancelAutoScroll();
+        window.removeEventListener("wheel", cancelAutoScroll);
+        window.removeEventListener("touchstart", cancelAutoScroll);
+        window.removeEventListener("keydown", cancelAutoScroll);
+      };
     } catch {
       // Safe fallback
     }
   }, []);
 
   const openCover = useCallback(() => {
+    setInstantCoverDismiss(false);
     setIsCoverOpen(true);
     if (typeof window !== "undefined") {
       try {
         sessionStorage.removeItem(COVER_SESSION_KEY);
         sessionStorage.removeItem(LAST_SECTION_KEY);
+        sessionStorage.removeItem(LAST_SCROLL_KEY);
+        document.documentElement.removeAttribute("data-cover-dismissed");
       } catch {}
       window.scrollTo({ top: 0, behavior: "instant" });
       if (window.history && window.location.hash) {
@@ -187,10 +290,17 @@ export function PortfolioProvider({
   }, []);
 
   const closeCover = useCallback(() => {
+    setInstantCoverDismiss(false);
     setIsCoverOpen(false);
     if (typeof window !== "undefined") {
       try {
         sessionStorage.setItem(COVER_SESSION_KEY, "true");
+        sessionStorage.setItem(LAST_SECTION_KEY, "about");
+        sessionStorage.removeItem(LAST_SCROLL_KEY);
+        document.documentElement.setAttribute("data-cover-dismissed", "1");
+        if (window.location.pathname === "/" && window.location.hash !== "#about") {
+          window.history.replaceState(null, "", "/#about");
+        }
       } catch {}
     }
   }, []);
@@ -546,6 +656,7 @@ export function PortfolioProvider({
         syncServerSnapshot,
         verifiedLocalResumeUrl,
         isCoverOpen,
+        instantCoverDismiss,
         openCover,
         closeCover,
       }}

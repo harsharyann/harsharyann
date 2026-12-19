@@ -7,6 +7,14 @@ import { portfolioData } from "@/data/portfolioData"
 import { usePortfolio } from "@/context/PortfolioContext"
 import { SketchAccentUnderline, SketchSectionTitle } from "@/components/SketchSectionTitle"
 import {
+  contrastInk,
+  hexToRgba,
+  resolveTicketAccent,
+  TicketBarcode,
+  TicketFrameCard,
+  useEffectiveStock,
+} from "@/components/ui/ticket-plate"
+import {
   Check,
   Send,
   Copy,
@@ -19,6 +27,7 @@ import {
   User,
   Tag,
   CheckCircle2,
+  ArrowUpRight,
 } from "lucide-react"
 
 /**
@@ -233,6 +242,26 @@ export function ContactSection({ id = "contact" }: { id?: string }) {
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle")
   const [copied, setCopied] = useState(false)
   const [showFlight, setShowFlight] = useState(false)
+  const [ticketHovered, setTicketHovered] = useState(false)
+  const [emailHovered, setEmailHovered] = useState(false)
+
+  const effectiveStock = useEffectiveStock("auto")
+  const isCrimson = effectiveStock === "crimson"
+  const contactAccent = (personal?.contactChapterColor || "#f43f5e").trim()
+  const ticketAccent = resolveTicketAccent("station", contactAccent, effectiveStock, 0, contactAccent)
+  const ticketBadgeFg = contrastInk(ticketAccent)
+  const emailAccent = resolveTicketAccent("email", "amber", effectiveStock, 1, contactAccent)
+  const emailBadgeFg = contrastInk(emailAccent)
+  const ticketTextPrimary = isCrimson ? "text-white" : "text-black"
+  const ticketTextMuted = isCrimson ? "text-stone-300" : "text-stone-700"
+  const ticketTextFaint = isCrimson ? "text-stone-400" : "text-stone-500"
+  const ticketBorderInk = isCrimson ? "border-white/80" : "border-black"
+  const ticketRuleStyle: React.CSSProperties = {
+    borderColor: isCrimson ? hexToRgba(ticketAccent, 0.4) : "rgba(0,0,0,0.22)",
+  }
+  const emailRuleStyle: React.CSSProperties = {
+    borderColor: isCrimson ? hexToRgba(emailAccent, 0.4) : "rgba(0,0,0,0.22)",
+  }
 
   // Real-time auto-updating live clock (Day, Date, Month, Time in user's timezone)
   const [liveTime, setLiveTime] = useState<{
@@ -532,278 +561,393 @@ export function ContactSection({ id = "contact" }: { id?: string }) {
 
         {/* Coordinates Column */}
         <div className="lg:col-span-5 space-y-4">
-          {/* Direct Electronic Mail Card */}
-          <div className="p-5 rounded-[24px] border-2 border-black dark:border-white/25 bg-white/95 dark:bg-[#11121c]/95 dark-etch-surface backdrop-blur-xl shadow-[4px_4px_0_#000] dark:shadow-[4px_4px_0_rgba(245,158,11,0.55)] space-y-3">
-            <span className="font-mono text-xs font-black uppercase text-amber-900 dark:text-amber-300 flex items-center gap-1.5">
-              <Mail className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-              <span>{personal?.contactEmailLabel || "ELECTRONIC MAIL"}</span>
-            </span>
-            <div className="flex items-center justify-between p-2.5 rounded-xl border-2 border-amber-300 dark:border-amber-400/40 bg-white/90 dark:bg-[#181a28]">
-              <span className="font-mono text-xs font-bold text-black dark:text-white truncate">
-                {emailToUse}
-              </span>
-              <button
-                type="button"
-                onClick={handleCopy}
-                className="p-1.5 rounded-md hover:bg-stone-100 dark:hover:bg-white/10 text-stone-600 dark:text-stone-300 transition-colors cursor-pointer"
-                title="Copy electronic mail"
+          {/* Direct Electronic Mail — Die-Cut Ticket Stub */}
+          <div className="relative pt-2">
+            {/* Hand-drawn tilted washi tape sticker pinned to top-left edge */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none select-none absolute -top-0.5 left-8 z-30 w-16 h-3.5 rounded-[2px] border border-dashed border-black/45 dark:border-white/45 -rotate-[2deg] shadow-[1.5px_1.5px_0_rgba(0,0,0,0.18)]"
+              style={{
+                background: `repeating-linear-gradient(-45deg, ${hexToRgba(emailAccent, 0.48)}, ${hexToRgba(emailAccent, 0.48)} 4px, ${hexToRgba(emailAccent, 0.22)} 4px, ${hexToRgba(emailAccent, 0.22)} 8px)`,
+              }}
+            />
+
+            <TicketFrameCard
+              variant={effectiveStock}
+              seedKey="contact-electronic-mail-ticket"
+              accent={emailAccent}
+              cornerRadius={18}
+              plateMask="edges"
+              plateOpacity={isCrimson ? 0.3 : 0.18}
+              splats={0}
+              tilt={2.5}
+              onHoverChange={setEmailHovered}
+              className="w-full"
+              contentClassName="p-4 sm:p-5 flex flex-col gap-3.5"
+            >
+              {/* Top Rail: Amber Mail Badge + Deterministic Barcode */}
+              <div
+                className="flex items-start justify-between gap-3 pb-3 border-b-2 border-dashed"
+                style={emailRuleStyle}
               >
-                {copied ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
-              </button>
-            </div>
+                <div className="flex items-center gap-2 flex-wrap min-w-0">
+                  <span
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border-2 ${ticketBorderInk} font-mono text-[10px] font-black uppercase tracking-[0.1em]`}
+                    style={{
+                      backgroundColor: emailAccent,
+                      color: emailBadgeFg,
+                      boxShadow: isCrimson ? "1.5px 1.5px 0 #fff" : "1.5px 1.5px 0 #000",
+                    }}
+                  >
+                    <Mail className="w-3 h-3 shrink-0" />
+                    <span className="truncate">{personal?.contactEmailLabel || "ELECTRONIC MAIL"}</span>
+                  </span>
+                  <span className={`font-mono text-[9.5px] font-bold uppercase tracking-[0.12em] ${ticketTextFaint}`}>
+                    DIRECT
+                  </span>
+                </div>
+
+                <div className="w-[86px] shrink-0">
+                  <div className={ticketTextPrimary}>
+                    <TicketBarcode
+                      code={`MAIL-${emailToUse}`}
+                      width={86}
+                      height={11}
+                      accent={emailAccent}
+                      active={emailHovered || copied}
+                    />
+                  </div>
+                  <div className={`mt-1 flex justify-between font-mono text-[8px] font-black uppercase tracking-[0.12em] ${ticketTextFaint}`}>
+                    <span>{copied ? "COPIED" : emailHovered ? "ACTIVE" : "AIRMAIL"}</span>
+                    <span>Nº 01</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Address Slot + Action Buttons */}
+              <div className="space-y-3">
+                <div
+                  className="px-3.5 py-2.5 rounded-xl border-2 border-dashed flex items-center gap-2.5 min-w-0"
+                  style={{
+                    borderColor: isCrimson ? hexToRgba(emailAccent, 0.5) : "rgba(0,0,0,0.28)",
+                    backgroundColor: isCrimson ? "rgba(255,255,255,0.035)" : "rgba(0,0,0,0.02)",
+                  }}
+                >
+                  <span
+                    className="w-2 h-2 rounded-full shrink-0"
+                    style={{ backgroundColor: emailAccent }}
+                    aria-hidden="true"
+                  />
+                  <a
+                    href={`mailto:${emailToUse}`}
+                    className={`font-mono text-xs sm:text-[13px] font-black truncate select-all hover:underline underline-offset-4 ${ticketTextPrimary}`}
+                    title={`Email ${emailToUse}`}
+                  >
+                    {emailToUse}
+                  </a>
+                </div>
+
+                <div className="flex items-center justify-end gap-2 flex-wrap">
+                  <button
+                    type="button"
+                    onClick={handleCopy}
+                    className={`px-3.5 py-1.5 rounded-xl font-mono text-[10.5px] font-black uppercase tracking-[0.08em] inline-flex items-center gap-1.5 border-2 transition-all duration-150 hover:-translate-y-0.5 active:translate-y-0.5 cursor-pointer ${
+                      isCrimson
+                        ? "bg-white text-black border-white shadow-[2.5px_2.5px_0_rgba(255,255,255,0.4)]"
+                        : "bg-black text-white border-black"
+                    }`}
+                    style={!isCrimson ? { boxShadow: `2.5px 2.5px 0 ${emailAccent}` } : undefined}
+                    title="Copy electronic mail"
+                  >
+                    {copied ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-emerald-500" />
+                        <span>Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />
+                        <span>Copy</span>
+                      </>
+                    )}
+                  </button>
+
+                  <a
+                    href={`mailto:${emailToUse}`}
+                    className={`px-3.5 py-1.5 rounded-xl font-mono text-[10.5px] font-black uppercase tracking-[0.08em] inline-flex items-center gap-1 border-2 ${ticketBorderInk} transition-all duration-150 hover:-translate-y-0.5 active:translate-y-0.5`}
+                    style={{
+                      backgroundColor: emailAccent,
+                      color: emailBadgeFg,
+                      boxShadow: isCrimson ? "2.5px 2.5px 0 #fff" : "2.5px 2.5px 0 #000",
+                    }}
+                  >
+                    <span>Mail</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              </div>
+            </TicketFrameCard>
           </div>
 
-          {/* Doodles Pinboard — Slim Live Coordinates & Active Station Board */}
-          <div className="relative pt-2 group/board">
-            {/* Corner Washi Tape Strips pinning the board */}
+          {/* Live Coordinates & Active Station — Compact Die-Cut Ticket Card */}
+          <div className="relative pt-1.5">
+            {/* Hand-drawn tilted washi tape sticker pinned to top edge */}
             <div
-              className="pointer-events-none select-none absolute -top-0.5 left-5 z-20 w-12 h-3.5 rounded-[2px] bg-amber-200/90 dark:bg-amber-400/80 border border-dashed border-black/45 dark:border-black/60 -rotate-[12deg] shadow-[1px_1px_0_rgba(0,0,0,0.18)] transition-transform duration-300 group-hover/board:-rotate-[16deg]"
               aria-hidden="true"
-            />
-            <div
-              className="pointer-events-none select-none absolute -top-0.5 right-5 z-20 w-12 h-3.5 rounded-[2px] bg-sky-200/90 dark:bg-cyan-400/80 border border-dashed border-black/45 dark:border-black/60 rotate-[12deg] shadow-[1px_1px_0_rgba(0,0,0,0.18)] transition-transform duration-300 group-hover/board:rotate-[16deg]"
-              aria-hidden="true"
-            />
-
-            {/* Compact Top-Center Doodle Pushpin */}
-            <div
-              className="pointer-events-none select-none absolute -top-1 left-1/2 -translate-x-1/2 z-20 drop-shadow-[1px_1.5px_0_rgba(0,0,0,0.28)]"
-              aria-hidden="true"
-            >
-              <svg viewBox="0 0 32 34" className="w-5 h-5 overflow-visible" fill="none">
-                <path d="M 16 20 L 16 31" stroke="#334155" strokeWidth="2.4" strokeLinecap="round" />
-                <ellipse cx="16" cy="18" rx="9" ry="4" fill="#f43f5e" stroke="#000000" strokeWidth="2" />
-                <path d="M 11 16 L 12 8 L 20 8 L 21 16 Z" fill="#fb7185" stroke="#000000" strokeWidth="2" strokeLinejoin="round" />
-                <ellipse cx="16" cy="7.5" rx="6.5" ry="3.2" fill="#f43f5e" stroke="#000000" strokeWidth="2" />
-                <circle cx="14" cy="7" r="1.3" fill="#ffe4e6" />
-              </svg>
-            </div>
-
-            <div
-              className="relative overflow-hidden rounded-[20px] border-2 border-black dark:border-white/85 bg-[#fffdf6] dark:bg-[#0f121b] shadow-[4px_4px_0_#000] dark:shadow-[4px_4px_0_#6366f1] transition-transform duration-300"
+              className="pointer-events-none select-none absolute -top-0.5 right-8 z-30 w-12 h-3 rounded-[2px] border border-dashed border-black/45 dark:border-white/45 rotate-[2deg] shadow-[1px_1px_0_rgba(0,0,0,0.18)]"
               style={{
-                backgroundImage:
-                  "radial-gradient(rgba(15, 23, 42, 0.08) 1.15px, transparent 1.15px)",
-                backgroundSize: "14px 14px",
+                background: `repeating-linear-gradient(-45deg, ${hexToRgba(ticketAccent, 0.48)}, ${hexToRgba(ticketAccent, 0.48)} 4px, ${hexToRgba(ticketAccent, 0.22)} 4px, ${hexToRgba(ticketAccent, 0.22)} 8px)`,
               }}
+            />
+
+            <TicketFrameCard
+              variant={effectiveStock}
+              seedKey="contact-live-coordinates-station"
+              accent={ticketAccent}
+              cornerRadius={14}
+              plateMask="edges"
+              plateOpacity={isCrimson ? 0.3 : 0.18}
+              splats={0}
+              tilt={2.5}
+              onHoverChange={setTicketHovered}
+              className="w-full"
+              contentClassName="p-3.5 sm:p-4 flex flex-col gap-2.5"
             >
-              {/* Dark mode blueprint dot overlay */}
+              {/* Top Metadata Rail — Live Badge + Compact Barcode */}
               <div
-                className="pointer-events-none absolute inset-0 hidden dark:block"
-                style={{
-                  backgroundImage:
-                    "radial-gradient(rgba(129, 140, 248, 0.16) 1.15px, transparent 1.15px)",
-                  backgroundSize: "14px 14px",
-                }}
-                aria-hidden="true"
-              />
-
-              {/* 4 Corner Board Tack Rivets */}
-              <span className="pointer-events-none absolute top-2 left-2 w-1.5 h-1.5 rounded-full border border-black dark:border-white/80 bg-amber-300 dark:bg-indigo-400" aria-hidden="true" />
-              <span className="pointer-events-none absolute top-2 right-2 w-1.5 h-1.5 rounded-full border border-black dark:border-white/80 bg-emerald-300 dark:bg-cyan-400" aria-hidden="true" />
-              <span className="pointer-events-none absolute bottom-2 left-2 w-1.5 h-1.5 rounded-full border border-black dark:border-white/80 bg-rose-300 dark:bg-pink-400" aria-hidden="true" />
-              <span className="pointer-events-none absolute bottom-2 right-2 w-1.5 h-1.5 rounded-full border border-black dark:border-white/80 bg-sky-300 dark:bg-emerald-400" aria-hidden="true" />
-
-              {/* Sketch Marker Top Accent Strip */}
-              <div
-                className="h-1.5 w-full bg-gradient-to-r from-amber-300 via-rose-400 to-cyan-400 border-b-[1.5px] border-black dark:border-white/75"
-                aria-hidden="true"
-              />
-
-              <div className="relative z-10 p-3.5 sm:p-4 space-y-2.5">
-                {/* Compact Header Row */}
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-amber-200 dark:bg-amber-400/20 border-[1.5px] border-black dark:border-amber-300 text-black dark:text-amber-200 shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_#f59e0b] -rotate-2">
-                      <MapPin className="w-3.5 h-3.5" />
-                    </span>
-                    {coordinatesTitle && (
-                      <div className="relative">
-                        <span className="font-mono text-[11px] sm:text-xs font-black uppercase tracking-wider text-black dark:text-white">
-                          {coordinatesTitle}
-                        </span>
-                        <svg
-                          viewBox="0 0 180 8"
-                          className="w-32 h-1.5 text-amber-400 dark:text-cyan-400 -mt-0.5 overflow-visible"
-                          fill="none"
-                          aria-hidden="true"
-                        >
-                          <path
-                            d="M 2 5 Q 45 1 90 5 Q 135 8 178 3"
-                            stroke="currentColor"
-                            strokeWidth="2.6"
-                            strokeLinecap="round"
-                          />
-                        </svg>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Slim Live Station Sticker Stamp */}
-                  {stationBadgeText && (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-200 dark:bg-emerald-950/85 text-emerald-950 dark:text-emerald-300 font-mono text-[9.5px] font-black uppercase tracking-wider border-[1.5px] border-black dark:border-emerald-400 shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_#10b981] rotate-[1.5deg] hover:rotate-0 transition-transform">
-                      <span className="relative flex h-1.5 w-1.5">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75" />
-                        <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-600 dark:bg-emerald-400" />
+                className="flex items-center justify-between gap-2 pb-2 border-b-[1.5px] border-dashed"
+                style={ticketRuleStyle}
+              >
+                <div className="flex items-center gap-1.5 flex-wrap min-w-0">
+                  {stationBadgeText ? (
+                    <span
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border-[1.5px] ${ticketBorderInk} font-mono text-[9px] font-black uppercase tracking-[0.08em]`}
+                      style={{
+                        backgroundColor: ticketAccent,
+                        color: ticketBadgeFg,
+                        boxShadow: isCrimson ? "1.5px 1.5px 0 #fff" : "1.5px 1.5px 0 #000",
+                      }}
+                    >
+                      <span className="relative flex h-1.5 w-1.5 shrink-0">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-current opacity-75" />
+                        <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-current" />
                       </span>
                       <span>{stationBadgeText}</span>
+                    </span>
+                  ) : (
+                    <span
+                      className={`px-2 py-0.5 rounded-full border-[1.5px] ${ticketBorderInk} font-mono text-[9px] font-black uppercase tracking-[0.08em]`}
+                      style={{
+                        backgroundColor: ticketAccent,
+                        color: ticketBadgeFg,
+                        boxShadow: isCrimson ? "1.5px 1.5px 0 #fff" : "1.5px 1.5px 0 #000",
+                      }}
+                    >
+                      CH. 04
+                    </span>
+                  )}
+                  <span className={`font-mono text-[8.5px] font-bold uppercase tracking-[0.1em] ${ticketTextFaint}`}>
+                    STATION STUB
+                  </span>
+                </div>
+
+                <div className="w-[74px] shrink-0">
+                  <div className={ticketTextPrimary}>
+                    <TicketBarcode
+                      code={`STATION-${formattedLocation || "HQ"}-${personal?.currentTimezoneIana || "IST"}`}
+                      width={74}
+                      height={9}
+                      accent={ticketAccent}
+                      active={ticketHovered}
+                    />
+                  </div>
+                  <div className={`mt-0.5 flex justify-between font-mono text-[7.5px] font-black uppercase tracking-[0.1em] ${ticketTextFaint}`}>
+                    <span>{ticketHovered ? "ACTIVE" : "READY"}</span>
+                    <span>Nº 04</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Compact Headline */}
+              {coordinatesTitle && (
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`inline-flex items-center justify-center w-6 h-6 rounded-lg border-[1.5px] ${ticketBorderInk} shrink-0`}
+                    style={{
+                      backgroundColor: hexToRgba(ticketAccent, isCrimson ? 0.18 : 0.12),
+                      color: ticketAccent,
+                      boxShadow: isCrimson ? `1.5px 1.5px 0 ${hexToRgba(ticketAccent, 0.7)}` : "1.5px 1.5px 0 #000",
+                    }}
+                  >
+                    <MapPin className="w-3 h-3" />
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className={`text-sm sm:text-[15px] font-black uppercase tracking-[-0.02em] leading-tight ${ticketTextPrimary}`}>
+                      {coordinatesTitle}
+                    </h3>
+                    <span
+                      className="block h-[2px] w-10 rounded-full mt-0.5"
+                      style={{ backgroundColor: ticketAccent }}
+                      aria-hidden="true"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {/* Compact 2-Column Stub Fields */}
+              {(showLocationSticky || showRoleSticky) && (
+                <div
+                  className={`grid grid-cols-1 ${
+                    showLocationSticky && showRoleSticky ? "sm:grid-cols-2" : ""
+                  } rounded-lg border-[1.5px] border-dashed overflow-hidden`}
+                  style={{
+                    borderColor: isCrimson ? hexToRgba(ticketAccent, 0.45) : "rgba(0,0,0,0.28)",
+                    backgroundColor: isCrimson ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.02)",
+                  }}
+                >
+                  {showLocationSticky && (
+                    <div className="px-2.5 py-2 space-y-0.5 min-w-0">
+                      <span
+                        className={`flex items-center gap-1 font-mono text-[8.5px] font-black uppercase tracking-[0.12em] ${ticketTextFaint}`}
+                      >
+                        <span
+                          className="w-1.5 h-1.5 rounded-full shrink-0"
+                          style={{ backgroundColor: ticketAccent }}
+                          aria-hidden="true"
+                        />
+                        <span>Location</span>
+                      </span>
+                      <div className={`font-mono text-[11px] font-black truncate ${ticketTextPrimary}`}>
+                        {formattedLocation}
+                      </div>
+                    </div>
+                  )}
+
+                  {showRoleSticky && (
+                    <div
+                      className={`px-2.5 py-2 space-y-0.5 min-w-0 ${
+                        showLocationSticky ? "border-t-[1.5px] sm:border-t-0 sm:border-l-[1.5px] border-dashed" : ""
+                      }`}
+                      style={ticketRuleStyle}
+                    >
+                      <span
+                        className={`flex items-center gap-1 font-mono text-[8.5px] font-black uppercase tracking-[0.12em] ${ticketTextFaint}`}
+                      >
+                        <span
+                          className="w-1.5 h-1.5 rounded-full shrink-0"
+                          style={{ backgroundColor: ticketAccent }}
+                          aria-hidden="true"
+                        />
+                        <span>Station / Role</span>
+                      </span>
+                      <div className={`font-mono text-[11px] font-black flex items-center gap-1 flex-wrap ${ticketTextPrimary}`}>
+                        {stationRole && <span>{stationRole}</span>}
+                        {stationOrg && (
+                          <span
+                            className={`px-1.5 py-0 rounded-full font-mono text-[8.5px] font-bold border ${
+                              isCrimson
+                                ? "border-white/30 text-stone-100 bg-white/[0.06]"
+                                : "border-black/80 text-black bg-white shadow-[1px_1px_0_rgba(0,0,0,0.85)]"
+                            }`}
+                          >
+                            @{stationOrg}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Compact Local Clock Rail */}
+              <div
+                className="relative pt-2 border-t-[1.5px] border-dashed space-y-1.5"
+                style={ticketRuleStyle}
+              >
+                <span
+                  aria-hidden="true"
+                  className="hidden sm:block absolute -top-[4px] -left-0.5 w-1.5 h-1.5 rounded-full pointer-events-none border border-black"
+                  style={{ backgroundColor: ticketAccent }}
+                />
+                <span
+                  aria-hidden="true"
+                  className="hidden sm:block absolute -top-[4px] -right-0.5 w-1.5 h-1.5 rounded-full pointer-events-none border border-black"
+                  style={{ backgroundColor: ticketAccent }}
+                />
+
+                <div className="flex items-center justify-between gap-2">
+                  <span className={`font-mono text-[8.5px] font-black uppercase tracking-[0.12em] ${ticketTextFaint}`}>
+                    Local Clock
+                  </span>
+                  {timezoneLabel && (
+                    <span className={`font-mono text-[8.5px] font-bold truncate ${ticketTextMuted}`}>
+                      {timezoneLabel}
                     </span>
                   )}
                 </div>
 
-                {/* Slim Squiggly Divider */}
-                <svg
-                  viewBox="0 0 360 8"
-                  className="w-full h-1.5 text-stone-400 dark:text-stone-600 overflow-visible"
-                  fill="none"
-                  preserveAspectRatio="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M 0 4 Q 15 1 30 4 T 60 4 T 90 4 T 120 4 T 150 4 T 180 4 T 210 4 T 240 4 T 270 4 T 300 4 T 330 4 T 360 4"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeDasharray="4 4"
-                    strokeLinecap="round"
-                  />
-                </svg>
-
-                {/* Pinned Sticky Notes: Location + Station / Role */}
-                {(showLocationSticky || showRoleSticky) && (
-                  <div
-                    className={`grid grid-cols-1 ${
-                      showLocationSticky && showRoleSticky ? "sm:grid-cols-2" : ""
-                    } gap-2.5 pt-0.5`}
-                  >
-                    {/* Sticky Note 1: Location */}
-                    {showLocationSticky && (
-                      <div className="relative pt-1">
-                        <span
-                          className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 z-10 w-2.5 h-2.5 rounded-full bg-rose-500 border-[1.5px] border-black shadow-[1px_1px_0_#000]"
-                          aria-hidden="true"
-                        />
-                        <div className="h-full px-3 py-2 pt-2.5 rounded-xl bg-[#fef9c3] dark:bg-[#1e1a12] border-[1.5px] border-black dark:border-amber-400/75 shadow-[2.5px_2.5px_0_#000] dark:shadow-[2.5px_2.5px_0_#f59e0b] -rotate-[0.8deg] hover:rotate-0 transition-transform duration-200 space-y-0.5">
-                          <span
-                            className="block text-[11px] font-bold uppercase tracking-wider text-amber-900/80 dark:text-amber-300 leading-tight"
-                            style={{ fontFamily: "'Patrick Hand', cursive" }}
-                          >
-                            📍 Location
-                          </span>
-                          <div className="font-mono text-[11.5px] font-black text-black dark:text-white flex items-center gap-1.5">
-                            <span className="w-1.5 h-1.5 rounded-full bg-rose-500 border border-black shrink-0" />
-                            <span className="truncate">{formattedLocation}</span>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Sticky Note 2: Station / Role */}
-                    {showRoleSticky && (
-                      <div className="relative pt-1">
-                        <span
-                          className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 z-10 w-10 h-2.5 rounded-[2px] bg-indigo-200/95 dark:bg-indigo-400/75 border border-dashed border-black/45 rotate-[1.5deg]"
-                          aria-hidden="true"
-                        />
-                        <div className="h-full px-3 py-2 pt-2.5 rounded-xl bg-[#e0f2fe] dark:bg-[#11192e] border-[1.5px] border-black dark:border-indigo-400/75 shadow-[2.5px_2.5px_0_#000] dark:shadow-[2.5px_2.5px_0_#6366f1] rotate-[0.8deg] hover:rotate-0 transition-transform duration-200 space-y-0.5">
-                          <span
-                            className="block text-[11px] font-bold uppercase tracking-wider text-indigo-900/85 dark:text-indigo-300 leading-tight"
-                            style={{ fontFamily: "'Patrick Hand', cursive" }}
-                          >
-                            ⚡ Station / Role
-                          </span>
-                          <div className="font-mono text-[11px] font-black text-slate-950 dark:text-indigo-100 flex items-center gap-1.5 flex-wrap">
-                            {stationRole && <span>{stationRole}</span>}
-                            {stationOrg && (
-                              <span className="px-1.5 py-0.5 rounded-full bg-white dark:bg-indigo-900/80 border border-black dark:border-indigo-300 shadow-[1px_1px_0_#000] text-indigo-700 dark:text-indigo-200 text-[9.5px] font-black">
-                                @{stationOrg}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    )}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`inline-flex items-center justify-center w-6 h-6 rounded-lg border-[1.5px] ${ticketBorderInk} shrink-0`}
+                      style={{
+                        backgroundColor: ticketAccent,
+                        color: ticketBadgeFg,
+                        boxShadow: isCrimson ? "1.5px 1.5px 0 #fff" : "1.5px 1.5px 0 #000",
+                      }}
+                    >
+                      <Clock className="w-3 h-3 animate-spin" style={{ animationDuration: "16s" }} />
+                    </span>
+                    <div
+                      className={`text-lg sm:text-xl font-mono font-black tracking-[0.05em] tabular-nums leading-none ${ticketTextPrimary}`}
+                    >
+                      {liveTime.time || "12:00:00"}
+                    </div>
                   </div>
-                )}
 
-                {/* Slim Pinned Retro Sketch-Clock Strip */}
-                <div className="relative pt-1.5">
-                  <span
-                    className="inline-flex items-center gap-1 absolute -top-0.5 left-3.5 z-10 px-2 py-0 rounded bg-rose-200 dark:bg-rose-900/90 text-black dark:text-rose-100 border border-black dark:border-rose-400 shadow-[1.5px_1.5px_0_#000] text-[10px] font-bold -rotate-1"
-                    style={{ fontFamily: "'Patrick Hand', cursive" }}
+                  {/* Compact Date Pill */}
+                  <div
+                    className={`px-2 py-1 rounded-lg font-mono text-[9.5px] font-bold flex items-center gap-1 border ${
+                      isCrimson
+                        ? "border-white/30 text-stone-100 bg-white/[0.06]"
+                        : "border-black/80 text-black bg-white shadow-[1.5px_1.5px_0_rgba(0,0,0,0.88)]"
+                    }`}
                   >
-                    <span>local clock ⏰</span>
-                  </span>
-
-                  <div className="px-3.5 py-2.5 pt-3 rounded-xl bg-[#ecfeff] dark:bg-[#07090f] text-slate-950 dark:text-white border-[1.5px] border-black dark:border-cyan-400/75 shadow-[3px_3px_0_#06b6d4] dark:shadow-[3px_3px_0_#22d3ee] flex flex-wrap items-center justify-between gap-2 font-mono relative overflow-hidden">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-7 h-7 rounded-lg bg-cyan-200/80 dark:bg-cyan-400/15 border border-black dark:border-cyan-300/45 flex items-center justify-center shrink-0">
-                        <Clock className="w-3.5 h-3.5 text-cyan-900 dark:text-cyan-300 animate-spin" style={{ animationDuration: "16s" }} />
-                      </div>
-                      <div>
-                        <div className="text-base font-black tracking-wider text-cyan-950 dark:text-cyan-300 leading-none">
-                          {liveTime.time || "12:00:00 PM"}
-                        </div>
-                        {timezoneLabel && (
-                          <div className="text-[9.5px] text-slate-600 dark:text-slate-300/80 mt-0.5 font-semibold">
-                            {timezoneLabel}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Slim Tear-Off Calendar Doodle Card */}
-                    <div className="relative rounded-lg bg-white dark:bg-white/10 border border-black dark:border-white/25 overflow-hidden shadow-[1.5px_1.5px_0_#000] dark:shadow-[1.5px_1.5px_0_rgba(0,0,0,0.4)] rotate-[0.8deg] hover:rotate-0 transition-transform">
-                      <div className="h-1 w-full bg-rose-400 border-b border-black/25 dark:border-transparent flex items-center justify-around px-2" aria-hidden="true">
-                        <span className="w-0.5 h-0.5 rounded-full bg-black/50" />
-                        <span className="w-0.5 h-0.5 rounded-full bg-black/50" />
-                      </div>
-                      <div className="px-2 py-1 font-mono text-[10.5px] font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
-                        <Calendar className="w-3 h-3 text-rose-500 dark:text-amber-300 shrink-0" />
-                        <span>{liveTime.day ? `${liveTime.day}, ` : ""}{liveTime.date || "Dec 17, 2026"}</span>
-                      </div>
-                    </div>
+                    <Calendar className="w-3 h-3 shrink-0" style={{ color: ticketAccent }} />
+                    <span className="whitespace-nowrap">
+                      {liveTime.day ? `${liveTime.day}, ` : ""}
+                      {liveTime.date || "Dec 19, 2026"}
+                    </span>
                   </div>
                 </div>
-
-                {/* Compact Status Note Strip (Only rendered when non-empty) */}
-                {statusNoteText && (
-                  <>
-                    {/* Slim Dashed Divider */}
-                    <svg
-                      viewBox="0 0 360 6"
-                      className="w-full h-1.5 text-stone-300 dark:text-stone-700 overflow-visible"
-                      fill="none"
-                      preserveAspectRatio="none"
-                      aria-hidden="true"
-                    >
-                      <path
-                        d="M 0 3 L 360 3"
-                        stroke="currentColor"
-                        strokeWidth="1.4"
-                        strokeDasharray="6 5"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-
-                    <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
-                      <span
-                        className="inline-flex items-center gap-1 text-xs font-bold text-stone-600 dark:text-stone-300 shrink-0"
-                        style={{ fontFamily: "'Patrick Hand', cursive" }}
-                      >
-                        <span>STATUS</span>
-                        <svg viewBox="0 0 24 12" className="w-4 h-2.5 text-rose-500" fill="none" aria-hidden="true">
-                          <path d="M 1 6 Q 10 3 19 6 M 15 2 L 21 6 L 15 10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
-                      </span>
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100/95 dark:bg-emerald-950/75 border border-black dark:border-emerald-400/75 shadow-[1.5px_1.5px_0_#000] dark:shadow-[1.5px_1.5px_0_#10b981] text-black dark:text-emerald-200 font-bold text-[11px] max-w-full">
-                        <span className="text-amber-500 dark:text-amber-300 shrink-0" aria-hidden="true">✦</span>
-                        <span className="truncate">{statusNoteText}</span>
-                      </span>
-                    </div>
-                  </>
-                )}
               </div>
-            </div>
+
+              {/* Compact Footer: Status Badge */}
+              {statusNoteText && (
+                <div
+                  className="pt-2 border-t-[1.5px] border-dashed flex flex-wrap items-center justify-between gap-2"
+                  style={ticketRuleStyle}
+                >
+                  <span className={`font-mono text-[9px] font-black uppercase tracking-[0.12em] shrink-0 ${ticketTextFaint}`}>
+                    Status
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-mono text-[9.5px] font-black border-[1.5px] ${ticketBorderInk} max-w-full ${
+                      isCrimson ? "bg-white text-black" : "bg-black text-white"
+                    }`}
+                    style={{
+                      boxShadow: `2px 2px 0 ${ticketAccent}`,
+                    }}
+                  >
+                    <span className="relative flex h-1.5 w-1.5 shrink-0">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                      <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400" />
+                    </span>
+                    <span className="truncate">{statusNoteText}</span>
+                  </span>
+                </div>
+              )}
+            </TicketFrameCard>
           </div>
         </div>
       </div>
