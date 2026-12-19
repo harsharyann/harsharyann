@@ -6,6 +6,7 @@ import { Project } from "@/data/portfolioData"
 import { usePortfolio } from "@/context/PortfolioContext"
 import { ArrowLeft, ArrowRight, FolderGit2, LayoutGrid, Ticket } from "lucide-react"
 import { ProjectTicketCard } from "@/components/ProjectTicketCard"
+import { SketchAccentUnderline, SketchSectionTitle } from "@/components/SketchSectionTitle"
 import {
   contrastInk,
   resolveTicketAccent,
@@ -181,24 +182,14 @@ export function ProjectsSection({ id = "projects" }: { id?: string }) {
       <div className="pb-6 border-b-2 border-dashed border-black/25 dark:border-white/20 space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-2.5 max-w-2xl">
-            <h2 className="text-3xl sm:text-5xl font-black uppercase tracking-tight text-black dark:text-white font-hero-heading inline-flex items-center gap-2.5 flex-wrap">
-              <span>{p?.projectsHeading || "Projects and Builds"}</span>
-            </h2>
+            <SketchSectionTitle
+              text={p?.projectsHeading || "Projects and Builds"}
+              accent={sectionAccent}
+              fallbackAccent="#6366f1"
+              className="text-3xl sm:text-5xl font-black uppercase tracking-tight text-black dark:text-white font-hero-heading inline-flex items-center gap-2.5 flex-wrap"
+            />
 
-            <svg
-              className="w-48 sm:w-64 h-3 overflow-visible"
-              style={{ color: sectionAccent }}
-              viewBox="0 0 240 10"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M 2 6 Q 40 1 80 6 Q 120 11 160 5 Q 200 1 238 6"
-                stroke="currentColor"
-                strokeWidth="3.2"
-                strokeLinecap="round"
-              />
-            </svg>
+            <SketchAccentUnderline accent={sectionAccent} fallbackAccent="#6366f1" />
 
             <p className="text-xs sm:text-sm font-mono text-stone-700 dark:text-stone-300 leading-relaxed">
               {p?.projectsSubtitle ||

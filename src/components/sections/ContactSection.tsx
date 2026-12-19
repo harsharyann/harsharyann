@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion"
 import confetti from "canvas-confetti"
 import { portfolioData } from "@/data/portfolioData"
 import { usePortfolio } from "@/context/PortfolioContext"
+import { SketchAccentUnderline, SketchSectionTitle } from "@/components/SketchSectionTitle"
 import {
   Check,
   Send,
@@ -378,27 +379,22 @@ export function ContactSection({ id = "contact" }: { id?: string }) {
       <div className="pb-6 border-b-2 border-black dark:border-stone-800 space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
-            <h2 className="text-3xl sm:text-5xl font-black uppercase tracking-tight text-black dark:text-white font-hero-heading inline-flex items-center gap-2 sm:gap-3 flex-wrap">
-              <span>{personal?.contactTitle || "Send a Dispatch"}</span>
+            <SketchSectionTitle
+              text={personal?.contactTitle || "Send a Dispatch"}
+              accent={(personal?.contactChapterColor || "#f43f5e").trim()}
+              fallbackAccent="#f43f5e"
+              className="text-3xl sm:text-5xl font-black uppercase tracking-tight text-black dark:text-white font-hero-heading inline-flex items-center gap-2 sm:gap-3 flex-wrap"
+            >
               {/* On phone: Cute airmail letter doodle placed directly next to 'DISPATCH' */}
               <span className="inline-flex lg:hidden shrink-0 -mt-1 sm:-mt-2">
                 <AirmailLetterDoodle isPhone noteText={personal?.contactDoodleNote} />
               </span>
-            </h2>
+            </SketchSectionTitle>
 
-            <svg
-              className="w-48 sm:w-64 h-3 text-rose-500 overflow-visible"
-              viewBox="0 0 240 10"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M 2 6 Q 40 1 80 6 Q 120 11 160 5 Q 200 1 238 6"
-                stroke="currentColor"
-                strokeWidth="3.2"
-                strokeLinecap="round"
-              />
-            </svg>
+            <SketchAccentUnderline
+              accent={(personal?.contactChapterColor || "#f43f5e").trim()}
+              fallbackAccent="#f43f5e"
+            />
 
             <p className="text-xs sm:text-sm font-mono text-stone-700 dark:text-stone-300 leading-relaxed">
               {personal?.contactSubtitle || "Have an interesting machine learning challenge, internship opportunity, or algorithmic project in mind? Drop your inquiry directly into my terminal."}

@@ -9,6 +9,7 @@ import { buildPhotoFallbackChain, getPhotoFramingStyle } from "@/lib/photoFramin
 import { resolveRoleTrack } from "@/lib/roleTrack"
 import LanyardBadge from "@/components/ui/lanyard-badge"
 import { WorkPassBackFace } from "@/components/WorkPassBackFace"
+import { SketchAccentUnderline, SketchSectionTitle } from "@/components/SketchSectionTitle"
 import {
   Brain,
   Code2,
@@ -1012,8 +1013,12 @@ export function AboutSection({ id = "about" }: { id?: string }) {
       <div className="pb-6 border-b-2 border-black dark:border-stone-800 space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
-            <h2 className="text-3xl sm:text-5xl font-black uppercase tracking-tight text-black dark:text-white font-hero-heading inline-flex items-center gap-2 sm:gap-3 flex-wrap">
-              <span>{personal.aboutHeading || "Behind the Terminal"}</span>
+            <SketchSectionTitle
+              text={personal.aboutHeading || "Behind the Terminal"}
+              accent={(personal.aboutChapterColor || personal.aboutPersonaColor || "#f59e0b").trim()}
+              fallbackAccent="#f59e0b"
+              className="text-3xl sm:text-5xl font-black uppercase tracking-tight text-black dark:text-white font-hero-heading inline-flex items-center gap-2 sm:gap-3 flex-wrap"
+            >
               {/* On phone: Cute idea spark doodle placed directly next to 'TERMINAL' */}
               <span className="inline-flex lg:hidden shrink-0 -mt-1 sm:-mt-2">
                 <ThinkerLightbulbDoodle
@@ -1021,16 +1026,11 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                   accent={(personal.aboutChapterColor || personal.aboutPersonaColor || "#f59e0b").trim()}
                 />
               </span>
-            </h2>
-            <svg
-              className="w-48 sm:w-64 h-3 overflow-visible"
-              style={{ color: (personal.aboutChapterColor || personal.aboutPersonaColor || "#f59e0b").trim() }}
-              viewBox="0 0 240 10"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path d="M 2 6 Q 40 1 80 6 Q 120 11 160 5 Q 200 1 238 6" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" />
-            </svg>
+            </SketchSectionTitle>
+            <SketchAccentUnderline
+              accent={(personal.aboutChapterColor || personal.aboutPersonaColor || "#f59e0b").trim()}
+              fallbackAccent="#f59e0b"
+            />
             <p className="text-xs sm:text-sm font-mono text-stone-700 dark:text-stone-300 leading-relaxed">
               {personal.aboutSubtitle || "Curious mind blending machine learning fundamentals with expressive software architecture. Here is who I am, how I build, and where I am headed."}
             </p>
@@ -2049,14 +2049,26 @@ export function AboutSection({ id = "about" }: { id?: string }) {
               <div className="pb-5 border-b border-black/10 dark:border-white/10">
                 <div className="space-y-2">
                   {expEyebrow && (
-                    <div className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.22em] text-stone-500 dark:text-stone-400">
-                      {expEyebrow}
+                    <div className="inline-flex items-center gap-2 font-mono text-[10.5px] font-bold uppercase tracking-[0.22em] text-stone-600 dark:text-stone-300">
+                      <span
+                        className="w-2 h-2 rounded-full shrink-0"
+                        style={{ backgroundColor: "#06b6d4" }}
+                        aria-hidden="true"
+                      />
+                      <span>{expEyebrow}</span>
                     </div>
                   )}
                   {expTitle && (
-                    <h3 className="font-hero-heading text-2xl sm:text-4xl font-black uppercase tracking-tight text-black dark:text-white leading-none">
-                      {expTitle}
-                    </h3>
+                    <>
+                      <SketchSectionTitle
+                        as="h3"
+                        text={expTitle}
+                        accent="#06b6d4"
+                        fallbackAccent="#06b6d4"
+                        className="font-hero-heading text-2xl sm:text-4xl font-black uppercase tracking-tight text-black dark:text-white leading-none"
+                      />
+                      <SketchAccentUnderline accent="#06b6d4" fallbackAccent="#06b6d4" compact />
+                    </>
                   )}
                   {expSubtitle && (
                     <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 max-w-2xl leading-relaxed">
