@@ -895,7 +895,8 @@ html.dark .admin-studio-shell :is(
 @media print {
   @page {
     size: A4 portrait;
-    margin: 10mm 11mm;
+    /* margin: 0 automatically hides Chrome/Edge/Safari date, title & URL headers/footers */
+    margin: 0;
   }
 
   html,
@@ -913,10 +914,12 @@ html.dark .admin-studio-shell :is(
     border: 0 !important;
     border-radius: 0 !important;
     margin: 0 !important;
-    padding: 0 !important;
+    padding: 10mm 11mm !important;
     max-width: none !important;
     width: 100% !important;
     background: #ffffff !important;
     color: #171717 !important;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
 }

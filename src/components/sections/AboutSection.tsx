@@ -1319,7 +1319,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                               }}
                             >
                               <FileText className="w-2.5 h-2.5" />
-                              <span>CV / Résumé</span>
+                              <span>Resume</span>
                             </Link>
                           );
                         })()}

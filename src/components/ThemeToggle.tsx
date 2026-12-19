@@ -22,7 +22,21 @@ export function ThemeToggle({ className = "" }: ThemeToggleProps) {
 
   if (!mounted) {
     return (
-      <div className={`w-[76px] h-8 rounded-full border-2 border-black/30 bg-stone-200 dark:bg-stone-800 ${className}`} />
+      <div
+        aria-hidden="true"
+        className={`inline-flex items-center font-mono select-none ${className}`}
+      >
+        <div className="relative inline-flex h-8 w-[76px] shrink-0 items-center rounded-full border-2 p-0.5 border-black bg-amber-300 shadow-[2.5px_2.5px_0_#000] dark:border-white/80 dark:bg-[#0c0d14] dark:shadow-[2.5px_2.5px_0_#fff]">
+          <span className="absolute inset-0 flex items-center justify-between px-2.5 text-[9px] font-mono font-black tracking-wider pointer-events-none select-none">
+            <span className="opacity-0 dark:opacity-100 text-cyan-300 font-black">DARK</span>
+            <span className="opacity-100 dark:opacity-0 text-stone-950 font-black">LIGHT</span>
+          </span>
+          <span className="relative z-10 flex h-6 w-6 items-center justify-center rounded-full border-2 border-black bg-white shadow-[1px_1px_0_#000] translate-x-0 dark:translate-x-[44px]">
+            <Sun className="h-3.5 w-3.5 text-amber-500 block dark:hidden" />
+            <Moon className="h-3.5 w-3.5 fill-indigo-900 text-indigo-900 hidden dark:block" />
+          </span>
+        </div>
+      </div>
     );
   }
 

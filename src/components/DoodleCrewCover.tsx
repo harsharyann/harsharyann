@@ -583,104 +583,52 @@ export interface DoodleCrewCoverProps {
  * CoverBackgroundLayer — Architectural Sketchbook & Cyber Blueprint Canvas Background
  * Renders authentic drafting paper grid in Light Mode, and Glowing Cyber Nebulae + Crosshair Blueprint in Dark Mode.
  */
-export function CoverBackgroundLayer({ isDark }: { isDark: boolean }) {
+export function CoverBackgroundLayer() {
   return (
     <div
-      className="absolute inset-0 pointer-events-none z-0 overflow-hidden select-none"
+      className="dcf-bg-layer absolute inset-0 pointer-events-none z-0 overflow-hidden select-none"
       style={{ contain: "strict" }}
       aria-hidden="true"
     >
-      {/* ── 1. Dark Mode Cyber Ambient Aurora Nebulae ── */}
-      {isDark && (
-        <>
-          {/* Top-Right Violet/Indigo Nebula behind Actions & Typography */}
-          <div
-            className="absolute -top-32 -right-32 w-[760px] h-[660px] rounded-full pointer-events-none opacity-90 blur-[100px]"
-            style={{
-              background: "radial-gradient(circle, rgba(99, 102, 241, 0.22) 0%, rgba(168, 85, 247, 0.12) 45%, transparent 70%)",
-            }}
-          />
-
-          {/* Center-Left Cyber Emerald / Teal Aura framing the Photo Frame */}
-          <div
-            className="absolute top-[28%] -left-44 w-[720px] h-[620px] rounded-full pointer-events-none opacity-85 blur-[100px]"
-            style={{
-              background: "radial-gradient(circle, rgba(20, 184, 166, 0.18) 0%, rgba(6, 182, 212, 0.09) 50%, transparent 70%)",
-            }}
-          />
-
-          {/* Bottom-Right Solar Star Gold Glow */}
-          <div
-            className="absolute -bottom-40 right-[8%] w-[680px] h-[580px] rounded-full pointer-events-none opacity-80 blur-[95px]"
-            style={{
-              background: "radial-gradient(circle, rgba(245, 158, 11, 0.15) 0%, rgba(239, 68, 68, 0.07) 50%, transparent 70%)",
-            }}
-          />
-        </>
-      )}
-
-      {/* ── 2. Minor Graph Paper Grid (24px x 24px Blueprint Pencil Lines) ── */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          backgroundImage: isDark
-            ? "linear-gradient(to right, rgba(37, 39, 51, 0.65) 1px, transparent 1px), linear-gradient(to bottom, rgba(37, 39, 51, 0.65) 1px, transparent 1px)"
-            : "linear-gradient(to right, rgba(231, 229, 228, 0.85) 1px, transparent 1px), linear-gradient(to bottom, rgba(231, 229, 228, 0.85) 1px, transparent 1px)",
-          backgroundSize: "24px 24px",
-        }}
-      />
-
-      {/* ── 3. Major Drafting Grid (120px x 120px Architectural Sections) ── */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          backgroundImage: isDark
-            ? "linear-gradient(to right, rgba(99, 102, 241, 0.14) 1px, transparent 1px), linear-gradient(to bottom, rgba(99, 102, 241, 0.14) 1px, transparent 1px)"
-            : "linear-gradient(to right, rgba(214, 211, 209, 0.72) 1px, transparent 1px), linear-gradient(to bottom, rgba(214, 211, 209, 0.72) 1px, transparent 1px)",
-          backgroundSize: "120px 120px",
-        }}
-      />
-
-      {/* ── 3b. Dark Mode Crosshair Intersection Grid Nodes (120px Architectural Markers) ── */}
-      {isDark && (
+      {/* ── 1. Dark Mode Cyber Ambient Aurora Nebulae (CSS-controlled, zero SSR flash) ── */}
+      <div className="dcf-bg-nebulae" aria-hidden="true">
         <div
-          className="absolute inset-0 pointer-events-none"
+          className="absolute -top-32 -right-32 w-[760px] h-[660px] rounded-full pointer-events-none opacity-90 blur-[100px]"
           style={{
-            backgroundImage: "radial-gradient(circle at 0px 0px, rgba(56, 189, 248, 0.40) 1.5px, transparent 2.5px)",
-            backgroundSize: "120px 120px",
+            background: "radial-gradient(circle, rgba(99, 102, 241, 0.22) 0%, rgba(168, 85, 247, 0.12) 45%, transparent 70%)",
           }}
         />
-      )}
+        <div
+          className="absolute top-[28%] -left-44 w-[720px] h-[620px] rounded-full pointer-events-none opacity-85 blur-[100px]"
+          style={{
+            background: "radial-gradient(circle, rgba(20, 184, 166, 0.18) 0%, rgba(6, 182, 212, 0.09) 50%, transparent 70%)",
+          }}
+        />
+        <div
+          className="absolute -bottom-40 right-[8%] w-[680px] h-[580px] rounded-full pointer-events-none opacity-80 blur-[95px]"
+          style={{
+            background: "radial-gradient(circle, rgba(245, 158, 11, 0.15) 0%, rgba(239, 68, 68, 0.07) 50%, transparent 70%)",
+          }}
+        />
+      </div>
 
-      {/* ── 4. Subtle Notebook Margin Guide (Left architectural registration line) ── */}
-      <div
-        className="hidden md:block absolute top-0 bottom-0 left-[68px] lg:left-[88px] w-[1px] pointer-events-none transition-colors duration-500"
-        style={{
-          backgroundColor: isDark ? "rgba(244, 63, 94, 0.25)" : "rgba(239, 68, 68, 0.18)",
-          boxShadow: isDark ? "0 0 8px rgba(244, 63, 94, 0.4)" : "none",
-        }}
-      />
+      {/* ── 2. Minor Graph Paper Grid (24px x 24px) ── */}
+      <div className="dcf-bg-grid-minor absolute inset-0 pointer-events-none" />
+
+      {/* ── 3. Major Drafting Grid (120px x 120px) ── */}
+      <div className="dcf-bg-grid-major absolute inset-0 pointer-events-none" />
+
+      {/* ── 3b. Dark Mode Crosshair Intersection Grid Nodes ── */}
+      <div className="dcf-bg-grid-nodes absolute inset-0 pointer-events-none" />
+
+      {/* ── 4. Subtle Notebook Margin Guide ── */}
+      <div className="dcf-bg-margin hidden md:block absolute top-0 bottom-0 left-[68px] lg:left-[88px] w-[1px] pointer-events-none" />
 
       {/* ── 5. Micro Paper Fiber / Stardust Texture ── */}
-      <div
-        className="absolute inset-0 pointer-events-none opacity-40 dark:opacity-25"
-        style={{
-          backgroundImage: isDark
-            ? "radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 0)"
-            : "radial-gradient(rgba(0, 0, 0, 0.08) 1px, transparent 0)",
-          backgroundSize: isDark ? "20px 20px" : "16px 16px",
-        }}
-      />
+      <div className="dcf-bg-grain absolute inset-0 pointer-events-none" />
 
       {/* ── 6. Ambient Studio Vignette ── */}
-      <div
-        className="absolute inset-0 pointer-events-none transition-opacity duration-200"
-        style={{
-          backgroundImage: isDark
-            ? "radial-gradient(ellipse at 50% 15%, rgba(25, 27, 38, 0.28) 0%, rgba(13, 14, 21, 0.5) 65%, rgba(13, 14, 21, 0.76) 100%)"
-            : "radial-gradient(ellipse at 50% 15%, rgba(255, 255, 255, 0.75) 0%, rgba(250, 248, 243, 0.3) 60%, rgba(235, 230, 220, 0.45) 100%)",
-        }}
-      />
+      <div className="dcf-bg-vignette absolute inset-0 pointer-events-none" />
     </div>
   )
 }
@@ -1049,7 +997,7 @@ export function DoodleCrewCover({
     >
 
       {/* ── BACKGROUND LAYER: Rich Sketchbook Paper & Cyber Blueprint Canvas ── */}
-      <CoverBackgroundLayer isDark={isDark} />
+      <CoverBackgroundLayer />
 
       {/* Full-Height Floating Doodle Rain (spawns above top bar & falls seamlessly behind The Curious Lab) */}
       {portfolio?.personal?.showCoverDoodles !== false && doodleList.length > 0 && (
@@ -1290,12 +1238,12 @@ export function DoodleCrewCover({
                     onClick={(e) => {
                       if (isPreview) e.preventDefault();
                     }}
-                    aria-label="View Résumé"
+                    aria-label="Open Resume"
                     className="dcf-btn is-resume cursor-pointer"
                   >
                     <FileText className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    <span>View Résumé</span>
-                    <span className="dcf-btn-arrow text-[11px]" aria-hidden="true">↗</span>
+                    <span>Resume</span>
+                    <span className="dcf-resume-tag" aria-hidden="true">CV</span>
                   </a>
                 )}
               </nav>

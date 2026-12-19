@@ -241,29 +241,18 @@ export function MobileDoodleCover({
           }}
         />
 
-        {/* 3. Frosted Liquid Glass Veil + Subtle Architectural Drafting Grid */}
+        {/* 3. Frosted Liquid Glass Veil + Subtle Architectural Drafting Grid (CSS-driven, zero SSR flash) */}
         <div
           className={`absolute inset-0 backdrop-blur-2xl transition-colors duration-200 ${
-            isDark ? "bg-[#0D0E15]/68" : "bg-[#FAF8F3]/60"
+            isPreview
+              ? isDark
+                ? "bg-[#0D0E15]/68"
+                : "bg-[#FAF8F3]/60"
+              : "bg-[#FAF8F3]/60 dark:bg-[#0D0E15]/68"
           }`}
         />
-        <div
-          className="absolute inset-0"
-          style={{
-            backgroundImage: isDark
-              ? "linear-gradient(to right, rgba(37, 39, 51, 0.85) 1px, transparent 1px), linear-gradient(to bottom, rgba(37, 39, 51, 0.85) 1px, transparent 1px)"
-              : "linear-gradient(to right, rgba(231, 229, 228, 0.9) 1px, transparent 1px), linear-gradient(to bottom, rgba(231, 229, 228, 0.9) 1px, transparent 1px)",
-            backgroundSize: "24px 24px",
-          }}
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background: isDark
-              ? "linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, transparent 32%, rgba(0, 0, 0, 0.25) 100%)"
-              : "linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, transparent 35%, rgba(245, 240, 230, 0.22) 100%)",
-          }}
-        />
+        <div className="dcf-mob-bg-grid absolute inset-0" />
+        <div className="dcf-mob-bg-sheen absolute inset-0" />
       </div>
 
       {/* ── EXPANDING TAP RIPPLE EFFECT ── */}
@@ -476,12 +465,14 @@ export function MobileDoodleCover({
               onClick={(e) => {
                 if (isPreview) e.preventDefault();
               }}
-              aria-label="View Résumé"
-              className="inline-flex items-center gap-1 h-8 px-2.5 rounded-full border-[1.5px] border-dashed border-stone-900 dark:border-white/70 bg-transparent text-stone-900 dark:text-stone-100 font-['Space_Grotesk'] text-[10.5px] min-[400px]:text-[11px] font-bold active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-amber-300 transition-all cursor-pointer whitespace-nowrap"
+              aria-label="Open Resume"
+              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border-2 border-[#171717] bg-[#FDE047] text-[#171717] shadow-[2.5px_2.5px_0_#171717] dark:shadow-[2.5px_2.5px_0_#6366F1] font-['Space_Grotesk'] text-[11px] font-extrabold active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-amber-300 transition-all cursor-pointer whitespace-nowrap"
             >
               <FileText className="w-3 h-3 shrink-0" aria-hidden="true" />
-              <span>View Résumé</span>
-              <span className="text-[10px]" aria-hidden="true">↗</span>
+              <span>Resume</span>
+              <span className="px-1.5 py-[1px] rounded-full bg-[#171717] text-[#FDE047] font-mono text-[8px] font-black leading-none tracking-wider" aria-hidden="true">
+                CV
+              </span>
             </a>
           )}
         </nav>
