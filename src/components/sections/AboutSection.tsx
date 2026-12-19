@@ -34,7 +34,7 @@ import {
 } from "lucide-react"
 import { SocialPlatformIcon } from "@/components/SocialIcons"
 import { resolveVisibleSocialLinks } from "@/lib/socialLinks"
-import { usePhotoPalette, hexToRgba, getReadableInkOnHex } from "@/lib/colorExtractor"
+import { usePhotoPalette, hexToRgba, getReadableInkOnHex, resolvePhotoPaletteColor } from "@/lib/colorExtractor"
 import { resolveSyncedQuickStats } from "@/lib/portfolioStats"
 import { formatExperiencePeriod } from "@/lib/experiencePeriod"
 import { resolveValidResumeUrl } from "@/lib/coverSkills"
@@ -2174,7 +2174,11 @@ export function AboutSection({ id = "about" }: { id?: string }) {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-5 sm:gap-6 pt-2">
             {skills.map((group, idx) => {
+            const photoAccentHex = resolvePhotoPaletteColor(group.color, aboutPalette);
+            const rawHex = (group.color || "").trim();
+            const customHex = photoAccentHex || (/^#[0-9a-fA-F]{6}$/.test(rawHex) ? rawHex : null);
             const t = getSkillGroupTheme(group, idx);
+            const isAdaptive = Boolean(customHex);
             const total = skills.length;
             // Balance layout: if 5 items, row 1 = 3 items (2 cols each), row 2 = 2 items (3 cols each)
             const colSpan =
@@ -2191,11 +2195,18 @@ export function AboutSection({ id = "about" }: { id?: string }) {
             return (
               <div
                 key={group.category}
-                className={`relative p-5 sm:p-6 rounded-3xl dark-etch-surface ${colSpan} ${t.bg} ${t.border} ${t.shadow} ${t.hoverShadow} transition-all duration-200 hover:-translate-y-1 flex flex-col justify-between space-y-4`}
+                className={`relative p-5 sm:p-6 rounded-3xl dark-etch-surface ${colSpan} ${
+                  isAdaptive
+                    ? "skill-adaptive-card"
+                    : `${t.bg} ${t.border} ${t.shadow} ${t.hoverShadow}`
+                } transition-all duration-200 hover:-translate-y-1 flex flex-col justify-between space-y-4`}
+                style={isAdaptive && customHex ? ({ "--skill-color": customHex } as React.CSSProperties) : undefined}
               >
                 {/* Washi tape pin on top */}
                 <div
-                  className={`absolute -top-2 left-1/2 -translate-x-1/2 w-14 sm:w-16 h-3 ${t.tape} border border-black/25 dark:border-white/20 shadow-xs rotate-[-1deg] rounded-xs pointer-events-none z-10`}
+                  className={`absolute -top-2 left-1/2 -translate-x-1/2 w-14 sm:w-16 h-3 ${
+                    isAdaptive ? "skill-adaptive-tape" : t.tape
+                  } border border-black/25 dark:border-white/20 shadow-xs rotate-[-1deg] rounded-xs pointer-events-none z-10`}
                   aria-hidden="true"
                 />
 
@@ -2203,12 +2214,14 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                 <div className="flex items-center justify-between gap-2 pb-2.5 border-b-2 border-dashed border-black/15 dark:border-white/15">
                   <div className="flex items-center gap-2">
                     <span
-                      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md font-mono text-[10px] font-black uppercase tracking-wider border ${t.badgeBg}`}
+                      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md font-mono text-[10px] font-black uppercase tracking-wider border ${
+                        isAdaptive ? "skill-adaptive-badge" : t.badgeBg
+                      }`}
                     >
                       <span>0{idx + 1}</span>
                     </span>
                     <span className="font-mono text-xs font-black uppercase tracking-wide text-black dark:text-white flex items-center gap-1.5">
-                      {renderSkillIcon(group.icon, `w-4 h-4 shrink-0 ${t.iconColor}`)}
+                      {renderSkillIcon(group.icon, `w-4 h-4 shrink-0 ${isAdaptive ? "skill-adaptive-icon" : t.iconColor}`)}
                       <span>{group.category}</span>
                     </span>
                   </div>
@@ -2222,9 +2235,11 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                   {group.items?.map((item) => (
                     <span
                       key={item}
-                      className={`px-3 py-1.5 rounded-xl border border-black/20 dark:border-white/18 bg-white/95 dark:bg-[#181a28] text-stone-900 dark:text-stone-100 font-bold shadow-xs hover:scale-105 hover:-translate-y-0.5 hover:shadow-[2px_2px_0_#000] dark:hover:shadow-[2px_2px_0_rgba(129,140,248,0.85)] transition-all duration-150 flex items-center gap-1.5 select-none ${t.chipHover}`}
+                      className={`px-3 py-1.5 rounded-xl border border-black/20 dark:border-white/18 bg-white/95 dark:bg-[#181a28] text-stone-900 dark:text-stone-100 font-bold shadow-xs hover:scale-105 hover:-translate-y-0.5 hover:shadow-[2px_2px_0_#000] dark:hover:shadow-[2px_2px_0_rgba(129,140,248,0.85)] transition-all duration-150 flex items-center gap-1.5 select-none ${
+                        isAdaptive ? "skill-adaptive-chip" : t.chipHover
+                      }`}
                     >
-                      <span className={`${t.starColor} text-[10px]`}>✦</span>
+                      <span className={`${isAdaptive ? "skill-adaptive-star" : t.starColor} text-[10px]`}>✦</span>
                       <span>{item}</span>
                     </span>
                   ))}

@@ -20,6 +20,54 @@ export interface PhotoPalette {
   letters: string[];      // 10 distinct vibrant letter colors for "HARSH ARYAN"
 }
 
+export type PhotoPaletteSlotId =
+  | "photo-primary"
+  | "photo-secondary"
+  | "photo-accent"
+  | "photo-tertiary";
+
+export interface PhotoPaletteSlot {
+  id: PhotoPaletteSlotId;
+  name: string;
+  label: string;
+  hex: string;
+}
+
+/**
+ * Returns the 4 distinct vibrant color slots extracted from the active photo.
+ */
+export function getPhotoPaletteSlots(palette: PhotoPalette): PhotoPaletteSlot[] {
+  return [
+    { id: "photo-primary", name: "Photo Primary", label: "Primary", hex: palette.dominant },
+    { id: "photo-secondary", name: "Photo Secondary", label: "Secondary", hex: palette.secondary },
+    { id: "photo-accent", name: "Photo Accent", label: "Accent", hex: palette.accent },
+    { id: "photo-tertiary", name: "Photo Tone 4", label: "Tone 4", hex: palette.tertiary },
+  ];
+}
+
+/**
+ * Resolves a dynamic photo-palette token (e.g. "photo-primary") to its live hex color.
+ */
+export function resolvePhotoPaletteColor(
+  colorId: string | undefined,
+  palette: PhotoPalette
+): string | null {
+  const key = (colorId || "").toLowerCase().trim();
+  switch (key) {
+    case "photo-primary":
+    case "photo-dominant":
+      return palette.dominant;
+    case "photo-secondary":
+      return palette.secondary;
+    case "photo-accent":
+      return palette.accent;
+    case "photo-tertiary":
+      return palette.tertiary;
+    default:
+      return null;
+  }
+}
+
 export const DEFAULT_PHOTO_PALETTE: PhotoPalette = {
   dominant: "#f59e0b",
   secondary: "#06b6d4",

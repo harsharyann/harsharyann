@@ -21,6 +21,12 @@ import {
   INK_INPUT_CLASS,
   INK_BUTTON_SECONDARY,
 } from "../shared";
+import { buildPhotoFallbackChain } from "@/lib/photoFraming";
+import {
+  usePhotoPalette,
+  getPhotoPaletteSlots,
+  resolvePhotoPaletteColor,
+} from "@/lib/colorExtractor";
 
 export function SkillsTab({
   portfolio,
@@ -30,6 +36,20 @@ export function SkillsTab({
   const [editingSkillCatIdx, setEditingSkillCatIdx] = useState<number | null>(null);
   const [newCatNameInput, setNewCatNameInput] = useState("");
   const [newSkillItemInput, setNewSkillItemInput] = useState<{ [catIdx: number]: string }>({});
+
+  const photoCandidates = React.useMemo(
+    () =>
+      buildPhotoFallbackChain(
+        portfolio.personal?.aboutPhotoUrl,
+        portfolio.personal?.coverPhotoUrl
+      ),
+    [portfolio.personal?.aboutPhotoUrl, portfolio.personal?.coverPhotoUrl]
+  );
+  const photoPalette = usePhotoPalette(photoCandidates[0]);
+  const photoPaletteSlots = React.useMemo(
+    () => getPhotoPaletteSlots(photoPalette),
+    [photoPalette]
+  );
 
   const handleAddCategory = () => {
     const val = newCatNameInput.trim();
@@ -222,9 +242,19 @@ export function SkillsTab({
       <div className="space-y-5">
         {(portfolio.skills || []).map((cat, cIdx) => {
           const isEditingThisCat = editingSkillCatIdx === cIdx;
-          const colorInfo =
-            ADMIN_PALETTE_COLORS.find((c) => c.id === cat.color) ||
-            ADMIN_PALETTE_COLORS[cIdx % ADMIN_PALETTE_COLORS.length];
+          const normalizedCatColor = (cat.color || "").toLowerCase().trim();
+          const matchedPhotoSlot = photoPaletteSlots.find(
+            (slot) => slot.id === normalizedCatColor || (normalizedCatColor === "photo-dominant" && slot.id === "photo-primary")
+          );
+          const matchedPhotoHex = resolvePhotoPaletteColor(cat.color, photoPalette);
+          const colorInfo = matchedPhotoSlot
+            ? { id: matchedPhotoSlot.id, name: matchedPhotoSlot.name, hex: matchedPhotoSlot.hex }
+            : matchedPhotoHex
+            ? { id: cat.color || "", name: "Photo Color", hex: matchedPhotoHex }
+            : /^#[0-9a-fA-F]{6}$/.test(normalizedCatColor)
+            ? { id: normalizedCatColor, name: normalizedCatColor.toUpperCase(), hex: normalizedCatColor }
+            : ADMIN_PALETTE_COLORS.find((c) => c.id === cat.color) ||
+              ADMIN_PALETTE_COLORS[cIdx % ADMIN_PALETTE_COLORS.length];
           const iconPreset =
             SKILL_ICON_PRESETS.find((p) => p.id === cat.icon) || SKILL_ICON_PRESETS[0];
 
@@ -370,6 +400,48 @@ export function SkillsTab({
                           </button>
                         );
                       })}
+                    </div>
+                    <div className="mt-2 pt-2 border-t border-black/10 dark:border-white/10">
+                      <span className="flex items-center gap-1.5 font-mono text-[9.5px] font-black uppercase text-stone-500 dark:text-stone-400 mb-1.5">
+                        <span
+                          className="w-2 h-2 rounded-full border border-black/20 shrink-0"
+                          style={{ backgroundColor: photoPalette.dominant }}
+                        />
+                        <span>Photo Palette (4 Colors):</span>
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {photoPaletteSlots.map((slot) => {
+                          const active =
+                            normalizedCatColor === slot.id ||
+                            (slot.id === "photo-primary" && normalizedCatColor === "photo-dominant") ||
+                            normalizedCatColor === slot.hex.toLowerCase();
+                          return (
+                            <button
+                              key={slot.id}
+                              type="button"
+                              title={`${slot.name} (${slot.hex.toUpperCase()})`}
+                              onClick={() => {
+                                setPortfolio((prev) => {
+                                  const updated = [...(prev.skills || [])];
+                                  updated[cIdx] = { ...updated[cIdx], color: slot.id };
+                                  return { ...prev, skills: updated };
+                                });
+                              }}
+                              className={`px-2 py-1 rounded-full border font-mono text-[10px] font-bold flex items-center gap-1 cursor-pointer transition-all ${
+                                active
+                                  ? "bg-indigo-600 text-white border-indigo-600"
+                                  : "bg-white dark:bg-white/[0.06] text-stone-800 dark:text-stone-200 border-black/25 dark:border-white/20 hover:border-indigo-500"
+                              }`}
+                            >
+                              <span
+                                className="w-2.5 h-2.5 rounded-full border border-black/20 shrink-0"
+                                style={{ backgroundColor: slot.hex }}
+                              />
+                              <span>{slot.label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
                   </div>
                   <div>
