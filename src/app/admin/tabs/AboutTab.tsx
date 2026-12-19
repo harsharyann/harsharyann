@@ -419,7 +419,7 @@ export function AboutTab({
                         personal: { ...prev.personal, aboutFlipJobPeriod: e.target.value },
                       }))
                     }
-                    placeholder="2025 — Present"
+                    placeholder="2025 - Present"
                     className={INK_INPUT_CLASS}
                   />
                 </div>
@@ -548,14 +548,14 @@ export function AboutTab({
                   </label>
                   <input
                     type="text"
-                    value={portfolio.personal.aboutFlipEduPeriod ?? "2024 — 2028"}
+                    value={portfolio.personal.aboutFlipEduPeriod ?? "2024 - 2028"}
                     onChange={(e) =>
                       setPortfolio((prev) => ({
                         ...prev,
                         personal: { ...prev.personal, aboutFlipEduPeriod: e.target.value },
                       }))
                     }
-                    placeholder="2024 — 2028"
+                    placeholder="2024 - 2028"
                     className={INK_INPUT_CLASS}
                   />
                 </div>
@@ -791,7 +791,7 @@ export function AboutTab({
 
             <div>
               <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-                About Statement Quote (Chapter 01 Only — Cover uses Cover Studio):
+                About Statement Quote (Chapter 01 Only · Cover uses Cover Studio):
               </label>
               <textarea
                 rows={2}
@@ -1286,7 +1286,7 @@ export function AboutTab({
                                   <span>
                                     {portfolio.personal.aboutFlipEduPeriod ||
                                       portfolio.personal.aboutFlipEduStatus ||
-                                      "2024 — 2028"}
+                                      "2024 - 2028"}
                                   </span>
                                 </div>
                                 <div className={`font-['Space_Grotesk'] text-[11.5px] font-black uppercase ${previewDark ? "text-white" : "text-black"}`}>

@@ -175,7 +175,7 @@ export function AdminPwaGuideModal({
             <ol className="list-decimal list-inside space-y-1 text-slate-900 dark:text-white font-bold">
               <li>Tap the Safari Share button</li>
               <li>Select &ldquo;Add to Home Screen&rdquo;</li>
-              <li>Tap &ldquo;Add&rdquo; — it opens standalone on /admin</li>
+              <li>Tap &ldquo;Add&rdquo;. It opens standalone on /admin</li>
             </ol>
           </div>
         ) : (
@@ -189,7 +189,7 @@ export function AdminPwaGuideModal({
         )}
 
         <p className="font-mono text-[10px] text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 rounded-xl px-3 py-2">
-          Protected by Google OAuth — even when installed, unauthenticated opens always lock behind sign-in.
+          Protected by Google OAuth. Even when installed, unauthenticated opens always lock behind sign-in.
         </p>
       </div>
     </div>

@@ -4,7 +4,7 @@ export const metadata: Metadata = {
   title: {
     absolute: "Socius Admin",
   },
-  description: "Socius Admin Control Center — Harsh Aryan Portfolio Management",
+  description: "Socius Admin Control Center | Harsh Aryan Portfolio Management",
   robots: {
     index: false,
     follow: false,

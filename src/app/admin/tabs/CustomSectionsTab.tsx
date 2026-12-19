@@ -288,7 +288,7 @@ export function CustomSectionsTab({
     <div className="space-y-6">
       <AdminSectionBanner
         chapter="EXTRA"
-        title="Custom Sections"
+        title="Chapters"
         subtitle="Create additional portfolio chapters like Research Notes, Open Source, Speaking, or Hackathons."
         accentHex="#fde047"
         icon={<Sparkles className="w-5 h-5" />}
@@ -310,9 +310,9 @@ export function CustomSectionsTab({
       {sections.length === 0 ? (
         <div className={`${INK_CARD_CLASS} p-10 text-center border-dashed font-mono space-y-3`}>
           <Sparkles className="w-7 h-7 mx-auto text-indigo-500" />
-          <p className="text-sm font-black text-slate-900">No custom sections created yet</p>
+          <p className="text-sm font-black text-slate-900">No chapters created yet</p>
           <p className="text-xs text-stone-500 max-w-md mx-auto">
-            Create custom portfolio chapters like Open Source, Research Notes, Hackathons, or Speaking — they sync live onto your homepage!
+            Create custom portfolio chapters like Open Source, Research Notes, Hackathons, or Speaking. They sync live onto your homepage!
           </p>
         </div>
       ) : (
@@ -442,7 +442,7 @@ export function CustomSectionsTab({
                 {/* Entries inside Section */}
                 {items.length === 0 ? (
                   <div className="p-6 text-center rounded-2xl bg-slate-50/80 border border-dashed border-slate-300 font-mono text-xs text-stone-500">
-                    No entries in this section yet — click &ldquo;Add Entry&rdquo; above.
+                    No entries in this section yet. Click &ldquo;Add Entry&rdquo; above.
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">

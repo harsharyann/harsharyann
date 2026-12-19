@@ -209,7 +209,7 @@ export function DailySpark({
   const activeQuote = todayCustom?.quote || personal?.coverDailyThoughtQuote?.trim() || todaySpark.quote
   const activePersona = todayCustom?.persona || personal?.coverDailyThoughtAuthor?.trim() || todaySpark.persona
   const activeHeader = personal?.coverDailyThoughtHeader?.trim() || "A LITTLE THOUGHT FOR TODAY"
-  const activeSignature = personal?.coverDailyThoughtSignature?.trim() || "— Harsh’s Daily Thoughts"
+  const activeSignature = (personal?.coverDailyThoughtSignature?.trim() || "Harsh’s Daily Thoughts").replace(/^[—–-]+\s*/, "")
 
   // Unified active color: Follows the exact color of the active persona (The Thinker / The Creator / etc.)
   const activeColor = resolveDailyThoughtColor(
@@ -284,7 +284,7 @@ export function DailySpark({
             : "daily-spark-preview-light"
           : ""
       }`}
-      aria-label="The Daily Spark — Today's Developer Thought & Live Chennai Coordinates"
+      aria-label="The Daily Spark | Today's Developer Thought & Live Chennai Coordinates"
     >
 
       <div

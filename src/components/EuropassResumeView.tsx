@@ -549,7 +549,7 @@ export function EuropassResumeView({
                       </div>
                       <div className={`${compact ? "text-[9.5px]" : "text-[10.5px]"} text-[#171717]`}>
                         <span className="font-bold">{c.title}</span>
-                        {c.issuer && <span className="text-[#57534E]"> — {c.issuer}</span>}
+                        {c.issuer && <span className="text-[#57534E]"> · {c.issuer}</span>}
                         {c.credentialId && (
                           <span className="ml-1.5 font-mono text-[8.5px] text-[#78716C]">
                             (ID: {c.credentialId})
@@ -587,7 +587,7 @@ export function EuropassResumeView({
                       <div className={`${compact ? "text-[9.5px]" : "text-[10.5px]"} text-[#171717]`}>
                         <span className="font-bold">{item.title}</span>
                         {item.issuerOrPublisher && (
-                          <span className="text-[#57534E]"> — {item.issuerOrPublisher}</span>
+                          <span className="text-[#57534E]"> · {item.issuerOrPublisher}</span>
                         )}
                         {item.roleOrAward && (
                           <span className="ml-1.5 text-[9.5px] font-semibold" style={{ color: accent }}>
@@ -679,7 +679,7 @@ export function EuropassResumeView({
                   <div key={exp.id} className="space-y-0.5 break-inside-avoid">
                     <div className="flex flex-wrap justify-between gap-2">
                       <span className="text-[12px] font-extrabold text-[#171717]">
-                        {exp.role} — <span style={{ color: accent }}>{exp.company}</span>
+                        {exp.role} · <span style={{ color: accent }}>{exp.company}</span>
                       </span>
                       <span className="font-mono text-[10px] font-bold text-[#57534E]">
                         {formatExperiencePeriod(exp.period, exp.isCurrent)}
@@ -746,7 +746,7 @@ export function EuropassResumeView({
                   <div key={c.id} className={`${compact ? "text-[9.5px]" : "text-[10.5px]"} flex flex-wrap justify-between gap-2`}>
                     <span>
                       <strong>{c.title}</strong>
-                      {c.issuer && <span className="text-[#57534E]"> — {c.issuer}</span>}
+                      {c.issuer && <span className="text-[#57534E]"> · {c.issuer}</span>}
                     </span>
                     <span className="font-mono text-[9.5px] text-[#57534E]">{c.issueDate}</span>
                   </div>
@@ -763,7 +763,7 @@ export function EuropassResumeView({
                   <div key={item.id} className={`${compact ? "text-[9.5px]" : "text-[10.5px]"} flex flex-wrap justify-between gap-2`}>
                     <span>
                       <strong>{item.title}</strong>
-                      {item.issuerOrPublisher && <span className="text-[#57534E]"> — {item.issuerOrPublisher}</span>}
+                      {item.issuerOrPublisher && <span className="text-[#57534E]"> · {item.issuerOrPublisher}</span>}
                     </span>
                     <span className="font-mono text-[9.5px] text-[#57534E]">{item.date}</span>
                   </div>

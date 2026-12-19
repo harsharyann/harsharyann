@@ -633,7 +633,7 @@ export const portfolioData: PortfolioData = {
     aboutFlipJobSummary: "Mentoring cohorts in algorithms, computational logic, and Python programming.",
     aboutFlipEduDegree: "",
     aboutFlipEduCollege: "",
-    aboutFlipEduPeriod: "2024 — 2028",
+    aboutFlipEduPeriod: "2024 - 2028",
     aboutFlipEduStatus: "Undergraduate",
     aboutFlipEduSummary: "Foundational mathematics, machine learning, and scientific computing.",
     showAboutFlipSocials: true,

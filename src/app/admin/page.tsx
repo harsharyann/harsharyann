@@ -872,10 +872,10 @@ export default function AdminPage() {
         },
         {
           id: "custom-sections",
-          label: "Custom Sections",
-          shortLabel: "Custom",
+          label: "Chapters",
+          shortLabel: "Chapters",
           count: customCount,
-          badge: `${customCount} Custom`,
+          badge: `${customCount} Chapters`,
         },
       ],
     },

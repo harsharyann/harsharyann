@@ -251,7 +251,7 @@ export function CoverAffiliationBadge({
   if (badgeStyle === "inline") {
     return (
       <div
-        aria-label={ariaParts.join(" — ")}
+        aria-label={ariaParts.join(" | ")}
         className={`inline-flex flex-col gap-0.5 ${compact ? "items-center" : "items-start"} ${className}`}
       >
         <div
@@ -306,7 +306,7 @@ export function CoverAffiliationBadge({
 
   return (
     <div
-      aria-label={ariaParts.join(" — ")}
+      aria-label={ariaParts.join(" | ")}
       className={`group/pill inline-flex flex-col overflow-hidden transition-all duration-200 motion-reduce:transition-none ${
         compact ? "max-w-full" : "max-w-xl"
       } ${

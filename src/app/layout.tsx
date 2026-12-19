@@ -60,7 +60,7 @@ export async function generateMetadata(): Promise<Metadata> {
     personal.mobilePhotoUrl ||
     personal.aboutPhotoUrl ||
     "/app-logo.png";
-  const seoTitle = role ? `${name} — ${role}${college && !role.toLowerCase().includes(college.toLowerCase()) ? ` @ ${college}` : ""}` : name;
+  const seoTitle = role ? `${name} | ${role}${college && !role.toLowerCase().includes(college.toLowerCase()) ? ` @ ${college}` : ""}` : name;
 
   // Dynamic SEO keywords extracted from user's current projects, skills & technologies
   const skillNames = (data.skills || []).flatMap((g) => g.items || []);

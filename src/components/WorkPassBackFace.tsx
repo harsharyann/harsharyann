@@ -161,7 +161,7 @@ export function WorkPassBackFace({
               </div>
             ) : resolvedMode === "impact" && highlights.length > 0 ? (
               <p className={`font-sans text-[9px] leading-snug ${t.body} line-clamp-4`}>
-                — {highlights[0]}
+                • {highlights[0]}
               </p>
             ) : resolvedMode === "custom" ? (
               <p className={`font-sans text-[9px] leading-snug ${t.body} line-clamp-4`}>
@@ -204,7 +204,7 @@ export function WorkPassBackFace({
             )}
             {highlights.slice(0, 2).map((h, i) => (
               <div key={i} className={`p-1.5 rounded-lg border ${t.subBox} text-[9px] leading-snug ${t.body} line-clamp-2`}>
-                — {h}
+                • {h}
               </div>
             ))}
           </div>
@@ -216,7 +216,7 @@ export function WorkPassBackFace({
           <div className="space-y-1.5">
             {highlights.slice(0, 2).map((h, i) => (
               <div key={i} className={`p-2 rounded-lg border ${t.subBox} text-[9px] leading-snug ${t.body} line-clamp-3`}>
-                — {h}
+                • {h}
               </div>
             ))}
           </div>
@@ -265,7 +265,7 @@ export function WorkPassBackFace({
             <ul className="space-y-1 pt-0.5">
               {highlights.slice(0, 2).map((h, i) => (
                 <li key={i} className={`text-[9px] leading-snug ${t.muted} line-clamp-2`}>
-                  — {h}
+                  • {h}
                 </li>
               ))}
             </ul>
@@ -279,7 +279,7 @@ export function WorkPassBackFace({
         <ul className="space-y-1.5">
           {highlights.slice(0, 2).map((h, i) => (
             <li key={i} className={`text-[9.5px] leading-relaxed ${t.body} line-clamp-3`}>
-              — {h}
+              • {h}
             </li>
           ))}
         </ul>

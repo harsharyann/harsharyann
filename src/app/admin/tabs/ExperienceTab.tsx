@@ -1139,7 +1139,7 @@ export function ExperienceTab({
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span
                           className="px-2 py-0.5 rounded-full bg-slate-900 text-white dark:bg-white dark:text-slate-950 font-mono text-[10px] font-black"
-                          title="Display position (Admin only — hidden on live site)"
+                          title="Display position (Admin only · hidden on live site)"
                         >
                           #{orderNum}
                         </span>

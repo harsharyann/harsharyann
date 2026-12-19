@@ -1178,7 +1178,7 @@ export function DesktopCoverStudioTab({
 
             {!canRemoveCoverSkill && (
               <div className="px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 font-mono text-[10.5px] text-amber-900">
-                Minimum <strong>{MIN_COVER_SKILLS}</strong> specimens active — add another skill first if you want to remove an existing one.
+                Minimum <strong>{MIN_COVER_SKILLS}</strong> specimens active. Add another skill first if you want to remove an existing one.
               </div>
             )}
 
@@ -1437,14 +1437,14 @@ export function DesktopCoverStudioTab({
                 </label>
                 <input
                   type="text"
-                  value={portfolio.personal.coverDailyThoughtSignature ?? "— Harsh’s Daily Thoughts"}
+                  value={portfolio.personal.coverDailyThoughtSignature ?? "Harsh’s Daily Thoughts"}
                   onChange={(e) =>
                     setPortfolio((prev) => ({
                       ...prev,
                       personal: { ...prev.personal, coverDailyThoughtSignature: e.target.value },
                     }))
                   }
-                  placeholder="— Harsh’s Daily Thoughts"
+                  placeholder="Harsh’s Daily Thoughts"
                   className={INK_INPUT_CLASS}
                 />
               </div>
@@ -1563,7 +1563,7 @@ export function DesktopCoverStudioTab({
                 <span className="truncate">
                   {activeResumeUrl
                     ? `View Résumé button is ACTIVE (${activeResumeUrl})`
-                    : `View Résumé button is hidden — "${(portfolio.personal.resumeUrl || "").trim() || "empty"}" is not found or not an external URL.`}
+                    : `View Résumé button is hidden: "${(portfolio.personal.resumeUrl || "").trim() || "empty"}" is not found or not an external URL.`}
                 </span>
               </div>
               {onNavigateTab && (
@@ -1733,7 +1733,7 @@ export function DesktopCoverStudioTab({
             )}
           </div>
           <p className="font-mono text-[10.5px] text-slate-500 text-center">
-            Unified Laptop &amp; Phone mirror — one photo &amp; matching layout synced across both.
+            Unified Laptop &amp; Phone mirror · one photo &amp; matching layout synced across both.
           </p>
         </div>
       </div>

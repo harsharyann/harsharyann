@@ -471,7 +471,7 @@ export function ContactTab({
           <div className="rounded-3xl bg-[#18181b] border-2 border-slate-900 shadow-[6px_6px_0_#0f172a] overflow-hidden text-white">
             <div className="px-4 py-2.5 bg-[#09090b] border-b border-white/10 flex items-center justify-between">
               <span className="font-mono text-[10px] font-bold text-stone-400">
-                Chapter 04 — Live Station Preview
+                Chapter 04 · Live Station Preview
               </span>
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-mono text-[9px] font-black">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
