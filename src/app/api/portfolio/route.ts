@@ -4,10 +4,12 @@ import { getStoredPortfolioData, saveStoredPortfolioData, resetStoredPortfolioDa
 import { isAuthenticated } from "@/lib/auth";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { portfolioData, PortfolioData } from "@/data/portfolioData";
+import { sanitizePortfolioForPublic } from "@/lib/seo";
 
 export async function GET(req: Request) {
   // Reading url forces dynamic execution
   new URL(req.url);
+  const authed = await isAuthenticated();
 
   // 1. Try Supabase cloud database if configured
   if (isSupabaseConfigured && supabase) {
@@ -26,13 +28,16 @@ export async function GET(req: Request) {
             ...data.data.personal,
           },
         };
-        return NextResponse.json(mergedData, {
-          headers: {
-            "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0",
-            Pragma: "no-cache",
-            Expires: "0",
-          },
-        });
+        return NextResponse.json(
+          authed ? mergedData : sanitizePortfolioForPublic(mergedData),
+          {
+            headers: {
+              "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0",
+              Pragma: "no-cache",
+              Expires: "0",
+            },
+          }
+        );
       }
     } catch (sbErr) {
       console.warn("Supabase fetch notice, falling back to local store:", sbErr);
@@ -41,7 +46,7 @@ export async function GET(req: Request) {
 
   // 2. Fallback to local / memory store
   const data = getStoredPortfolioData();
-  return NextResponse.json(data, {
+  return NextResponse.json(authed ? data : sanitizePortfolioForPublic(data), {
     headers: {
       "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0",
       Pragma: "no-cache",

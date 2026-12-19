@@ -86,12 +86,17 @@ export const COVER_SKILL_COLORS: CoverSkillColorToken[] = [
   },
 ];
 
+export const MIN_COVER_SKILLS = 8;
+
 export const DEFAULT_COVER_SKILLS: CoverSkillChip[] = [
   { id: "python", label: "Python", color: "amber" },
   { id: "sql", label: "SQL", color: "sky" },
   { id: "data-analytics", label: "Data Analytics", color: "emerald" },
   { id: "machine-learning", label: "Machine Learning", color: "indigo" },
   { id: "power-bi", label: "Power BI", color: "rose" },
+  { id: "pandas", label: "Pandas", color: "teal" },
+  { id: "numpy", label: "NumPy", color: "cyan" },
+  { id: "scikit-learn", label: "Scikit-Learn", color: "violet" },
 ];
 
 export function resolveCoverSkillColor(colorId?: string, index = 0): CoverSkillColorToken {
@@ -102,19 +107,43 @@ export function resolveCoverSkillColor(colorId?: string, index = 0): CoverSkillC
   return COVER_SKILL_COLORS[index % COVER_SKILL_COLORS.length];
 }
 
+/**
+ * Resolves cover skill chips ensuring at least `MIN_COVER_SKILLS` (8) chips
+ * are always present, with NO upper limit on how many chips can be added.
+ */
 export function resolveCoverSkillChips(
   coverSkills?: CoverSkillChip[] | null
 ): CoverSkillChip[] {
-  if (Array.isArray(coverSkills)) {
-    return coverSkills
-      .filter((item) => item && typeof item.label === "string" && item.label.trim().length > 0)
-      .map((item, idx) => ({
-        id: item.id || `cover-skill-${idx}-${item.label.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
-        label: item.label.trim(),
-        color: item.color || COVER_SKILL_COLORS[idx % COVER_SKILL_COLORS.length].id,
-      }));
+  const normalized: CoverSkillChip[] = Array.isArray(coverSkills)
+    ? coverSkills
+        .filter((item) => item && typeof item.label === "string" && item.label.trim().length > 0)
+        .map((item, idx) => ({
+          id:
+            item.id ||
+            `cover-skill-${idx}-${item.label
+              .trim()
+              .toLowerCase()
+              .replace(/[^a-z0-9]+/g, "-")}`,
+          label: item.label.trim(),
+          color: item.color || COVER_SKILL_COLORS[idx % COVER_SKILL_COLORS.length].id,
+        }))
+    : DEFAULT_COVER_SKILLS.map((c) => ({ ...c }));
+
+  // Guarantee minimum 8 chips by topping up with non-duplicate verified defaults
+  if (normalized.length < MIN_COVER_SKILLS) {
+    const existingLabels = new Set(normalized.map((c) => c.label.toLowerCase()));
+    const existingIds = new Set(normalized.map((c) => c.id));
+    for (const def of DEFAULT_COVER_SKILLS) {
+      if (normalized.length >= MIN_COVER_SKILLS) break;
+      if (!existingLabels.has(def.label.toLowerCase()) && !existingIds.has(def.id)) {
+        normalized.push({ ...def });
+        existingLabels.add(def.label.toLowerCase());
+        existingIds.add(def.id);
+      }
+    }
   }
-  return DEFAULT_COVER_SKILLS;
+
+  return normalized;
 }
 
 /**

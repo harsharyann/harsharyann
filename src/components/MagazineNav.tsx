@@ -1,9 +1,12 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Sparkles, Home, User, FolderCode, Award, Mail } from "lucide-react";
+import { Sparkles, Home, User, FolderCode, Award, Mail, Sun, Moon } from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
+import { useTheme } from "./ThemeProvider";
+
+const emptySubscribe = () => () => {};
 
 interface NavSection {
   name: string;
@@ -87,6 +90,9 @@ export function MagazineNav() {
   const pathname = usePathname();
   const router = useRouter();
   const { isCoverOpen, openCover, data: portfolio } = usePortfolio();
+  const { theme, toggleTheme } = useTheme();
+  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
+  const isLight = !mounted || theme === "light";
   const [isOpen, setIsOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("cover");
   const [isScrolled, setIsScrolled] = useState(false);
@@ -412,30 +418,65 @@ export function MagazineNav() {
           </div>
         )}
 
-        {/* ── THE MENU BUTTON ── */}
-        <button
-          type="button"
-          onClick={() => setIsOpen(!isOpen)}
-          className={`group relative inline-flex items-center gap-2.5 font-mono text-xs font-black uppercase px-4 py-2.5 rounded-full border-2 transition-all duration-200 select-none cursor-pointer hover:-translate-y-0.5 active:translate-y-0.5 ${
+        {/* ── COMBINED FLOATING PILL: MENU BUTTON + INTEGRATED DESKTOP THEME TOGGLE ── */}
+        <div
+          className={`inline-flex items-center rounded-full border-2 overflow-hidden transition-all duration-200 select-none hover:-translate-y-0.5 ${
             isOpen
               ? "bg-amber-300 text-black border-black shadow-[3.5px_3.5px_0_#000] dark:bg-amber-400 dark:text-black dark:border-black dark:shadow-[3.5px_3.5px_0_#f59e0b]"
               : "bg-white/90 dark:bg-stone-900/90 text-black dark:text-white border-black dark:border-white shadow-[3.5px_3.5px_0_#000] dark:shadow-[3.5px_3.5px_0_#fff]"
           }`}
-          aria-label="Toggle Menu"
-          aria-expanded={isOpen}
         >
-          {/* Active Chapter Dot */}
+          <button
+            type="button"
+            onClick={() => setIsOpen(!isOpen)}
+            className="group relative inline-flex items-center gap-2.5 font-mono text-xs font-black uppercase pl-4 pr-3 py-2.5 cursor-pointer transition-colors hover:bg-black/5 dark:hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-indigo-600 dark:focus-visible:outline-amber-300"
+            aria-label="Toggle Menu"
+            aria-expanded={isOpen}
+          >
+            {/* Active Chapter Dot */}
+            <span
+              className="w-2.5 h-2.5 rounded-full animate-pulse motion-reduce:animate-none flex-shrink-0"
+              style={{ backgroundColor: activePage?.accentHex || "#f59e0b" }}
+            />
+
+            <span className="tracking-wide">
+              {isOpen ? "CLOSE ✕" : `${activePage?.shortLabel || "HOME"} ☰`}
+            </span>
+
+            <Sparkles className="w-3.5 h-3.5 text-amber-500 group-hover:rotate-45 transition-transform motion-reduce:transition-none" />
+          </button>
+
+          {/* Subtle Divider */}
           <span
-            className="w-2.5 h-2.5 rounded-full animate-pulse flex-shrink-0"
-            style={{ backgroundColor: activePage?.accentHex || "#f59e0b" }}
+            aria-hidden="true"
+            className={`w-[1.5px] h-5 shrink-0 ${
+              isOpen ? "bg-black/25" : "bg-black/15 dark:bg-white/20"
+            }`}
           />
 
-          <span className="tracking-wide">
-            {isOpen ? "CLOSE ✕" : `${activePage?.shortLabel || "HOME"} ☰`}
-          </span>
-
-          <Sparkles className="w-3.5 h-3.5 text-amber-500 group-hover:rotate-45 transition-transform" />
-        </button>
+          {/* Desktop-only Integrated Theme Toggle */}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            role="switch"
+            aria-checked={!isLight}
+            aria-label={isLight ? "Switch to Dark Mode" : "Switch to Light Mode"}
+            title={isLight ? "Switch to Dark Mode" : "Switch to Light Mode"}
+            className={`inline-flex items-center justify-center w-10 h-9 pr-1 cursor-pointer transition-all duration-150 active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-indigo-600 dark:focus-visible:outline-amber-300 ${
+              isOpen
+                ? "hover:bg-black/10 text-black"
+                : isLight
+                  ? "hover:bg-amber-100 text-amber-600"
+                  : "hover:bg-white/10 text-cyan-300"
+            }`}
+          >
+            {isLight ? (
+              <Sun className="w-4 h-4 stroke-[2.4]" aria-hidden="true" />
+            ) : (
+              <Moon className="w-4 h-4 stroke-[2.4]" aria-hidden="true" />
+            )}
+          </button>
+        </div>
       </div>
 
       {/* ── PHONE NAVIGATION: FLOATING BOTTOM DOCK ── */}

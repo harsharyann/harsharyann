@@ -84,7 +84,7 @@ export default function Home() {
   const isDesktopViewport = useSyncExternalStore(
     subscribeDesktop,
     () => (typeof window !== "undefined" ? window.matchMedia("(min-width: 768px)").matches : true),
-    () => null
+    () => true
   );
 
   // Lock document scroll completely while the Cover Portal is active so scrolling CANNOT reach About
@@ -124,7 +124,7 @@ export default function Home() {
             }}
             className="fixed inset-0 z-50 w-full h-[100dvh] overflow-hidden touch-none select-none bg-[#faf8f3] dark:bg-[#07080d] text-black dark:text-white transition-colors duration-300"
           >
-            {isDesktopViewport === null ? null : isDesktopViewport ? (
+            {isDesktopViewport ? (
               <div className="w-full h-full">
                 <DoodleCrewCover />
               </div>
@@ -147,8 +147,9 @@ export default function Home() {
             : { opacity: 0, y: 24 }
         }
         transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+        inert={isCoverOpen ? true : undefined}
         className={`w-full ${
-          isCoverOpen ? "invisible h-0 overflow-hidden pointer-events-none" : "visible"
+          isCoverOpen ? "pointer-events-none" : ""
         }`}
       >
         {/* ── 01. CHAPTER 01: ABOUT & BIO (3D Scroll Perspective) ── */}

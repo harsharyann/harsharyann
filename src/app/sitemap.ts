@@ -1,57 +1,21 @@
 import type { MetadataRoute } from "next";
-import { getStoredPortfolioData } from "@/lib/portfolioStore";
+import { getSiteUrl } from "@/lib/seo";
 
+/**
+ * Only canonical, non-fragment URLs belong in sitemap.xml.
+ * Hash fragments (`/#about`, `/#projects`, etc.) are stripped by crawlers
+ * and reported as invalid duplicate entries in SEO audits.
+ */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://harsharyann.me";
-  const data = getStoredPortfolioData();
+  const baseUrl = getSiteUrl();
   const currentDate = new Date().toISOString();
 
-  const routes: MetadataRoute.Sitemap = [
+  return [
     {
       url: `${baseUrl}/`,
       lastModified: currentDate,
-      changeFrequency: "daily",
+      changeFrequency: "weekly",
       priority: 1.0,
     },
-    {
-      url: `${baseUrl}/#about`,
-      lastModified: currentDate,
-      changeFrequency: "weekly",
-      priority: 0.85,
-    },
-    {
-      url: `${baseUrl}/#projects`,
-      lastModified: currentDate,
-      changeFrequency: "daily",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/#certificates`,
-      lastModified: currentDate,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/#contact`,
-      lastModified: currentDate,
-      changeFrequency: "monthly",
-      priority: 0.75,
-    },
   ];
-
-  // Dynamic deep-links for each project in the portfolio
-  if (data.projects && data.projects.length > 0) {
-    data.projects.forEach((proj) => {
-      if (proj.id) {
-        routes.push({
-          url: `${baseUrl}/#projects?id=${encodeURIComponent(proj.id)}`,
-          lastModified: currentDate,
-          changeFrequency: "weekly",
-          priority: 0.8,
-        });
-      }
-    });
-  }
-
-  return routes;
 }

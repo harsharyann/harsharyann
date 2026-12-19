@@ -136,8 +136,8 @@ export function SiteFooter() {
               </a>
             ))}
 
-            {/* Theme Toggle in Footer */}
-            <div className="flex items-center">
+            {/* Theme Toggle in Footer (Mobile only; on big screens it lives inside the floating HOME pill) */}
+            <div className="flex md:hidden items-center">
               <ThemeToggle />
             </div>
 

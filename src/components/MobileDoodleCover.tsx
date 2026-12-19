@@ -10,7 +10,8 @@ import { ThemeToggle } from "./ThemeToggle";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { useTheme } from "./ThemeProvider";
 import { buildPhotoFallbackChain, getPhotoFramingStyle } from "@/lib/photoFraming";
-import { CoverAffiliationBadge, CoverSkillHighlights } from "./CoverIdentityBlocks";
+import { CoverAffiliationBadge } from "./CoverIdentityBlocks";
+import { CoverSkillPlayground } from "./CoverSkillPlayground";
 import { resolveValidResumeUrl } from "@/lib/coverSkills";
 import { extractPhotoPalette, PhotoPalette, DEFAULT_PHOTO_PALETTE } from "@/lib/colorExtractor";
 import type { PortfolioData } from "@/data/portfolioData";
@@ -396,8 +397,8 @@ export function MobileDoodleCover({
         </div>
       </div>
 
-      {/* ── 3. TYPOGRAPHY, ACTIVE ROLE BEACON, SKILL CHIPS, ACTIONS & YELLOW ENTER CTA ── */}
-      <div className="relative z-20 w-full max-w-[390px] mx-auto px-4 pb-3.5 pt-1 flex flex-col items-center text-center space-y-2 shrink-0">
+      {/* ── 3. TYPOGRAPHY, ACTIVE ROLE BEACON, ACTIONS & YELLOW ENTER CTA ── */}
+      <div className="relative z-20 w-full max-w-[390px] mx-auto px-4 pb-1 pt-1 flex flex-col items-center text-center space-y-2 shrink-0">
         {/* Bold Name Heading */}
         <h1 className="font-hero-heading text-[clamp(1.7rem,7.6vw,2.35rem)] font-black uppercase tracking-tight text-black dark:text-white leading-none">
           {wordmark}
@@ -410,9 +411,6 @@ export function MobileDoodleCover({
         <p className="text-[11.5px] font-mono font-medium text-stone-700 dark:text-stone-300 leading-snug max-w-[350px] line-clamp-2">
           {headline}
         </p>
-
-        {/* Technical Highlights (Minimal, color-coded neo-brutalist chips — Admin editable) */}
-        <CoverSkillHighlights personal={portfolio?.personal} compact />
 
         {/* Action Buttons (Clear Hierarchy + Conditional View Résumé) */}
         <nav
@@ -529,6 +527,14 @@ export function MobileDoodleCover({
           </button>
         </div>
       </div>
+
+      {/* ── 4. BOTTOM PLAYFUL DOODLE SKILL PLAYGROUND (Anchored at bottom of cover) ── */}
+      <CoverSkillPlayground
+        personal={portfolio?.personal}
+        isDark={isDark}
+        compact
+        isPreview={isPreview}
+      />
     </section>
   );
 }

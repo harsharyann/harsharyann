@@ -10,8 +10,9 @@ import { FluidBackground } from "@/components/FluidBackground";
 import { getStoredPortfolioData, getVerifiedLocalResumeUrl } from "@/lib/portfolioStore";
 import { PortfolioData, Project } from "@/data/portfolioData";
 import { formatGoogleDriveImageUrl } from "@/lib/googleDrive";
+import { getSiteUrl, resolveSeoImageUrl, safeJsonLdStringify, sanitizePortfolioForPublic } from "@/lib/seo";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://harsharyann.me";
+const siteUrl = getSiteUrl();
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -28,7 +29,7 @@ export const viewport: Viewport = {
  * Automatically updates whenever user modifies personal info, projects, skills or headline in Admin!
  */
 export async function generateMetadata(): Promise<Metadata> {
-  const data: PortfolioData = getStoredPortfolioData();
+  const data: PortfolioData = sanitizePortfolioForPublic(getStoredPortfolioData());
   const personal = data.personal || {};
   const name = personal.name?.trim() || "Harsh Aryan";
   const role = (personal.role || personal.currentWork || "AI & Data Science Developer").trim();
@@ -43,6 +44,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const photoUrl = rawOgPhoto.startsWith("data:")
     ? "/app-logo.png"
     : formatGoogleDriveImageUrl(rawOgPhoto) || "/app-logo.png";
+  const seoTitle = `${name} — Data Science, AI & Machine Learning`;
 
   // Dynamic SEO keywords extracted from user's current projects, skills & technologies
   const skillNames = (data.skills || []).flatMap((g) => g.items || []);
@@ -73,8 +75,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(siteUrl),
     title: {
-      default: "Harsh Aryan",
-      template: `%s | Harsh Aryan`,
+      default: seoTitle,
+      template: `%s | ${name}`,
     },
     description: headline,
     keywords: customKeywords,
@@ -95,7 +97,7 @@ export async function generateMetadata(): Promise<Metadata> {
       canonical: "/",
     },
     openGraph: {
-      title: name,
+      title: seoTitle,
       description: headline,
       url: "/",
       siteName: name,
@@ -106,13 +108,13 @@ export async function generateMetadata(): Promise<Metadata> {
           url: photoUrl,
           width: 1200,
           height: 630,
-          alt: name,
+          alt: seoTitle,
         },
       ],
     },
     twitter: {
       card: "summary_large_image",
-      title: name,
+      title: seoTitle,
       description: headline,
       creator: "@harsharyann",
       images: [photoUrl],
@@ -146,7 +148,7 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const initialPortfolioData: PortfolioData = getStoredPortfolioData();
+  const initialPortfolioData: PortfolioData = sanitizePortfolioForPublic(getStoredPortfolioData());
   const initialVerifiedLocalResumeUrl = getVerifiedLocalResumeUrl(
     initialPortfolioData?.personal?.resumeUrl
   );
@@ -156,16 +158,18 @@ export default function RootLayout({
   const college = personal.college?.trim() || "IIT Madras";
   const bio = personal.bio || personal.headline || "Machine Learning & Scientific Computing Developer.";
   const headline = personal.headline || bio;
-  const photoUrl = personal.desktopPhotoUrl || personal.aboutPhotoUrl || personal.coverPhotoUrl || `${siteUrl}/app-logo.png`;
+  const photoUrl = resolveSeoImageUrl(
+    personal.desktopPhotoUrl || personal.aboutPhotoUrl || personal.coverPhotoUrl,
+    siteUrl
+  );
 
   const allSkills = (initialPortfolioData.skills || []).flatMap((g) => g.items || []);
-  const hiddenIds = new Set(initialPortfolioData.socialLinks?.hiddenIds || []);
   const sameAsList = [
     ...Object.entries(initialPortfolioData.socialLinks || {})
-      .filter(([key, val]) => !hiddenIds.has(key) && typeof val === "string" && val.startsWith("http"))
+      .filter(([key, val]) => key !== "customLinks" && typeof val === "string" && val.startsWith("http"))
       .map(([, val]) => val as string),
     ...(initialPortfolioData.socialLinks?.customLinks || [])
-      .filter((item) => item?.isVisible !== false && !hiddenIds.has(item.id) && typeof item?.url === "string" && item.url.startsWith("http"))
+      .filter((item) => item?.isVisible !== false && typeof item?.url === "string" && item.url.startsWith("http"))
       .map((item) => item.url),
   ];
 
@@ -181,7 +185,7 @@ export default function RootLayout({
           "@type": "CollegeOrUniversity",
           name: college,
         },
-        alumniOf: {
+        affiliation: {
           "@type": "CollegeOrUniversity",
           name: college,
         },
@@ -286,7 +290,7 @@ export default function RootLayout({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(jsonLd),
+            __html: safeJsonLdStringify(jsonLd),
           }}
         />
         <script

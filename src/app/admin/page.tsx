@@ -320,6 +320,7 @@ export default function AdminPage() {
   useEffect(() => {
     if (!isAuthenticated) return;
     queueMicrotask(() => {
+      void refreshData(true);
       void fetchInboxSummary();
     });
     const timer = setInterval(() => {
@@ -333,7 +334,7 @@ export default function AdminPage() {
       clearInterval(timer);
       window.removeEventListener("focus", onFocus);
     };
-  }, [isAuthenticated, fetchInboxSummary]);
+  }, [isAuthenticated, fetchInboxSummary, refreshData]);
 
   const markInboxRead = useCallback(async (id: string, read: boolean) => {
     setInboxMessages((prev) =>
