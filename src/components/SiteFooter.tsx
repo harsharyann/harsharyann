@@ -169,13 +169,13 @@ export function SiteFooter() {
         style={{ backgroundColor: emailAccent }}
       />
 
-      <div className="relative z-10 max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-5 pb-[72px] md:pb-4 space-y-4">
+      <div className="relative z-10 max-w-6xl xl:max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-3.5 sm:pt-5 pb-[70px] md:pb-4 space-y-2.5 sm:space-y-3.5">
         {/* ── 1. Top Live Telemetry Rail ── */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-dashed border-[var(--divider)] font-mono">
+        <div className="flex items-center justify-between gap-2 pb-2 sm:pb-3 border-b border-dashed border-[var(--divider)] font-mono">
           <div className="flex items-center gap-2 min-w-0">
             {stationBadgeText && (
               <span
-                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-[0.12em] shrink-0 border border-black/15 dark:border-white/20"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[8.5px] sm:text-[9px] font-black uppercase tracking-[0.1em] shrink-0 border border-black/15 dark:border-white/20"
                 style={{
                   backgroundColor: accent,
                   color: accentInk,
@@ -189,22 +189,22 @@ export function SiteFooter() {
               </span>
             )}
             {coordinatesTitle && (
-              <span className="text-[9px] font-black uppercase tracking-[0.14em] text-[var(--muted-foreground)] truncate">
+              <span className="hidden sm:inline text-[9px] font-black uppercase tracking-[0.14em] text-[var(--muted-foreground)] truncate">
                 {coordinatesTitle}
               </span>
             )}
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-black tabular-nums text-[var(--foreground)]">
-              <Clock className="w-3 h-3 shrink-0" style={{ color: accent }} />
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-black tabular-nums text-[var(--foreground)]">
+              <Clock className="w-2.5 h-2.5 sm:w-3 sm:h-3 shrink-0" style={{ color: accent }} />
               <span>{liveTime.time || "12:00:00"}</span>
             </span>
-            <span className="text-[var(--divider)] select-none" aria-hidden="true">
+            <span className="text-[var(--divider)] select-none text-[10px]" aria-hidden="true">
               /
             </span>
-            <span className="inline-flex items-center gap-1 text-[9.5px] font-bold text-[var(--muted-foreground)]">
-              <Calendar className="w-3 h-3 shrink-0" style={{ color: accent }} />
+            <span className="inline-flex items-center gap-1 text-[8.5px] sm:text-[9.5px] font-bold text-[var(--muted-foreground)]">
+              <Calendar className="hidden sm:inline w-3 h-3 shrink-0" style={{ color: accent }} />
               <span>
                 {liveTime.day ? `${liveTime.day}, ` : ""}
                 {liveTime.date || "Dec 20, 2026"}
@@ -218,32 +218,32 @@ export function SiteFooter() {
           </div>
         </div>
 
-        {/* ── 2. Integrated 3-Column Editorial Content Grid ── */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-6 items-start">
-          {/* Brand, Tagline & Live Status */}
-          <div className="md:col-span-5 space-y-2.5 min-w-0">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 min-w-0">
+        {/* ── 2. Integrated Editorial Grid (Mobile: balanced 2-col Left/Right, Desktop: 3-col) ── */}
+        <div className="grid grid-cols-2 md:grid-cols-12 gap-3 md:gap-6 items-start">
+          {/* Left Column: Brand, Tagline, Status & (on mobile) Location/Role */}
+          <div className="col-span-1 md:col-span-5 space-y-2 md:space-y-2.5 min-w-0 pr-1 md:pr-0">
+            <div className="space-y-0.5 sm:space-y-1">
+              <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <span
-                  className="w-2 h-2 rounded-full bg-[#10B981] shrink-0 shadow-[0_0_8px_rgba(16,185,129,0.7)]"
+                  className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[#10B981] shrink-0 shadow-[0_0_8px_rgba(16,185,129,0.7)]"
                   aria-hidden="true"
                 />
                 <span
-                  className="text-xl sm:text-2xl font-extrabold tracking-[-0.03em] text-[var(--foreground)] leading-none truncate"
+                  className="text-[15px] sm:text-2xl font-extrabold tracking-[-0.03em] text-[var(--foreground)] leading-none truncate"
                   style={{ fontFamily: "'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif" }}
                 >
                   {personal?.footerBrandName || personal?.name || "Harsh Aryan"}
                 </span>
               </div>
-              <p className="font-mono text-[10.5px] text-[var(--muted-foreground)] pl-4">
+              <p className="font-mono text-[9px] sm:text-[10.5px] text-[var(--muted-foreground)] pl-3 sm:pl-4 leading-snug line-clamp-2">
                 {personal?.footerTagline || "crafting with code & mathematics"}
               </p>
             </div>
 
             {statusNoteText && (
-              <div className="pl-4">
+              <div className="pl-3 sm:pl-4">
                 <span
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-mono text-[9.5px] font-black border border-black/15 dark:border-white/15 bg-[var(--background)] text-[var(--foreground)] max-w-full"
+                  className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full font-mono text-[8px] sm:text-[9.5px] font-black border border-black/15 dark:border-white/15 bg-[var(--background)] text-[var(--foreground)] max-w-full"
                   style={{
                     boxShadow: `inset 0 0 0 1px ${hexToRgba(accent, 0.25)}`,
                   }}
@@ -256,11 +256,21 @@ export function SiteFooter() {
                 </span>
               </div>
             )}
+
+            {/* Mobile-only compact Location tucked cleanly on Left side */}
+            {showLocation && (
+              <div className="md:hidden pl-3 pt-0.5 font-mono space-y-0.5 min-w-0">
+                <div className="flex items-center gap-1 text-[7.5px] font-black uppercase tracking-[0.12em] text-[var(--muted-foreground)]">
+                  <MapPin className="w-2.5 h-2.5 shrink-0" style={{ color: accent }} />
+                  <span className="truncate">{formattedLocation}</span>
+                </div>
+              </div>
+            )}
           </div>
 
-          {/* Coordinates: Location & Station / Role */}
+          {/* Desktop Center Column: Location & Station / Role */}
           {(showLocation || showRole) && (
-            <div className="md:col-span-3 md:border-l md:border-dashed md:border-[var(--divider)] md:pl-5 space-y-2.5 font-mono min-w-0">
+            <div className="hidden md:block md:col-span-3 md:border-l md:border-dashed md:border-[var(--divider)] md:pl-5 space-y-2.5 font-mono min-w-0">
               {showLocation && (
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-1.5 text-[8.5px] font-black uppercase tracking-[0.14em] text-[var(--muted-foreground)]">
@@ -296,15 +306,32 @@ export function SiteFooter() {
             </div>
           )}
 
-          {/* Direct Electronic Mail */}
-          <div className={`${showLocation || showRole ? "md:col-span-4 md:border-l md:border-dashed md:border-[var(--divider)] md:pl-5" : "md:col-span-7"} space-y-2 font-mono min-w-0`}>
-            <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-[8.5px] font-black uppercase tracking-[0.14em] text-[var(--muted-foreground)]">
-                <Mail className="w-3 h-3 shrink-0" style={{ color: emailAccent }} />
-                <span>{emailLabel}</span>
+          {/* Right Column: (Mobile: Role + Email/Actions, Desktop: Direct Electronic Mail) */}
+          <div className={`col-span-1 border-l border-dashed border-[var(--divider)] pl-3 md:pl-5 ${showLocation || showRole ? "md:col-span-4" : "md:col-span-7"} space-y-1.5 sm:space-y-2 font-mono min-w-0`}>
+            {/* Mobile-only compact Station / Role */}
+            {showRole && (
+              <div className="md:hidden space-y-0.5 pb-1 border-b border-dashed border-[var(--divider)]/70 min-w-0">
+                <div className="flex items-center gap-1 flex-wrap text-[9.5px] font-black text-[var(--foreground)] leading-tight">
+                  {stationRole && <span className="truncate">{stationRole}</span>}
+                  {stationOrg && (
+                    <span
+                      className="px-1.5 py-0 rounded-full text-[8px] font-bold border bg-[var(--background)] text-[var(--foreground)]"
+                      style={{ borderColor: hexToRgba(accent, 0.45) }}
+                    >
+                      @{stationOrg}
+                    </span>
+                  )}
+                </div>
+              </div>
+            )}
+
+            <div className="flex items-center justify-between gap-1.5">
+              <span className="inline-flex items-center gap-1 text-[7.5px] sm:text-[8.5px] font-black uppercase tracking-[0.12em] text-[var(--muted-foreground)] truncate">
+                <Mail className="w-2.5 h-2.5 sm:w-3 sm:h-3 shrink-0" style={{ color: emailAccent }} />
+                <span className="truncate">{emailLabel}</span>
               </span>
               <span
-                className="text-[8px] font-black uppercase tracking-[0.14em] px-1.5 py-0.5 rounded"
+                className="hidden sm:inline-block text-[8px] font-black uppercase tracking-[0.14em] px-1.5 py-0.5 rounded shrink-0"
                 style={{
                   backgroundColor: hexToRgba(emailAccent, 0.16),
                   color: emailAccent,
@@ -316,28 +343,28 @@ export function SiteFooter() {
 
             <a
               href={`mailto:${emailToUse}`}
-              className="block text-sm sm:text-[15px] font-black text-[var(--foreground)] truncate hover:underline underline-offset-4 decoration-2"
+              className="block text-[10.5px] sm:text-[15px] font-black text-[var(--foreground)] truncate hover:underline underline-offset-4 decoration-2"
               style={{ textDecorationColor: emailAccent }}
               title={`Email ${emailToUse}`}
             >
               {emailToUse}
             </a>
 
-            <div className="flex items-center gap-2 pt-0.5">
+            <div className="flex items-center gap-1.5 sm:gap-2 pt-0.5">
               <button
                 type="button"
                 onClick={handleCopy}
-                className="px-3 py-1 rounded-full text-[9.5px] font-black uppercase tracking-[0.08em] inline-flex items-center gap-1.5 bg-[var(--foreground)] text-[var(--background)] hover:opacity-90 active:scale-95 transition-all cursor-pointer"
+                className="px-2.5 sm:px-3 py-1 rounded-full text-[8.5px] sm:text-[9.5px] font-black uppercase tracking-[0.06em] inline-flex items-center gap-1 bg-[var(--foreground)] text-[var(--background)] hover:opacity-90 active:scale-95 transition-all cursor-pointer"
                 title="Copy electronic mail"
               >
                 {copied ? (
                   <>
-                    <Check className="w-3 h-3 text-emerald-400" />
+                    <Check className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-emerald-400" />
                     <span>Copied</span>
                   </>
                 ) : (
                   <>
-                    <Copy className="w-3 h-3" />
+                    <Copy className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
                     <span>Copy</span>
                   </>
                 )}
@@ -345,21 +372,21 @@ export function SiteFooter() {
 
               <a
                 href={`mailto:${emailToUse}`}
-                className="px-3 py-1 rounded-full text-[9.5px] font-black uppercase tracking-[0.08em] inline-flex items-center gap-1 hover:brightness-95 active:scale-95 transition-all border border-black/15 dark:border-white/15"
+                className="px-2.5 sm:px-3 py-1 rounded-full text-[8.5px] sm:text-[9.5px] font-black uppercase tracking-[0.06em] inline-flex items-center gap-0.5 hover:brightness-95 active:scale-95 transition-all border border-black/15 dark:border-white/15"
                 style={{
                   backgroundColor: emailAccent,
                   color: emailInk,
                 }}
               >
                 <span>Mail</span>
-                <ArrowUpRight className="w-3 h-3" />
+                <ArrowUpRight className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
               </a>
             </div>
           </div>
         </div>
 
         {/* ── 3. Thematic Socials + Socius Bottom Rail ── */}
-        <div className="pt-3.5 border-t border-dashed border-[var(--divider)] flex items-center justify-between gap-3">
+        <div className="pt-2.5 sm:pt-3.5 border-t border-dashed border-[var(--divider)] flex items-center justify-between gap-3">
           {/* Left: Thematic Tactile Social Stamps */}
           <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap">
             <span className="hidden sm:inline-flex items-center gap-1.5 font-mono text-[8.5px] font-black uppercase tracking-[0.14em] text-[var(--muted-foreground)] pr-0.5 select-none">
