@@ -34,7 +34,7 @@ import {
 } from "lucide-react"
 import { SocialPlatformIcon } from "@/components/SocialIcons"
 import { resolveVisibleSocialLinks } from "@/lib/socialLinks"
-import { usePhotoPalette, hexToRgba } from "@/lib/colorExtractor"
+import { usePhotoPalette, hexToRgba, getReadableInkOnHex } from "@/lib/colorExtractor"
 import { resolveSyncedQuickStats } from "@/lib/portfolioStats"
 import { formatExperiencePeriod } from "@/lib/experiencePeriod"
 import { resolveValidResumeUrl } from "@/lib/coverSkills"
@@ -1006,6 +1006,9 @@ export function AboutSection({ id = "about" }: { id?: string }) {
     ? activeBadgeExp.id || `stop-${activeBadgeIndex}`
     : ""
   const isActiveBadgeCurr = activeBadgeExp ? isCurrentRoleItem(activeBadgeExp) : false
+  const activePassControlColor =
+    (activeBadgeExp?.ribbonColor || "").trim() ||
+    (isActiveBadgeCurr ? "#10b981" : "#b59a6c")
 
   return (
     <section id={id} className="overflow-x-clip py-12 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-6xl xl:max-w-7xl mx-auto space-y-12 sm:space-y-16 scroll-mt-14">
@@ -1049,15 +1052,54 @@ export function AboutSection({ id = "about" }: { id?: string }) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Column: Unified Bespoke Physical Exhibition Frame (3D Flippable) */}
         <div className="lg:col-span-5 flex flex-col items-center sm:items-start space-y-3">
-          {/* Top Washi Tape (Photo-Adaptive translucent artist tape holding frame to graph paper) */}
+          {/* Top Washi Tape (Single Photo-Adaptive Color with Hand-Drawn Doodle Print) */}
           <div
-            className="w-28 sm:w-32 h-6 border-t border-b border-black/25 dark:border-white/25 shadow-xs rotate-[-1.5deg] mx-auto sm:ml-10 -mb-4 z-20 relative backdrop-blur-sm rounded-[2px] pointer-events-none transition-colors duration-500"
+            className="w-32 sm:w-36 h-6 border-t border-b border-black/25 dark:border-white/25 rotate-[-1.5deg] mx-auto sm:ml-10 -mb-4 z-20 relative overflow-hidden backdrop-blur-xs rounded-[2px] pointer-events-none flex items-center justify-center transition-colors duration-500"
             style={{
-              backgroundImage: `repeating-linear-gradient(135deg, ${aboutPalette.dominant}a8 0px, ${aboutPalette.dominant}a8 8px, ${aboutPalette.secondary}99 8px, ${aboutPalette.secondary}99 16px)`,
-              boxShadow: `0 2px 6px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.45)`,
+              backgroundColor: hexToRgba(aboutPalette.dominant, 0.86),
+              boxShadow: "0 2px 6px rgba(0,0,0,0.14), inset 0 1px 0 rgba(255,255,255,0.38)",
+              color: getReadableInkOnHex(aboutPalette.dominant, "#FAF8F3", "#171717"),
             }}
             aria-hidden="true"
-          />
+          >
+            <svg
+              viewBox="0 0 144 24"
+              preserveAspectRatio="none"
+              className="w-full h-full opacity-75"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              {/* Left 4-point sparkle */}
+              <path
+                d="M14 5 L15.4 9.2 L19.6 10.6 L15.4 12 L14 16.2 L12.6 12 L8.4 10.6 L12.6 9.2 Z"
+                fill="currentColor"
+                fillOpacity="0.22"
+              />
+              {/* Tiny dot accents */}
+              <circle cx="28" cy="7.5" r="1.1" fill="currentColor" stroke="none" />
+              <circle cx="34" cy="16.5" r="1.2" fill="currentColor" stroke="none" />
+              {/* Playful hand-drawn wavy line */}
+              <path d="M40 12.5 Q46 6.5 52 12.5 T64 12.5 T76 12.5" />
+              {/* Center mini heart doodle */}
+              <path
+                d="M90 15.2 C86.8 12.6 84.5 10.2 84.5 8.1 C84.5 6.3 85.9 5.2 87.4 5.2 C88.6 5.2 89.5 5.9 90 6.8 C90.5 5.9 91.4 5.2 92.6 5.2 C94.1 5.2 95.5 6.3 95.5 8.1 C95.5 10.2 93.2 12.6 90 15.2 Z"
+                fill="currentColor"
+                fillOpacity="0.18"
+              />
+              {/* Tiny sparkle cross */}
+              <path d="M107 7 V13 M104 10 H110" />
+              {/* Little dashed loop / swirl */}
+              <path d="M116 14.5 Q120 7 124 12 Q127 16 130 9.5" />
+              {/* Right mini star dot */}
+              <circle cx="136" cy="14" r="1.2" fill="currentColor" stroke="none" />
+              {/* Subtle top & bottom stitching ticks */}
+              <path d="M4 2.5 H12 M22 2.5 H30 M112 2.5 H120 M130 2.5 H140" opacity="0.4" strokeWidth="1" />
+              <path d="M8 21.5 H16 M52 21.5 H64 M98 21.5 H108 M124 21.5 H134" opacity="0.4" strokeWidth="1" />
+            </svg>
+          </div>
 
           {/* 3D Perspective Wrapper */}
           <div
@@ -1941,28 +1983,27 @@ export function AboutSection({ id = "about" }: { id?: string }) {
 
       {/* ── TECHNICAL ARSENAL ── */}
       <div className="space-y-6 pt-4">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-3 border-b-2 border-black/15 dark:border-white/10">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-black/10 dark:border-white/10">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2.5 flex-wrap">
-              <span className="sketch-stamp bg-indigo-600 text-white font-black">
-                CORE CAPABILITIES
+              <span className="sketch-stamp font-black">
+                {(personal?.skillsBadge || "CORE CAPABILITIES").trim()}
               </span>
               <span className="font-mono text-xs font-black uppercase text-stone-500 dark:text-stone-400">
                 {`// ${(personal?.skillsHeading || "TECHNICAL ARSENAL").trim()}`}
               </span>
             </div>
-            {(personal?.skillsSubtitle || "").trim() && (
-              <p className="text-xs sm:text-sm font-mono text-stone-600 dark:text-stone-400 max-w-2xl">
-                {personal?.skillsSubtitle}
-              </p>
-            )}
+            <p className="text-xs sm:text-sm font-mono text-stone-600 dark:text-stone-400 max-w-2xl">
+              {(personal?.skillsSubtitle || "").trim() ||
+                "Languages, frameworks, data tools, and core foundations powering my projects and research."}
+            </p>
           </div>
           <PaperPlaneFlightDoodle />
         </div>
 
         {(!skills || skills.length === 0) ? (
           <div className="p-8 text-center rounded-2xl bg-white/50 dark:bg-stone-900/40 border border-dashed border-stone-300 dark:border-stone-700 font-mono text-xs text-stone-500">
-            No technical skills configured yet. Add them in the Admin Panel.
+            Technical skills will be listed here soon.
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-5 sm:gap-6 pt-2">
@@ -2315,7 +2356,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                 })}
                 </div>
 
-                {/* Single-Line Swipe Dots & Arrows (Mobile & Desktop) */}
+                {/* Single-Line Swipe Dots & Arrows (Ribbon-Color Adaptive) */}
                 {orderedJourneyStops.length > 1 && (
                   <div className="flex items-center justify-center gap-3 pt-1 font-mono">
                     <button
@@ -2326,7 +2367,15 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                         if (prev) selectWorkPass(prev.id || `stop-${activeBadgeIndex - 1}`, false)
                       }}
                       aria-label="Previous work pass"
-                      className="p-2 rounded-full border-2 border-black/15 dark:border-white/20 bg-[var(--surface)] text-[var(--foreground)] hover:border-[#06b6d4] hover:text-[#06b6d4] disabled:opacity-30 cursor-pointer transition-colors"
+                      className="p-2 rounded-full border-2 bg-[var(--surface)] disabled:opacity-30 cursor-pointer transition-all duration-200 hover:scale-105 active:scale-95 disabled:hover:scale-100"
+                      style={{
+                        borderColor: `${activePassControlColor}99`,
+                        color: activePassControlColor,
+                        boxShadow:
+                          activeBadgeIndex > 0
+                            ? `0 0 12px ${activePassControlColor}28`
+                            : undefined,
+                      }}
                     >
                       <ArrowLeft className="w-3.5 h-3.5" />
                     </button>
@@ -2335,17 +2384,23 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                       {orderedJourneyStops.map((stop, idx) => {
                         const sId = stop.id || `stop-${idx}`
                         const active = sId === activeBadgeStopId
+                        const stopIsCurr = isCurrentRoleItem(stop)
+                        const dotColor =
+                          (stop.ribbonColor || "").trim() ||
+                          (stopIsCurr ? "#10b981" : "#b59a6c")
                         return (
                           <button
                             key={sId}
                             type="button"
                             onClick={() => selectWorkPass(sId, false)}
                             aria-label={`Select pass ${idx + 1}: ${stop.company}`}
-                            className={`h-2 rounded-full transition-all cursor-pointer ${
-                              active
-                                ? "w-6 bg-[#06b6d4]"
-                                : "w-2 bg-black/20 dark:bg-white/25 hover:bg-[#06b6d4]/60"
+                            className={`h-2 rounded-full transition-all duration-200 cursor-pointer ${
+                              active ? "w-6 opacity-100" : "w-2 opacity-45 hover:opacity-85"
                             }`}
+                            style={{
+                              backgroundColor: dotColor,
+                              boxShadow: active ? `0 0 10px ${dotColor}70` : undefined,
+                            }}
                           />
                         )
                       })}
@@ -2359,7 +2414,15 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                         if (next) selectWorkPass(next.id || `stop-${activeBadgeIndex + 1}`, false)
                       }}
                       aria-label="Next work pass"
-                      className="p-2 rounded-full border-2 border-black/15 dark:border-white/20 bg-[var(--surface)] text-[var(--foreground)] hover:border-[#06b6d4] hover:text-[#06b6d4] disabled:opacity-30 cursor-pointer transition-colors"
+                      className="p-2 rounded-full border-2 bg-[var(--surface)] disabled:opacity-30 cursor-pointer transition-all duration-200 hover:scale-105 active:scale-95 disabled:hover:scale-100"
+                      style={{
+                        borderColor: `${activePassControlColor}99`,
+                        color: activePassControlColor,
+                        boxShadow:
+                          activeBadgeIndex < orderedJourneyStops.length - 1
+                            ? `0 0 12px ${activePassControlColor}28`
+                            : undefined,
+                      }}
                     >
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>

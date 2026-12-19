@@ -382,6 +382,7 @@ export interface PortfolioData {
     certificatesShowSplats?: boolean;
     certificatesShowBarcode?: boolean;
     certificatesTilt?: number;
+    skillsBadge?: string;
     skillsHeading?: string;
     skillsSubtitle?: string;
     experienceEyebrow?: string;

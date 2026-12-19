@@ -148,13 +148,38 @@ export function SkillsTab({
 
         {/* Embedded Section Titles Editor + Live Stamp Preview */}
         <div className="pt-3 border-t-2 border-black/10 space-y-3">
-          <div className="flex items-center gap-2.5 flex-wrap px-3.5 py-2.5 rounded-xl bg-[var(--background)]/75 border border-[var(--divider)]">
-            <span className="sketch-stamp font-black">CORE CAPABILITIES</span>
-            <span className="font-mono text-xs font-black uppercase text-[var(--muted-foreground)]">
-              {`// ${(portfolio.personal?.skillsHeading || "TECHNICAL ARSENAL").trim()}`}
-            </span>
+          <div className="px-3.5 py-2.5 rounded-xl bg-[var(--background)]/75 border border-[var(--divider)] space-y-1.5">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <span className="sketch-stamp font-black">
+                {(portfolio.personal?.skillsBadge || "CORE CAPABILITIES").trim()}
+              </span>
+              <span className="font-mono text-xs font-black uppercase text-[var(--muted-foreground)]">
+                {`// ${(portfolio.personal?.skillsHeading || "TECHNICAL ARSENAL").trim()}`}
+              </span>
+            </div>
+            <p className="text-[11px] font-mono text-[var(--muted-foreground)] max-w-2xl">
+              {(portfolio.personal?.skillsSubtitle || "").trim() ||
+                "Languages, frameworks, data tools, and core foundations powering my projects and research."}
+            </p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+              <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
+                Stamp Badge Label:
+              </label>
+              <input
+                type="text"
+                value={portfolio.personal?.skillsBadge ?? "CORE CAPABILITIES"}
+                onChange={(e) =>
+                  setPortfolio((prev) => ({
+                    ...prev,
+                    personal: { ...prev.personal, skillsBadge: e.target.value },
+                  }))
+                }
+                placeholder="CORE CAPABILITIES"
+                className={INK_INPUT_CLASS}
+              />
+            </div>
             <div>
               <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
                 {"//"} Sub-Section Title (Live Site):
@@ -174,21 +199,18 @@ export function SkillsTab({
             </div>
             <div>
               <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-                Section Narrative Subtitle:
+                Sub-Section Subtitle:
               </label>
               <input
                 type="text"
-                value={
-                  portfolio.personal?.skillsSubtitle ??
-                  "Engineered with mathematical precision, scalable systems architecture, and modern full-stack workflows."
-                }
+                value={portfolio.personal?.skillsSubtitle ?? ""}
                 onChange={(e) =>
                   setPortfolio((prev) => ({
                     ...prev,
                     personal: { ...prev.personal, skillsSubtitle: e.target.value },
                   }))
                 }
-                placeholder="Engineered with mathematical precision..."
+                placeholder="Languages, frameworks, data tools, and core foundations powering my projects and research."
                 className={INK_INPUT_CLASS}
               />
             </div>
