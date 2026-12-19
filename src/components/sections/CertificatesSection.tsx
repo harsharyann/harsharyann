@@ -20,18 +20,21 @@ import {
 } from "@/components/ui/ticket-plate"
 
 /** Hand-drawn Laurel Medal Doodle matching the portfolio's sketchbook theme */
-function CertificateHeaderDoodle() {
-  return (
-    <div className="relative inline-flex items-center shrink-0" aria-hidden="true">
-      <svg
-        viewBox="0 0 100 110"
-        className="w-16 h-20 sm:w-20 sm:h-24 drop-shadow-[2px_2px_0_rgba(0,0,0,0.16)] overflow-visible animate-doodle-float"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
+function CertificateHeaderDoodle({ isPhone = false }: { isPhone?: boolean }) {
+  const medalSvg = (
+    <svg
+      viewBox="0 0 100 110"
+      className={
+        isPhone
+          ? "w-11 h-12 sm:w-14 sm:h-16 drop-shadow-[2px_2px_0_rgba(0,0,0,0.16)] overflow-visible animate-doodle-float"
+          : "w-16 h-20 sm:w-20 sm:h-24 drop-shadow-[2px_2px_0_rgba(0,0,0,0.16)] overflow-visible animate-doodle-float"
+      }
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
         <path d="M 38 12 L 20 60 L 34 54 L 46 64 L 42 20 Z" fill="#f43f5e" stroke="#000000" className="dark:stroke-white" strokeWidth="2.2" />
         <path d="M 62 12 L 80 60 L 66 54 L 54 64 L 58 20 Z" fill="#3b82f6" stroke="#000000" className="dark:stroke-white" strokeWidth="2.2" />
         <circle cx="50" cy="58" r="24" fill="#fbbf24" stroke="#000000" className="dark:stroke-white" strokeWidth="2.6" />
@@ -43,7 +46,20 @@ function CertificateHeaderDoodle() {
         />
         <path d="M 78 40 L 82 44 M 82 40 L 78 44" stroke="#f59e0b" strokeWidth="2" />
         <path d="M 18 36 L 22 40 M 22 36 L 18 40" stroke="#10b981" strokeWidth="2" />
-      </svg>
+    </svg>
+  )
+
+  if (isPhone) {
+    return (
+      <div className="relative inline-flex items-center shrink-0" aria-hidden="true">
+        {medalSvg}
+      </div>
+    )
+  }
+
+  return (
+    <div className="relative inline-flex items-center shrink-0" aria-hidden="true">
+      {medalSvg}
 
       <div
         className="hidden sm:block ml-2 px-3 py-1.5 bg-amber-100 dark:bg-stone-800 border-2 border-black dark:border-white rounded-xl shadow-[3px_3px_0_#000] dark:shadow-[3px_3px_0_#fff] text-xs font-bold rotate-[2deg] animate-doodle-float-reverse transition-all duration-300 hover:rotate-0 hover:scale-105 cursor-default"
@@ -66,7 +82,6 @@ export function CertificatesSection({ id = "certificates" }: { id?: string }) {
     : []
   ).filter((c) => c.isVisible !== false)
 
-  const [activeCategory, setActiveCategory] = useState("All")
   const [vaultIndex, setVaultIndex] = useState(0)
   const [viewOverride, setViewOverride] = useState<"auto" | "vault" | "grid">("auto")
   const [inspected, setInspected] = useState<{ cert: Certificate; index: number } | null>(null)
@@ -106,32 +121,7 @@ export function CertificatesSection({ id = "certificates" }: { id?: string }) {
           (item) => (item.type || "award").toLowerCase().trim() === activeLaurelType.toLowerCase().trim(),
         )
 
-  const dynamicCategoryNames = React.useMemo(() => {
-    const fromCerts = Array.from(
-      new Set((certsList || []).map((c) => c.category?.trim())),
-    ).filter(Boolean) as string[]
-    return fromCerts
-  }, [certsList])
-
-  const effectiveCategory =
-    activeCategory === "All" || dynamicCategoryNames.includes(activeCategory)
-      ? activeCategory
-      : "All"
-
-  const categories = React.useMemo(() => {
-    return [
-      { label: "All", name: "ALL CREDENTIALS" },
-      ...dynamicCategoryNames.map((name) => ({
-        label: name,
-        name: name.toUpperCase(),
-      })),
-    ]
-  }, [dynamicCategoryNames])
-
-  const filtered =
-    effectiveCategory === "All"
-      ? certsList
-      : certsList.filter((c) => c.category === effectiveCategory)
+  const filtered = certsList
 
   const safeIdx = filtered.length > 0 ? Math.min(vaultIndex, filtered.length - 1) : 0
   const currentCert = filtered[safeIdx]
@@ -183,15 +173,23 @@ export function CertificatesSection({ id = "certificates" }: { id?: string }) {
       {/* ── SKETCHBOOK HEADER WITH HAND-DRAWN WAVY UNDERLINE ── */}
       <div className="pb-6 border-b-2 border-dashed border-black/25 dark:border-white/20 space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="space-y-2.5 max-w-2xl">
-            <SketchSectionTitle
-              text={p?.certificatesHeading || "Certifications and Laurels"}
-              accent={sectionAccent}
-              fallbackAccent="#10b981"
-              className="text-3xl sm:text-5xl font-black uppercase tracking-tight text-black dark:text-white font-hero-heading inline-flex items-center gap-2.5 flex-wrap"
-            />
+          <div className="space-y-2.5 lg:max-w-2xl">
+            <div className="flex items-end justify-between gap-3">
+              <div className="min-w-0 flex-1 space-y-2.5">
+                <SketchSectionTitle
+                  text={p?.certificatesHeading || "Certifications and Laurels"}
+                  accent={sectionAccent}
+                  fallbackAccent="#10b981"
+                  className="text-3xl sm:text-5xl font-black uppercase tracking-tight leading-[1.08] text-black dark:text-white font-hero-heading"
+                />
 
-            <SketchAccentUnderline accent={sectionAccent} fallbackAccent="#10b981" />
+                <SketchAccentUnderline accent={sectionAccent} fallbackAccent="#10b981" />
+              </div>
+
+              <div className="lg:hidden shrink-0 pb-0.5">
+                <CertificateHeaderDoodle isPhone />
+              </div>
+            </div>
 
             <p className="text-xs sm:text-sm font-mono text-stone-700 dark:text-stone-300 leading-relaxed">
               {p?.certificatesSubtitle ||
@@ -199,78 +197,37 @@ export function CertificatesSection({ id = "certificates" }: { id?: string }) {
             </p>
           </div>
 
-          <div className="hidden lg:block self-start lg:self-end">
+          <div className="hidden lg:block self-start lg:self-end shrink-0">
             <CertificateHeaderDoodle />
           </div>
         </div>
 
-        {/* ── CLEAN NEO-BRUTALIST FILTER PILLS + VIEW ALL / VAULT SWITCHER ── */}
-        {certsList.length > 0 && (categories.length > 2 || filtered.length > 1) && (
-          <div className="pt-2 flex flex-wrap items-center justify-between gap-3 font-mono text-xs uppercase">
-            <div className="flex flex-wrap items-center gap-2">
-              {categories.length > 2 &&
-                categories.map((cat) => {
-                  const count =
-                    cat.label === "All"
-                      ? certsList.length
-                      : certsList.filter((c) => c.category === cat.label).length
-                  const isActive = effectiveCategory === cat.label
-
-                  return (
-                    <button
-                      key={cat.label}
-                      type="button"
-                      onClick={() => {
-                        setActiveCategory(cat.label)
-                        setVaultIndex(0)
-                      }}
-                      className={`px-3.5 py-1 rounded-full border-2 border-black dark:border-white font-black tracking-wider transition-all duration-150 cursor-pointer inline-flex items-center gap-1.5 ${
-                        isActive
-                          ? "-translate-y-[1px]"
-                          : "bg-white text-black dark:bg-[#11121c] dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_rgba(255,255,255,0.4)]"
-                      }`}
-                      style={
-                        isActive
-                          ? {
-                              backgroundColor: sectionAccent,
-                              color: accentFg,
-                              boxShadow: isCrimson ? "2.5px 2.5px 0 #fff" : "2.5px 2.5px 0 #000",
-                            }
-                          : undefined
-                      }
-                    >
-                      <span>{cat.name}</span>
-                      <span className="text-[10px] opacity-80 font-bold">({count})</span>
-                    </button>
-                  )
-                })}
-            </div>
-
-            {filtered.length > 1 && (
-              <div className="flex items-center gap-2 ml-auto">
-                {viewMode === "vault" && (
-                  <div className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full border-2 border-black dark:border-white bg-white dark:bg-[#11121c] shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_rgba(255,255,255,0.4)]">
-                    <button
-                      type="button"
-                      onClick={goPrev}
-                      aria-label="Previous certificate"
-                      className="p-1 rounded-full hover:bg-black/8 dark:hover:bg-white/10 cursor-pointer"
-                    >
-                      <ArrowLeft className="w-3.5 h-3.5" />
-                    </button>
-                    <span className="px-1.5 font-mono text-[10.5px] font-black tabular-nums">
-                      {String(safeIdx + 1).padStart(2, "0")}/{String(filtered.length).padStart(2, "0")}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={goNext}
-                      aria-label="Next certificate"
-                      className="p-1 rounded-full hover:bg-black/8 dark:hover:bg-white/10 cursor-pointer"
-                    >
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                )}
+        {/* ── VIEW ALL / VAULT SWITCHER ── */}
+        {filtered.length > 1 && (
+          <div className="pt-2 flex flex-wrap items-center justify-end gap-2 font-mono text-xs uppercase">
+            {viewMode === "vault" && (
+              <div className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full border-2 border-black dark:border-white bg-white dark:bg-[#11121c] shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_rgba(255,255,255,0.4)]">
+                <button
+                  type="button"
+                  onClick={goPrev}
+                  aria-label="Previous certificate"
+                  className="p-1 rounded-full hover:bg-black/8 dark:hover:bg-white/10 cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                </button>
+                <span className="px-1.5 font-mono text-[10.5px] font-black tabular-nums">
+                  {String(safeIdx + 1).padStart(2, "0")}/{String(filtered.length).padStart(2, "0")}
+                </span>
+                <button
+                  type="button"
+                  onClick={goNext}
+                  aria-label="Next certificate"
+                  className="p-1 rounded-full hover:bg-black/8 dark:hover:bg-white/10 cursor-pointer"
+                >
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
 
                 <button
                   type="button"
@@ -293,8 +250,6 @@ export function CertificatesSection({ id = "certificates" }: { id?: string }) {
                   {viewMode === "grid" ? <Ticket className="w-3.5 h-3.5" /> : <LayoutGrid className="w-3.5 h-3.5" />}
                   <span>{viewMode === "grid" ? "Single View" : `View All (${filtered.length})`}</span>
                 </button>
-              </div>
-            )}
           </div>
         )}
       </div>
@@ -447,15 +402,21 @@ export function CertificatesSection({ id = "certificates" }: { id?: string }) {
           className="pt-10 sm:pt-14 border-t border-dashed space-y-6"
           style={{ borderColor: isCrimson ? "rgba(255,255,255,0.22)" : "rgba(0,0,0,0.22)" }}
         >
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-black/10 dark:border-white/10">
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <span className="sketch-stamp font-black">
-                  {(p?.laurelsTitle || "LAURELS").trim()}
-                </span>
-                <span className="font-mono text-xs font-black uppercase text-stone-500 dark:text-stone-400">
-                  {`// ${(p?.laurelsBadgeText || "HONORS & ACCOLADES").replace(/^\[|\]$/g, "").trim()}`}
-                </span>
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4 pb-4 border-b border-black/10 dark:border-white/10">
+            <div className="space-y-1.5 min-w-0 flex-1">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap min-w-0">
+                  <span className="sketch-stamp font-black">
+                    {(p?.laurelsTitle || "LAURELS").trim()}
+                  </span>
+                  <span className="font-mono text-xs font-black uppercase text-stone-500 dark:text-stone-400">
+                    {`// ${(p?.laurelsBadgeText || "HONORS & ACCOLADES").replace(/^\[|\]$/g, "").trim()}`}
+                  </span>
+                </div>
+                <div className="sm:hidden inline-flex items-center gap-1.5 shrink-0 px-2.5 py-1 rounded-xl border-2 border-black dark:border-white bg-amber-100 dark:bg-amber-950/50 shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_#fbbf24] font-mono text-[10px] font-black uppercase text-amber-950 dark:text-amber-200 rotate-[1.5deg]">
+                  <Trophy className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                  <span>{visibleLaurels.length}</span>
+                </div>
               </div>
               <p className="text-xs sm:text-sm font-mono text-stone-600 dark:text-stone-400 max-w-2xl">
                 {p?.laurelsSubtitle ||

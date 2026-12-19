@@ -27,17 +27,24 @@ import {
 function AirmailLetterDoodle({ className = "", isPhone = false, noteText }: { className?: string; isPhone?: boolean; noteText?: string }) {
   if (isPhone) {
     return (
-      <div className={`relative inline-flex items-center ${className}`} aria-hidden="true">
+      <div className={`relative inline-flex items-center shrink-0 animate-doodle-float ${className}`} aria-hidden="true">
         <svg
           viewBox="0 0 70 55"
-          className="w-8 h-8 drop-shadow-[1.5px_1.5px_0_rgba(0,0,0,0.15)] filter overflow-visible"
+          className="w-12 h-10 sm:w-14 sm:h-12 drop-shadow-[1.5px_1.5px_0_rgba(0,0,0,0.15)] filter overflow-visible"
           fill="none"
           stroke="currentColor"
           strokeWidth="2.2"
           strokeLinecap="round"
           strokeLinejoin="round"
         >
-          <g transform="translate(10, 8) rotate(8)">
+          <path
+            d="M 4 44 Q 14 48 18 36"
+            stroke="#06b6d4"
+            className="dark:stroke-cyan-400"
+            strokeWidth="2"
+            strokeDasharray="2.5 3"
+          />
+          <g transform="translate(15, 10) rotate(8)">
             <rect
               x="0"
               y="0"
@@ -54,6 +61,7 @@ function AirmailLetterDoodle({ className = "", isPhone = false, noteText }: { cl
             <path d="M 44 30 L 29 15" stroke="#000000" className="dark:stroke-white" strokeWidth="1.8" />
             <circle cx="22" cy="17" r="4.5" fill="#f43f5e" stroke="none" />
           </g>
+          <path d="M 59 6 L 63 10 M 63 6 L 59 10" stroke="#f59e0b" strokeWidth="2" />
         </svg>
       </div>
     );
@@ -115,10 +123,10 @@ function AirmailLetterDoodle({ className = "", isPhone = false, noteText }: { cl
  */
 function PostalMailboxDoodle({ className = "", noteText }: { className?: string; noteText?: string }) {
   return (
-    <div className={`relative inline-flex items-center gap-2 ${className}`} aria-hidden="true">
+    <div className={`relative inline-flex items-center gap-2 shrink-0 ${className}`} aria-hidden="true">
       <svg
         viewBox="0 0 100 80"
-        className="w-16 sm:w-20 h-14 overflow-visible animate-doodle-float"
+        className="w-11 h-9 sm:w-20 sm:h-14 overflow-visible animate-doodle-float shrink-0"
         fill="none"
         stroke="currentColor"
         strokeWidth="2.2"
@@ -138,7 +146,7 @@ function PostalMailboxDoodle({ className = "", noteText }: { className?: string;
         <rect x="46" y="62" width="8" height="16" fill="#18181b" stroke="#000000" className="dark:stroke-white" strokeWidth="2" />
       </svg>
       <span
-        className="text-xs sm:text-sm font-bold text-sky-700 dark:text-sky-300 rotate-[-1deg] animate-doodle-float-reverse inline-block transition-transform duration-200 hover:scale-105 cursor-default"
+        className="hidden sm:inline-block text-xs sm:text-sm font-bold text-sky-700 dark:text-sky-300 rotate-[-1deg] animate-doodle-float-reverse transition-transform duration-200 hover:scale-105 cursor-default whitespace-nowrap"
         style={{ fontFamily: "'Patrick Hand', cursive" }}
       >
         {noteText || "direct dispatch 📬"}
@@ -378,23 +386,27 @@ export function ContactSection({ id = "contact" }: { id?: string }) {
       {/* ── HEADER ── */}
       <div className="pb-6 border-b-2 border-black dark:border-stone-800 space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="space-y-2 max-w-2xl">
-            <SketchSectionTitle
-              text={personal?.contactTitle || "Send a Dispatch"}
-              accent={(personal?.contactChapterColor || "#f43f5e").trim()}
-              fallbackAccent="#f43f5e"
-              className="text-3xl sm:text-5xl font-black uppercase tracking-tight text-black dark:text-white font-hero-heading inline-flex items-center gap-2 sm:gap-3 flex-wrap"
-            >
-              {/* On phone: Cute airmail letter doodle placed directly next to 'DISPATCH' */}
-              <span className="inline-flex lg:hidden shrink-0 -mt-1 sm:-mt-2">
-                <AirmailLetterDoodle isPhone noteText={personal?.contactDoodleNote} />
-              </span>
-            </SketchSectionTitle>
+          <div className="space-y-2.5 lg:max-w-2xl">
+            <div className="flex items-end justify-between gap-3">
+              <div className="min-w-0 flex-1 space-y-2">
+                <SketchSectionTitle
+                  text={personal?.contactTitle || "Send a Dispatch"}
+                  accent={(personal?.contactChapterColor || "#f43f5e").trim()}
+                  fallbackAccent="#f43f5e"
+                  className="text-3xl sm:text-5xl font-black uppercase tracking-tight leading-[1.08] text-black dark:text-white font-hero-heading"
+                />
 
-            <SketchAccentUnderline
-              accent={(personal?.contactChapterColor || "#f43f5e").trim()}
-              fallbackAccent="#f43f5e"
-            />
+                <SketchAccentUnderline
+                  accent={(personal?.contactChapterColor || "#f43f5e").trim()}
+                  fallbackAccent="#f43f5e"
+                />
+              </div>
+
+              {/* On phone & tablet: compact airmail letter doodle anchored neatly right beside heading */}
+              <div className="lg:hidden shrink-0 pb-0.5">
+                <AirmailLetterDoodle isPhone noteText={personal?.contactDoodleNote} />
+              </div>
+            </div>
 
             <p className="text-xs sm:text-sm font-mono text-stone-700 dark:text-stone-300 leading-relaxed">
               {personal?.contactSubtitle || "Have an interesting machine learning challenge, internship opportunity, or algorithmic project in mind? Drop your inquiry directly into my terminal."}
@@ -402,7 +414,7 @@ export function ContactSection({ id = "contact" }: { id?: string }) {
           </div>
 
           {/* On laptop & desktop: keep the right-hand Airmail Doodle with speech bubble */}
-          <div className="hidden lg:block self-start lg:self-end">
+          <div className="hidden lg:block self-start lg:self-end shrink-0">
             <AirmailLetterDoodle noteText={personal?.contactDoodleNote} />
           </div>
         </div>
@@ -413,10 +425,10 @@ export function ContactSection({ id = "contact" }: { id?: string }) {
         {/* Form Column */}
         <div className="lg:col-span-7">
           <div className="p-5 sm:p-7 rounded-[28px] border-2 border-black dark:border-white/25 bg-white/95 dark:bg-[#11121c]/95 dark-etch-surface backdrop-blur-xl shadow-[4px_4px_0_#000] dark:shadow-[5px_5px_0_rgba(99,102,241,0.5)] space-y-5">
-            <div className="flex items-center justify-between pb-3 border-b-2 border-dashed border-black/15 dark:border-white/15">
-              <span className="font-mono text-xs font-black uppercase tracking-wider text-black dark:text-white flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-rose-500" />
-                <span>{personal?.contactFormTitle || "DIRECT INQUIRY DISPATCH"}</span>
+            <div className="flex items-center justify-between gap-3 pb-3 border-b-2 border-dashed border-black/15 dark:border-white/15">
+              <span className="font-mono text-xs font-black uppercase tracking-wider text-black dark:text-white flex items-center gap-1.5 min-w-0">
+                <Sparkles className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                <span className="leading-snug">{personal?.contactFormTitle || "DIRECT INQUIRY DISPATCH"}</span>
               </span>
               <PostalMailboxDoodle noteText={personal?.contactMailboxNote} />
             </div>

@@ -60,7 +60,7 @@ function ThinkerLightbulbDoodle({
       viewBox="0 0 112 128"
       className={
         isPhone
-          ? "w-9 h-10 overflow-visible"
+          ? "w-11 h-12 sm:w-14 sm:h-16 overflow-visible"
           : "w-18 h-21 sm:w-21 sm:h-24 overflow-visible"
       }
       fill="none"
@@ -245,22 +245,27 @@ function ThinkerLightbulbDoodle({
 function ToolkitGearDoodle({
   accent = "#f59e0b",
   className = "",
+  isPhone = false,
 }: {
   accent?: string
   className?: string
+  isPhone?: boolean
 }) {
   const safeAccent = accent.startsWith("#") ? accent : "#f59e0b"
-  return (
-    <div className={`relative inline-flex items-center gap-2.5 shrink-0 ${className}`} aria-hidden="true">
-      <svg
-        viewBox="0 0 88 54"
-        className="w-20 sm:w-24 h-12 sm:h-14 overflow-visible animate-doodle-float shrink-0"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.1"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
+  const gearSvg = (
+    <svg
+      viewBox="0 0 88 54"
+      className={
+        isPhone
+          ? "w-16 h-10 overflow-visible animate-doodle-float shrink-0"
+          : "w-20 sm:w-24 h-12 sm:h-14 overflow-visible animate-doodle-float shrink-0"
+      }
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.1"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
         {/* Hand-drawn code gear (back) */}
         <g transform="translate(26, 28)">
           <circle cx="0" cy="0" r="11.5" fill={hexToRgba(safeAccent, 0.24)} stroke="var(--foreground)" strokeWidth="2.1" />
@@ -304,7 +309,20 @@ function ToolkitGearDoodle({
         {/* Tiny dotted ink trail */}
         <circle cx="8" cy="14" r="1.5" fill={safeAccent} stroke="none" />
         <circle cx="14" cy="9" r="1.1" fill="var(--foreground)" opacity="0.5" stroke="none" />
-      </svg>
+    </svg>
+  )
+
+  if (isPhone) {
+    return (
+      <div className={`relative inline-flex items-center shrink-0 ${className}`} aria-hidden="true">
+        {gearSvg}
+      </div>
+    )
+  }
+
+  return (
+    <div className={`relative inline-flex items-center gap-2.5 shrink-0 ${className}`} aria-hidden="true">
+      {gearSvg}
 
       <div
         className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-[1.8px] border-[var(--border)] -rotate-[1.5deg] animate-doodle-float-reverse transition-transform duration-200 hover:rotate-0"
@@ -335,22 +353,27 @@ function ToolkitGearDoodle({
 function JourneyRouteDoodle({
   accent = "#06b6d4",
   className = "",
+  isPhone = false,
 }: {
   accent?: string
   className?: string
+  isPhone?: boolean
 }) {
   const safeAccent = accent.startsWith("#") ? accent : "#06b6d4"
-  return (
-    <div className={`relative inline-flex items-center gap-2.5 shrink-0 ${className}`} aria-hidden="true">
-      <svg
-        viewBox="0 0 112 52"
-        className="w-24 sm:w-28 h-12 sm:h-14 overflow-visible animate-doodle-float shrink-0"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.1"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
+  const routeSvg = (
+    <svg
+      viewBox="0 0 112 52"
+      className={
+        isPhone
+          ? "w-[78px] h-9 overflow-visible animate-doodle-float shrink-0"
+          : "w-24 sm:w-28 h-12 sm:h-14 overflow-visible animate-doodle-float shrink-0"
+      }
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.1"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
         {/* Dashed ascending milestone route */}
         <path
           d="M 8 42 Q 26 42 32 30 Q 40 16 56 26 Q 70 34 86 18"
@@ -380,7 +403,20 @@ function JourneyRouteDoodle({
           className="animate-spark-glow"
         />
         <circle cx="19" cy="18" r="1.3" fill={safeAccent} stroke="none" opacity="0.7" />
-      </svg>
+    </svg>
+  )
+
+  if (isPhone) {
+    return (
+      <div className={`relative inline-flex items-center shrink-0 ${className}`} aria-hidden="true">
+        {routeSvg}
+      </div>
+    )
+  }
+
+  return (
+    <div className={`relative inline-flex items-center gap-2.5 shrink-0 ${className}`} aria-hidden="true">
+      {routeSvg}
 
       <div
         className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-[1.8px] border-[var(--border)] rotate-[1.4deg] animate-doodle-float-reverse transition-transform duration-200 hover:rotate-0"
@@ -1125,32 +1161,35 @@ export function AboutSection({ id = "about" }: { id?: string }) {
       {/* ── HEADER ── */}
       <div className="pb-6 border-b-2 border-black dark:border-stone-800 space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="space-y-2 max-w-2xl">
-            <SketchSectionTitle
-              text={personal.aboutHeading || "Behind the Terminal"}
-              accent={(personal.aboutChapterColor || personal.aboutPersonaColor || "#f59e0b").trim()}
-              fallbackAccent="#f59e0b"
-              className="text-3xl sm:text-5xl font-black uppercase tracking-tight text-black dark:text-white font-hero-heading inline-flex items-center gap-2 sm:gap-3 flex-wrap"
-            >
-              {/* On phone: Cute idea spark doodle placed directly next to 'TERMINAL' */}
-              <span className="inline-flex lg:hidden shrink-0 -mt-1 sm:-mt-2">
+          <div className="space-y-2.5 lg:max-w-2xl">
+            <div className="flex items-end justify-between gap-3">
+              <div className="min-w-0 flex-1 space-y-2">
+                <SketchSectionTitle
+                  text={personal.aboutHeading || "Behind the Terminal"}
+                  accent={(personal.aboutChapterColor || personal.aboutPersonaColor || "#f59e0b").trim()}
+                  fallbackAccent="#f59e0b"
+                  className="text-3xl sm:text-5xl font-black uppercase tracking-tight leading-[1.08] text-black dark:text-white font-hero-heading"
+                />
+                <SketchAccentUnderline
+                  accent={(personal.aboutChapterColor || personal.aboutPersonaColor || "#f59e0b").trim()}
+                  fallbackAccent="#f59e0b"
+                />
+              </div>
+              {/* On phone & tablet: compact Thinker Doodle anchored neatly right beside heading */}
+              <div className="lg:hidden shrink-0 pb-0.5">
                 <ThinkerLightbulbDoodle
                   isPhone
                   accent={(personal.aboutChapterColor || personal.aboutPersonaColor || "#f59e0b").trim()}
                 />
-              </span>
-            </SketchSectionTitle>
-            <SketchAccentUnderline
-              accent={(personal.aboutChapterColor || personal.aboutPersonaColor || "#f59e0b").trim()}
-              fallbackAccent="#f59e0b"
-            />
+              </div>
+            </div>
             <p className="text-xs sm:text-sm font-mono text-stone-700 dark:text-stone-300 leading-relaxed">
               {personal.aboutSubtitle || "Curious mind blending machine learning fundamentals with expressive software architecture. Here is who I am, how I build, and where I am headed."}
             </p>
           </div>
 
           {/* On laptop & desktop: keep the right-hand Thinker Doodle with speech bubble */}
-          <div className="hidden lg:block self-start lg:self-end">
+          <div className="hidden lg:block self-start lg:self-end shrink-0">
             <ThinkerLightbulbDoodle
               accent={(personal.aboutChapterColor || personal.aboutPersonaColor || "#f59e0b").trim()}
             />
@@ -2094,23 +2133,33 @@ export function AboutSection({ id = "about" }: { id?: string }) {
       {/* ── TECHNICAL ARSENAL ── */}
       <div className="space-y-6 pt-4">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-black/10 dark:border-white/10">
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <span className="sketch-stamp font-black">
-                {(personal?.skillsBadge || "CORE CAPABILITIES").trim()}
-              </span>
-              <span className="font-mono text-xs font-black uppercase text-stone-500 dark:text-stone-400">
-                {`// ${(personal?.skillsHeading || "TECHNICAL ARSENAL").trim()}`}
-              </span>
+          <div className="space-y-1.5 min-w-0 flex-1">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap min-w-0">
+                <span className="sketch-stamp font-black">
+                  {(personal?.skillsBadge || "CORE CAPABILITIES").trim()}
+                </span>
+                <span className="font-mono text-xs font-black uppercase text-stone-500 dark:text-stone-400">
+                  {`// ${(personal?.skillsHeading || "TECHNICAL ARSENAL").trim()}`}
+                </span>
+              </div>
+              <div className="sm:hidden shrink-0">
+                <ToolkitGearDoodle
+                  isPhone
+                  accent={(personal.aboutChapterColor || personal.aboutPersonaColor || "#f59e0b").trim()}
+                />
+              </div>
             </div>
             <p className="text-xs sm:text-sm font-mono text-stone-600 dark:text-stone-400 max-w-2xl">
               {(personal?.skillsSubtitle || "").trim() ||
                 "Languages, frameworks, data tools, and core foundations powering my projects and research."}
             </p>
           </div>
-          <ToolkitGearDoodle
-            accent={(personal.aboutChapterColor || personal.aboutPersonaColor || "#f59e0b").trim()}
-          />
+          <div className="hidden sm:block shrink-0">
+            <ToolkitGearDoodle
+              accent={(personal.aboutChapterColor || personal.aboutPersonaColor || "#f59e0b").trim()}
+            />
+          </div>
         </div>
 
         {(!skills || skills.length === 0) ? (
@@ -2207,16 +2256,24 @@ export function AboutSection({ id = "about" }: { id?: string }) {
 
             return (
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-black/10 dark:border-white/10">
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-2.5 flex-wrap">
-                    <span className="sketch-stamp font-black">
-                      {expEyebrow || "EXPERIENCE & CREDENTIALS"}
-                    </span>
-                    {expTitle && (
-                      <span className="font-mono text-xs font-black uppercase text-stone-500 dark:text-stone-400">
-                        {`// ${expTitle}`}
+                <div className="space-y-1.5 min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap min-w-0">
+                      <span className="sketch-stamp font-black">
+                        {expEyebrow || "EXPERIENCE & CREDENTIALS"}
                       </span>
-                    )}
+                      {expTitle && (
+                        <span className="font-mono text-xs font-black uppercase text-stone-500 dark:text-stone-400">
+                          {`// ${expTitle}`}
+                        </span>
+                      )}
+                    </div>
+                    <div className="sm:hidden shrink-0">
+                      <JourneyRouteDoodle
+                        isPhone
+                        accent={activePassControlColor}
+                      />
+                    </div>
                   </div>
                   {expSubtitle && (
                     <p className="text-xs sm:text-sm font-mono text-stone-600 dark:text-stone-400 max-w-2xl">
@@ -2224,7 +2281,9 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                     </p>
                   )}
                 </div>
-                <JourneyRouteDoodle accent={activePassControlColor} />
+                <div className="hidden sm:block shrink-0">
+                  <JourneyRouteDoodle accent={activePassControlColor} />
+                </div>
               </div>
             );
           })()}

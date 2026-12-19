@@ -131,7 +131,7 @@ export function SketchAccentUnderline({
   const color = normalizeHex(accent, fallbackAccent);
   return (
     <svg
-      className={`${compact ? "w-36 sm:w-48 h-3" : "w-48 sm:w-64 h-3.5"} overflow-visible`}
+      className={`${compact ? "w-36 sm:w-48 h-3" : "w-44 sm:w-64 h-3.5"} max-w-full overflow-visible`}
       style={{ color }}
       viewBox="0 0 248 12"
       fill="none"

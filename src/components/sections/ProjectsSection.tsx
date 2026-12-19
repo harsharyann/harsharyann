@@ -16,18 +16,21 @@ import {
 } from "@/components/ui/ticket-plate"
 
 /** Hand-drawn Computer & Code Doodle matching the portfolio's sketchbook theme */
-function ProjectHeaderDoodle({ accent = "#6366f1" }: { accent?: string }) {
-  return (
-    <div className="relative inline-flex items-center shrink-0" aria-hidden="true">
-      <svg
-        viewBox="0 0 120 105"
-        className="w-20 h-20 sm:w-24 sm:h-24 drop-shadow-[2.5px_2.5px_0_rgba(0,0,0,0.16)] overflow-visible animate-doodle-float"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
+function ProjectHeaderDoodle({ accent = "#6366f1", isPhone = false }: { accent?: string; isPhone?: boolean }) {
+  const monitorSvg = (
+    <svg
+      viewBox="0 0 120 105"
+      className={
+        isPhone
+          ? "w-14 h-12 sm:w-16 sm:h-14 drop-shadow-[2px_2px_0_rgba(0,0,0,0.16)] overflow-visible animate-doodle-float"
+          : "w-20 h-20 sm:w-24 sm:h-24 drop-shadow-[2.5px_2.5px_0_rgba(0,0,0,0.16)] overflow-visible animate-doodle-float"
+      }
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
         {/* Floating sketchbook sparkles, bolt & dots */}
         <path d="M 16 18 L 18 11 L 20 18 L 27 20 L 20 22 L 18 29 L 16 22 L 9 20 Z" fill={accent} stroke="none" />
         <path d="M 60 6 L 55 15 L 61 15 L 57 24" stroke="#f59e0b" strokeWidth="2.4" />
@@ -90,7 +93,20 @@ function ProjectHeaderDoodle({ accent = "#6366f1" }: { accent?: string }) {
         <line x1="40" y1="94" x2="50" y2="94" stroke="#312e81" className="dark:stroke-indigo-200" strokeWidth="1.6" />
         <line x1="55" y1="94" x2="67" y2="94" stroke="#312e81" className="dark:stroke-indigo-200" strokeWidth="1.6" />
         <line x1="72" y1="94" x2="80" y2="94" stroke="#312e81" className="dark:stroke-indigo-200" strokeWidth="1.6" />
-      </svg>
+    </svg>
+  )
+
+  if (isPhone) {
+    return (
+      <div className="relative inline-flex items-center shrink-0" aria-hidden="true">
+        {monitorSvg}
+      </div>
+    )
+  }
+
+  return (
+    <div className="relative inline-flex items-center shrink-0" aria-hidden="true">
+      {monitorSvg}
 
       <div
         className="hidden sm:block ml-2 px-3 py-1.5 bg-indigo-100 dark:bg-stone-800 border-2 border-black dark:border-white rounded-xl shadow-[3px_3px_0_#000] dark:shadow-[3px_3px_0_#fff] text-xs font-bold rotate-[2deg] animate-doodle-float-reverse transition-all duration-300 hover:rotate-0 hover:scale-105 cursor-default"
@@ -113,7 +129,6 @@ export function ProjectsSection({ id = "projects" }: { id?: string }) {
     : []
   ).filter((item) => item.isVisible !== false)
 
-  const [activeCategory, setActiveCategory] = useState("All")
   const [deckIndex, setDeckIndex] = useState(0)
   const [viewOverride, setViewOverride] = useState<"auto" | "deck" | "grid">("auto")
 
@@ -128,32 +143,7 @@ export function ProjectsSection({ id = "projects" }: { id?: string }) {
   const showSplats = false
   const tilt = 3
 
-  const dynamicCategoryNames = React.useMemo(() => {
-    const fromProjects = Array.from(
-      new Set((projectsList || []).map((item) => item.category?.trim())),
-    ).filter(Boolean) as string[]
-    return fromProjects
-  }, [projectsList])
-
-  const effectiveCategory =
-    activeCategory === "All" || dynamicCategoryNames.includes(activeCategory)
-      ? activeCategory
-      : "All"
-
-  const categories = React.useMemo(() => {
-    return [
-      { label: "All", name: "ALL PROJECTS" },
-      ...dynamicCategoryNames.map((name) => ({
-        label: name,
-        name: name.toUpperCase(),
-      })),
-    ]
-  }, [dynamicCategoryNames])
-
-  const filtered =
-    effectiveCategory === "All"
-      ? projectsList
-      : projectsList.filter((item) => item.category === effectiveCategory)
+  const filtered = projectsList
 
   const safeIdx = filtered.length > 0 ? Math.min(deckIndex, filtered.length - 1) : 0
   const currentProject = filtered[safeIdx]
@@ -205,15 +195,23 @@ export function ProjectsSection({ id = "projects" }: { id?: string }) {
       {/* ── SKETCHBOOK HEADER WITH HAND-DRAWN WAVY UNDERLINE ── */}
       <div className="pb-6 border-b-2 border-dashed border-black/25 dark:border-white/20 space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="space-y-2.5 max-w-2xl">
-            <SketchSectionTitle
-              text={p?.projectsHeading || "Projects and Builds"}
-              accent={sectionAccent}
-              fallbackAccent="#6366f1"
-              className="text-3xl sm:text-5xl font-black uppercase tracking-tight text-black dark:text-white font-hero-heading inline-flex items-center gap-2.5 flex-wrap"
-            />
+          <div className="space-y-2.5 lg:max-w-2xl">
+            <div className="flex items-end justify-between gap-3">
+              <div className="min-w-0 flex-1 space-y-2.5">
+                <SketchSectionTitle
+                  text={p?.projectsHeading || "Projects and Builds"}
+                  accent={sectionAccent}
+                  fallbackAccent="#6366f1"
+                  className="text-3xl sm:text-5xl font-black uppercase tracking-tight leading-[1.08] text-black dark:text-white font-hero-heading"
+                />
 
-            <SketchAccentUnderline accent={sectionAccent} fallbackAccent="#6366f1" />
+                <SketchAccentUnderline accent={sectionAccent} fallbackAccent="#6366f1" />
+              </div>
+
+              <div className="lg:hidden shrink-0 pb-0.5">
+                <ProjectHeaderDoodle isPhone accent={sectionAccent} />
+              </div>
+            </div>
 
             <p className="text-xs sm:text-sm font-mono text-stone-700 dark:text-stone-300 leading-relaxed">
               {p?.projectsSubtitle ||
@@ -221,78 +219,37 @@ export function ProjectsSection({ id = "projects" }: { id?: string }) {
             </p>
           </div>
 
-          <div className="hidden lg:block self-start lg:self-end">
+          <div className="hidden lg:block self-start lg:self-end shrink-0">
             <ProjectHeaderDoodle accent={sectionAccent} />
           </div>
         </div>
 
-        {/* ── CLEAN NEO-BRUTALIST FILTER PILLS + VIEW ALL / DECK SWITCHER ── */}
-        {projectsList.length > 0 && (categories.length > 2 || filtered.length > 1) && (
-          <div className="pt-2 flex flex-wrap items-center justify-between gap-3 font-mono text-xs uppercase">
-            <div className="flex flex-wrap items-center gap-2">
-              {categories.length > 2 &&
-                categories.map((cat) => {
-                  const count =
-                    cat.label === "All"
-                      ? projectsList.length
-                      : projectsList.filter((item) => item.category === cat.label).length
-                  const isActive = effectiveCategory === cat.label
-
-                  return (
-                    <button
-                      key={cat.label}
-                      type="button"
-                      onClick={() => {
-                        setActiveCategory(cat.label)
-                        setDeckIndex(0)
-                      }}
-                      className={`px-3.5 py-1 rounded-full border-2 border-black dark:border-white font-black tracking-wider transition-all duration-150 cursor-pointer inline-flex items-center gap-1.5 ${
-                        isActive
-                          ? "-translate-y-[1px]"
-                          : "bg-white text-black dark:bg-[#11121c] dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_rgba(255,255,255,0.4)]"
-                      }`}
-                      style={
-                        isActive
-                          ? {
-                              backgroundColor: sectionAccent,
-                              color: accentFg,
-                              boxShadow: isCrimson ? "2.5px 2.5px 0 #fff" : "2.5px 2.5px 0 #000",
-                            }
-                          : undefined
-                      }
-                    >
-                      <span>{cat.name}</span>
-                      <span className="text-[10px] opacity-80 font-bold">({count})</span>
-                    </button>
-                  )
-                })}
-            </div>
-
-            {filtered.length > 1 && (
-              <div className="flex items-center gap-2 ml-auto">
-                {viewMode === "deck" && (
-                  <div className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full border-2 border-black dark:border-white bg-white dark:bg-[#11121c] shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_rgba(255,255,255,0.4)]">
-                    <button
-                      type="button"
-                      onClick={goPrev}
-                      aria-label="Previous project"
-                      className="p-1 rounded-full hover:bg-black/8 dark:hover:bg-white/10 cursor-pointer"
-                    >
-                      <ArrowLeft className="w-3.5 h-3.5" />
-                    </button>
-                    <span className="px-1.5 font-mono text-[10.5px] font-black tabular-nums">
-                      {String(safeIdx + 1).padStart(2, "0")}/{String(filtered.length).padStart(2, "0")}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={goNext}
-                      aria-label="Next project"
-                      className="p-1 rounded-full hover:bg-black/8 dark:hover:bg-white/10 cursor-pointer"
-                    >
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                )}
+        {/* ── VIEW ALL / DECK SWITCHER ── */}
+        {filtered.length > 1 && (
+          <div className="pt-2 flex flex-wrap items-center justify-end gap-2 font-mono text-xs uppercase">
+            {viewMode === "deck" && (
+              <div className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full border-2 border-black dark:border-white bg-white dark:bg-[#11121c] shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_rgba(255,255,255,0.4)]">
+                <button
+                  type="button"
+                  onClick={goPrev}
+                  aria-label="Previous project"
+                  className="p-1 rounded-full hover:bg-black/8 dark:hover:bg-white/10 cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                </button>
+                <span className="px-1.5 font-mono text-[10.5px] font-black tabular-nums">
+                  {String(safeIdx + 1).padStart(2, "0")}/{String(filtered.length).padStart(2, "0")}
+                </span>
+                <button
+                  type="button"
+                  onClick={goNext}
+                  aria-label="Next project"
+                  className="p-1 rounded-full hover:bg-black/8 dark:hover:bg-white/10 cursor-pointer"
+                >
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
 
                 <button
                   type="button"
@@ -315,8 +272,6 @@ export function ProjectsSection({ id = "projects" }: { id?: string }) {
                   {viewMode === "grid" ? <Ticket className="w-3.5 h-3.5" /> : <LayoutGrid className="w-3.5 h-3.5" />}
                   <span>{viewMode === "grid" ? "Single View" : `View All (${filtered.length})`}</span>
                 </button>
-              </div>
-            )}
           </div>
         )}
       </div>
