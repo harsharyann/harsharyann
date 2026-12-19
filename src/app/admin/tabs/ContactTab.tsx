@@ -12,7 +12,6 @@ import {
   EyeOff,
   Copy,
   ArrowUpRight,
-  Calendar,
 } from "lucide-react";
 import {
   BaseTabProps,
@@ -26,9 +25,6 @@ import { useTheme } from "@/components/ThemeProvider";
 import {
   contrastInk,
   hexToRgba,
-  resolveTicketAccent,
-  TicketBarcode,
-  TicketFrameCard,
 } from "@/components/ui/ticket-plate";
 import { SocialPlatformIcon } from "@/components/SocialIcons";
 import { resolveVisibleSocialLinks } from "@/lib/socialLinks";
@@ -598,144 +594,14 @@ export function ContactTab({
                 </p>
               </div>
 
-              {/* Mirrored Amber Electronic Mail Ticket Stub */}
+              {/* Integrated Cool Footer Live Preview (mirrors SiteFooter.tsx — zero ticket boxes) */}
               {(() => {
-                const variant = previewDark ? "crimson" : "paper";
                 const contactAccent = (portfolio.personal?.contactChapterColor || "#f43f5e").trim();
-                const emailAccent = resolveTicketAccent("email", "amber", variant, 1, contactAccent);
-                const emailBadgeFg = contrastInk(emailAccent);
-                const textPrimary = previewDark ? "text-white" : "text-black";
-                const textFaint = previewDark ? "text-stone-400" : "text-stone-500";
-                const borderInk = previewDark ? "border-white/80" : "border-black";
-                const emailValue = (portfolio.personal.email || "harsharyan@outlook.com").trim();
-                const emailBadge = (portfolio.personal.contactEmailLabel || "ELECTRONIC MAIL").trim();
-                const emailRuleStyle: React.CSSProperties = {
-                  borderColor: previewDark ? hexToRgba(emailAccent, 0.4) : "rgba(0,0,0,0.22)",
-                };
+                const accent = /^#[0-9a-fA-F]{6}$/.test(contactAccent) ? contactAccent : "#f43f5e";
+                const accentInk = contrastInk(accent);
+                const emailAccent = "#f59e0b";
+                const emailInk = contrastInk(emailAccent);
 
-                return (
-                  <div className="relative pt-2">
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none select-none absolute -top-0.5 left-6 z-30 w-12 h-3 rounded-[2px] border border-dashed border-black/45 dark:border-white/45 -rotate-[2deg]"
-                      style={{
-                        background: `repeating-linear-gradient(-45deg, ${hexToRgba(emailAccent, 0.48)}, ${hexToRgba(emailAccent, 0.48)} 4px, ${hexToRgba(emailAccent, 0.22)} 4px, ${hexToRgba(emailAccent, 0.22)} 8px)`,
-                      }}
-                    />
-
-                    <TicketFrameCard
-                      variant={variant}
-                      seedKey="contact-electronic-mail-ticket"
-                      accent={emailAccent}
-                      cornerRadius={14}
-                      plateMask="edges"
-                      plateOpacity={previewDark ? 0.3 : 0.18}
-                      splats={0}
-                      tilt={0}
-                      className="w-full"
-                      contentClassName="p-3 space-y-2.5 font-mono"
-                    >
-                      <div
-                        className="flex items-start justify-between gap-2 pb-2 border-b-[1.5px] border-dashed"
-                        style={emailRuleStyle}
-                      >
-                        <div className="flex items-center gap-1.5 flex-wrap min-w-0">
-                          <span
-                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border-[1.5px] ${borderInk} text-[8px] font-black uppercase tracking-[0.08em]`}
-                            style={{
-                              backgroundColor: emailAccent,
-                              color: emailBadgeFg,
-                              boxShadow: previewDark ? "1.5px 1.5px 0 #fff" : "1.5px 1.5px 0 #000",
-                            }}
-                          >
-                            <Mail className="w-2.5 h-2.5 shrink-0" />
-                            <span className="truncate">{emailBadge}</span>
-                          </span>
-                          <span className={`text-[7.5px] font-bold uppercase tracking-[0.1em] ${textFaint}`}>
-                            DIRECT
-                          </span>
-                        </div>
-
-                        <div className="w-[62px] shrink-0">
-                          <div className={textPrimary}>
-                            <TicketBarcode
-                              code={`MAIL-${emailValue}`}
-                              width={62}
-                              height={9}
-                              accent={emailAccent}
-                            />
-                          </div>
-                          <div className={`mt-0.5 flex justify-between text-[7px] font-black uppercase tracking-[0.1em] ${textFaint}`}>
-                            <span>AIRMAIL</span>
-                            <span>Nº 01</span>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div
-                        className="px-2.5 py-2 rounded-lg border-[1.5px] border-dashed flex items-center gap-2 min-w-0"
-                        style={{
-                          borderColor: previewDark ? hexToRgba(emailAccent, 0.5) : "rgba(0,0,0,0.28)",
-                          backgroundColor: previewDark ? "rgba(255,255,255,0.035)" : "rgba(0,0,0,0.02)",
-                        }}
-                      >
-                        <span
-                          className="w-1.5 h-1.5 rounded-full shrink-0"
-                          style={{ backgroundColor: emailAccent }}
-                        />
-                        <span className={`text-[10px] font-black truncate ${textPrimary}`}>
-                          {emailValue}
-                        </span>
-                      </div>
-
-                      <div className="flex items-center justify-end gap-1.5">
-                        <span
-                          className={`px-2 py-1 rounded-lg text-[8px] font-black uppercase inline-flex items-center gap-1 border-[1.5px] ${
-                            previewDark
-                              ? "bg-white text-black border-white"
-                              : "bg-black text-white border-black"
-                          }`}
-                          style={!previewDark ? { boxShadow: `1.5px 1.5px 0 ${emailAccent}` } : undefined}
-                        >
-                          <Copy className="w-2.5 h-2.5" />
-                          <span>Copy</span>
-                        </span>
-                        <span
-                          className={`px-2 py-1 rounded-lg text-[8px] font-black uppercase inline-flex items-center gap-0.5 border-[1.5px] ${borderInk}`}
-                          style={{
-                            backgroundColor: emailAccent,
-                            color: emailBadgeFg,
-                            boxShadow: previewDark ? "1.5px 1.5px 0 #fff" : "1.5px 1.5px 0 #000",
-                          }}
-                        >
-                          <span>Mail</span>
-                          <ArrowUpRight className="w-2.5 h-2.5" />
-                        </span>
-                      </div>
-                    </TicketFrameCard>
-                  </div>
-                );
-              })()}
-
-              {/* Mirrored Compact Ticket-Style Current Coordinates Card */}
-              {(() => {
-                const variant = previewDark ? "crimson" : "paper";
-                const contactAccent = (portfolio.personal?.contactChapterColor || "#f43f5e").trim();
-                const accent = resolveTicketAccent("station", contactAccent, variant, 0, contactAccent);
-                const badgeFg = contrastInk(accent);
-                const textPrimary = previewDark ? "text-white" : "text-black";
-                const textMuted = previewDark ? "text-stone-300" : "text-stone-700";
-                const textFaint = previewDark ? "text-stone-400" : "text-stone-500";
-                const borderInk = previewDark ? "border-white/80" : "border-black";
-                const ruleStyle: React.CSSProperties = {
-                  borderColor: previewDark ? hexToRgba(accent, 0.4) : "rgba(0,0,0,0.22)",
-                };
-
-                const previewTitle = (
-                  portfolio.personal?.contactCoordinatesTitle !== undefined
-                    ? portfolio.personal.contactCoordinatesTitle
-                    : "CURRENT COORDINATES"
-                ).trim();
                 const previewBadge = (
                   portfolio.personal?.currentStationBadge !== undefined
                     ? portfolio.personal.currentStationBadge
@@ -755,269 +621,193 @@ export function ContactTab({
                 const showPreviewRole =
                   portfolio.personal.showContactStationRole !== false &&
                   (Boolean(previewRole) || Boolean(previewOrg));
-                const previewTimezone = (
-                  portfolio.personal.currentTimezone !== undefined
-                    ? portfolio.personal.currentTimezone
-                    : "Asia/Kolkata (UTC+5:30 IST)"
-                ).trim();
                 const previewStatus = (
                   portfolio.personal.currentStatusNote !== undefined
                     ? portfolio.personal.currentStatusNote
                     : "Open for Opportunities & Collaborations"
                 ).trim();
-
-                return (
-                  <div className="relative pt-1.5">
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none select-none absolute -top-0.5 right-6 z-30 w-10 h-2.5 rounded-[2px] border border-dashed border-black/45 dark:border-white/45 rotate-[2deg]"
-                      style={{
-                        background: `repeating-linear-gradient(-45deg, ${hexToRgba(accent, 0.45)}, ${hexToRgba(accent, 0.45)} 4px, ${hexToRgba(accent, 0.2)} 4px, ${hexToRgba(accent, 0.2)} 8px)`,
-                      }}
-                    />
-
-                    <TicketFrameCard
-                      variant={variant}
-                      seedKey="contact-live-coordinates-station"
-                      accent={accent}
-                      cornerRadius={12}
-                      plateMask="edges"
-                      plateOpacity={previewDark ? 0.3 : 0.18}
-                      splats={0}
-                      tilt={0}
-                      className="w-full"
-                      contentClassName="p-3 space-y-2 font-mono"
-                    >
-                      {/* Compact Top Rail */}
-                      <div
-                        className="flex items-center justify-between gap-2 pb-1.5 border-b-[1.5px] border-dashed"
-                        style={ruleStyle}
-                      >
-                        <div className="flex items-center gap-1.5 min-w-0">
-                          {previewBadge ? (
-                            <span
-                              className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full border-[1.5px] ${borderInk} text-[7.5px] font-black uppercase tracking-[0.08em] shrink-0`}
-                              style={{
-                                backgroundColor: accent,
-                                color: badgeFg,
-                                boxShadow: previewDark ? "1px 1px 0 #fff" : "1px 1px 0 #000",
-                              }}
-                            >
-                              <span className="w-1.5 h-1.5 rounded-full bg-current" />
-                              <span>{previewBadge}</span>
-                            </span>
-                          ) : (
-                            <span className={`text-[7.5px] font-black uppercase ${textFaint}`}>
-                              CH. 04
-                            </span>
-                          )}
-                          <span className={`text-[7px] font-bold uppercase tracking-[0.08em] truncate ${textFaint}`}>
-                            STATION STUB
-                          </span>
-                        </div>
-                        <div className="w-[60px] shrink-0">
-                          <div className={textPrimary}>
-                            <TicketBarcode
-                              code={`STATION-${previewLocation || "HQ"}-${portfolio.personal.currentTimezoneIana || "IST"}`}
-                              width={60}
-                              height={8}
-                              accent={accent}
-                            />
-                          </div>
-                          <div className={`mt-0.5 flex justify-between text-[6.5px] font-black uppercase tracking-[0.08em] ${textFaint}`}>
-                            <span>READY</span>
-                            <span>Nº 04</span>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Headline */}
-                      {previewTitle && (
-                        <div className="flex items-center gap-1.5">
-                          <span
-                            className={`inline-flex items-center justify-center w-5 h-5 rounded-md border-[1.5px] ${borderInk} shrink-0`}
-                            style={{
-                              backgroundColor: hexToRgba(accent, previewDark ? 0.18 : 0.12),
-                              color: accent,
-                            }}
-                          >
-                            <MapPin className="w-2.5 h-2.5" />
-                          </span>
-                          <div className="min-w-0">
-                            <span className={`block text-[11px] font-black uppercase tracking-tight truncate ${textPrimary}`}>
-                              {previewTitle}
-                            </span>
-                            <span
-                              className="block h-[2px] w-8 rounded-full"
-                              style={{ backgroundColor: accent }}
-                            />
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Compact 2-col Stub Fields */}
-                      {(Boolean(previewLocation) || showPreviewRole) && (
-                        <div
-                          className={`grid ${
-                            previewLocation && showPreviewRole ? "grid-cols-2" : "grid-cols-1"
-                          } rounded-lg border-[1.5px] border-dashed overflow-hidden`}
-                          style={{
-                            borderColor: previewDark ? hexToRgba(accent, 0.45) : "rgba(0,0,0,0.28)",
-                            backgroundColor: previewDark ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.02)",
-                          }}
-                        >
-                          {Boolean(previewLocation) && (
-                            <div className="px-2 py-1.5 min-w-0">
-                              <span className={`block text-[7px] font-black uppercase tracking-wider ${textFaint}`}>
-                                Location
-                              </span>
-                              <span className={`text-[9px] font-black truncate block ${textPrimary}`}>
-                                {previewLocation}
-                              </span>
-                            </div>
-                          )}
-                          {showPreviewRole && (
-                            <div
-                              className={`px-2 py-1.5 min-w-0 ${
-                                previewLocation ? "border-l-[1.5px] border-dashed" : ""
-                              }`}
-                              style={ruleStyle}
-                            >
-                              <span className={`block text-[7px] font-black uppercase tracking-wider ${textFaint}`}>
-                                Station / Role
-                              </span>
-                              <span className={`text-[9px] font-black truncate block ${textPrimary}`}>
-                                {previewRole}
-                                {previewOrg ? `${previewRole ? " " : ""}@${previewOrg}` : ""}
-                              </span>
-                            </div>
-                          )}
-                        </div>
-                      )}
-
-                      {/* Compact Clock + Date Pill */}
-                      <div
-                        className="pt-1.5 border-t-[1.5px] border-dashed space-y-1"
-                        style={ruleStyle}
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className={`text-[7px] font-black uppercase tracking-[0.1em] ${textFaint}`}>
-                            Local Clock
-                          </span>
-                          {previewTimezone && (
-                            <span className={`text-[7px] font-bold truncate max-w-[120px] ${textMuted}`}>
-                              {previewTimezone}
-                            </span>
-                          )}
-                        </div>
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-1.5 min-w-0">
-                            <span
-                              className={`inline-flex items-center justify-center w-5 h-5 rounded-md border-[1.5px] ${borderInk} shrink-0`}
-                              style={{ backgroundColor: accent, color: badgeFg }}
-                            >
-                              <Clock className="w-2.5 h-2.5" />
-                            </span>
-                            <span className={`text-xs font-black tabular-nums ${textPrimary}`}>
-                              {currentTime || "12:00:00"}
-                            </span>
-                          </div>
-                          <span
-                            className={`px-1.5 py-0.5 rounded-md text-[7.5px] font-bold inline-flex items-center gap-1 border shrink-0 ${
-                              previewDark
-                                ? "border-white/25 text-stone-200 bg-white/[0.06]"
-                                : "border-black/75 text-black bg-white"
-                            }`}
-                          >
-                            <Calendar className="w-2.5 h-2.5" style={{ color: accent }} />
-                            <span>Live</span>
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Status */}
-                      {previewStatus && (
-                        <div
-                          className="pt-1.5 border-t-[1.5px] border-dashed flex items-center justify-between gap-2"
-                          style={ruleStyle}
-                        >
-                          <span className={`text-[7.5px] font-black uppercase tracking-wider ${textFaint}`}>
-                            Status
-                          </span>
-                          <span
-                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border-[1.5px] ${borderInk} text-[8px] font-black truncate ${
-                              previewDark ? "bg-white text-black" : "bg-black text-white"
-                            }`}
-                            style={{ boxShadow: `1.5px 1.5px 0 ${accent}` }}
-                          >
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
-                            <span className="truncate">{previewStatus}</span>
-                          </span>
-                        </div>
-                      )}
-                    </TicketFrameCard>
-                  </div>
-                );
-              })()}
-
-              {/* Ultra-Slim Footer Live Mini Preview (matches SiteFooter.tsx) */}
-              {(() => {
+                const emailValue = (portfolio.personal.email || "harsharyan@outlook.com").trim();
+                const emailBadge = (portfolio.personal.contactEmailLabel || "ELECTRONIC MAIL").trim();
                 const miniSocials = resolveVisibleSocialLinks(
                   portfolio.socialLinks,
                   portfolio.personal.email
                 );
+
                 return (
-                  <div
-                    className={`rounded-xl border px-3 py-2 space-y-1.5 transition-colors ${
-                      previewDark
-                        ? "bg-[#141724] text-[#F5F5F4] border-white/15"
-                        : "bg-white text-[#171717] border-black/15"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] shrink-0" />
-                        <span
-                          className="text-[11px] font-extrabold tracking-tight truncate"
-                          style={{ fontFamily: "'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif" }}
-                        >
-                          {portfolio.personal.footerBrandName || portfolio.personal.name || "HARSH ARYAN"}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-1 shrink-0">
-                        {miniSocials.slice(0, 4).map((item) => (
-                          <span
-                            key={item.id}
-                            className={`w-5 h-5 inline-flex items-center justify-center rounded border ${
-                              previewDark
-                                ? "bg-white/[0.05] border-white/15 text-stone-200"
-                                : "bg-stone-50 border-black/15 text-stone-800"
-                            }`}
-                          >
-                            <SocialPlatformIcon platform={item.platform} className="w-2.5 h-2.5" />
-                          </span>
-                        ))}
-                      </div>
+                  <div className="pt-2 border-t border-dashed border-current/20 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-[8.5px] font-black uppercase tracking-[0.14em] opacity-60">
+                        Site Footer · Live Preview
+                      </span>
+                      <span className="font-mono text-[8px] opacity-50">NO TICKETS</span>
                     </div>
+
                     <div
-                      className={`pt-1.5 border-t border-dashed flex items-center justify-between gap-2 font-mono text-[8px] ${
+                      className={`relative overflow-hidden rounded-xl border p-3 space-y-3 transition-colors ${
                         previewDark
-                          ? "border-white/15 text-stone-400"
-                          : "border-black/15 text-stone-500"
+                          ? "bg-[#121521] text-[#F5F5F4] border-white/15"
+                          : "bg-white text-[#171717] border-black/15"
                       }`}
                     >
-                      <span className="truncate">
-                        {portfolio.personal.footerTagline || "crafting with code & mathematics"}
-                      </span>
-                      <span
-                        className={`px-1.5 py-0.5 rounded-full border font-bold lowercase shrink-0 ${
-                          previewDark
-                            ? "border-white/15 bg-white/[0.04]"
-                            : "border-black/15 bg-stone-50"
-                        }`}
-                      >
-                        {portfolio.personal.footerEasterEggText || "socius"}
-                      </span>
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 opacity-[0.06]"
+                        style={{
+                          backgroundImage: "radial-gradient(currentColor 1px, transparent 1px)",
+                          backgroundSize: "14px 14px",
+                        }}
+                      />
+
+                      <div className="relative z-10 space-y-2.5 font-mono">
+                        {/* Telemetry Rail */}
+                        <div className="flex items-center justify-between gap-2 pb-2 border-b border-dashed border-current/15">
+                          <span
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[7.5px] font-black uppercase tracking-[0.08em]"
+                            style={{ backgroundColor: accent, color: accentInk }}
+                          >
+                            <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                            <span>{previewBadge || "LIVE STATION"}</span>
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-[9.5px] font-black tabular-nums">
+                            <Clock className="w-2.5 h-2.5" style={{ color: accent }} />
+                            <span>{currentTime || "12:00:00"}</span>
+                          </span>
+                        </div>
+
+                        {/* Brand + Status */}
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-1.5">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] shrink-0" />
+                            <span
+                              className="text-sm font-extrabold tracking-tight truncate"
+                              style={{ fontFamily: "'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif" }}
+                            >
+                              {portfolio.personal.footerBrandName || portfolio.personal.name || "HARSH ARYAN"}
+                            </span>
+                          </div>
+                          <div className="text-[8.5px] opacity-65 pl-3 truncate">
+                            {portfolio.personal.footerTagline || "crafting with code & mathematics"}
+                          </div>
+                          {previewStatus && (
+                            <div className="pl-3 pt-0.5">
+                              <span
+                                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[8px] font-black border max-w-full ${
+                                  previewDark ? "bg-white/[0.05] border-white/15" : "bg-stone-50 border-black/15"
+                                }`}
+                              >
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                                <span className="truncate">{previewStatus}</span>
+                              </span>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Coordinates + Role */}
+                        {(Boolean(previewLocation) || showPreviewRole) && (
+                          <div className="grid grid-cols-2 gap-2 pt-2 border-t border-dashed border-current/15">
+                            {Boolean(previewLocation) && (
+                              <div className="min-w-0">
+                                <span className="block text-[7px] font-black uppercase tracking-wider opacity-55">
+                                  Location
+                                </span>
+                                <span className="inline-flex items-center gap-1 text-[9px] font-black truncate max-w-full">
+                                  <MapPin className="w-2.5 h-2.5 shrink-0" style={{ color: accent }} />
+                                  <span className="truncate">{previewLocation}</span>
+                                </span>
+                              </div>
+                            )}
+                            {showPreviewRole && (
+                              <div className="min-w-0">
+                                <span className="block text-[7px] font-black uppercase tracking-wider opacity-55">
+                                  Role
+                                </span>
+                                <span className="block text-[9px] font-black truncate">
+                                  {previewRole}
+                                  {previewOrg ? `${previewRole ? " " : ""}@${previewOrg}` : ""}
+                                </span>
+                              </div>
+                            )}
+                          </div>
+                        )}
+
+                        {/* Email Row */}
+                        <div className="pt-2 border-t border-dashed border-current/15 space-y-1.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-1 text-[7px] font-black uppercase tracking-wider opacity-60">
+                              <Mail className="w-2.5 h-2.5" style={{ color: emailAccent }} />
+                              <span>{emailBadge}</span>
+                            </span>
+                            <span
+                              className="text-[6.5px] font-black uppercase px-1 py-0.5 rounded"
+                              style={{ backgroundColor: hexToRgba(emailAccent, 0.16), color: emailAccent }}
+                            >
+                              Direct
+                            </span>
+                          </div>
+                          <div className="text-[10px] font-black truncate">{emailValue}</div>
+                          <div className="flex items-center gap-1.5">
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[7.5px] font-black uppercase inline-flex items-center gap-1 ${
+                                previewDark ? "bg-white text-black" : "bg-black text-white"
+                              }`}
+                            >
+                              <Copy className="w-2 h-2" />
+                              <span>Copy</span>
+                            </span>
+                            <span
+                              className="px-2 py-0.5 rounded-full text-[7.5px] font-black uppercase inline-flex items-center gap-0.5"
+                              style={{ backgroundColor: emailAccent, color: emailInk }}
+                            >
+                              <span>Mail</span>
+                              <ArrowUpRight className="w-2 h-2" />
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Thematic Socials + Socius Rail */}
+                        <div className="pt-2 border-t border-dashed border-current/15 flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-1.5">
+                            {miniSocials.slice(0, 4).map((item) => {
+                              const pAccent =
+                                item.platform === "email"
+                                  ? emailAccent
+                                  : item.platform === "linkedin"
+                                    ? "#0ea5e9"
+                                    : item.platform === "github"
+                                      ? "#8b5cf6"
+                                      : accent;
+                              return (
+                                <span
+                                  key={item.id}
+                                  className={`w-6 h-6 inline-flex items-center justify-center rounded-md border-[1.5px] ${
+                                    previewDark
+                                      ? "bg-white/[0.04] border-white/30 text-stone-100"
+                                      : "bg-white border-black/80 text-stone-900"
+                                  }`}
+                                  style={{ boxShadow: `1.5px 1.5px 0 ${hexToRgba(pAccent, 0.85)}` }}
+                                >
+                                  <SocialPlatformIcon platform={item.platform} className="w-2.5 h-2.5" />
+                                </span>
+                              );
+                            })}
+                          </div>
+                          <span
+                            className={`inline-flex items-center gap-1 pl-2 pr-1.5 py-0.5 rounded-full border-[1.5px] text-[8px] font-black lowercase ${
+                              previewDark
+                                ? "border-white/30 bg-white/[0.04] text-stone-100"
+                                : "border-black/80 bg-white text-stone-900"
+                            }`}
+                            style={{ boxShadow: `1.5px 1.5px 0 ${hexToRgba(accent, 0.85)}` }}
+                          >
+                            <span
+                              className="w-1.5 h-1.5 rounded-full shrink-0"
+                              style={{ backgroundColor: accent }}
+                            />
+                            <span>{portfolio.personal.footerEasterEggText || "socius"}</span>
+                            <ArrowUpRight className="w-2 h-2" style={{ color: accent }} />
+                          </span>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 );
