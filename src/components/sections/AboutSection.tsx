@@ -28,126 +28,212 @@ import {
   ArrowRight,
   ArrowLeft,
   RotateCw,
+  Calendar,
 } from "lucide-react"
 import { SocialPlatformIcon } from "@/components/SocialIcons"
 import { resolveVisibleSocialLinks } from "@/lib/socialLinks"
 import { usePhotoPalette, hexToRgba } from "@/lib/colorExtractor"
 import { resolveSyncedQuickStats } from "@/lib/portfolioStats"
+import { formatExperiencePeriod } from "@/lib/experiencePeriod"
 
 /**
- * Handcrafted Bespoke Doodle #1 — The Thinker's Spark
+ * Handcrafted Bespoke Doodle #1 — The Thinker's Spark (Section-Adaptive)
  */
-function ThinkerLightbulbDoodle({ className = "", isPhone = false }: { className?: string; isPhone?: boolean }) {
+function ThinkerLightbulbDoodle({
+  className = "",
+  isPhone = false,
+  accent = "#f59e0b",
+}: {
+  className?: string;
+  isPhone?: boolean;
+  accent?: string;
+}) {
+  const safeAccent = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(accent.trim())
+    ? accent.trim()
+    : "#f59e0b";
+
+  const bulbSvg = (
+    <svg
+      viewBox="0 0 112 128"
+      className={
+        isPhone
+          ? "w-9 h-10 overflow-visible"
+          : "w-18 h-21 sm:w-21 sm:h-24 overflow-visible"
+      }
+      fill="none"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {/* Soft ambient halo tinted to the active section color */}
+      <circle
+        cx="56"
+        cy="54"
+        r="34"
+        fill={hexToRgba(safeAccent, 0.16)}
+        className="animate-spark-glow"
+        stroke="none"
+      />
+
+      {/* Animated pulsing light rays & mini sparkles */}
+      <g className="animate-bulb-rays">
+        <path d="M56 6 L56 15" stroke={safeAccent} strokeWidth="3.2" />
+        <path d="M23 19 L30 26" stroke={safeAccent} strokeWidth="3" />
+        <path d="M89 19 L82 26" stroke={safeAccent} strokeWidth="3" />
+        <path d="M12 52 L21 52" stroke={safeAccent} strokeWidth="3" />
+        <path d="M100 52 L91 52" stroke={safeAccent} strokeWidth="3" />
+        {/* Tiny playful 4-point star top-right */}
+        <path
+          d="M93 30 L94.8 34.2 L99 36 L94.8 37.8 L93 42 L91.2 37.8 L87 36 L91.2 34.2 Z"
+          fill={safeAccent}
+          stroke="none"
+        />
+      </g>
+
+      {/* Bulb glass body with soft adaptive fill */}
+      <path
+        d="M39 81 C27 72 22 57 25 43 C29 25 43 18 56 18 C69 18 83 25 87 43 C90 57 85 72 73 81 L71 92 C71 94 69 96 67 96 L45 96 C43 96 41 94 41 92 Z"
+        fill={hexToRgba(safeAccent, 0.34)}
+        stroke="var(--foreground)"
+        strokeWidth="2.8"
+      />
+
+      {/* Glossy glass highlight arc */}
+      <path
+        d="M36 44 C37 33 43 27 51 25"
+        stroke="rgba(255,255,255,0.82)"
+        strokeWidth="3.2"
+      />
+      <circle cx="35" cy="51" r="1.8" fill="rgba(255,255,255,0.75)" stroke="none" />
+
+      {/* Warm internal filament stem + glowing coil */}
+      <path
+        d="M47 95 L47 74 C47 68 42 66 43 60 M65 95 L65 74 C65 68 70 66 69 60"
+        stroke={safeAccent}
+        strokeWidth="1.9"
+        opacity="0.72"
+      />
+      <path
+        d="M44 37 Q48 31 52 37 Q56 31 60 37 Q64 31 68 37"
+        stroke={safeAccent}
+        strokeWidth="2.5"
+      />
+
+      {/* Cute expressive eyes looking slightly right toward the bubble */}
+      <circle cx="48" cy="53" r="3.6" fill="var(--foreground)" stroke="none" />
+      <circle cx="66" cy="53" r="3.6" fill="var(--foreground)" stroke="none" />
+      <circle cx="49.3" cy="51.6" r="1.3" fill="var(--surface)" stroke="none" />
+      <circle cx="67.3" cy="51.6" r="1.3" fill="var(--surface)" stroke="none" />
+
+      {/* Soft adaptive blush cheeks */}
+      <ellipse cx="42" cy="60" rx="3.4" ry="2" fill={hexToRgba(safeAccent, 0.6)} stroke="none" />
+      <ellipse cx="72" cy="60" rx="3.4" ry="2" fill={hexToRgba(safeAccent, 0.6)} stroke="none" />
+
+      {/* Happy curved smile */}
+      <path
+        d="M52 60 Q57 65 62 60"
+        stroke="var(--foreground)"
+        strokeWidth="2.2"
+      />
+
+      {/* Detailed screw base collar */}
+      <rect
+        x="42"
+        y="96"
+        width="28"
+        height="16"
+        rx="6"
+        fill="var(--surface)"
+        stroke="var(--foreground)"
+        strokeWidth="2.5"
+      />
+      <path d="M43 102 L69 102" stroke="var(--foreground)" strokeWidth="2.1" />
+      <path d="M44 107.5 L68 107.5" stroke="var(--foreground)" strokeWidth="2.1" />
+      {/* Bottom contact point */}
+      <path
+        d="M49 112 C49 117 63 117 63 112"
+        fill={safeAccent}
+        stroke="var(--foreground)"
+        strokeWidth="2.2"
+      />
+    </svg>
+  );
+
   if (isPhone) {
     return (
-      <div className={`relative inline-flex items-center align-middle animate-doodle-float ${className}`} aria-hidden="true">
-        <svg
-          viewBox="0 0 100 120"
-          className="w-8 h-10 drop-shadow-[1.5px_1.5px_0_rgba(0,0,0,0.15)] filter"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          {/* Glow rays with animated pulse */}
-          <g className="animate-bulb-rays">
-            <path d="M 50 8 L 50 18" stroke="#f59e0b" strokeWidth="2.8" />
-            <path d="M 22 20 L 30 28" stroke="#f59e0b" strokeWidth="2.8" />
-            <path d="M 78 20 L 70 28" stroke="#f59e0b" strokeWidth="2.8" />
-            <path d="M 12 52 L 22 52" stroke="#f59e0b" strokeWidth="2.8" />
-            <path d="M 88 52 L 78 52" stroke="#f59e0b" strokeWidth="2.8" />
-          </g>
-
-          {/* Bulb body with warm yellow fill */}
-          <path
-            d="M 32 76 C 22 68 18 55 20 42 C 24 24 38 18 50 18 C 62 18 76 24 80 42 C 82 55 78 68 68 76 L 68 88 L 32 88 Z"
-            fill="#fef08a"
-            stroke="#000000"
-            className="dark:stroke-white dark:fill-amber-300/40"
-            strokeWidth="2.6"
-          />
-
-          {/* Playful cartoon eyes looking right */}
-          <circle cx="44" cy="46" r="3.5" fill="#000000" className="dark:fill-white" stroke="none" />
-          <circle cx="58" cy="46" r="3.5" fill="#000000" className="dark:fill-white" stroke="none" />
-          <circle cx="45.5" cy="44.5" r="1.2" fill="#ffffff" stroke="none" />
-          <circle cx="59.5" cy="44.5" r="1.2" fill="#ffffff" stroke="none" />
-
-          {/* Happy little mouth */}
-          <path d="M 48 54 Q 51 58 54 54" stroke="#000000" className="dark:stroke-white" strokeWidth="2" fill="none" />
-
-          {/* Filament squiggle */}
-          <path
-            d="M 40 34 Q 45 28 50 34 Q 55 28 60 34"
-            stroke="#f59e0b"
-            strokeWidth="2.2"
-            fill="none"
-          />
-
-          {/* Screw base & contact point */}
-          <path d="M 36 94 L 64 94" stroke="#000000" className="dark:stroke-white" strokeWidth="2.4" />
-          <path d="M 39 100 L 61 100" stroke="#000000" className="dark:stroke-white" strokeWidth="2.4" />
-          <path d="M 44 106 L 56 106" stroke="#000000" className="dark:stroke-white" strokeWidth="2.4" />
-        </svg>
+      <div
+        className={`relative inline-flex items-center align-middle animate-doodle-float ${className}`}
+        aria-hidden="true"
+      >
+        {bulbSvg}
       </div>
     );
   }
 
   return (
-    <div className={`relative inline-flex items-center ${className}`} aria-hidden="true">
-      <div className="animate-doodle-float">
-        <svg
-          viewBox="0 0 100 120"
-          className="w-16 h-20 sm:w-20 sm:h-24 drop-shadow-[2px_2px_0_rgba(0,0,0,0.15)] filter"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
+    <div className={`relative inline-flex items-center gap-3 ${className}`} aria-hidden="true">
+      <div className="animate-doodle-float shrink-0">{bulbSvg}</div>
+
+      {/* Adaptive Neo-Brutalist Speech Bubble Sticker */}
+      <div
+        className="hidden sm:flex relative items-center gap-2 px-4 py-2 rounded-2xl border-[2px] border-[var(--border)] -rotate-[1.8deg] animate-doodle-float-reverse transition-all duration-200 hover:rotate-0 hover:-translate-y-0.5 cursor-default group/sticker"
+        style={{
+          backgroundColor: "var(--surface)",
+          backgroundImage: `linear-gradient(135deg, ${hexToRgba(safeAccent, 0.2)} 0%, ${hexToRgba(safeAccent, 0.08)} 100%)`,
+          boxShadow: `3.5px 3.5px 0 ${safeAccent}`,
+        }}
+      >
+        {/* Crisp Speech Bubble Tail pointing to the lightbulb */}
+        <span
+          aria-hidden="true"
+          className="absolute -left-[9px] top-1/2 -translate-y-1/2 w-3.5 h-3.5 rotate-45 border-l-[2px] border-b-[2px] border-[var(--border)] rounded-[1px]"
+          style={{
+            backgroundColor: "var(--surface)",
+            backgroundImage: `linear-gradient(135deg, ${hexToRgba(safeAccent, 0.2)} 0%, ${hexToRgba(safeAccent, 0.14)} 100%)`,
+          }}
+        />
+
+        {/* Mini Accent Dot */}
+        <span
+          aria-hidden="true"
+          className="w-2 h-2 rounded-full border border-[var(--border)] shrink-0"
+          style={{ backgroundColor: safeAccent }}
+        />
+
+        <span
+          className="text-[15.5px] font-bold tracking-wide text-[var(--foreground)] leading-none inline-flex items-center gap-1.5 whitespace-nowrap"
+          style={{ fontFamily: "'Patrick Hand', cursive" }}
         >
-          {/* Animated pulsing glow rays */}
-          <g className="animate-bulb-rays">
-            <path d="M 50 8 L 50 18" stroke="#f59e0b" strokeWidth="2.8" />
-            <path d="M 22 20 L 30 28" stroke="#f59e0b" strokeWidth="2.8" />
-            <path d="M 78 20 L 70 28" stroke="#f59e0b" strokeWidth="2.8" />
-            <path d="M 12 52 L 22 52" stroke="#f59e0b" strokeWidth="2.8" />
-            <path d="M 88 52 L 78 52" stroke="#f59e0b" strokeWidth="2.8" />
-          </g>
+          <span>curiosity</span>
+          <span
+            className="font-mono text-[13px] font-black leading-none px-1 py-0.5 rounded"
+            style={{
+              backgroundColor: hexToRgba(safeAccent, 0.26),
+              color: "var(--foreground)",
+            }}
+          >
+            &gt;
+          </span>
+          <span>complexity</span>
+        </span>
 
+        {/* Hand-drawn adaptive SVG sparkle (replaces duplicate emoji) */}
+        <svg
+          viewBox="0 0 24 24"
+          className="w-4 h-4 shrink-0 transition-transform duration-300 group-hover/sticker:scale-125 group-hover/sticker:rotate-12 animate-spark-glow"
+          fill="none"
+          aria-hidden="true"
+        >
           <path
-            d="M 32 76 C 22 68 18 55 20 42 C 24 24 38 18 50 18 C 62 18 76 24 80 42 C 82 55 78 68 68 76 L 68 88 L 32 88 Z"
-            fill="#fef08a"
-            stroke="#000000"
-            className="dark:stroke-white dark:fill-amber-300/30"
-            strokeWidth="2.6"
+            d="M12 2.5 L14.1 9.1 L20.8 11.2 L14.1 13.3 L12 20 L9.9 13.3 L3.2 11.2 L9.9 9.1 Z"
+            fill={safeAccent}
+            stroke="var(--foreground)"
+            strokeWidth="1.6"
+            strokeLinejoin="round"
           />
-
-          <circle cx="44" cy="46" r="3.5" fill="#000000" className="dark:fill-white" stroke="none" />
-          <circle cx="58" cy="46" r="3.5" fill="#000000" className="dark:fill-white" stroke="none" />
-          <circle cx="45.5" cy="44.5" r="1.2" fill="#ffffff" stroke="none" />
-          <circle cx="59.5" cy="44.5" r="1.2" fill="#ffffff" stroke="none" />
-
-          <path d="M 48 54 Q 51 58 54 54" stroke="#000000" className="dark:stroke-white" strokeWidth="2" fill="none" />
-          <path d="M 40 34 Q 45 28 50 34 Q 55 28 60 34" stroke="#f59e0b" strokeWidth="2.2" fill="none" />
-
-          <path d="M 36 94 L 64 94" stroke="#000000" className="dark:stroke-white" strokeWidth="2.4" />
-          <path d="M 39 100 L 61 100" stroke="#000000" className="dark:stroke-white" strokeWidth="2.4" />
-          <path d="M 44 106 L 56 106" stroke="#000000" className="dark:stroke-white" strokeWidth="2.4" />
         </svg>
       </div>
-
-      <div
-        className="hidden sm:block ml-2 px-3 py-1.5 bg-amber-100 dark:bg-stone-800 border-2 border-black dark:border-white rounded-xl shadow-[3px_3px_0_#000] dark:shadow-[3px_3px_0_#fff] text-xs font-bold rotate-[-2deg] animate-doodle-float-reverse transition-all duration-300 hover:rotate-0 hover:scale-105 hover:shadow-[4px_4px_0_#000] dark:hover:shadow-[4px_4px_0_#fff] cursor-default group/sticker"
-        style={{ fontFamily: "'Patrick Hand', cursive" }}
-      >
-        <span className="text-amber-950 dark:text-amber-200 text-sm inline-flex items-center gap-1.5">
-          <span>curiosity &gt; complexity</span>
-          <span className="inline-block transition-transform duration-300 group-hover/sticker:scale-125 group-hover/sticker:rotate-12 animate-spark-glow">💡</span>
-        </span>
-      </div>
     </div>
-  )
+  );
 }
 
 /**
@@ -846,11 +932,12 @@ export function AboutSection({ id = "about" }: { id?: string }) {
   const selectWorkPass = React.useCallback((stopId: string, scrollToDetails = false) => {
     setSelectedBadgeStopId(stopId)
     if (typeof window !== "undefined" && window.innerWidth < 768) {
-      passItemRefs.current[stopId]?.scrollIntoView({
-        behavior: "smooth",
-        inline: "center",
-        block: "nearest",
-      })
+      const rack = passRackRef.current
+      const el = passItemRefs.current[stopId]
+      if (rack && el) {
+        const targetLeft = el.offsetLeft - (rack.clientWidth - el.clientWidth) / 2
+        rack.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" })
+      }
     }
     if (scrollToDetails) {
       detailsPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" })
@@ -923,10 +1010,19 @@ export function AboutSection({ id = "about" }: { id?: string }) {
               <span>{personal.aboutHeading || "Behind the Terminal"}</span>
               {/* On phone: Cute idea spark doodle placed directly next to 'TERMINAL' */}
               <span className="inline-flex lg:hidden shrink-0 -mt-1 sm:-mt-2">
-                <ThinkerLightbulbDoodle isPhone />
+                <ThinkerLightbulbDoodle
+                  isPhone
+                  accent={(personal.aboutChapterColor || personal.aboutPersonaColor || "#f59e0b").trim()}
+                />
               </span>
             </h2>
-            <svg className="w-48 sm:w-64 h-3 text-amber-500 overflow-visible" viewBox="0 0 240 10" fill="none" aria-hidden="true">
+            <svg
+              className="w-48 sm:w-64 h-3 overflow-visible"
+              style={{ color: (personal.aboutChapterColor || personal.aboutPersonaColor || "#f59e0b").trim() }}
+              viewBox="0 0 240 10"
+              fill="none"
+              aria-hidden="true"
+            >
               <path d="M 2 6 Q 40 1 80 6 Q 120 11 160 5 Q 200 1 238 6" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" />
             </svg>
             <p className="text-xs sm:text-sm font-mono text-stone-700 dark:text-stone-300 leading-relaxed">
@@ -936,7 +1032,9 @@ export function AboutSection({ id = "about" }: { id?: string }) {
 
           {/* On laptop & desktop: keep the right-hand Thinker Doodle with speech bubble */}
           <div className="hidden lg:block self-start lg:self-end">
-            <ThinkerLightbulbDoodle />
+            <ThinkerLightbulbDoodle
+              accent={(personal.aboutChapterColor || personal.aboutPersonaColor || "#f59e0b").trim()}
+            />
           </div>
         </div>
       </div>
@@ -1937,10 +2035,10 @@ export function AboutSection({ id = "about" }: { id?: string }) {
             <div className="p-10 rounded-2xl border border-dashed border-black/15 dark:border-white/15 text-center space-y-2 font-mono">
               <Briefcase className="w-5 h-5 mx-auto text-stone-400" />
               <p className="text-xs font-medium text-stone-600 dark:text-stone-300">
-                No work experiences added yet.
+                No work experiences published yet.
               </p>
               <p className="text-[11px] text-stone-400">
-                Add roles from Admin → Work &amp; Journey.
+                Verified internships, research positions, and roles will appear here.
               </p>
             </div>
           ) : (
@@ -1950,13 +2048,8 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                 <div
                   ref={passRackRef}
                   onScroll={handlePassRackScroll}
-                  className={`flex flex-nowrap overflow-x-auto snap-x snap-mandatory gap-4 px-6 -mx-4 pb-8 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden md:overflow-visible md:px-0 md:mx-0 md:pb-4 md:grid md:gap-6 items-start ${
-                    orderedJourneyStops.length === 1
-                      ? "md:grid-cols-1 md:max-w-sm md:mx-auto"
-                      : orderedJourneyStops.length === 2
-                        ? "md:grid-cols-2 md:max-w-4xl md:mx-auto"
-                        : "md:grid-cols-2 xl:grid-cols-3"
-                  }`}
+                  className="flex flex-nowrap overflow-x-auto overflow-y-hidden overscroll-x-contain snap-x snap-mandatory gap-4 px-5 -mx-4 pb-6 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden md:overflow-visible md:px-0 md:mx-0 md:pb-3 md:flex-wrap md:justify-center md:gap-7 lg:gap-9 items-start"
+                  style={{ WebkitOverflowScrolling: "touch" }}
                 >
                   {orderedJourneyStops.map((exp, idx) => {
                     const stopId = exp.id || `stop-${idx}`
@@ -1967,6 +2060,11 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                       exp.description || "",
                       exp.highlights
                     )
+                    const formattedPeriod = formatExperiencePeriod(exp.period, isCurr)
+                    const passAccent =
+                      (exp.ribbonColor || "").trim() || (isCurr ? "#059669" : "#b59a6c")
+                    const summaryText = (exp.description || "").trim()
+                    const topOutcome = passDistinctHighlights[0] || ""
 
                     const passCanFlip =
                       exp.enableFlipOverride ?? (personal?.enableWorkPassFlip !== false)
@@ -1981,18 +2079,18 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                         ref={(el) => {
                           passItemRefs.current[stopId] = el
                         }}
-                        className={`relative flex flex-col items-center snap-center shrink-0 md:shrink md:w-auto md:max-w-none ${
+                        className={`relative flex flex-col items-center snap-center shrink-0 md:shrink ${
                           orderedJourneyStops.length === 1
-                            ? "w-full max-w-[320px] mx-auto"
-                            : "w-[82vw] max-w-[300px]"
+                            ? "w-full max-w-[330px] mx-auto"
+                            : "w-[84vw] max-w-[310px] md:w-[300px]"
                         }`}
                       >
-                      {/* Open-Air Hanging Lanyard Pass (Custom Ribbon Color or Green Present / Classic Archive) */}
+                      {/* Open-Air Hanging Lanyard Pass — Preserved Physics & Flip with Clear Front-Face Readability */}
                       <LanyardBadge
-                        height="410px"
-                        cardWidth={206}
+                        height="495px"
+                        cardWidth={268}
                         strapLabel={exp.company.toUpperCase()}
-                        strapText={`${(exp.type || "experience").toLowerCase()} · ${exp.period}`}
+                        strapText={`${(exp.type || "experience").toLowerCase()} · ${formattedPeriod}`}
                         strapColor={passStrapColor}
                         inkColor={passInkColor}
                         cardColor="#f7f4ec"
@@ -2000,43 +2098,50 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                         flipOnClick={isSelected && passCanFlip}
                         onSelect={() => selectWorkPass(stopId, false)}
                         front={
-                          <div className="relative h-full w-full bg-[#f7f4ec] dark:bg-[#11121c] dark-etch-surface text-[#141312] dark:text-[#f8fafc] flex flex-col justify-between p-4 pt-6 select-none transition-colors duration-300">
+                          <div className="relative h-full w-full bg-[#FAF8F3] dark:bg-[#191B26] text-[#171717] dark:text-[#F5F5F4] flex flex-col justify-between p-4 pt-5 select-none transition-colors duration-200">
                             {/* Subtle archival hairline inner frame */}
                             <div
                               aria-hidden="true"
-                              className="pointer-events-none absolute inset-2.5 rounded-[8px] border border-black/[0.08] dark:border-white/[0.14] border-dashed"
+                              className="pointer-events-none absolute inset-2 rounded-[10px] border border-black/[0.08] dark:border-white/[0.12] border-dashed"
                             />
 
                             {/* Top ribbon band (Custom Ribbon Color or Green Present / Classic Brass Past) */}
                             <div
                               className="absolute top-0 inset-x-0 h-1.5"
-                              style={{
-                                backgroundColor:
-                                  (exp.ribbonColor || "").trim() ||
-                                  (isCurr ? "#059669" : "rgba(181, 154, 108, 0.65)"),
-                              }}
+                              style={{ backgroundColor: passAccent }}
                             />
 
-                            {/* Top Meta Row */}
-                            <div className="relative space-y-3.5 pt-1">
-                              <div className="flex items-center justify-between gap-2 font-mono text-[8px] uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400">
-                                <span className="inline-flex items-center gap-1.5 font-semibold">
+                            {/* Top Block: Status, Company, Role, Dates, Summary & Measurable Highlight */}
+                            <div className="relative flex flex-col gap-2.5 pt-1 min-h-0">
+                              {/* Status & Type Row */}
+                              <div className="flex items-center justify-between gap-2">
+                                <span
+                                  className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full font-mono text-[9.5px] font-black uppercase tracking-[0.12em] leading-none border ${
+                                    isCurr
+                                      ? "bg-emerald-500/14 border-emerald-500/40 text-emerald-800 dark:text-emerald-300"
+                                      : "bg-stone-500/10 border-stone-500/25 text-stone-700 dark:text-stone-300"
+                                  }`}
+                                >
                                   {isCurr && (
                                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                                   )}
                                   <span>{isCurr ? "Current" : "Archive"}</span>
                                 </span>
+
+                                <span className="font-mono text-[9.5px] font-bold uppercase tracking-[0.12em] text-stone-600 dark:text-stone-400 truncate">
+                                  {exp.type || "Experience"}
+                                </span>
                               </div>
 
-                              {/* Wearer Portrait + Organization */}
+                              {/* Wearer Portrait + Stronger Company Name */}
                               <div className="flex items-center gap-2.5">
-                                <div className="relative w-9 h-9 rounded-full overflow-hidden border border-black/15 dark:border-white/25 bg-stone-200 dark:bg-[#181a28] shrink-0">
+                                <div className="relative w-10 h-10 rounded-full overflow-hidden border-[1.5px] border-black/20 dark:border-white/25 bg-stone-200 dark:bg-[#0D0E15] shrink-0">
                                   <Image
                                     src={aboutPhotoSrc}
                                     alt={personal?.name || "Harsh Aryan"}
                                     fill
                                     unoptimized
-                                    sizes="36px"
+                                    sizes="40px"
                                     className="object-cover"
                                     style={getPhotoFramingStyle(
                                       personal?.aboutPhotoZoom,
@@ -2046,51 +2151,106 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                                     onError={markAboutPhotoFailed}
                                   />
                                 </div>
-                                <div className="min-w-0">
-                                  <div className="font-mono text-[8.5px] font-semibold uppercase tracking-[0.14em] text-[#8c7144] dark:text-[#d4b886] truncate">
+                                <div className="min-w-0 flex-1">
+                                  <div
+                                    className="font-mono text-[12px] font-black uppercase tracking-[0.06em] leading-tight truncate text-[#171717] dark:text-[#F5F5F4]"
+                                    title={exp.company}
+                                  >
                                     {exp.company}
                                   </div>
-                                  <div className="font-mono text-[8px] uppercase tracking-wider text-stone-500 dark:text-stone-400 truncate">
-                                    {exp.type || "Experience"}
-                                  </div>
+                                  {exp.location && (
+                                    <div className="mt-0.5 inline-flex items-center gap-1 font-mono text-[10px] font-semibold text-stone-600 dark:text-stone-400 truncate max-w-full">
+                                      <MapPin className="w-2.5 h-2.5 shrink-0" style={{ color: passAccent }} />
+                                      <span className="truncate">{exp.location}</span>
+                                    </div>
+                                  )}
                                 </div>
                               </div>
 
-                              {/* Role Heading */}
-                              <div className="space-y-2 pt-0.5">
-                                <div
-                                  className="w-6 h-[1.5px]"
-                                  style={{
-                                    backgroundColor:
-                                      (exp.ribbonColor || "").trim() ||
-                                      (isCurr ? "#10b981" : "#b59a6c"),
-                                  }}
-                                />
-                                <h4 className="font-['Space_Grotesk'] text-[18px] font-bold tracking-tight leading-[1.12] text-[#111318] dark:text-white line-clamp-2">
+                              {/* Role Title */}
+                              <div className="space-y-1.5">
+                                <h4
+                                  className="text-[19px] font-extrabold tracking-[-0.025em] leading-[1.12] text-[#171717] dark:text-white line-clamp-2"
+                                  style={{ fontFamily: "'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif" }}
+                                >
                                   {exp.role}
                                 </h4>
-                                <p className="font-mono text-[8.5px] text-stone-500 dark:text-stone-400 tracking-wide">
-                                  {[exp.period, exp.location].filter(Boolean).join("  ·  ")}
-                                </p>
+
+                                {/* Prominent Dates Pill (No squinting!) */}
+                                <div
+                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border font-mono text-[10.5px] font-bold leading-none max-w-full"
+                                  style={{
+                                    backgroundColor: hexToRgba(passAccent, 0.1),
+                                    borderColor: hexToRgba(passAccent, 0.38),
+                                  }}
+                                >
+                                  <Calendar className="w-3 h-3 shrink-0" style={{ color: passAccent }} />
+                                  <span className="truncate text-[#171717] dark:text-[#F5F5F4]">
+                                    {formattedPeriod}
+                                  </span>
+                                </div>
                               </div>
+
+                              {/* Readable Role Summary (No Flip Needed!) */}
+                              {summaryText && (
+                                <p className="text-[11.5px] leading-[1.42] text-stone-700 dark:text-stone-300 line-clamp-2">
+                                  {summaryText}
+                                </p>
+                              )}
+
+                              {/* Key Outcome / Measurable Contribution Preview */}
+                              {topOutcome && (
+                                <div
+                                  className="rounded-lg border-l-[3px] px-2.5 py-1.5 bg-black/[0.03] dark:bg-white/[0.05] text-[10.5px] font-medium leading-[1.35] text-[#171717] dark:text-stone-200 line-clamp-2"
+                                  style={{ borderLeftColor: passAccent }}
+                                >
+                                  {topOutcome}
+                                </div>
+                              )}
+
+                              {/* Compact Skill Chips */}
+                              {passSkills.length > 0 && (
+                                <div className="flex flex-wrap items-center gap-1 pt-0.5">
+                                  {passSkills.slice(0, 3).map((sk) => (
+                                    <span
+                                      key={sk}
+                                      className="px-1.5 py-0.5 rounded bg-white dark:bg-[#0D0E15] border border-black/15 dark:border-white/15 font-mono text-[9px] font-bold text-stone-700 dark:text-stone-300 leading-none"
+                                    >
+                                      {sk}
+                                    </span>
+                                  ))}
+                                  {passSkills.length > 3 && (
+                                    <span className="font-mono text-[9px] font-bold text-stone-500 dark:text-stone-400">
+                                      +{passSkills.length - 3}
+                                    </span>
+                                  )}
+                                </div>
+                              )}
                             </div>
 
-                            {/* Classic Signature Footer */}
-                            <div className="relative pt-2.5 border-t border-black/10 dark:border-white/15 flex items-end justify-between gap-2">
-                              <div>
-                                <div className="font-signature text-lg leading-none text-[#141312] dark:text-white">
-                                  {personal?.name || "Harsh Aryan"}
-                                </div>
-                                <div className="font-mono text-[7px] uppercase tracking-[0.18em] text-stone-400 dark:text-stone-500 mt-1">
+                            {/* Signature Footer + Crisp Flip Cue */}
+                            <div className="relative pt-2 border-t border-black/10 dark:border-white/15 flex items-center justify-between gap-2 shrink-0">
+                              <div className="font-signature text-[17px] leading-none text-[#171717] dark:text-white truncate">
+                                {personal?.name || "Harsh Aryan"}
+                              </div>
+                              <span
+                                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-mono text-[9px] font-bold uppercase tracking-wider border shrink-0 ${
+                                  isSelected
+                                    ? "bg-[#171717] text-[#FDE047] border-[#171717] dark:bg-[#FDE047] dark:text-[#171717] dark:border-[#FDE047]"
+                                    : "bg-transparent border-black/15 dark:border-white/20 text-stone-600 dark:text-stone-300"
+                                }`}
+                              >
+                                {passCanFlip && isSelected && <RotateCw className="w-2.5 h-2.5" />}
+                                <span>
                                   {!passCanFlip
                                     ? isSelected
-                                      ? "Selected"
-                                      : "Tap to select"
+                                      ? "Active"
+                                      : "Select"
                                     : isSelected
-                                    ? "Tap to flip"
-                                    : "Tap to select"}
-                                </div>
-                              </div>
+                                      ? "Flip"
+                                      : "Details"}
+                                </span>
+                              </span>
                             </div>
                           </div>
                         }
@@ -2207,7 +2367,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                                 </span>
                               </span>
                               <span>·</span>
-                              <span>{activeBadgeExp.period}</span>
+                              <span>{formatExperiencePeriod(activeBadgeExp.period, isActiveBadgeCurr)}</span>
                               {activeBadgeExp.location && (
                                 <>
                                   <span>·</span>

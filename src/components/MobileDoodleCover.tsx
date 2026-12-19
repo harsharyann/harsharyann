@@ -243,8 +243,8 @@ export function MobileDoodleCover({
 
         {/* 3. Frosted Liquid Glass Veil + Subtle Architectural Drafting Grid */}
         <div
-          className={`absolute inset-0 backdrop-blur-2xl transition-colors duration-300 ${
-            isDark ? "bg-[#0D0E15]/60" : "bg-[#FAF8F3]/55"
+          className={`absolute inset-0 backdrop-blur-2xl transition-colors duration-200 ${
+            isDark ? "bg-[#0D0E15]/68" : "bg-[#FAF8F3]/60"
           }`}
         />
         <div
@@ -323,12 +323,12 @@ export function MobileDoodleCover({
               title={item.label}
               className={`${
                 isPreview ? "w-8 h-8" : "w-8 h-8 min-[380px]:w-9 min-[380px]:h-9"
-              } rounded-full border-[1.5px] border-black dark:border-white/80 flex items-center justify-center shadow-[2.5px_2.5px_0_#000] dark:shadow-[2.5px_2.5px_0_#fff] active:translate-y-0.5 transition-all ${
+              } rounded-full border-[1.5px] border-[var(--border)] flex items-center justify-center shadow-[2px_2px_0_var(--border)] active:translate-y-0.5 transition-all ${
                 item.platform === "linkedin"
-                  ? "bg-[#eff6ff] dark:bg-stone-900 text-[#0a66c2] dark:text-sky-400"
+                  ? "bg-[#eff6ff] dark:bg-[#191B26] text-[#0a66c2] dark:text-[#06B6D4]"
                   : item.platform === "email"
-                    ? "bg-[#fff1f2] dark:bg-stone-900 text-rose-600 dark:text-rose-400"
-                    : "bg-[#fffdf8] dark:bg-stone-900 text-black dark:text-white"
+                    ? "bg-[#fff1f2] dark:bg-[#191B26] text-rose-600 dark:text-[#F472B6]"
+                    : "bg-[#FFFDFA] dark:bg-[#191B26] text-[#171717] dark:text-[#F5F5F4]"
               }`}
             >
               <SocialPlatformIcon platform={item.platform} className="w-3.5 h-3.5 min-[380px]:w-4 min-[380px]:h-4" />

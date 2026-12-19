@@ -180,7 +180,7 @@ export function CertificatesSection({ id = "certificates" }: { id?: string }) {
 
             <p className="text-xs sm:text-sm font-mono text-stone-700 dark:text-stone-300 leading-relaxed">
               {p?.certificatesSubtitle ||
-                "Verified academic achievements, hackathon laurels, and institutional recognitions issued as numbered archival ticket stubs."}
+                "Verified academic achievements, hackathon laurels, and institutional recognitions issued as numbered archival ticket cards."}
             </p>
           </div>
 

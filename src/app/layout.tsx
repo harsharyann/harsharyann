@@ -301,7 +301,7 @@ export default async function RootLayout({
   };
 
   return (
-    <html lang="en" className="bg-transparent text-black" suppressHydrationWarning>
+    <html lang="en" className="bg-transparent text-[var(--foreground)]" suppressHydrationWarning>
       <head>
         <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png" />
         <link rel="icon" type="image/x-icon" href="/favicon.ico" />
@@ -331,9 +331,11 @@ export default async function RootLayout({
                   if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
                     document.documentElement.classList.add('dark');
                     document.documentElement.classList.remove('light');
+                    document.documentElement.setAttribute('data-theme', 'dark');
                   } else {
                     document.documentElement.classList.add('light');
                     document.documentElement.classList.remove('dark');
+                    document.documentElement.setAttribute('data-theme', 'light');
                   }
                 } catch (e) {}
               })();

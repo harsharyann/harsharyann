@@ -145,7 +145,7 @@ export function SiteFooter() {
             <button
               type="button"
               onClick={scrollToTop}
-              className="h-8 inline-flex items-center gap-1 px-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-black border border-black shadow-[2px_2px_0_#000] hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer font-mono text-[10px] font-black uppercase"
+              className="h-8 inline-flex items-center gap-1 px-2.5 rounded-lg bg-[var(--brand-primary)] hover:opacity-90 text-[#171717] border border-[#171717] dark:border-[var(--border)] shadow-[2px_2px_0_#171717] dark:shadow-[2px_2px_0_var(--border)] hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer font-mono text-[10px] font-black uppercase"
               title="Return to Top"
               aria-label="Return to Top"
             >

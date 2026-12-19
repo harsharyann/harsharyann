@@ -674,10 +674,10 @@ export function CoverBackgroundLayer({ isDark }: { isDark: boolean }) {
 
       {/* ── 6. Ambient Studio Vignette ── */}
       <div
-        className="absolute inset-0 pointer-events-none transition-opacity duration-500"
+        className="absolute inset-0 pointer-events-none transition-opacity duration-200"
         style={{
           backgroundImage: isDark
-            ? "radial-gradient(ellipse at 50% 15%, rgba(30, 41, 59, 0.35) 0%, rgba(14, 15, 20, 0.6) 65%, rgba(7, 8, 13, 0.95) 100%)"
+            ? "radial-gradient(ellipse at 50% 15%, rgba(25, 27, 38, 0.28) 0%, rgba(13, 14, 21, 0.5) 65%, rgba(13, 14, 21, 0.76) 100%)"
             : "radial-gradient(ellipse at 50% 15%, rgba(255, 255, 255, 0.75) 0%, rgba(250, 248, 243, 0.3) 60%, rgba(235, 230, 220, 0.45) 100%)",
         }}
       />

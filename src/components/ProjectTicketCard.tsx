@@ -119,7 +119,7 @@ export function ProjectTicketCard({
 
             <div className="flex items-center justify-between gap-2">
               <div className={`font-mono text-[10px] font-black uppercase tracking-[0.18em] leading-snug ${textMuted}`}>
-                <div>PROJ STUB</div>
+                <div>PROJECT</div>
                 <div style={{ color: accent }}>Nº {num}</div>
               </div>
               <SparkleDoodle color={accent} className={`w-5 h-5 ${textPrimary} animate-spark-glow`} />
@@ -184,7 +184,7 @@ export function ProjectTicketCard({
             <div className="flex flex-wrap items-center justify-between gap-4 pb-3.5 border-b-2 border-dashed" style={ruleStyle}>
               <div className={`font-mono text-[10px] font-bold uppercase tracking-[0.14em] leading-tight ${textMuted}`}>
                 <div>VERIFIED BUILD</div>
-                <div className={textFaint}>{totalStr ? `STUB ${num} OF ${totalStr}` : `ARCHIVE Nº ${num}`}</div>
+                <div className={textFaint}>{totalStr ? `PROJECT ${num} OF ${totalStr}` : `ARCHIVE Nº ${num}`}</div>
               </div>
 
               {showBarcode && (

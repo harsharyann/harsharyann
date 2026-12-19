@@ -3,6 +3,7 @@
 import React from "react"
 import { ArrowUpRight } from "lucide-react"
 import type { Experience, PortfolioData } from "@/data/portfolioData"
+import { formatExperiencePeriod } from "@/lib/experiencePeriod"
 
 export type WorkPassBackMode = "auto" | "impact" | "overview" | "both" | "skills" | "custom"
 export type WorkPassBackLayout = "editorial" | "cards" | "dossier"
@@ -336,7 +337,7 @@ export function WorkPassBackFace({
                   <ArrowUpRight className="w-2.5 h-2.5" />
                 </a>
               ) : (
-                <span className={t.muted}>{exp.period}</span>
+                <span className={t.muted}>{formatExperiencePeriod(exp.period, exp.isCurrent)}</span>
               )}
               <span className={t.muted}>{canFlip ? "Tap to flip" : exp.type || "Pass"}</span>
             </div>

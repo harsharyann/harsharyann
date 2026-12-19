@@ -502,7 +502,7 @@ export default function LanyardBadge({
     }
 
     // ---- interaction -----------------------------------------------------
-    type Drag = { id: number; ox: number; oy: number; tx: number; ty: number; sx: number; sy: number; moved: boolean }
+    type Drag = { id: number; ox: number; oy: number; tx: number; ty: number; sx: number; sy: number; moved: boolean; isTouch: boolean }
     let drag: Drag | null = null
     const local = (e: PointerEvent) => {
       const r = root.getBoundingClientRect()
@@ -515,10 +515,17 @@ export default function LanyardBadge({
     flipRef.current = flip
     const onDown = (e: PointerEvent) => {
       if (e.button > 0) return
-      interactionRef.current.onSelect?.()
       const [x, y] = local(e)
       const T = pts[iT]
-      drag = { id: e.pointerId, ox: T.x - x, oy: T.y - y, tx: T.x, ty: T.y, sx: x, sy: y, moved: false }
+      const isTouch = e.pointerType === "touch"
+      // On touch devices, never capture or pin the card on pointerdown so native
+      // vertical page scrolling and horizontal rack swiping work seamlessly.
+      if (isTouch) {
+        drag = { id: e.pointerId, ox: 0, oy: 0, tx: T.x, ty: T.y, sx: x, sy: y, moved: false, isTouch: true }
+        return
+      }
+      interactionRef.current.onSelect?.()
+      drag = { id: e.pointerId, ox: T.x - x, oy: T.y - y, tx: T.x, ty: T.y, sx: x, sy: y, moved: false, isTouch: false }
       pts[iT].w = 0
       card.setPointerCapture(e.pointerId)
       card.style.cursor = "grabbing"
@@ -527,16 +534,35 @@ export default function LanyardBadge({
     const onMove = (e: PointerEvent) => {
       if (!drag || e.pointerId !== drag.id) return
       const [x, y] = local(e)
+      if (drag.isTouch) {
+        if (Math.hypot(x - drag.sx, y - drag.sy) > 8) drag.moved = true
+        return
+      }
       drag.tx = x + drag.ox
       drag.ty = y + drag.oy
       if (Math.hypot(x - drag.sx, y - drag.sy) > 5) drag.moved = true
     }
     const onUp = (e: PointerEvent) => {
       if (!drag || e.pointerId !== drag.id) return
-      if (!drag.moved) {
+      const wasTouch = drag.isTouch
+      const wasTap = !drag.moved && e.type === "pointerup"
+      drag = null
+      if (wasTouch) {
+        if (wasTap) {
+          interactionRef.current.onSelect?.()
+          if (interactionRef.current.flipOnClick) {
+            flip()
+            // Playful subtle impulse on tap so the badge still feels alive on mobile
+            spin.v += spinTarget === 0 ? -2.2 : 2.2
+          } else {
+            pts[iC].x += 6
+          }
+        }
+        return
+      }
+      if (wasTap) {
         if (interactionRef.current.flipOnClick) flip()
       }
-      drag = null
       pts[iT].w = 0.8
       card.style.cursor = "grab"
       root.style.zIndex = ""
@@ -559,7 +585,7 @@ export default function LanyardBadge({
         acc -= STEP
         steps++
         t += STEP
-        if (drag) {
+        if (drag && !drag.isTouch) {
           const T = pts[iT]
           T.px = T.x
           T.py = T.y
@@ -706,7 +732,7 @@ export default function LanyardBadge({
         }}
         aria-pressed={showBack}
         className="absolute left-0 top-0 outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
-        style={{ width: cw, height: ch + ringR + clipH, transformOrigin: "50% 0", cursor: "grab", touchAction: "none", willChange: "transform" }}
+        style={{ width: cw, height: ch + ringR + clipH, transformOrigin: "50% 0", cursor: "grab", touchAction: "pan-x pan-y", willChange: "transform" }}
       >
         {/* badge clip: hooks the ring, bites the card */}
         <div

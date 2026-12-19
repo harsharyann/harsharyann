@@ -31,6 +31,15 @@ import {
   INK_BUTTON_PRIMARY,
   INK_BUTTON_SECONDARY,
 } from "../shared";
+import {
+  EXPERIENCE_MONTHS,
+  buildExperiencePeriod,
+  formatExperiencePeriod,
+  isIncompletePeriod,
+  parseExperiencePeriod,
+} from "@/lib/experiencePeriod";
+
+const YEAR_OPTIONS = Array.from({ length: 16 }, (_, i) => String(2018 + i));
 
 interface ExpFormState {
   id: string;
@@ -140,8 +149,43 @@ export function ExperienceTab({
     return chronologicalList;
   }, [chronologicalList, filterMode]);
 
+  const [startMonth, setStartMonth] = useState("");
+  const [startYear, setStartYear] = useState("");
+  const [endMonth, setEndMonth] = useState("");
+  const [endYear, setEndYear] = useState("");
+
+  const syncDateParts = (next: {
+    startMonth?: string;
+    startYear?: string;
+    endMonth?: string;
+    endYear?: string;
+    isCurrent?: boolean;
+  }) => {
+    const sm = next.startMonth !== undefined ? next.startMonth : startMonth;
+    const sy = next.startYear !== undefined ? next.startYear : startYear;
+    const em = next.endMonth !== undefined ? next.endMonth : endMonth;
+    const ey = next.endYear !== undefined ? next.endYear : endYear;
+    const ic = next.isCurrent !== undefined ? next.isCurrent : form.isCurrent;
+    setStartMonth(sm);
+    setStartYear(sy);
+    setEndMonth(em);
+    setEndYear(ey);
+    const built = buildExperiencePeriod({
+      startMonth: sm,
+      startYear: sy,
+      endMonth: em,
+      endYear: ey,
+      isCurrent: ic,
+    });
+    setForm((p) => ({ ...p, isCurrent: ic, period: built || p.period }));
+  };
+
   const openAddModal = () => {
     setEditingId(null);
+    setStartMonth("");
+    setStartYear("");
+    setEndMonth("");
+    setEndYear("");
     setForm({
       ...EMPTY_FORM,
       id: `exp-${Date.now()}`,
@@ -151,6 +195,11 @@ export function ExperienceTab({
 
   const openEditModal = (exp: Experience) => {
     setEditingId(exp.id);
+    const parsed = parseExperiencePeriod(exp.period, exp.isCurrent);
+    setStartMonth(parsed.startMonth);
+    setStartYear(parsed.startYear);
+    setEndMonth(parsed.endMonth);
+    setEndYear(parsed.endYear);
     setForm({
       id: exp.id,
       role: exp.role || "",
@@ -1092,11 +1141,21 @@ export function ExperienceTab({
                   </div>
 
                   {/* Meta */}
-                  <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] text-slate-600 dark:text-slate-400">
-                    <span className="inline-flex items-center gap-1">
+                  <div className="flex flex-wrap items-center gap-2.5 font-mono text-[11px] text-slate-600 dark:text-slate-400">
+                    <span className="inline-flex items-center gap-1 font-bold text-slate-800 dark:text-slate-200">
                       <Calendar className="w-3.5 h-3.5 text-sky-500" />
-                      {exp.period}
+                      {formatExperiencePeriod(exp.period, exp.isCurrent)}
                     </span>
+                    {isIncompletePeriod(exp.period) && (
+                      <span className="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-400 text-amber-900 font-black text-[9px] uppercase">
+                        Incomplete date ({exp.period || "empty"})
+                      </span>
+                    )}
+                    {(!exp.highlights || exp.highlights.length === 0) && (
+                      <span className="px-2 py-0.5 rounded-full bg-indigo-50 border border-indigo-300 text-indigo-800 font-bold text-[9px] uppercase">
+                        Add metrics highlight
+                      </span>
+                    )}
                     {exp.location && (
                       <span className="inline-flex items-center gap-1">
                         <MapPin className="w-3.5 h-3.5 text-rose-500" />
@@ -1198,16 +1257,96 @@ export function ExperienceTab({
                 </div>
               </div>
 
+              {/* Structured Month & Year Date Builder */}
+              <div className="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--divider)] space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono text-[10px] font-black uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                    Employment Duration (Month &amp; Year)
+                  </span>
+                  <span className="font-mono text-[10px] font-bold text-indigo-700 dark:text-amber-300">
+                    Preview: {formatExperiencePeriod(form.period, form.isCurrent)}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-400 mb-1">
+                      Start Month
+                    </label>
+                    <select
+                      value={startMonth}
+                      onChange={(e) => syncDateParts({ startMonth: e.target.value })}
+                      className={INK_INPUT_CLASS}
+                    >
+                      <option value="">Month (Optional)</option>
+                      {EXPERIENCE_MONTHS.map((m) => (
+                        <option key={m} value={m}>{m}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-400 mb-1">
+                      Start Year
+                    </label>
+                    <select
+                      value={startYear}
+                      onChange={(e) => syncDateParts({ startYear: e.target.value })}
+                      className={INK_INPUT_CLASS}
+                    >
+                      <option value="">Year</option>
+                      {YEAR_OPTIONS.map((y) => (
+                        <option key={y} value={y}>{y}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-400 mb-1">
+                      End Month
+                    </label>
+                    <select
+                      value={endMonth}
+                      disabled={form.isCurrent}
+                      onChange={(e) => syncDateParts({ endMonth: e.target.value })}
+                      className={`${INK_INPUT_CLASS} disabled:opacity-45`}
+                    >
+                      <option value="">Month (Optional)</option>
+                      {EXPERIENCE_MONTHS.map((m) => (
+                        <option key={m} value={m}>{m}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-400 mb-1">
+                      End Year
+                    </label>
+                    <select
+                      value={endYear}
+                      disabled={form.isCurrent}
+                      onChange={(e) => syncDateParts({ endYear: e.target.value })}
+                      className={`${INK_INPUT_CLASS} disabled:opacity-45`}
+                    >
+                      <option value="">Year</option>
+                      {YEAR_OPTIONS.map((y) => (
+                        <option key={y} value={y}>{y}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
-                    Timeframe *:
+                    Timeframe Label (Editable) *:
                   </label>
                   <input
                     type="text"
                     value={form.period}
                     onChange={(e) => setForm((p) => ({ ...p, period: e.target.value }))}
-                    placeholder="2026 – Present"
+                    placeholder="Mar 2026 – Present"
                     className={INK_INPUT_CLASS}
                   />
                 </div>
@@ -1219,7 +1358,7 @@ export function ExperienceTab({
                     type="text"
                     value={form.type}
                     onChange={(e) => setForm((p) => ({ ...p, type: e.target.value }))}
-                    placeholder="Internship / Freelance"
+                    placeholder="Internship / Research"
                     className={INK_INPUT_CLASS}
                   />
                 </div>
@@ -1255,7 +1394,7 @@ export function ExperienceTab({
                   <input
                     type="checkbox"
                     checked={form.isCurrent}
-                    onChange={(e) => setForm((p) => ({ ...p, isCurrent: e.target.checked }))}
+                    onChange={(e) => syncDateParts({ isCurrent: e.target.checked })}
                     className="w-4 h-4 accent-emerald-600 rounded"
                   />
                   <span className="font-bold text-emerald-800 dark:text-emerald-300">
@@ -1279,13 +1418,16 @@ export function ExperienceTab({
 
               <div>
                 <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  Key Outcomes / Highlights (One per line):
+                  Key Outcomes / Measurable Highlights (One per line):
                 </label>
+                <p className="text-[10px] text-slate-500 dark:text-slate-400 mb-1.5">
+                  Line 1 appears directly on the front of the hanging ID card (no flip needed). Add concrete numbers where verified.
+                </p>
                 <textarea
                   rows={3}
                   value={form.highlightsText}
                   onChange={(e) => setForm((p) => ({ ...p, highlightsText: e.target.value }))}
-                  placeholder={"Built analytics pipelines reducing turnaround by 40%\nAutomated weekly reporting scripts"}
+                  placeholder={"Cleaned and structured 10,000+ clinical study records\nBuilt analytics pipeline reducing weekly reporting time by 40%"}
                   className={INK_INPUT_CLASS}
                 />
               </div>

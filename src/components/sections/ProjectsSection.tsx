@@ -326,7 +326,7 @@ export function ProjectsSection({ id = "projects" }: { id?: string }) {
           </div>
           <div className="space-y-1.5 max-w-md">
             <p className="font-mono text-[10px] font-black uppercase tracking-[0.22em]" style={{ color: sectionAccent }}>
-              STUB Nº 000 · UNPRINTED PROOF
+              PROJECT Nº 000 · UNPRINTED PROOF
             </p>
             <h3 className="text-xl sm:text-2xl font-black uppercase tracking-tight">
               No Projects Published Yet

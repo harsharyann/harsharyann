@@ -270,7 +270,7 @@ export function FluidBackground() {
   if (!mounted) {
     return (
       <div
-        className="fixed inset-0 pointer-events-none z-0 overflow-hidden bg-[#faf8f3] dark:bg-[#07080d]"
+        className="fixed inset-0 pointer-events-none z-0 overflow-hidden bg-[#FAF8F3] dark:bg-[#0D0E15]"
         aria-hidden="true"
       />
     );
@@ -281,7 +281,7 @@ export function FluidBackground() {
 
   return (
     <div
-      className="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none bg-[#faf8f3] dark:bg-[#07080d] transition-colors duration-500"
+      className="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none bg-[#FAF8F3] dark:bg-[#0D0E15] transition-colors duration-200"
       style={{ contain: "strict" }}
       aria-hidden="true"
     >
@@ -372,10 +372,10 @@ export function FluidBackground() {
 
       {/* ── 5. Ambient Vignette & Studio Lighting ── */}
       <div
-        className="absolute inset-0 pointer-events-none transition-opacity duration-500"
+        className="absolute inset-0 pointer-events-none transition-opacity duration-200"
         style={{
           backgroundImage: isDark
-            ? "radial-gradient(ellipse at 50% 10%, rgba(20, 24, 38, 0.26) 0%, rgba(10, 12, 18, 0.56) 65%, rgba(7, 8, 13, 0.9) 100%)"
+            ? "radial-gradient(ellipse at 50% 10%, rgba(25, 27, 38, 0.24) 0%, rgba(13, 14, 21, 0.48) 65%, rgba(13, 14, 21, 0.78) 100%)"
             : "radial-gradient(ellipse at 50% 10%, rgba(255, 255, 255, 0.72) 0%, rgba(250, 248, 243, 0.28) 60%, rgba(235, 230, 220, 0.42) 100%)",
         }}
         aria-hidden="true"
