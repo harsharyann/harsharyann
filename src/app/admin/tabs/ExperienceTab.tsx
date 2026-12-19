@@ -21,11 +21,10 @@ import {
   Briefcase,
   Search,
   Copy,
-  Sun,
-  Moon,
 } from "lucide-react";
 import { Experience } from "@/data/portfolioData";
 import { WorkPassBackFace } from "@/components/WorkPassBackFace";
+import { useTheme } from "@/components/ThemeProvider";
 import {
   BaseTabProps,
   AdminSectionBanner,
@@ -127,7 +126,8 @@ export function ExperienceTab({
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<ExpFormState>(EMPTY_FORM);
-  const [modalPreviewDark, setModalPreviewDark] = useState(false);
+  const { theme } = useTheme();
+  const modalPreviewDark = theme === "dark";
   const [modalPreviewFlipped, setModalPreviewFlipped] = useState(false);
 
   const experiences = useMemo(() => portfolio.experiences || [], [portfolio.experiences]);
@@ -1045,7 +1045,7 @@ export function ExperienceTab({
               </div>
               <div className="w-3.5 h-2 rounded-b-sm bg-gradient-to-r from-stone-200 via-stone-400 to-stone-200 border border-black/30" />
             </div>
-            <div className="w-[206px] h-[309px] rounded-[12px] overflow-hidden shadow-[0_18px_40px_-12px_rgba(0,0,0,0.45)] border border-black/15 dark:border-white/15">
+            <div className="w-[218px] h-[324px] rounded-[14px] overflow-hidden shadow-[0_18px_40px_-12px_rgba(0,0,0,0.45)] border-2 border-[var(--border)]/25 dark:border-white/25 bg-[var(--surface)]">
               <WorkPassBackFace
                 exp={previewExp}
                 personal={portfolio.personal}
@@ -1709,18 +1709,6 @@ export function ExperienceTab({
                   >
                     <RotateCw className="w-3 h-3" />
                     <span>{modalPreviewFlipped ? "Front" : "Back"}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setModalPreviewDark((v) => !v)}
-                    className="w-7 h-7 rounded-lg bg-[var(--background)] border border-[var(--divider)] inline-flex items-center justify-center cursor-pointer"
-                    title="Toggle preview theme"
-                  >
-                    {modalPreviewDark ? (
-                      <Sun className="w-3.5 h-3.5 text-[#FDE047]" />
-                    ) : (
-                      <Moon className="w-3.5 h-3.5 text-slate-700" />
-                    )}
                   </button>
                 </div>
               </div>

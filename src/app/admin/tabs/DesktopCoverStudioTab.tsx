@@ -9,8 +9,6 @@ import {
   Sparkles,
   Smile,
   Calendar,
-  Sun,
-  Moon,
   Type,
   Eye,
   EyeOff,
@@ -60,6 +58,7 @@ import {
 } from "@/components/CoverIdentityBlocks";
 import { DoodleCrewCover } from "@/components/DoodleCrewCover";
 import { MobileDoodleCover } from "@/components/MobileDoodleCover";
+import { useTheme } from "@/components/ThemeProvider";
 
 export function DesktopCoverStudioTab({
   portfolio,
@@ -68,8 +67,9 @@ export function DesktopCoverStudioTab({
   onNavigateTab,
   defaultDevice = "desktop",
 }: BaseTabProps & { defaultDevice?: "desktop" | "mobile" }) {
+  const { theme } = useTheme();
+  const previewDark = theme === "dark";
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
-  const [previewDark, setPreviewDark] = useState(false);
   const [previewDevice, setPreviewDevice] = useState<"desktop" | "mobile">(defaultDevice);
   const [previewDayIndex, setPreviewDayIndex] = useState<number | null>(null);
   const [mobilePane, setMobilePane] = useState<"edit" | "preview">("edit");
@@ -1895,24 +1895,10 @@ export function DesktopCoverStudioTab({
                 </button>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setPreviewDark((p) => !p)}
-                className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 font-mono text-[10px] font-bold flex items-center gap-1 cursor-pointer transition-colors shrink-0"
-                title="Toggle Light/Dark Simulator Theme"
-              >
-                {previewDark ? (
-                  <>
-                    <Sun className="w-3 h-3 text-cyan-300" />
-                    <span>Light</span>
-                  </>
-                ) : (
-                  <>
-                    <Moon className="w-3 h-3 text-indigo-300" />
-                    <span>Dark</span>
-                  </>
-                )}
-              </button>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/10 font-mono text-[9.5px] font-bold text-stone-300 shrink-0">
+                <span className={`w-1.5 h-1.5 rounded-full ${previewDark ? "bg-indigo-400" : "bg-[#FDE047]"}`} />
+                <span>{previewDark ? "Dark Mode" : "Light Mode"}</span>
+              </span>
             </div>
 
             {previewDevice === "desktop" ? (
@@ -1924,7 +1910,6 @@ export function DesktopCoverStudioTab({
                   previewDayIndex={previewDayIndex}
                   doodleCount={14}
                   interactive={false}
-                  onTogglePreviewDark={() => setPreviewDark((p) => !p)}
                 />
               </LiveCoverViewport>
             ) : (
@@ -1936,7 +1921,6 @@ export function DesktopCoverStudioTab({
                         isPreview
                         previewData={portfolio}
                         previewDark={previewDark}
-                        onTogglePreviewDark={() => setPreviewDark((p) => !p)}
                       />
                     </LiveCoverViewport>
                   </div>

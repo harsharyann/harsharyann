@@ -14,8 +14,6 @@ import {
   Copy,
   ArrowLeft,
   ArrowRight,
-  Sun,
-  Moon,
   LayoutGrid,
   Ticket,
   FolderGit2,
@@ -34,8 +32,11 @@ import {
   INK_BUTTON_SECONDARY,
 } from "../shared";
 import { TicketStudioPanel } from "../TicketStudioPanel";
+import { useTheme } from "@/components/ThemeProvider";
 
 export function ProjectsTab({ portfolio, setPortfolio, saveInstantly }: BaseTabProps) {
+  const { theme } = useTheme();
+  const modalPreviewDark = theme === "dark";
   const [newProjectCatInput, setNewProjectCatInput] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [filterCat, setFilterCat] = useState("All");
@@ -45,7 +46,6 @@ export function ProjectsTab({ portfolio, setPortfolio, saveInstantly }: BaseTabP
   const [techInput, setTechInput] = useState("");
   const [metricInput, setMetricInput] = useState("");
   const [featuresInput, setFeaturesInput] = useState("");
-  const [modalPreviewDark, setModalPreviewDark] = useState(false);
   const [modalPreviewLayout, setModalPreviewLayout] = useState<"featured" | "grid">("featured");
 
   const [projectForm, setProjectForm] = useState<Project>({
@@ -781,26 +781,6 @@ export function ProjectsTab({ portfolio, setPortfolio, saveInstantly }: BaseTabP
                       >
                         <LayoutGrid className="w-2.5 h-2.5" />
                         <span>Grid</span>
-                      </button>
-                    </div>
-                    <div className="inline-flex rounded-full border border-[var(--divider)] bg-[var(--background)] p-0.5">
-                      <button
-                        type="button"
-                        onClick={() => setModalPreviewDark(false)}
-                        className={`px-2 py-0.5 rounded-full font-mono text-[9.5px] font-bold inline-flex items-center gap-1 cursor-pointer ${
-                          !modalPreviewDark ? "bg-indigo-600 text-white" : "text-[var(--muted-foreground)]"
-                        }`}
-                      >
-                        <Sun className="w-2.5 h-2.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setModalPreviewDark(true)}
-                        className={`px-2 py-0.5 rounded-full font-mono text-[9.5px] font-bold inline-flex items-center gap-1 cursor-pointer ${
-                          modalPreviewDark ? "bg-indigo-600 text-white" : "text-[var(--muted-foreground)]"
-                        }`}
-                      >
-                        <Moon className="w-2.5 h-2.5" />
                       </button>
                     </div>
                   </div>

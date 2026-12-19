@@ -18,12 +18,16 @@ import {
   INK_INPUT_CLASS,
 } from "../shared";
 import { SocialLinksManager } from "../SocialLinksManager";
+import { SketchAccentUnderline, SketchSectionTitle } from "@/components/SketchSectionTitle";
+import { useTheme } from "@/components/ThemeProvider";
 
 export function ContactTab({
   portfolio,
   setPortfolio,
   onNavigateTab,
 }: BaseTabProps) {
+  const { theme } = useTheme();
+  const previewDark = theme === "dark";
   const [currentTime, setCurrentTime] = useState("");
 
   useEffect(() => {
@@ -503,26 +507,46 @@ export function ContactTab({
 
         {/* RIGHT: Live Station & Dispatch Preview (4 cols) */}
         <div className="lg:col-span-4 lg:sticky lg:top-4 space-y-4">
-          <div className="rounded-3xl bg-[#18181b] border-2 border-slate-900 shadow-[6px_6px_0_#0f172a] overflow-hidden text-white">
-            <div className="px-4 py-2.5 bg-[#09090b] border-b border-white/10 flex items-center justify-between">
-              <span className="font-mono text-[10px] font-bold text-stone-400">
-                Chapter 04 · Live Station Preview
+          <div className="rounded-3xl border-2 border-[var(--border)]/25 dark:border-[var(--divider)] bg-[var(--surface)] shadow-[5px_5px_0_rgba(23,23,23,0.12)] dark:shadow-[5px_5px_0_rgba(0,0,0,0.5)] overflow-hidden">
+            <div className="px-4 py-2.5 bg-[var(--background)] border-b border-[var(--divider)] flex items-center justify-between">
+              <span className="font-mono text-[10px] font-black uppercase tracking-wider text-[var(--foreground)]">
+                Chapter 04 · Live Preview
               </span>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-mono text-[9px] font-black">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                LIVE
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-mono text-[9px] font-black">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span>SYNCED</span>
               </span>
             </div>
 
-            <div data-preview-canvas="true" className="p-4 bg-[#faf8f3] text-stone-900 space-y-3.5">
-              <div className="space-y-1">
-                <span className="inline-block px-2.5 py-0.5 rounded-full bg-rose-200 border border-black font-mono text-[9px] font-black uppercase">
+            <div
+              data-preview-canvas="true"
+              className={`p-4 space-y-3.5 transition-colors ${
+                previewDark ? "bg-[#0D0E15] text-[#F5F5F4]" : "bg-[#FAF8F3] text-[#171717]"
+              }`}
+            >
+              <div className="space-y-1.5">
+                <span
+                  className={`inline-block px-2.5 py-0.5 rounded-full border font-mono text-[9px] font-black uppercase ${
+                    previewDark
+                      ? "bg-[#f43f5e]/20 border-[#f43f5e]/60 text-[#fda4af]"
+                      : "bg-rose-200 border-[#171717] text-[#171717]"
+                  }`}
+                >
                   ✦ Direct Dispatch
                 </span>
-                <h4 className="font-['Space_Grotesk'] text-lg font-black uppercase">
-                  {portfolio.personal?.contactTitle || "Send a Dispatch"}
-                </h4>
-                <p className="font-mono text-[10px] text-stone-600 line-clamp-2">
+                <SketchSectionTitle
+                  as="h3"
+                  text={portfolio.personal?.contactTitle || "Send a Dispatch"}
+                  accent={(portfolio.personal?.contactChapterColor || "#f43f5e").trim()}
+                  fallbackAccent="#f43f5e"
+                  className="font-hero-heading text-xl font-black uppercase tracking-tight"
+                />
+                <SketchAccentUnderline
+                  accent={(portfolio.personal?.contactChapterColor || "#f43f5e").trim()}
+                  fallbackAccent="#f43f5e"
+                  compact
+                />
+                <p className="font-mono text-[10px] opacity-75 line-clamp-2">
                   {portfolio.personal?.contactSubtitle || "Drop your inquiry directly into my terminal."}
                 </p>
               </div>
@@ -538,9 +562,15 @@ export function ContactTab({
                   aria-hidden="true"
                 />
                 <div
-                  className="rounded-2xl bg-[#fffdf6] border-2 border-black shadow-[4px_4px_0_#000] overflow-hidden font-mono text-xs"
+                  className={`rounded-2xl border-2 overflow-hidden font-mono text-xs transition-colors ${
+                    previewDark
+                      ? "bg-[#191B26] border-[#E7E5E4]/75 text-[#F5F5F4] shadow-[4px_4px_0_rgba(244,63,94,0.45)]"
+                      : "bg-[#FFFDFA] border-[#171717] text-[#171717] shadow-[4px_4px_0_#171717]"
+                  }`}
                   style={{
-                    backgroundImage: "radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px)",
+                    backgroundImage: previewDark
+                      ? "radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px)"
+                      : "radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px)",
                     backgroundSize: "12px 12px",
                   }}
                 >
@@ -590,17 +620,25 @@ export function ContactTab({
 
                       return (
                         <>
-                          <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-dashed border-stone-300">
+                          <div
+                            className={`flex items-center justify-between gap-2 pb-1.5 border-b border-dashed ${
+                              previewDark ? "border-white/20" : "border-stone-300"
+                            }`}
+                          >
                             {previewTitle ? (
-                              <span className="text-[9.5px] font-black uppercase text-black flex items-center gap-1 truncate">
-                                <MapPin className="w-3 h-3 text-amber-600 shrink-0" />
+                              <span
+                                className={`text-[9.5px] font-black uppercase flex items-center gap-1 truncate ${
+                                  previewDark ? "text-[#F5F5F4]" : "text-black"
+                                }`}
+                              >
+                                <MapPin className="w-3 h-3 text-amber-500 shrink-0" />
                                 <span className="truncate">{previewTitle}</span>
                               </span>
                             ) : (
                               <span />
                             )}
                             {previewBadge && (
-                              <span className="px-2 py-0.5 rounded-full bg-emerald-200 border border-black shadow-[1.5px_1.5px_0_#000] text-emerald-950 text-[8.5px] font-black shrink-0 rotate-1">
+                              <span className="px-2 py-0.5 rounded-full bg-emerald-200 border border-[#171717] shadow-[1.5px_1.5px_0_#171717] text-emerald-950 text-[8.5px] font-black shrink-0 rotate-1">
                                 ● {previewBadge}
                               </span>
                             )}
@@ -613,15 +651,15 @@ export function ContactTab({
                               } gap-2`}
                             >
                               {Boolean(previewLocation) && (
-                                <div className="p-2 rounded-xl bg-[#fef9c3] border-[1.5px] border-black shadow-[2px_2px_0_#000] -rotate-1">
+                                <div className="p-2 rounded-xl bg-[#fef9c3] border-[1.5px] border-[#171717] shadow-[2px_2px_0_#171717] -rotate-1">
                                   <span className="block text-[8px] font-black uppercase text-amber-900">📍 Location</span>
-                                  <span className="text-[10px] font-black text-black truncate block">
+                                  <span className="text-[10px] font-black text-[#171717] truncate block">
                                     {previewLocation}
                                   </span>
                                 </div>
                               )}
                               {showPreviewRole && (
-                                <div className="p-2 rounded-xl bg-[#e0f2fe] border-[1.5px] border-black shadow-[2px_2px_0_#000] rotate-1">
+                                <div className="p-2 rounded-xl bg-[#e0f2fe] border-[1.5px] border-[#171717] shadow-[2px_2px_0_#171717] rotate-1">
                                   <span className="block text-[8px] font-black uppercase text-indigo-800">⚡ Station / Role</span>
                                   <span className="text-[10px] font-black text-slate-950 truncate block">
                                     {previewRole}
@@ -632,7 +670,7 @@ export function ContactTab({
                             </div>
                           )}
 
-                          <div className="p-2 rounded-xl bg-[#ecfeff] text-slate-950 border-[1.5px] border-black shadow-[2.5px_2.5px_0_#06b6d4] flex items-center justify-between text-[10px]">
+                          <div className="p-2 rounded-xl bg-[#ecfeff] text-slate-950 border-[1.5px] border-[#171717] shadow-[2.5px_2.5px_0_#06b6d4] flex items-center justify-between text-[10px]">
                             <span className="text-cyan-950 font-black">{currentTime || "12:00:00 PM"}</span>
                             {previewTimezone && (
                               <span className="text-slate-600 font-semibold text-[8.5px] truncate max-w-[120px]">
@@ -643,8 +681,14 @@ export function ContactTab({
 
                           {previewStatus && (
                             <div className="flex items-center justify-between gap-2 pt-0.5">
-                              <span className="text-[9px] font-black text-stone-500 uppercase">Status →</span>
-                              <span className="px-2 py-0.5 rounded-full bg-emerald-100 border border-black text-[9.5px] text-black font-bold truncate">
+                              <span
+                                className={`text-[9px] font-black uppercase ${
+                                  previewDark ? "text-stone-400" : "text-stone-500"
+                                }`}
+                              >
+                                Status →
+                              </span>
+                              <span className="px-2 py-0.5 rounded-full bg-emerald-100 border border-[#171717] text-[9.5px] text-[#171717] font-bold truncate">
                                 ✦ {previewStatus}
                               </span>
                             </div>
@@ -657,7 +701,13 @@ export function ContactTab({
               </div>
 
               {/* Footer Mini Preview */}
-              <div className="p-3 rounded-2xl bg-slate-900 text-white border-2 border-slate-900 space-y-0.5 text-center">
+              <div
+                className={`p-3 rounded-2xl border-2 space-y-0.5 text-center transition-colors ${
+                  previewDark
+                    ? "bg-[#191B26] text-[#F5F5F4] border-[#E7E5E4]/40"
+                    : "bg-[#171717] text-white border-[#171717]"
+                }`}
+              >
                 <div className="font-['Space_Grotesk'] text-sm font-black uppercase tracking-tight">
                   {portfolio.personal.footerBrandName || portfolio.personal.name || "HARSH ARYAN"}
                 </div>

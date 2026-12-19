@@ -645,7 +645,6 @@ export function DoodleCrewCover({
   previewDark,
   isPreview = false,
   previewDayIndex = null,
-  onTogglePreviewDark,
 }: DoodleCrewCoverProps) {
   const uid = React.useId().replace(/[^a-zA-Z0-9_-]/g, "")
   const { theme } = useTheme()
@@ -1037,21 +1036,7 @@ export function DoodleCrewCover({
           {/* Right: Candy Social Links */}
           <div className="dcf-top-actions">
             <div className="dcf-theme-wrap mr-1">
-              {isPreview ? (
-                <button
-                  type="button"
-                  onClick={onTogglePreviewDark}
-                  className={`inline-flex h-8 w-[76px] items-center justify-center rounded-full border-2 font-mono text-[9px] font-black tracking-wider ${
-                    isDark
-                      ? "border-white/80 bg-[#0c0d14] text-cyan-300 shadow-[2.5px_2.5px_0_#fff]"
-                      : "border-black bg-amber-300 text-stone-950 shadow-[2.5px_2.5px_0_#000]"
-                  }`}
-                >
-                  {isDark ? "☾ DARK" : "☀ LIGHT"}
-                </button>
-              ) : (
-                <ThemeToggle />
-              )}
+              {!isPreview && <ThemeToggle />}
             </div>
             <div className="dcf-social-group flex-wrap">
               {resolveVisibleSocialLinks(portfolio?.socialLinks, portfolio?.personal?.email).map((item) => (

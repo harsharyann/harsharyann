@@ -17,8 +17,6 @@ import {
   ArrowLeft,
   ArrowRight,
   Upload,
-  Sun,
-  Moon,
   LayoutGrid,
   Ticket,
 } from "lucide-react";
@@ -33,6 +31,7 @@ import {
   INK_BUTTON_SECONDARY,
 } from "../shared";
 import { TicketStudioPanel } from "../TicketStudioPanel";
+import { useTheme } from "@/components/ThemeProvider";
 import { Certificate, LaurelItem } from "@/data/portfolioData";
 import { CertificateTicketCard } from "@/components/CertificateTicketCard";
 import { LaurelHonorCard } from "@/components/LaurelHonorCard";
@@ -98,7 +97,9 @@ export function CertificatesTab({
   const [isCertModalOpen, setIsCertModalOpen] = useState(false);
   const [editingCertId, setEditingCertId] = useState<string | null>(null);
   const [customCertCat, setCustomCertCat] = useState("");
-  const [certPreviewDark, setCertPreviewDark] = useState(false);
+  const { theme } = useTheme();
+  const certPreviewDark = theme === "dark";
+  const laurelPreviewDark = theme === "dark";
   const [certPreviewLayout, setCertPreviewLayout] = useState<"featured" | "grid">("featured");
   const [certForm, setCertForm] = useState<Certificate>({
     id: "",
@@ -121,7 +122,6 @@ export function CertificatesTab({
   const [laurelAdminFilter, setLaurelAdminFilter] = useState<string>("all");
   const [isLaurelModalOpen, setIsLaurelModalOpen] = useState(false);
   const [editingLaurelId, setEditingLaurelId] = useState<string | null>(null);
-  const [laurelPreviewDark, setLaurelPreviewDark] = useState(false);
   const [laurelForm, setLaurelForm] = useState<LaurelItem>({
     id: "",
     type: "award",
@@ -1204,26 +1204,6 @@ export function CertificatesTab({
                         <span>Grid</span>
                       </button>
                     </div>
-                    <div className="inline-flex rounded-full border border-[var(--divider)] bg-[var(--background)] p-0.5">
-                      <button
-                        type="button"
-                        onClick={() => setCertPreviewDark(false)}
-                        className={`px-2 py-0.5 rounded-full font-mono text-[9.5px] font-bold cursor-pointer ${
-                          !certPreviewDark ? "bg-emerald-600 text-white" : "text-[var(--muted-foreground)]"
-                        }`}
-                      >
-                        <Sun className="w-2.5 h-2.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setCertPreviewDark(true)}
-                        className={`px-2 py-0.5 rounded-full font-mono text-[9.5px] font-bold cursor-pointer ${
-                          certPreviewDark ? "bg-emerald-600 text-white" : "text-[var(--muted-foreground)]"
-                        }`}
-                      >
-                        <Moon className="w-2.5 h-2.5" />
-                      </button>
-                    </div>
                   </div>
                 </div>
 
@@ -1464,26 +1444,6 @@ export function CertificatesTab({
                     <Eye className="w-3.5 h-3.5 text-amber-600" />
                     <span>Live Laurel Preview</span>
                   </span>
-                  <div className="inline-flex rounded-full border border-[var(--divider)] bg-[var(--background)] p-0.5">
-                    <button
-                      type="button"
-                      onClick={() => setLaurelPreviewDark(false)}
-                      className={`px-2 py-0.5 rounded-full font-mono text-[9.5px] font-bold cursor-pointer ${
-                        !laurelPreviewDark ? "bg-amber-400 text-black" : "text-[var(--muted-foreground)]"
-                      }`}
-                    >
-                      <Sun className="w-2.5 h-2.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setLaurelPreviewDark(true)}
-                      className={`px-2 py-0.5 rounded-full font-mono text-[9.5px] font-bold cursor-pointer ${
-                        laurelPreviewDark ? "bg-amber-400 text-black" : "text-[var(--muted-foreground)]"
-                      }`}
-                    >
-                      <Moon className="w-2.5 h-2.5" />
-                    </button>
-                  </div>
                 </div>
 
                 <div

@@ -20,7 +20,6 @@ export function MobileDoodleCover({
   previewData,
   previewDark,
   isPreview = false,
-  onTogglePreviewDark,
 }: {
   previewData?: PortfolioData;
   previewDark?: boolean;
@@ -293,21 +292,7 @@ export function MobileDoodleCover({
         } shrink-0`}
       >
         <div className="shrink-0">
-          {isPreview ? (
-            <button
-              type="button"
-              onClick={onTogglePreviewDark}
-              className={`inline-flex h-8 w-[76px] items-center justify-center rounded-full border-2 font-mono text-[9.5px] font-black tracking-wider cursor-pointer ${
-                isDark
-                  ? "border-white/80 bg-[#0c0d14] text-cyan-300 shadow-[2px_2px_0_#fff]"
-                  : "border-black bg-amber-300 text-stone-950 shadow-[2px_2px_0_#000]"
-              }`}
-            >
-              {isDark ? "☾ DARK" : "☀ LIGHT"}
-            </button>
-          ) : (
-            <ThemeToggle />
-          )}
+          {!isPreview && <ThemeToggle />}
         </div>
 
         <div className="flex flex-wrap items-center justify-end gap-1.5 max-w-[68%]">

@@ -1,11 +1,13 @@
 "use client"
 
 import * as React from "react"
-import { ArrowLeft, ArrowRight, ChevronDown, ChevronUp, Eye, LayoutGrid, Moon, Save, Sparkles, Sun, Ticket, Type } from "lucide-react"
+import { ArrowLeft, ArrowRight, ChevronDown, ChevronUp, Eye, LayoutGrid, Save, Sparkles, Ticket, Type } from "lucide-react"
 import { Certificate, LaurelItem, PortfolioData, Project } from "@/data/portfolioData"
 import { ProjectTicketCard } from "@/components/ProjectTicketCard"
 import { CertificateTicketCard } from "@/components/CertificateTicketCard"
 import { LaurelHonorCard } from "@/components/LaurelHonorCard"
+import { SketchAccentUnderline, SketchSectionTitle } from "@/components/SketchSectionTitle"
+import { useTheme } from "@/components/ThemeProvider"
 import {
   TicketBarcode,
   useEffectiveStock,
@@ -75,7 +77,8 @@ export function TicketStudioPanel({
   const isProjects = mode === "projects"
   const p = portfolio.personal
 
-  const [previewDark, setPreviewDark] = React.useState(false)
+  const { theme } = useTheme()
+  const previewDark = theme === "dark"
   const [previewTab, setPreviewTab] = React.useState<"main" | "laurel">("main")
   const [showHeadingEditor, setShowHeadingEditor] = React.useState(false)
   const [selectedProjectId, setSelectedProjectId] = React.useState<string>("")
@@ -449,30 +452,6 @@ export function TicketStudioPanel({
               </div>
             )}
 
-            <div className="inline-flex items-center rounded-full border-2 border-black/20 dark:border-white/15 bg-[var(--background)] dark:bg-white/[0.05] p-0.5">
-              <button
-                type="button"
-                title="Preview in Light Mode"
-                onClick={() => setPreviewDark(false)}
-                className={`px-2.5 py-0.5 rounded-full font-mono text-[9.5px] font-black uppercase inline-flex items-center gap-1 cursor-pointer ${
-                  !previewDark ? "bg-indigo-600 text-white" : "text-[var(--muted-foreground)]"
-                }`}
-              >
-                <Sun className="w-3 h-3" />
-                <span>Light</span>
-              </button>
-              <button
-                type="button"
-                title="Preview in Dark Mode"
-                onClick={() => setPreviewDark(true)}
-                className={`px-2.5 py-0.5 rounded-full font-mono text-[9.5px] font-black uppercase inline-flex items-center gap-1 cursor-pointer ${
-                  previewDark ? "bg-indigo-600 text-white" : "text-[var(--muted-foreground)]"
-                }`}
-              >
-                <Moon className="w-3 h-3" />
-                <span>Dark</span>
-              </button>
-            </div>
           </div>
         </div>
 
@@ -487,10 +466,19 @@ export function TicketStudioPanel({
         >
           {/* Mini Masthead Preview */}
           <div className="flex flex-wrap items-end justify-between gap-3 pb-3 border-b border-current/15">
-            <div className="space-y-1">
-              <div className="text-xl sm:text-2xl font-black uppercase tracking-tight font-hero-heading">
-                {heading}
-              </div>
+            <div className="space-y-1.5">
+              <SketchSectionTitle
+                as="h3"
+                text={heading}
+                accent={effectiveAccent}
+                fallbackAccent={isProjects ? "#6366f1" : "#10b981"}
+                className="text-xl sm:text-2xl font-black uppercase tracking-tight font-hero-heading"
+              />
+              <SketchAccentUnderline
+                accent={effectiveAccent}
+                fallbackAccent={isProjects ? "#6366f1" : "#10b981"}
+                compact
+              />
               {subtitle && (
                 <p className="font-mono text-[10.5px] opacity-70 max-w-xl line-clamp-1">
                   {subtitle}

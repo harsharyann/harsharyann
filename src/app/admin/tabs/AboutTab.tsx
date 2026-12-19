@@ -9,8 +9,6 @@ import {
   Highlighter,
   Eye,
   EyeOff,
-  Sun,
-  Moon,
   Plus,
   Trash2,
   BarChart3,
@@ -22,6 +20,8 @@ import {
   Sparkles,
   User,
 } from "lucide-react";
+import { SketchAccentUnderline, SketchSectionTitle } from "@/components/SketchSectionTitle";
+import { useTheme } from "@/components/ThemeProvider";
 import {
   BaseTabProps,
   AdminSectionBanner,
@@ -74,8 +74,9 @@ export function AboutTab({
   saveInstantly,
   onNavigateTab,
 }: BaseTabProps) {
+  const { theme } = useTheme();
+  const previewDark = theme === "dark";
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
-  const [previewDark, setPreviewDark] = useState(false);
   const [previewFlipped, setPreviewFlipped] = useState(false);
   const [failedPreviewUrls, setFailedPreviewUrls] = useState<string[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -1120,37 +1121,24 @@ export function AboutTab({
 
         {/* RIGHT: Live About Plaque Preview (5 cols) */}
         <div className="lg:col-span-5 lg:sticky lg:top-4 space-y-4">
-          <div className="rounded-3xl bg-[#18181b] border-2 border-slate-900 shadow-[6px_6px_0_#0f172a] overflow-hidden text-white">
-            <div className="px-4 py-2.5 bg-[#09090b] border-b border-white/10 flex items-center justify-between">
+          <div className="rounded-3xl border-2 border-[var(--border)]/25 dark:border-[var(--divider)] bg-[var(--surface)] shadow-[5px_5px_0_rgba(23,23,23,0.12)] dark:shadow-[5px_5px_0_rgba(0,0,0,0.5)] overflow-hidden">
+            <div className="px-4 py-2.5 bg-[var(--background)] border-b border-[var(--divider)] flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Eye className="w-4 h-4 text-violet-400" />
-                <span className="font-mono text-xs font-black uppercase tracking-wider">
-                  Live About Plaque Preview
+                <Eye className="w-4 h-4 text-violet-500" />
+                <span className="font-mono text-[11px] font-black uppercase tracking-wider text-[var(--foreground)]">
+                  Live About Preview
                 </span>
               </div>
-              <button
-                type="button"
-                onClick={() => setPreviewDark((p) => !p)}
-                className="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 font-mono text-[10px] font-bold flex items-center gap-1 cursor-pointer"
-              >
-                {previewDark ? (
-                  <>
-                    <Sun className="w-3 h-3 text-cyan-300" />
-                    <span>Light</span>
-                  </>
-                ) : (
-                  <>
-                    <Moon className="w-3 h-3 text-indigo-300" />
-                    <span>Dark</span>
-                  </>
-                )}
-              </button>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-mono text-[9px] font-black">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span>SYNCED</span>
+              </span>
             </div>
 
             <div
               data-preview-canvas="true"
               className={`p-5 space-y-4 transition-colors ${
-                previewDark ? "bg-[#09090f] text-white" : "bg-[#faf8f3] text-stone-900"
+                previewDark ? "bg-[#0D0E15] text-[#F5F5F4]" : "bg-[#FAF8F3] text-[#171717]"
               }`}
             >
               {/* Zone Badge & Section Title */}
@@ -1158,10 +1146,19 @@ export function AboutTab({
                 <span className="inline-block px-2.5 py-0.5 rounded-full bg-orange-200 text-black border border-black font-mono text-[9px] font-black uppercase">
                   {portfolio.personal?.aboutZoneBadge || "✦ THE MIND BEHIND THE ARCHITECTURE"}
                 </span>
-                <h4 className="font-['Space_Grotesk'] text-base font-black uppercase tracking-tight leading-snug">
-                  {portfolio.personal?.aboutHeading || "THE ARCHITECT & MIND BEHIND THE CODE"}
-                </h4>
-                <p className="font-mono text-[10px] opacity-70">
+                <SketchSectionTitle
+                  as="h3"
+                  text={portfolio.personal?.aboutHeading || "Behind the Terminal"}
+                  accent={(portfolio.personal?.aboutChapterColor || portfolio.personal?.aboutPersonaColor || "#f59e0b").trim()}
+                  fallbackAccent="#f59e0b"
+                  className="font-hero-heading text-xl font-black uppercase tracking-tight leading-snug"
+                />
+                <SketchAccentUnderline
+                  accent={(portfolio.personal?.aboutChapterColor || portfolio.personal?.aboutPersonaColor || "#f59e0b").trim()}
+                  fallbackAccent="#f59e0b"
+                  compact
+                />
+                <p className="font-mono text-[10px] opacity-75">
                   {portfolio.personal?.aboutSubtitle ||
                     "Bridging rigorous computational mathematics with creative software engineering."}
                 </p>
