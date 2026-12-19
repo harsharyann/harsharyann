@@ -72,6 +72,7 @@ export function AboutTab({
   portfolio,
   setPortfolio,
   saveInstantly,
+  onNavigateTab,
 }: BaseTabProps) {
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
   const [previewDark, setPreviewDark] = useState(false);
@@ -162,14 +163,25 @@ export function AboutTab({
         <div className="lg:col-span-7 space-y-6">
           {/* Section Headings & Core Identity */}
           <div className={`${INK_CARD_CLASS} space-y-4`}>
-            <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-stone-900 pb-2 border-b-2 border-black/10">
-              1. Chapter Banner &amp; Identity
-            </h3>
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b-2 border-black/10">
+              <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-stone-900">
+                1. Chapter Banner &amp; Identity
+              </h3>
+              {onNavigateTab && (
+                <button
+                  type="button"
+                  onClick={() => onNavigateTab("custom-sections")}
+                  className="font-mono text-[10px] font-bold text-indigo-600 dark:text-indigo-300 hover:underline cursor-pointer"
+                >
+                  Edit Top Bookmark Pill →
+                </button>
+              )}
+            </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
                 <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-                  Full Name (About Plaque &amp; Site Metadata):
+                  Full Name (Site-Wide &amp; SEO Metadata):
                 </label>
                 <input
                   type="text"
@@ -181,6 +193,63 @@ export function AboutTab({
                     }))
                   }
                   placeholder="Harsh Aryan"
+                  className={INK_INPUT_CLASS}
+                />
+              </div>
+
+              <div>
+                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
+                  Chapter Zone Badge:
+                </label>
+                <input
+                  type="text"
+                  value={portfolio.personal?.aboutZoneBadge ?? "✦ THE MIND BEHIND THE ARCHITECTURE"}
+                  onChange={(e) =>
+                    setPortfolio((prev) => ({
+                      ...prev,
+                      personal: { ...prev.personal, aboutZoneBadge: e.target.value },
+                    }))
+                  }
+                  placeholder="✦ THE MIND BEHIND THE ARCHITECTURE"
+                  className={INK_INPUT_CLASS}
+                />
+              </div>
+
+              <div className="md:col-span-2">
+                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
+                  Section Title (Live Site):
+                </label>
+                <input
+                  type="text"
+                  value={portfolio.personal?.aboutHeading ?? "Behind the Terminal"}
+                  onChange={(e) =>
+                    setPortfolio((prev) => ({
+                      ...prev,
+                      personal: { ...prev.personal, aboutHeading: e.target.value },
+                    }))
+                  }
+                  placeholder="Behind the Terminal"
+                  className={INK_INPUT_CLASS}
+                />
+              </div>
+
+              <div className="md:col-span-2">
+                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
+                  Section Narrative Subtitle:
+                </label>
+                <input
+                  type="text"
+                  value={
+                    portfolio.personal?.aboutSubtitle ??
+                    "Curious mind blending machine learning fundamentals with expressive software architecture."
+                  }
+                  onChange={(e) =>
+                    setPortfolio((prev) => ({
+                      ...prev,
+                      personal: { ...prev.personal, aboutSubtitle: e.target.value },
+                    }))
+                  }
+                  placeholder="Curious mind blending machine learning fundamentals..."
                   className={INK_INPUT_CLASS}
                 />
               </div>

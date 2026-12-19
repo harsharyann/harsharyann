@@ -124,6 +124,24 @@ export function sanitizePortfolioForPublic(raw: PortfolioData): PortfolioData {
 }
 
 /**
+ * Extracts a normalized `@handle` from a verified Twitter/X profile URL,
+ * or returns `undefined` if unset or a placeholder root URL.
+ */
+export function extractTwitterHandle(rawUrl?: string | null): string | undefined {
+  if (!rawUrl || isPlaceholderProfileUrl(rawUrl)) return undefined;
+  try {
+    const parsed = new URL(rawUrl.trim());
+    const host = parsed.hostname.toLowerCase();
+    if (!host.includes("twitter.com") && !host.includes("x.com")) return undefined;
+    const handle = parsed.pathname.split("/").filter(Boolean)[0]?.replace(/^@/, "");
+    if (!handle || !/^[a-zA-Z0-9_]{1,15}$/.test(handle)) return undefined;
+    return `@${handle}`;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * Safely serializes JSON-LD so `<` can never break out of the `<script>` tag.
  */
 export function safeJsonLdStringify(data: unknown): string {

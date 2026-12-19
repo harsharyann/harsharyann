@@ -8,6 +8,31 @@ import { useTheme } from "./ThemeProvider";
 
 const emptySubscribe = () => () => {};
 
+const ACCENT_PRESET_HEX: Record<string, string> = {
+  amber: "#f59e0b",
+  yellow: "#eab308",
+  orange: "#fb923c",
+  indigo: "#6366f1",
+  violet: "#8b5cf6",
+  emerald: "#10b981",
+  cyan: "#06b6d4",
+  rose: "#f43f5e",
+  pink: "#f472b6",
+};
+
+function resolveAccentHex(raw: string | undefined, fallback: string): string {
+  const value = (raw || "").trim();
+  if (!value) return fallback;
+  const preset = ACCENT_PRESET_HEX[value.toLowerCase()];
+  if (preset) return preset;
+  if (/^#[0-9a-fA-F]{6}$/.test(value)) return value;
+  if (/^#[0-9a-fA-F]{3}$/.test(value)) {
+    const [, r, g, b] = value;
+    return `#${r}${r}${g}${g}${b}${b}`;
+  }
+  return fallback;
+}
+
 interface NavSection {
   name: string;
   id: string;
@@ -196,6 +221,7 @@ export function MagazineNav() {
     return null;
   }
 
+  const personal = portfolio?.personal;
   const sections: NavSection[] = [
     {
       name: "About",
@@ -204,7 +230,7 @@ export function MagazineNav() {
       chapter: "01",
       badge: "Bio",
       shortLabel: "About",
-      accentHex: "#f59e0b",
+      accentHex: resolveAccentHex(personal?.aboutChapterColor, "#f59e0b"),
       icon: (active) => (
         <User className={`w-4 h-4 transition-transform group-hover:scale-110 ${active ? "stroke-[2.5]" : "stroke-2"}`} />
       ),
@@ -216,7 +242,7 @@ export function MagazineNav() {
       chapter: "02",
       badge: "Work",
       shortLabel: "Projects",
-      accentHex: "#6366f1",
+      accentHex: resolveAccentHex(personal?.projectsChapterColor, "#6366f1"),
       icon: (active) => (
         <FolderCode className={`w-4 h-4 transition-transform group-hover:scale-110 ${active ? "stroke-[2.5]" : "stroke-2"}`} />
       ),
@@ -228,7 +254,7 @@ export function MagazineNav() {
       chapter: "03",
       badge: "Laurels",
       shortLabel: "Certificates",
-      accentHex: "#10b981",
+      accentHex: resolveAccentHex(personal?.certificatesChapterColor, "#10b981"),
       icon: (active) => (
         <Award className={`w-4 h-4 transition-transform group-hover:scale-110 ${active ? "stroke-[2.5]" : "stroke-2"}`} />
       ),
@@ -242,7 +268,7 @@ export function MagazineNav() {
         chapter: String(4 + idx).padStart(2, "0"),
         badge: sec.badgeTag || "Custom",
         shortLabel: sec.chapterTitle,
-        accentHex: "#6366f1",
+        accentHex: resolveAccentHex(sec.bookmarkColor || sec.accentColor, "#6366f1"),
         icon: (active) => (
           <Sparkles className={`w-4 h-4 transition-transform group-hover:scale-110 ${active ? "stroke-[2.5]" : "stroke-2"}`} />
         ),
@@ -256,7 +282,7 @@ export function MagazineNav() {
       ).padStart(2, "0"),
       badge: "Dispatch",
       shortLabel: "Contact",
-      accentHex: "#f43f5e",
+      accentHex: resolveAccentHex(personal?.contactChapterColor, "#f43f5e"),
       icon: (active) => (
         <Mail className={`w-4 h-4 transition-transform group-hover:scale-110 ${active ? "stroke-[2.5]" : "stroke-2"}`} />
       ),
@@ -289,6 +315,7 @@ export function MagazineNav() {
   };
 
   const activePage = sections.find((s) => s.id === activeSection);
+  const mobileDockAccent = activePage?.accentHex || "#f59e0b";
   const showMobileDock = !isCoverOpen && (isScrolled || activeSection !== "cover");
 
   return (
@@ -482,11 +509,20 @@ export function MagazineNav() {
         </div>
       </div>
 
-      {/* ── PHONE NAVIGATION: FLOATING BOTTOM DOCK ── */}
+      {/* ── PHONE NAVIGATION: FLOATING BOTTOM DOCK (SECTION-ADAPTIVE ACCENT) ── */}
       <nav
-        className={`md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[94%] max-w-[375px] backdrop-blur-2xl bg-white/70 dark:bg-stone-900/70 border-2 border-black dark:border-white/50 rounded-full shadow-[0_8px_32px_rgba(0,0,0,0.2),inset_0_1.5px_1.5px_0_rgba(255,255,255,0.7)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.6),inset_0_1.5px_1.5px_0_rgba(255,255,255,0.2)] p-1.5 flex items-center justify-between gap-1 select-none transition-all duration-300 ${
+        className={`md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[94%] max-w-[375px] backdrop-blur-2xl border-2 rounded-full p-1.5 flex items-center justify-between gap-1 select-none transition-all duration-300 ${
           showMobileDock ? "opacity-100 translate-y-0 pointer-events-auto" : "opacity-0 translate-y-6 pointer-events-none"
         }`}
+        style={{
+          backgroundImage: isLight
+            ? `linear-gradient(135deg, ${mobileDockAccent}18, rgba(255, 253, 250, 0.88))`
+            : `linear-gradient(135deg, ${mobileDockAccent}24, rgba(25, 27, 38, 0.88))`,
+          borderColor: mobileDockAccent,
+          boxShadow: isLight
+            ? `0 8px 26px ${mobileDockAccent}2e, 3px 3px 0 ${mobileDockAccent}, inset 0 1.5px 1.5px 0 rgba(255,255,255,0.8)`
+            : `0 10px 28px rgba(0,0,0,0.55), 3px 3px 0 ${mobileDockAccent}, inset 0 1.5px 1.5px 0 rgba(255,255,255,0.16)`,
+        }}
         aria-label="Mobile Navigation Dock"
       >
         {/* Section Links */}
@@ -497,32 +533,51 @@ export function MagazineNav() {
               key={s.id}
               type="button"
               onClick={(e) => handleNavClick(s.id, e)}
-              className={`flex-1 relative flex flex-col items-center justify-center py-1.5 px-2 rounded-full transition-all duration-300 active:scale-90 cursor-pointer overflow-hidden ${
+              className={`flex-1 relative flex flex-col items-center justify-center py-1.5 px-2 rounded-full transition-all duration-300 active:scale-90 cursor-pointer overflow-hidden border ${
                 isActive
-                  ? "text-black dark:text-white font-black shadow-[inset_0_1.5px_1.5px_0_rgba(255,255,255,0.7),0_2px_8px_rgba(0,0,0,0.12)] bg-white/90 dark:bg-white/20 backdrop-blur-xl border border-white/60 dark:border-white/20"
-                  : "text-stone-500 dark:text-stone-400 hover:text-black dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10"
+                  ? "text-black dark:text-white font-black bg-white/90 dark:bg-white/15 backdrop-blur-xl"
+                  : "border-transparent text-stone-500 dark:text-stone-400 hover:text-black dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10"
               }`}
+              style={
+                isActive
+                  ? {
+                      borderColor: `${s.accentHex}85`,
+                      boxShadow: isLight
+                        ? `inset 0 1.5px 1.5px 0 rgba(255,255,255,0.85), 0 2px 10px ${s.accentHex}33`
+                        : `inset 0 1.5px 1.5px 0 rgba(255,255,255,0.2), 0 2px 10px ${s.accentHex}45`,
+                    }
+                  : undefined
+              }
             >
-              {/* iOS Liquid Sheen Tint when Active */}
+              {/* Adaptive Liquid Sheen Tint when Active */}
               {isActive && (
                 <span
-                  className="absolute inset-0 rounded-full opacity-25 pointer-events-none"
+                  className="absolute inset-0 rounded-full opacity-25 pointer-events-none transition-colors duration-300"
                   style={{ backgroundColor: s.accentHex }}
                 />
               )}
 
-              <span className="relative z-10 flex items-center justify-center transition-transform" style={{ color: isActive ? s.accentHex : undefined }}>
+              <span
+                className="relative z-10 flex items-center justify-center transition-colors duration-300"
+                style={{ color: isActive ? s.accentHex : undefined }}
+              >
                 {s.icon(isActive)}
               </span>
-              <span className="relative z-10 text-[9.5px] font-mono tracking-tight font-black uppercase mt-0.5">
+              <span
+                className="relative z-10 text-[9.5px] font-mono tracking-tight font-black uppercase mt-0.5 transition-colors duration-300"
+                style={{ color: isActive ? (isLight ? "#171717" : "#f5f5f4") : undefined }}
+              >
                 {s.shortLabel}
               </span>
 
               {/* Tiny glowing dot below active tab */}
               {isActive && (
                 <span
-                  className="w-1 h-1 rounded-full mt-0.5"
-                  style={{ backgroundColor: s.accentHex }}
+                  className="w-1.5 h-1.5 rounded-full mt-0.5 transition-colors duration-300"
+                  style={{
+                    backgroundColor: s.accentHex,
+                    boxShadow: `0 0 6px ${s.accentHex}aa`,
+                  }}
                 />
               )}
             </button>

@@ -616,6 +616,9 @@ export function ChapterRibbonEditor({
   defaultNumber,
   defaultTitle,
   defaultColor,
+  hideColorPicker = false,
+  syncedColorLabel,
+  onEditColor,
 }: {
   portfolio: PortfolioData;
   setPortfolio: React.Dispatch<React.SetStateAction<PortfolioData>>;
@@ -626,6 +629,9 @@ export function ChapterRibbonEditor({
   defaultNumber: string;
   defaultTitle: string;
   defaultColor: string;
+  hideColorPicker?: boolean;
+  syncedColorLabel?: string;
+  onEditColor?: () => void;
 }) {
   const personal = portfolio.personal;
   const isVisible = personal?.[showKey] !== false;
@@ -721,16 +727,42 @@ export function ChapterRibbonEditor({
         </div>
 
         <div className="sm:col-span-4">
-          <ColorPickerField
-            label="Accent Color"
-            value={colorVal}
-            onChange={(nextHex) =>
-              setPortfolio((prev) => ({
-                ...prev,
-                personal: { ...prev.personal, [colorKey]: nextHex },
-              }))
-            }
-          />
+          {hideColorPicker ? (
+            <div className="space-y-1">
+              <span className="block font-mono text-[10px] font-bold text-stone-700 dark:text-slate-300">
+                Accent Color (Synced):
+              </span>
+              <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[var(--background)] border-[1.5px] border-[var(--divider)]">
+                <span className="inline-flex items-center gap-2 font-mono text-[10.5px] font-bold text-[var(--foreground)] truncate">
+                  <span
+                    className="w-3.5 h-3.5 rounded-full border border-black/25 shrink-0"
+                    style={{ backgroundColor: colorVal }}
+                  />
+                  <span className="truncate">{colorVal.toUpperCase()}</span>
+                </span>
+                {onEditColor && (
+                  <button
+                    type="button"
+                    onClick={onEditColor}
+                    className="font-mono text-[9.5px] font-black text-indigo-600 dark:text-indigo-300 hover:underline cursor-pointer shrink-0"
+                  >
+                    {syncedColorLabel || "Edit"} →
+                  </button>
+                )}
+              </div>
+            </div>
+          ) : (
+            <ColorPickerField
+              label="Accent Color"
+              value={colorVal}
+              onChange={(nextHex) =>
+                setPortfolio((prev) => ({
+                  ...prev,
+                  personal: { ...prev.personal, [colorKey]: nextHex },
+                }))
+              }
+            />
+          )}
         </div>
       </div>
     </div>

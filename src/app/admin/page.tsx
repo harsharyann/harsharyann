@@ -1481,6 +1481,7 @@ export default function AdminPage() {
                   portfolio={portfolio}
                   setPortfolio={setPortfolio}
                   saveInstantly={saveInstantly}
+                  onNavigateTab={(tab) => setActiveTab(tab)}
                 />
               )}
 
@@ -1489,6 +1490,7 @@ export default function AdminPage() {
                   portfolio={portfolio}
                   setPortfolio={setPortfolio}
                   saveInstantly={saveInstantly}
+                  onNavigateTab={(tab) => setActiveTab(tab)}
                 />
               )}
 
@@ -1497,6 +1499,7 @@ export default function AdminPage() {
                   portfolio={portfolio}
                   setPortfolio={setPortfolio}
                   saveInstantly={saveInstantly}
+                  onNavigateTab={(tab) => setActiveTab(tab)}
                 />
               )}
 
@@ -1505,6 +1508,7 @@ export default function AdminPage() {
                   portfolio={portfolio}
                   setPortfolio={setPortfolio}
                   saveInstantly={saveInstantly}
+                  onNavigateTab={(tab) => setActiveTab(tab)}
                 />
               )}
 
@@ -1513,6 +1517,7 @@ export default function AdminPage() {
                   portfolio={portfolio}
                   setPortfolio={setPortfolio}
                   saveInstantly={saveInstantly}
+                  onNavigateTab={(tab) => setActiveTab(tab)}
                 />
               )}
 
@@ -1521,6 +1526,7 @@ export default function AdminPage() {
                   portfolio={portfolio}
                   setPortfolio={setPortfolio}
                   saveInstantly={saveInstantly}
+                  onNavigateTab={(tab) => setActiveTab(tab)}
                 />
               )}
 
@@ -1529,6 +1535,7 @@ export default function AdminPage() {
                   portfolio={portfolio}
                   setPortfolio={setPortfolio}
                   saveInstantly={saveInstantly}
+                  onNavigateTab={(tab) => setActiveTab(tab)}
                 />
               )}
 
@@ -1537,6 +1544,7 @@ export default function AdminPage() {
                   portfolio={portfolio}
                   setPortfolio={setPortfolio}
                   saveInstantly={saveInstantly}
+                  onNavigateTab={(tab) => setActiveTab(tab)}
                   onMessagesSync={setInboxMessages}
                 />
               )}
@@ -1546,6 +1554,7 @@ export default function AdminPage() {
                   portfolio={portfolio}
                   setPortfolio={setPortfolio}
                   saveInstantly={saveInstantly}
+                  onNavigateTab={(tab) => setActiveTab(tab)}
                 />
               )}
             </motion.div>

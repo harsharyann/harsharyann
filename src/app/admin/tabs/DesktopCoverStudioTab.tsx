@@ -20,7 +20,6 @@ import {
   ArrowLeft,
   ArrowRight,
   Cpu,
-  FileText,
   Save,
   SlidersHorizontal,
   GraduationCap,
@@ -49,11 +48,9 @@ import {
   inferLabIllustration,
   resolveCoverSkillChips,
   resolveCoverSkillColor,
-  resolveValidResumeUrl,
   type CoverSkillColorId,
   type LabIllustrationKind,
 } from "@/lib/coverSkills";
-import { usePortfolio } from "@/context/PortfolioContext";
 import { usePhotoPalette } from "@/lib/colorExtractor";
 import {
   COVER_BADGE_TYPES,
@@ -81,15 +78,10 @@ export function DesktopCoverStudioTab({
   const [newCoverSkillDescription, setNewCoverSkillDescription] = useState("");
   const [editingLabSkillId, setEditingLabSkillId] = useState<string | null>(null);
   const coverFileInputRef = useRef<HTMLInputElement>(null);
-  const { verifiedLocalResumeUrl } = usePortfolio();
 
   const coverSkillChips = resolveCoverSkillChips(portfolio.personal.coverSkills);
   const canRemoveCoverSkill = coverSkillChips.length > MIN_COVER_SKILLS;
   const showCoverSkills = portfolio.personal.showCoverSkills !== false;
-  const activeResumeUrl = resolveValidResumeUrl(
-    portfolio.personal.resumeUrl,
-    verifiedLocalResumeUrl
-  );
 
   const handleAddCoverSkill = () => {
     const label = newCoverSkillLabel.trim();
@@ -976,7 +968,11 @@ export function DesktopCoverStudioTab({
                   onChange={(e) =>
                     setPortfolio((prev) => ({
                       ...prev,
-                      personal: { ...prev.personal, aboutCurrentWork: e.target.value },
+                      personal: {
+                        ...prev.personal,
+                        aboutCurrentWork: e.target.value,
+                        role: e.target.value,
+                      },
                     }))
                   }
                   placeholder="Data Science & AI Student"
@@ -1530,12 +1526,12 @@ export function DesktopCoverStudioTab({
             </div>
           </div>
 
-          {/* 6. Desktop & Mobile Action Pills, CTA Button & Top Links */}
+          {/* 6. Desktop & Mobile Action Pills & Primary Enter CTA */}
           <div id="cs-buttons" className={`${INK_CARD_CLASS} space-y-4 scroll-mt-28`}>
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-slate-900/10">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--divider)]">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-indigo-600" />
-                <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-slate-900">
+                <Sparkles className="w-4 h-4 text-[var(--brand-indigo)]" />
+                <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-[var(--foreground)]">
                   6. Action Buttons &amp; Enter Portfolio CTA
                 </h3>
               </div>
@@ -1543,44 +1539,17 @@ export function DesktopCoverStudioTab({
                 <button
                   type="button"
                   onClick={() => onNavigateTab("contact")}
-                  className="font-mono text-[10px] font-black text-indigo-700 hover:underline cursor-pointer"
+                  className="font-mono text-[10px] font-black text-[var(--brand-indigo)] dark:text-[var(--brand-primary)] hover:underline cursor-pointer"
                 >
-                  Edit Top-Right Social &amp; Email Links →
+                  Social Links →
                 </button>
               )}
             </div>
 
-            {/* Live Résumé Button Status Notice */}
-            <div
-              className={`flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl border font-mono text-[11px] ${
-                activeResumeUrl
-                  ? "bg-emerald-50 border-emerald-300 text-emerald-900"
-                  : "bg-amber-50 border-amber-300 text-amber-900"
-              }`}
-            >
-              <div className="flex items-center gap-2 min-w-0">
-                <FileText className="w-3.5 h-3.5 shrink-0" />
-                <span className="truncate">
-                  {activeResumeUrl
-                    ? `View Résumé button is ACTIVE (${activeResumeUrl})`
-                    : `View Résumé button is hidden: "${(portfolio.personal.resumeUrl || "").trim() || "empty"}" is not found or not an external URL.`}
-                </span>
-              </div>
-              {onNavigateTab && (
-                <button
-                  type="button"
-                  onClick={() => onNavigateTab("contact")}
-                  className="font-black underline cursor-pointer shrink-0"
-                >
-                  Edit Résumé Link →
-                </button>
-              )}
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-                  Projects Button Label:
+                <label className="block font-mono text-[10.5px] font-bold uppercase tracking-wider text-[var(--muted-foreground)] mb-1">
+                  Projects Button
                 </label>
                 <input
                   type="text"
@@ -1596,8 +1565,8 @@ export function DesktopCoverStudioTab({
                 />
               </div>
               <div>
-                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-                  About Button Label:
+                <label className="block font-mono text-[10.5px] font-bold uppercase tracking-wider text-[var(--muted-foreground)] mb-1">
+                  About Button
                 </label>
                 <input
                   type="text"
@@ -1613,8 +1582,8 @@ export function DesktopCoverStudioTab({
                 />
               </div>
               <div>
-                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-                  Contact Button Label:
+                <label className="block font-mono text-[10.5px] font-bold uppercase tracking-wider text-[var(--muted-foreground)] mb-1">
+                  Contact Button
                 </label>
                 <input
                   type="text"
@@ -1629,24 +1598,23 @@ export function DesktopCoverStudioTab({
                   className={INK_INPUT_CLASS}
                 />
               </div>
-            </div>
-
-            <div className="max-w-sm pt-1">
-              <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-                Primary Enter Button Label:
-              </label>
-              <input
-                type="text"
-                value={portfolio.personal.desktopCtaTitle ?? "ENTER PORTFOLIO"}
-                onChange={(e) =>
-                  setPortfolio((prev) => ({
-                    ...prev,
-                    personal: { ...prev.personal, desktopCtaTitle: e.target.value },
-                  }))
-                }
-                placeholder="ENTER PORTFOLIO"
-                className={INK_INPUT_CLASS}
-              />
+              <div>
+                <label className="block font-mono text-[10.5px] font-bold uppercase tracking-wider text-[var(--muted-foreground)] mb-1">
+                  Primary Enter CTA
+                </label>
+                <input
+                  type="text"
+                  value={portfolio.personal.desktopCtaTitle ?? "ENTER PORTFOLIO"}
+                  onChange={(e) =>
+                    setPortfolio((prev) => ({
+                      ...prev,
+                      personal: { ...prev.personal, desktopCtaTitle: e.target.value },
+                    }))
+                  }
+                  placeholder="ENTER PORTFOLIO"
+                  className={INK_INPUT_CLASS}
+                />
+              </div>
             </div>
           </div>
         </div>

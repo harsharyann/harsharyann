@@ -150,6 +150,7 @@ export async function POST(req: Request) {
     try {
       revalidateTag(PORTFOLIO_CACHE_TAG, { expire: 0 });
       revalidatePath("/");
+      revalidatePath("/resume");
       revalidatePath("/sitemap.xml");
       revalidatePath("/robots.txt");
     } catch {}
@@ -203,6 +204,7 @@ export async function PUT() {
   try {
     revalidateTag(PORTFOLIO_CACHE_TAG, { expire: 0 });
     revalidatePath("/", "layout");
+    revalidatePath("/resume");
     revalidatePath("/sitemap.xml");
     revalidatePath("/robots.txt");
     revalidatePath("/admin");

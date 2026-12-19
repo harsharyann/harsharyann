@@ -123,7 +123,7 @@ export function EuropassResumeView({
       return p.resumeCvEducation;
     }
     const degree = (p.degree || p.aboutEducationDegree || "").trim();
-    const institution = (p.college || p.aboutWorkPlace || "").trim();
+    const institution = (p.aboutWorkPlace || p.college || "").trim();
     if (!degree && !institution) return [];
     return [
       {
@@ -144,7 +144,7 @@ export function EuropassResumeView({
   );
 
   const summaryText = (p.resumeCvSummary || p.bio || p.headline || "").trim();
-  const displaySubtitle = (p.resumeCvSubtitle || p.role || p.aboutCurrentWork || "").trim();
+  const displaySubtitle = (p.resumeCvSubtitle || p.aboutCurrentWork || p.role || "").trim();
   const displayEmail = (p.email || "").trim();
   const displayPhone = (p.resumeCvPhone || "").trim();
   const displayAddress = (p.resumeCvAddress || p.location || "").trim();

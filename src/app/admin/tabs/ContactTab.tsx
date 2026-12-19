@@ -22,6 +22,7 @@ import { SocialLinksManager } from "../SocialLinksManager";
 export function ContactTab({
   portfolio,
   setPortfolio,
+  onNavigateTab,
 }: BaseTabProps) {
   const [currentTime, setCurrentTime] = useState("");
 
@@ -52,7 +53,7 @@ export function ContactTab({
       <AdminSectionBanner
         chapter="CH. 04"
         title="Station & Contact"
-        subtitle="Configure your live timezone clock, availability coordinates, direct email, résumé link, and social handles."
+        subtitle="Configure your live timezone clock, availability coordinates, direct email, footer brand, and social handles."
         accentHex="#f472b6"
         icon={<Radio className="w-5 h-5" />}
       >
@@ -202,7 +203,11 @@ export function ContactTab({
                         personal: { ...prev.personal, contactStationRole: e.target.value },
                       }))
                     }
-                    placeholder="Leave blank to hide"
+                    placeholder={
+                      (portfolio.personal.aboutCurrentWork ?? portfolio.personal.role ?? "").trim()
+                        ? `Auto-sync: ${portfolio.personal.aboutCurrentWork ?? portfolio.personal.role}`
+                        : "Leave blank to auto-sync with Cover Studio"
+                    }
                     className={INK_INPUT_CLASS}
                   />
                 </div>
@@ -224,7 +229,11 @@ export function ContactTab({
                         personal: { ...prev.personal, contactStationOrg: e.target.value },
                       }))
                     }
-                    placeholder="Leave blank to hide"
+                    placeholder={
+                      (portfolio.personal.aboutWorkPlace ?? "").trim()
+                        ? `Auto-sync: ${portfolio.personal.aboutWorkPlace}`
+                        : "Leave blank to auto-sync with Cover Studio"
+                    }
                     className={INK_INPUT_CLASS}
                   />
                 </div>
@@ -300,12 +309,77 @@ export function ContactTab({
               <div className="flex items-center gap-2">
                 <FileText className="w-4 h-4 text-indigo-600" />
                 <h3 className="font-['Space_Grotesk'] text-base font-black uppercase text-slate-900">
-                  2. Direct Dispatch Copy
+                  2. Chapter Banner &amp; Dispatch Copy
                 </h3>
               </div>
-              <span className="font-mono text-[10px] font-bold text-stone-500">
-                Section heading &amp; bookmark edited in <strong className="text-stone-800">Socius</strong>.
-              </span>
+              {onNavigateTab && (
+                <button
+                  type="button"
+                  onClick={() => onNavigateTab("custom-sections")}
+                  className="font-mono text-[10px] font-bold text-indigo-600 dark:text-indigo-300 hover:underline cursor-pointer"
+                >
+                  Edit Top Bookmark Pill →
+                </button>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
+                  Section Title (Live Site):
+                </label>
+                <input
+                  type="text"
+                  value={portfolio.personal?.contactTitle ?? "Send a Dispatch"}
+                  onChange={(e) =>
+                    setPortfolio((prev) => ({
+                      ...prev,
+                      personal: { ...prev.personal, contactTitle: e.target.value },
+                    }))
+                  }
+                  placeholder="Send a Dispatch"
+                  className={INK_INPUT_CLASS}
+                />
+              </div>
+
+              <div>
+                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
+                  Submit Button Text:
+                </label>
+                <input
+                  type="text"
+                  value={portfolio.personal?.contactButtonText ?? "SEND DISPATCH"}
+                  onChange={(e) =>
+                    setPortfolio((prev) => ({
+                      ...prev,
+                      personal: { ...prev.personal, contactButtonText: e.target.value },
+                    }))
+                  }
+                  placeholder="SEND DISPATCH"
+                  className={INK_INPUT_CLASS}
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
+                Section Narrative Subtitle:
+              </label>
+              <input
+                type="text"
+                value={
+                  portfolio.personal?.contactSubtitle ??
+                  "Have an interesting machine learning challenge, internship opportunity, or algorithmic project in mind?"
+                }
+                onChange={(e) =>
+                  setPortfolio((prev) => ({
+                    ...prev,
+                    personal: { ...prev.personal, contactSubtitle: e.target.value },
+                  }))
+                }
+                placeholder="Have an interesting machine learning challenge..."
+                className={INK_INPUT_CLASS}
+              />
             </div>
 
             <div>
@@ -326,43 +400,20 @@ export function ContactTab({
               />
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div>
-                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-                  Submit Button Text:
-                </label>
-                <input
-                  type="text"
-                  value={portfolio.personal?.contactButtonText ?? "SEND DISPATCH"}
-                  onChange={(e) =>
-                    setPortfolio((prev) => ({
-                      ...prev,
-                      personal: { ...prev.personal, contactButtonText: e.target.value },
-                    }))
-                  }
-                  placeholder="SEND DISPATCH"
-                  className={INK_INPUT_CLASS}
-                />
+            {onNavigateTab && (
+              <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-[var(--background)] border border-dashed border-[var(--divider)]">
+                <span className="font-mono text-[10.5px] text-[var(--muted-foreground)]">
+                  Résumé / CV link and PDF builder are managed in one place.
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onNavigateTab("resume")}
+                  className="font-mono text-[10.5px] font-black text-indigo-600 dark:text-indigo-300 hover:underline cursor-pointer shrink-0"
+                >
+                  Open Resume / CV Builder →
+                </button>
               </div>
-
-              <div>
-                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-                  Resume PDF Path / Link:
-                </label>
-                <input
-                  type="text"
-                  value={portfolio.personal?.resumeUrl ?? "/Harsh_Aryan_Resume.pdf"}
-                  onChange={(e) =>
-                    setPortfolio((prev) => ({
-                      ...prev,
-                      personal: { ...prev.personal, resumeUrl: e.target.value },
-                    }))
-                  }
-                  placeholder="/Harsh_Aryan_Resume.pdf"
-                  className={INK_INPUT_CLASS}
-                />
-              </div>
-            </div>
+            )}
           </div>
 
           {/* ── SECTION 3: COMMUNICATIONS & SOCIAL CHANNELS ── */}
@@ -377,17 +428,19 @@ export function ContactTab({
             <div className="space-y-4">
               <div className="max-w-md">
                 <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-                  Primary Mailbox Email:
+                  Primary Mailbox Email (Auto-synced to Social Icons &amp; CV):
                 </label>
                 <input
                   type="email"
                   value={portfolio.personal.email ?? ""}
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    const nextEmail = e.target.value;
                     setPortfolio((prev) => ({
                       ...prev,
-                      personal: { ...prev.personal, email: e.target.value },
-                    }))
-                  }
+                      personal: { ...prev.personal, email: nextEmail },
+                      socialLinks: { ...prev.socialLinks, email: nextEmail },
+                    }));
+                  }}
                   placeholder="harsharyan@outlook.com"
                   className={INK_INPUT_CLASS}
                 />
@@ -408,7 +461,7 @@ export function ContactTab({
               </h3>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
                   Footer Wordmark:
@@ -423,24 +476,6 @@ export function ContactTab({
                     }))
                   }
                   placeholder="HARSH ARYAN"
-                  className={INK_INPUT_CLASS}
-                />
-              </div>
-
-              <div>
-                <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-                  Footer Subtitle:
-                </label>
-                <input
-                  type="text"
-                  value={portfolio.personal.footerSubtitle ?? "Teaching machines to learn • Scientific software"}
-                  onChange={(e) =>
-                    setPortfolio((prev) => ({
-                      ...prev,
-                      personal: { ...prev.personal, footerSubtitle: e.target.value },
-                    }))
-                  }
-                  placeholder="Teaching machines to learn..."
                   className={INK_INPUT_CLASS}
                 />
               </div>

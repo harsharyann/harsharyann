@@ -196,13 +196,24 @@ export function SocialLinksManager({
                 </button>
               </div>
 
-              <input
-                type="text"
-                value={rawVal}
-                onChange={(e) => updateBuiltinField(key, e.target.value)}
-                placeholder={meta.placeholder}
-                className={INK_INPUT_CLASS}
-              />
+              {key === "email" ? (
+                <div className="px-3 py-2 rounded-xl bg-stone-100/90 border border-dashed border-black/20 font-mono text-[11px] text-stone-700 flex items-center justify-between gap-2">
+                  <span className="truncate">
+                    {(portfolio.personal?.email || rawVal || "").trim() || "No mailbox email set"}
+                  </span>
+                  <span className="text-[9px] font-black uppercase tracking-wider text-emerald-700 shrink-0">
+                    Synced ↑
+                  </span>
+                </div>
+              ) : (
+                <input
+                  type="text"
+                  value={rawVal}
+                  onChange={(e) => updateBuiltinField(key, e.target.value)}
+                  placeholder={meta.placeholder}
+                  className={INK_INPUT_CLASS}
+                />
+              )}
             </div>
           );
         })}

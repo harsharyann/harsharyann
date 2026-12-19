@@ -49,6 +49,7 @@ export function CustomSectionsTab({
   portfolio,
   setPortfolio,
   saveInstantly,
+  onNavigateTab,
 }: BaseTabProps) {
   const sections = portfolio.customSections || [];
 
@@ -553,7 +554,7 @@ export function CustomSectionsTab({
               Chapter Bookmarks Studio (#01 – #0{4 + sections.length})
             </h3>
             <p className="font-mono text-[11px] text-stone-600 mt-0.5">
-              Customize built-in chapter bookmark pills (#01–#04), edit custom section bookmarks, or add a brand new chapter directly here.
+              Customize top bookmark pills (#01–#04) and custom chapters. Section headings, subtitles, and accent colors live inside each chapter&apos;s own tab.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -577,9 +578,20 @@ export function CustomSectionsTab({
 
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
           <div className="space-y-2.5 p-3.5 rounded-2xl border border-black/15 bg-[#faf7f0]/60">
-            <span className="font-mono text-[10px] font-black uppercase tracking-wider text-violet-700">
-              Chapter 01 · About &amp; Work
-            </span>
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[10px] font-black uppercase tracking-wider text-violet-700">
+                Chapter 01 · About &amp; Work
+              </span>
+              {onNavigateTab && (
+                <button
+                  type="button"
+                  onClick={() => onNavigateTab("about")}
+                  className="font-mono text-[9.5px] font-bold text-indigo-700 hover:underline cursor-pointer shrink-0"
+                >
+                  Edit Heading &amp; Subtitle →
+                </button>
+              )}
+            </div>
             <ChapterRibbonEditor
               portfolio={portfolio}
               setPortfolio={setPortfolio}
@@ -591,66 +603,23 @@ export function CustomSectionsTab({
               defaultTitle="The Mind Behind the Architecture"
               defaultColor="#f59e0b"
             />
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-              <div>
-                <label className="block font-mono text-[10px] font-bold text-stone-600 mb-1">
-                  Zone Badge:
-                </label>
-                <input
-                  type="text"
-                  value={portfolio.personal?.aboutZoneBadge ?? "✦ THE MIND BEHIND THE ARCHITECTURE"}
-                  onChange={(e) =>
-                    setPortfolio((prev) => ({
-                      ...prev,
-                      personal: { ...prev.personal, aboutZoneBadge: e.target.value },
-                    }))
-                  }
-                  placeholder="✦ THE MIND BEHIND THE ARCHITECTURE"
-                  className={INK_INPUT_CLASS}
-                />
-              </div>
-              <div>
-                <label className="block font-mono text-[10px] font-bold text-stone-600 mb-1">
-                  Section Title (Live Site):
-                </label>
-                <input
-                  type="text"
-                  value={portfolio.personal?.aboutHeading ?? "Behind the Terminal"}
-                  onChange={(e) =>
-                    setPortfolio((prev) => ({
-                      ...prev,
-                      personal: { ...prev.personal, aboutHeading: e.target.value },
-                    }))
-                  }
-                  className={INK_INPUT_CLASS}
-                />
-              </div>
-            </div>
-            <div>
-              <label className="block font-mono text-[10px] font-bold text-stone-600 mb-1">
-                Section Narrative Subtitle:
-              </label>
-              <input
-                type="text"
-                value={
-                  portfolio.personal?.aboutSubtitle ??
-                  "Curious mind blending machine learning fundamentals with expressive software architecture."
-                }
-                onChange={(e) =>
-                  setPortfolio((prev) => ({
-                    ...prev,
-                    personal: { ...prev.personal, aboutSubtitle: e.target.value },
-                  }))
-                }
-                className={INK_INPUT_CLASS}
-              />
-            </div>
           </div>
 
           <div className="space-y-2.5 p-3.5 rounded-2xl border border-black/15 bg-[#faf7f0]/60">
-            <span className="font-mono text-[10px] font-black uppercase tracking-wider text-indigo-700">
-              Chapter 02 · Projects Lab
-            </span>
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[10px] font-black uppercase tracking-wider text-indigo-700">
+                Chapter 02 · Projects Lab
+              </span>
+              {onNavigateTab && (
+                <button
+                  type="button"
+                  onClick={() => onNavigateTab("projects")}
+                  className="font-mono text-[9.5px] font-bold text-indigo-700 hover:underline cursor-pointer shrink-0"
+                >
+                  Edit Heading &amp; Accent →
+                </button>
+              )}
+            </div>
             <ChapterRibbonEditor
               portfolio={portfolio}
               setPortfolio={setPortfolio}
@@ -661,48 +630,27 @@ export function CustomSectionsTab({
               defaultNumber="02"
               defaultTitle="Project Lab and Code"
               defaultColor="#6366f1"
+              hideColorPicker
+              syncedColorLabel="Projects"
+              onEditColor={onNavigateTab ? () => onNavigateTab("projects") : undefined}
             />
-            <div>
-              <label className="block font-mono text-[10px] font-bold text-stone-600 mb-1">
-                Section Title (Live Site):
-              </label>
-              <input
-                type="text"
-                value={portfolio.personal?.projectsHeading ?? "Projects and Builds"}
-                onChange={(e) =>
-                  setPortfolio((prev) => ({
-                    ...prev,
-                    personal: { ...prev.personal, projectsHeading: e.target.value },
-                  }))
-                }
-                className={INK_INPUT_CLASS}
-              />
-            </div>
-            <div>
-              <label className="block font-mono text-[10px] font-bold text-stone-600 mb-1">
-                Section Narrative Subtitle:
-              </label>
-              <input
-                type="text"
-                value={
-                  portfolio.personal?.projectsSubtitle ??
-                  "End-to-end exploratory data analysis, foundational machine learning algorithms, and scientific Python tools."
-                }
-                onChange={(e) =>
-                  setPortfolio((prev) => ({
-                    ...prev,
-                    personal: { ...prev.personal, projectsSubtitle: e.target.value },
-                  }))
-                }
-                className={INK_INPUT_CLASS}
-              />
-            </div>
           </div>
 
           <div className="space-y-2.5 p-3.5 rounded-2xl border border-black/15 bg-[#faf7f0]/60">
-            <span className="font-mono text-[10px] font-black uppercase tracking-wider text-emerald-700">
-              Chapter 03 · Credentials &amp; Skills
-            </span>
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[10px] font-black uppercase tracking-wider text-emerald-700">
+                Chapter 03 · Credentials &amp; Laurels
+              </span>
+              {onNavigateTab && (
+                <button
+                  type="button"
+                  onClick={() => onNavigateTab("certificates")}
+                  className="font-mono text-[9.5px] font-bold text-indigo-700 hover:underline cursor-pointer shrink-0"
+                >
+                  Edit Headings &amp; Laurels →
+                </button>
+              )}
+            </div>
             <ChapterRibbonEditor
               portfolio={portfolio}
               setPortfolio={setPortfolio}
@@ -713,109 +661,27 @@ export function CustomSectionsTab({
               defaultNumber="03"
               defaultTitle="Certifications and Laurels"
               defaultColor="#10b981"
+              hideColorPicker
+              syncedColorLabel="Certificates"
+              onEditColor={onNavigateTab ? () => onNavigateTab("certificates") : undefined}
             />
-            <div>
-              <label className="block font-mono text-[10px] font-bold text-stone-600 mb-1">
-                Section Title (Live Site):
-              </label>
-              <input
-                type="text"
-                value={portfolio.personal?.certificatesHeading ?? "Certifications and Laurels"}
-                onChange={(e) =>
-                  setPortfolio((prev) => ({
-                    ...prev,
-                    personal: { ...prev.personal, certificatesHeading: e.target.value },
-                  }))
-                }
-                className={INK_INPUT_CLASS}
-              />
-            </div>
-            <div>
-              <label className="block font-mono text-[10px] font-bold text-stone-600 mb-1">
-                Section Narrative Subtitle:
-              </label>
-              <input
-                type="text"
-                value={
-                  portfolio.personal?.certificatesSubtitle ??
-                  "Verified academic achievements, hackathon laurels, and institutional recognitions."
-                }
-                onChange={(e) =>
-                  setPortfolio((prev) => ({
-                    ...prev,
-                    personal: { ...prev.personal, certificatesSubtitle: e.target.value },
-                  }))
-                }
-                className={INK_INPUT_CLASS}
-              />
-            </div>
-            <div className="pt-2 border-t border-black/10 dark:border-white/10 space-y-2">
-              <span className="block font-mono text-[9.5px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                Laurels Subsection Header
-              </span>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <div>
-                  <label className="block font-mono text-[10px] font-bold text-stone-600 mb-1">
-                    Laurels Heading:
-                  </label>
-                  <input
-                    type="text"
-                    value={portfolio.personal?.laurelsTitle ?? "LAURELS"}
-                    onChange={(e) =>
-                      setPortfolio((prev) => ({
-                        ...prev,
-                        personal: { ...prev.personal, laurelsTitle: e.target.value },
-                      }))
-                    }
-                    placeholder="LAURELS"
-                    className={INK_INPUT_CLASS}
-                  />
-                </div>
-                <div>
-                  <label className="block font-mono text-[10px] font-bold text-stone-600 mb-1">
-                    Bracket Tag:
-                  </label>
-                  <input
-                    type="text"
-                    value={portfolio.personal?.laurelsBadgeText ?? "[HONORS & ACCOLADES]"}
-                    onChange={(e) =>
-                      setPortfolio((prev) => ({
-                        ...prev,
-                        personal: { ...prev.personal, laurelsBadgeText: e.target.value },
-                      }))
-                    }
-                    placeholder="[HONORS & ACCOLADES]"
-                    className={INK_INPUT_CLASS}
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="block font-mono text-[10px] font-bold text-stone-600 mb-1">
-                  Laurels Subheading:
-                </label>
-                <input
-                  type="text"
-                  value={
-                    portfolio.personal?.laurelsSubtitle ??
-                    "Academic accolades, hackathon triumphs, research publications & technical literature."
-                  }
-                  onChange={(e) =>
-                    setPortfolio((prev) => ({
-                      ...prev,
-                      personal: { ...prev.personal, laurelsSubtitle: e.target.value },
-                    }))
-                  }
-                  placeholder="Academic accolades, hackathon triumphs..."
-                  className={INK_INPUT_CLASS}
-                />
-              </div>
-            </div>
           </div>
 
           <div className="space-y-2.5 p-3.5 rounded-2xl border border-black/15 bg-[#faf7f0]/60">
-            <span className="font-mono text-[10px] font-black uppercase tracking-wider text-pink-700">
-              Chapter 04 · Contact &amp; Dispatch
-            </span>
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[10px] font-black uppercase tracking-wider text-pink-700">
+                Chapter 04 · Contact &amp; Dispatch
+              </span>
+              {onNavigateTab && (
+                <button
+                  type="button"
+                  onClick={() => onNavigateTab("contact")}
+                  className="font-mono text-[9.5px] font-bold text-indigo-700 hover:underline cursor-pointer shrink-0"
+                >
+                  Edit Heading &amp; Subtitle →
+                </button>
+              )}
+            </div>
             <ChapterRibbonEditor
               portfolio={portfolio}
               setPortfolio={setPortfolio}
@@ -827,41 +693,6 @@ export function CustomSectionsTab({
               defaultTitle="Direct Communications and Dispatch"
               defaultColor="#f43f5e"
             />
-            <div>
-              <label className="block font-mono text-[10px] font-bold text-stone-600 mb-1">
-                Section Title (Live Site):
-              </label>
-              <input
-                type="text"
-                value={portfolio.personal?.contactTitle ?? "Send a Dispatch"}
-                onChange={(e) =>
-                  setPortfolio((prev) => ({
-                    ...prev,
-                    personal: { ...prev.personal, contactTitle: e.target.value },
-                  }))
-                }
-                className={INK_INPUT_CLASS}
-              />
-            </div>
-            <div>
-              <label className="block font-mono text-[10px] font-bold text-stone-600 mb-1">
-                Section Narrative Subtitle:
-              </label>
-              <input
-                type="text"
-                value={
-                  portfolio.personal?.contactSubtitle ??
-                  "Have an interesting machine learning challenge, internship opportunity, or algorithmic project in mind?"
-                }
-                onChange={(e) =>
-                  setPortfolio((prev) => ({
-                    ...prev,
-                    personal: { ...prev.personal, contactSubtitle: e.target.value },
-                  }))
-                }
-                className={INK_INPUT_CLASS}
-              />
-            </div>
           </div>
 
           {/* Dynamic Custom Chapter Bookmark Cards */}

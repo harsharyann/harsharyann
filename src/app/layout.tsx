@@ -15,6 +15,7 @@ import {
 } from "@/lib/portfolioStore";
 import { PortfolioData, Project } from "@/data/portfolioData";
 import {
+  extractTwitterHandle,
   getSiteUrl,
   isPlaceholderProfileUrl,
   resolveSeoImageUrl,
@@ -89,6 +90,11 @@ export async function generateMetadata(): Promise<Metadata> {
   );
 
   const absolutePhotoUrl = resolveSeoImageUrl(rawOgPhoto, siteUrl);
+  const authorUrl =
+    data.socialLinks?.github && !isPlaceholderProfileUrl(data.socialLinks.github)
+      ? data.socialLinks.github
+      : siteUrl;
+  const twitterHandle = extractTwitterHandle(data.socialLinks?.twitter);
 
   return {
     title: {
@@ -100,7 +106,7 @@ export async function generateMetadata(): Promise<Metadata> {
     authors: [
       {
         name,
-        url: data.socialLinks?.github || "https://github.com/harsharyann",
+        url: authorUrl,
       },
     ],
     creator: name,
@@ -133,7 +139,7 @@ export async function generateMetadata(): Promise<Metadata> {
       card: "summary_large_image",
       title: seoTitle,
       description: headline,
-      creator: "@harsharyann",
+      ...(twitterHandle ? { creator: twitterHandle } : {}),
       images: [absolutePhotoUrl],
     },
     robots: {
@@ -171,36 +177,47 @@ export default async function RootLayout({
   );
   const personal = initialPortfolioData.personal || {};
   const name = personal.name?.trim() || "Harsh Aryan";
-  const role = (personal.role || personal.currentWork || "").trim();
-  const college = (personal.college || personal.aboutWorkPlace || "").trim();
+  const role = (personal.aboutCurrentWork || personal.role || personal.currentWork || "").trim();
+  const college = (personal.aboutWorkPlace || personal.college || "").trim();
   const bio = personal.bio || personal.headline || "";
-  const headline = personal.headline || bio;
+  const headline = (personal.desktopHeadline || personal.headline || bio).trim();
   const photoUrl = resolveSeoImageUrl(
-    personal.desktopPhotoUrl || personal.aboutPhotoUrl || personal.coverPhotoUrl,
+    personal.coverPhotoUrl || personal.desktopPhotoUrl || personal.mobilePhotoUrl || personal.aboutPhotoUrl,
     siteUrl
   );
 
-  const allSkills = (initialPortfolioData.skills || []).flatMap((g) => g.items || []);
-  const sameAsList = [
-    ...Object.entries(initialPortfolioData.socialLinks || {})
-      .filter(
-        ([key, val]) =>
-          key !== "customLinks" &&
-          typeof val === "string" &&
-          val.startsWith("http") &&
-          !isPlaceholderProfileUrl(val)
-      )
-      .map(([, val]) => val as string),
-    ...(initialPortfolioData.socialLinks?.customLinks || [])
-      .filter(
-        (item) =>
-          item?.isVisible !== false &&
-          typeof item?.url === "string" &&
-          item.url.startsWith("http") &&
-          !isPlaceholderProfileUrl(item.url)
-      )
-      .map((item) => item.url),
-  ];
+  const allSkills = Array.from(
+    new Set((initialPortfolioData.skills || []).flatMap((g) => g.items || []).filter(Boolean))
+  );
+  const sameAsList = Array.from(
+    new Set([
+      ...Object.entries(initialPortfolioData.socialLinks || {})
+        .filter(
+          ([key, val]) =>
+            key !== "customLinks" &&
+            typeof val === "string" &&
+            val.startsWith("http") &&
+            !isPlaceholderProfileUrl(val)
+        )
+        .map(([, val]) => val as string),
+      ...(initialPortfolioData.socialLinks?.customLinks || [])
+        .filter(
+          (item) =>
+            item?.isVisible !== false &&
+            typeof item?.url === "string" &&
+            item.url.startsWith("http") &&
+            !isPlaceholderProfileUrl(item.url)
+        )
+        .map((item) => item.url),
+    ])
+  );
+  const currentExp = (initialPortfolioData.experiences || []).find(
+    (exp) => exp?.isCurrent || /present|current/i.test(exp?.period || "")
+  );
+  const knowsLanguageList = (personal.resumeCvLanguages || "")
+    .split(",")
+    .map((l) => l.trim())
+    .filter(Boolean);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -218,11 +235,24 @@ export default async function RootLayout({
               },
             }
           : {}),
+        ...(currentExp?.company
+          ? {
+              worksFor: {
+                "@type": "Organization",
+                name: currentExp.company,
+                ...(currentExp.companyUrl ? { url: currentExp.companyUrl } : {}),
+              },
+            }
+          : {}),
         description: bio,
         image: photoUrl,
-        email: personal.email ? `mailto:${personal.email}` : undefined,
+        ...(personal.email ? { email: `mailto:${personal.email}` } : {}),
         url: siteUrl,
+        mainEntityOfPage: {
+          "@id": `${siteUrl}/#profilepage`,
+        },
         sameAs: sameAsList,
+        ...(knowsLanguageList.length > 0 ? { knowsLanguage: knowsLanguageList } : {}),
         knowsAbout: allSkills.length > 0 ? allSkills : [
           "Artificial Intelligence",
           "Machine Learning",
@@ -253,6 +283,9 @@ export default async function RootLayout({
         "@id": `${siteUrl}/#profilepage`,
         url: siteUrl,
         name,
+        isPartOf: {
+          "@id": `${siteUrl}/#website`,
+        },
         mainEntity: {
           "@id": `${siteUrl}/#person`,
         },
