@@ -10,11 +10,13 @@ import {
   Check,
   X,
   Sparkles,
+  Cpu,
 } from "lucide-react";
 import {
   ADMIN_PALETTE_COLORS,
   SKILL_ICON_PRESETS,
   BaseTabProps,
+  AdminSectionBanner,
   INK_CARD_CLASS,
   INK_INPUT_CLASS,
   INK_BUTTON_SECONDARY,
@@ -96,8 +98,28 @@ export function SkillsTab({
     void saveInstantly(newPort, "Skill chip removed.");
   };
 
+  const totalSkillItems = (portfolio.skills || []).reduce(
+    (sum, cat) => sum + (cat.items?.length || 0),
+    0
+  );
+
   return (
     <div className="space-y-6">
+      <AdminSectionBanner
+        chapter="CH. 01"
+        title="Technical Arsenal"
+        subtitle="Organize your skill stacks, icons, colors, and individual technologies displayed in the About section."
+        accentHex="#fb923c"
+        icon={<Cpu className="w-5 h-5" />}
+      >
+        <span className="px-2.5 py-1 rounded-lg bg-[var(--background)] border border-[var(--divider)] font-mono text-[10px] font-black text-[var(--foreground)]">
+          {(portfolio.skills || []).length} Stacks
+        </span>
+        <span className="px-2.5 py-1 rounded-lg bg-[#fb923c]/16 border border-[#fb923c]/40 font-mono text-[10px] font-black text-[#c2410c] dark:text-[#fdba74]">
+          {totalSkillItems} Skills
+        </span>
+      </AdminSectionBanner>
+
       {/* ── ADD STACK & SECTION TITLES ── */}
       <div className={`${INK_CARD_CLASS} space-y-4`}>
         <div className="flex flex-wrap items-center gap-2">
@@ -112,7 +134,7 @@ export function SkillsTab({
               }
             }}
             placeholder="New Category Name..."
-            className="px-3.5 py-2 text-xs rounded-full border-2 border-black font-mono focus:outline-none bg-[#faf7f0] focus:bg-white w-48 sm:w-56 shadow-[2px_2px_0_#000]"
+            className={`${INK_INPUT_CLASS} max-w-[260px]`}
           />
           <button
             type="button"

@@ -18,11 +18,13 @@ import {
   RotateCcw,
   Sparkles,
   RotateCw,
+  Briefcase,
 } from "lucide-react";
 import { Experience } from "@/data/portfolioData";
 import { WorkPassBackFace } from "@/components/WorkPassBackFace";
 import {
   BaseTabProps,
+  AdminSectionBanner,
   INK_CARD_CLASS,
   INK_SUBCARD_CLASS,
   INK_INPUT_CLASS,
@@ -353,37 +355,41 @@ export function ExperienceTab({
 
   return (
     <div className="space-y-6">
+      <AdminSectionBanner
+        chapter="CH. 01"
+        title="Work & Journey"
+        subtitle="Manage your hanging ID-card experience timeline, back-face dossier layouts, and ribbon colors inside About."
+        accentHex="#06b6d4"
+        icon={<Briefcase className="w-5 h-5" />}
+      >
+        <button
+          type="button"
+          onClick={handleToggleVisibility}
+          className={`px-3 py-2 rounded-xl font-mono text-[10.5px] font-black uppercase tracking-wider border-[1.5px] transition-all cursor-pointer inline-flex items-center gap-1.5 ${
+            isVisible
+              ? "bg-[#10b981]/15 text-[#047857] dark:text-[#6ee7b7] border-[#10b981]/40"
+              : "bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--divider)]"
+          }`}
+        >
+          {isVisible ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+          <span>{isVisible ? "Visible" : "Hidden"}</span>
+        </button>
+
+        <button type="button" onClick={openAddModal} className={INK_BUTTON_PRIMARY}>
+          <Plus className="w-4 h-4 stroke-[3]" />
+          <span>Add Stop</span>
+        </button>
+      </AdminSectionBanner>
+
       {/* ── HEADER & LIVE CONTROLS ── */}
       <div className={`${INK_CARD_CLASS} space-y-5`}>
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-900/10 dark:border-white/10">
-          <div>
-            <h2 className="font-['Space_Grotesk'] text-lg sm:text-xl font-black uppercase tracking-tight text-slate-900 dark:text-white">
-              Work &amp; Career Journey
-            </h2>
-            <p className="font-mono text-xs text-slate-600 dark:text-slate-400">
-              Renders as an interactive chronological story track inside Chapter 01 (About).
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={handleToggleVisibility}
-              className={`px-3.5 py-2 rounded-xl font-mono text-xs font-black uppercase tracking-wider border transition-all cursor-pointer inline-flex items-center gap-1.5 ${
-                isVisible
-                  ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/40"
-                  : "bg-slate-200/80 dark:bg-white/10 text-slate-600 dark:text-slate-300 border-slate-400/30"
-              }`}
-            >
-              {isVisible ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-              <span>{isVisible ? "Visible on About" : "Hidden"}</span>
-            </button>
-
-            <button type="button" onClick={openAddModal} className={INK_BUTTON_PRIMARY}>
-              <Plus className="w-4 h-4 stroke-[3]" />
-              <span>Add Journey Stop</span>
-            </button>
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--divider)]">
+          <span className="font-mono text-xs font-black uppercase tracking-wider text-[var(--foreground)]">
+            Timeline Eyebrow, Heading &amp; Subtitle
+          </span>
+          <span className="px-2.5 py-0.5 rounded-md bg-[var(--background)] border border-[var(--divider)] font-mono text-[10px] font-bold text-[var(--muted-foreground)]">
+            {(portfolio.experiences || []).length} Stops Configured
+          </span>
         </div>
 
         {/* Sub-section Eyebrow, Heading & Subtitle */}

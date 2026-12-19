@@ -1620,7 +1620,17 @@ export function AboutSection({ id = "about" }: { id?: string }) {
         <div className="lg:col-span-7 space-y-6">
           <div className="space-y-4 text-sm sm:text-base text-stone-800 dark:text-stone-200 leading-relaxed font-sans">
             {(() => {
-              const pColor = (personal.aboutPersonaColor || "#f59e0b").trim();
+              const rawColor = (personal.aboutPersonaColor || "#FDE047").trim();
+              const pColor = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(rawColor) ? rawColor : "#FDE047";
+              const fullHex =
+                pColor.length === 4
+                  ? `#${pColor[1]}${pColor[1]}${pColor[2]}${pColor[2]}${pColor[3]}${pColor[3]}`
+                  : pColor;
+              const r = parseInt(fullHex.slice(1, 3), 16);
+              const g = parseInt(fullHex.slice(3, 5), 16);
+              const b = parseInt(fullHex.slice(5, 7), 16);
+              const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+              const badgeFg = luminance > 0.58 ? "#171717" : "#FFFFFF";
               const pHeading = (
                 personal.aboutPersonaHeading !== undefined
                   ? personal.aboutPersonaHeading
@@ -1633,30 +1643,72 @@ export function AboutSection({ id = "about" }: { id?: string }) {
               ).trim();
               if (!pHeading && !pBadge) return null;
               return (
-                <div className="flex items-center gap-3 pb-0.5 flex-wrap">
+                <div className="flex items-center gap-3 sm:gap-3.5 pb-1.5 pt-0.5 flex-wrap sm:flex-nowrap">
                   {pHeading && (
-                    <span
-                      className="font-hero-heading text-2xl sm:text-3xl font-black uppercase tracking-tight"
-                      style={{ color: pColor }}
-                    >
-                      {pHeading}
+                    <span className="relative inline-flex items-baseline shrink-0">
+                      <span
+                        className="relative z-10 text-[1.65rem] sm:text-[1.95rem] font-extrabold tracking-[-0.035em] leading-[1.05] text-[var(--foreground)] select-none"
+                        style={{
+                          fontFamily: "'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif",
+                        }}
+                      >
+                        {pHeading}
+                      </span>
+                      {/* Curved hand-drawn Brand-Kit marker swipe */}
+                      <svg
+                        viewBox="0 0 120 12"
+                        preserveAspectRatio="none"
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -bottom-1 left-0 w-full h-[9px] sm:h-[10px] z-0"
+                      >
+                        <path
+                          d="M2 8.5 Q 42 2.5, 118 6.8"
+                          fill="none"
+                          stroke={pColor}
+                          strokeWidth="6.5"
+                          strokeLinecap="round"
+                          opacity="0.88"
+                        />
+                        <path
+                          d="M6 10.2 Q 52 5.2, 114 8.6"
+                          fill="none"
+                          stroke="var(--foreground)"
+                          strokeWidth="1.2"
+                          strokeLinecap="round"
+                          opacity="0.22"
+                        />
+                      </svg>
                     </span>
                   )}
+
                   {pBadge && (
                     <span
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--surface)] border font-mono text-[9.5px] font-bold uppercase tracking-[0.14em] text-[var(--muted-foreground)] leading-none select-none"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border-[1.5px] border-[var(--border)] shadow-[2px_2px_0_var(--border)] -rotate-2 hover:rotate-0 transition-transform duration-150 font-mono text-[9.5px] sm:text-[10px] font-black uppercase tracking-[0.14em] leading-none shrink-0 select-none"
                       style={{
-                        borderColor: hexToRgba(pColor, 0.45),
+                        backgroundColor: pColor,
+                        color: badgeFg,
                       }}
                     >
                       <span
                         className="w-1.5 h-1.5 rounded-full shrink-0"
-                        style={{ backgroundColor: pColor }}
+                        style={{ backgroundColor: badgeFg }}
                         aria-hidden="true"
                       />
                       <span>{pBadge}</span>
                     </span>
                   )}
+
+                  {/* Sketchbook editorial rule completing the row */}
+                  <span
+                    className="hidden sm:flex items-center flex-1 min-w-[24px] gap-1.5 opacity-80"
+                    aria-hidden="true"
+                  >
+                    <span className="flex-1 border-t-[1.5px] border-dashed border-[var(--divider)]" />
+                    <span
+                      className="w-2 h-2 rotate-45 rounded-[1px] border-[1.5px] border-[var(--border)] shrink-0"
+                      style={{ backgroundColor: pColor }}
+                    />
+                  </span>
                 </div>
               );
             })()}

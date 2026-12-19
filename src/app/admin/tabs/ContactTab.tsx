@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import {
   BaseTabProps,
+  AdminSectionBanner,
   INK_CARD_CLASS,
   INK_INPUT_CLASS,
 } from "../shared";
@@ -48,6 +49,19 @@ export function ContactTab({
 
   return (
     <div className="space-y-6">
+      <AdminSectionBanner
+        chapter="CH. 04"
+        title="Station & Contact"
+        subtitle="Configure your live timezone clock, availability coordinates, direct email, résumé link, and social handles."
+        accentHex="#f472b6"
+        icon={<Radio className="w-5 h-5" />}
+      >
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#10b981]/14 border border-[#10b981]/40 font-mono text-[10.5px] font-black text-[#047857] dark:text-[#6ee7b7]">
+          <Clock className="w-3.5 h-3.5" />
+          <span>{currentTime || "12:00:00 PM"}</span>
+        </span>
+      </AdminSectionBanner>
+
       {/* ── SPLIT PANE: CONTROLS + LIVE STATION PREVIEW ── */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* LEFT: Editors (8 cols) */}

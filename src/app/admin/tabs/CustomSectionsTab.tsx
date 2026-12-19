@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import {
   BaseTabProps,
+  AdminSectionBanner,
   ChapterRibbonEditor,
   ColorPickerField,
   INK_CARD_CLASS,
@@ -285,26 +286,25 @@ export function CustomSectionsTab({
 
   return (
     <div className="space-y-6">
-      {/* ── ACTION BAR ── */}
-      <div className={`${INK_CARD_CLASS} flex flex-wrap items-center justify-between gap-3`}>
-        <div>
-          <span className="block font-mono text-xs font-black uppercase text-slate-900">
-            Custom Portfolio Chapters ({sections.length})
-          </span>
-          <span className="block font-mono text-[10.5px] text-stone-500">
-            Visible sections automatically render live on your main portfolio page &amp; nav menu.
-          </span>
-        </div>
-
+      <AdminSectionBanner
+        chapter="EXTRA"
+        title="Custom Sections"
+        subtitle="Create additional portfolio chapters like Research Notes, Open Source, Speaking, or Hackathons."
+        accentHex="#fde047"
+        icon={<Sparkles className="w-5 h-5" />}
+      >
+        <span className="px-2.5 py-1 rounded-lg bg-[var(--background)] border border-[var(--divider)] font-mono text-[10px] font-black text-[var(--foreground)]">
+          {sections.length} Chapters
+        </span>
         <button
           type="button"
           onClick={openNewSectionModal}
           className={INK_BUTTON_PRIMARY}
         >
           <Plus className="w-4 h-4 stroke-[3]" />
-          <span>New Custom Section</span>
+          <span>New Section</span>
         </button>
-      </div>
+      </AdminSectionBanner>
 
       {/* ── CUSTOM SECTIONS LIST ── */}
       {sections.length === 0 ? (

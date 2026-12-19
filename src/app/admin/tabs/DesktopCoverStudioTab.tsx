@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import {
   BaseTabProps,
+  AdminSectionBanner,
   PhotoFramingControls,
   ColorPickerField,
   LiveCoverViewport,
@@ -289,8 +290,23 @@ export function DesktopCoverStudioTab({
 
   return (
     <div className="space-y-5">
+      <AdminSectionBanner
+        chapter="STAGE"
+        title="Cover Studio"
+        subtitle="Edit your Polaroid portrait, hero name, status badge, Curious Lab marquee, and daily spark for both laptop and phone."
+        accentHex="#6366f1"
+        icon={<Monitor className="w-5 h-5" />}
+      >
+        <span className="px-2.5 py-1 rounded-lg bg-[var(--background)] border border-[var(--divider)] font-mono text-[10px] font-bold text-[var(--muted-foreground)]">
+          {coverSkillChips.length} Lab Skills
+        </span>
+        <span className="px-2.5 py-1 rounded-lg bg-[#10b981]/14 border border-[#10b981]/35 font-mono text-[10px] font-black text-[#047857] dark:text-[#6ee7b7]">
+          Laptop &amp; Phone Synced
+        </span>
+      </AdminSectionBanner>
+
       {/* ── COVER STUDIO COMMAND BAR (Quick Jump + Mobile Edit/Preview Switch + Save) ── */}
-      <div className="sticky top-14 md:top-3 z-30 rounded-2xl bg-white/85 dark:bg-[#13151f]/85 backdrop-blur-xl border border-slate-900/12 dark:border-white/15 shadow-sm px-3 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <div className="sticky top-[57px] md:top-[53px] z-20 rounded-2xl bg-[var(--surface)]/95 backdrop-blur-md border-[1.5px] border-[var(--border)]/20 dark:border-[var(--divider)] shadow-[2px_2px_0_rgba(23,23,23,0.08)] px-3 py-2 flex flex-wrap items-center justify-between gap-2.5">
         {/* Mobile Edit / Live Preview Switcher */}
         <div className="flex lg:hidden items-center p-0.5 rounded-full bg-slate-900/6 dark:bg-white/10 border border-slate-900/10 dark:border-white/10 shrink-0">
           <button

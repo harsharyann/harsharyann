@@ -20,9 +20,11 @@ import {
   Share2,
   MapPin,
   Sparkles,
+  User,
 } from "lucide-react";
 import {
   BaseTabProps,
+  AdminSectionBanner,
   PhotoFramingControls,
   ColorPickerField,
   ADMIN_PALETTE_COLORS,
@@ -142,6 +144,18 @@ export function AboutTab({
 
   return (
     <div className="space-y-6">
+      <AdminSectionBanner
+        chapter="CH. 01"
+        title="About & Bio"
+        subtitle="Control your interactive 3D identity card, persona statement, highlighted story, benchmarks, and social links."
+        accentHex="#8b5cf6"
+        icon={<User className="w-5 h-5" />}
+      >
+        <span className="px-2.5 py-1 rounded-lg bg-[var(--background)] border border-[var(--divider)] font-mono text-[10px] font-bold text-[var(--muted-foreground)]">
+          {(portfolio.quickStats || []).length} Benchmarks
+        </span>
+      </AdminSectionBanner>
+
       {/* ── SPLIT-PANE EDITOR + LIVE ABOUT PLAQUE PREVIEW ── */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* LEFT: Controls (7 cols) */}

@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import {
   BaseTabProps,
+  AdminSectionBanner,
   ContactMessage,
   INK_INPUT_CLASS,
   INK_BUTTON_SECONDARY,
@@ -243,8 +244,29 @@ export function InquiriesTab({ onMessagesSync }: InquiriesTabProps) {
 
   return (
     <div className="space-y-5">
+      <AdminSectionBanner
+        chapter="CH. 04"
+        title="Inquiries Mailbox"
+        subtitle="Review, search, filter, and respond to messages sent through your portfolio contact desk."
+        accentHex="#10b981"
+        icon={<Inbox className="w-5 h-5" />}
+      >
+        <span className="px-2.5 py-1 rounded-lg bg-[var(--background)] border border-[var(--divider)] font-mono text-[10px] font-black text-[var(--foreground)]">
+          {messages.length} Total
+        </span>
+        <span
+          className={`px-2.5 py-1 rounded-lg font-mono text-[10px] font-black border ${
+            unseenCount > 0
+              ? "bg-rose-500/15 border-rose-500/40 text-rose-700 dark:text-rose-300"
+              : "bg-[#10b981]/14 border-[#10b981]/40 text-[#047857] dark:text-[#6ee7b7]"
+          }`}
+        >
+          {unseenCount > 0 ? `${unseenCount} Unseen` : "All Seen"}
+        </span>
+      </AdminSectionBanner>
+
       {/* ── SEARCH, SEEN/UNSEEN FILTERS & ACTIONS BAR ── */}
-      <div className="p-4 rounded-2xl bg-[#fffdf8] border border-slate-900/15 space-y-3">
+      <div className="admin-liquid-card p-4 rounded-2xl space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="relative flex-1 min-w-[220px]">
             <Search className="absolute left-3 top-2.5 w-4 h-4 text-stone-400" />

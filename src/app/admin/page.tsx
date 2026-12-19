@@ -20,6 +20,20 @@ import {
   CheckCheck,
   Eye,
   ChevronUp,
+  LayoutTemplate,
+  User,
+  Cpu,
+  Briefcase,
+  FolderGit2,
+  Award,
+  Radio,
+  Inbox,
+  Sparkles,
+  PanelLeftClose,
+  PanelLeftOpen,
+  ArrowUpRight,
+  LogOut,
+  CloudDownload,
 } from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { PortfolioData } from "@/data/portfolioData";
@@ -86,107 +100,87 @@ interface GoogleAccountsWindow extends Window {
 }
 
 interface SidebarTheme {
-  activeBtn: string;
-  activeGrad: string;
-  inactiveBtn: string;
-  iconBoxActive: string;
-  iconBoxInactive: string;
-  badgeInactive: string;
+  accentHex: string;
   dotBg: string;
+  lightIconBg: string;
 }
 
 const SIDEBAR_ITEM_THEMES: Record<AdminTab, SidebarTheme> = {
   "desktop-cover": {
-    activeBtn: "text-indigo-950 dark:text-white border-indigo-300/80 dark:border-indigo-400/40",
-    activeGrad: "from-indigo-100/95 via-sky-50/90 to-indigo-100/95 dark:from-indigo-500/30 dark:to-sky-500/25 shadow-[0_8px_20px_-6px_rgba(99,102,241,0.28)] border border-indigo-300/75 dark:border-indigo-400/40",
-    inactiveBtn: "bg-white/50 dark:bg-white/[0.04] backdrop-blur-md text-slate-700 dark:text-slate-100 border-white/85 dark:border-white/10 hover:bg-white/85 dark:hover:bg-indigo-500/15 hover:border-indigo-200/80 dark:hover:border-indigo-400/40",
-    iconBoxActive: "bg-indigo-500 text-white border-indigo-400 shadow-xs",
-    iconBoxInactive: "bg-indigo-100/80 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 border-indigo-200/70 dark:border-indigo-400/30",
-    badgeInactive: "bg-indigo-50/90 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-200 border-indigo-200/70 dark:border-indigo-400/30",
-    dotBg: "bg-indigo-500",
+    accentHex: "#6366f1",
+    dotBg: "bg-[#6366f1]",
+    lightIconBg: "bg-[#6366f1]/12 text-[#4f46e5] dark:bg-[#6366f1]/25 dark:text-[#a5b4fc]",
   },
   "mobile-cover": {
-    activeBtn: "text-rose-950 dark:text-white border-rose-300/80 dark:border-rose-400/40",
-    activeGrad: "from-rose-100/95 via-pink-50/90 to-rose-100/95 dark:from-rose-500/30 dark:to-pink-500/25 shadow-[0_8px_20px_-6px_rgba(244,63,94,0.25)] border border-rose-300/75 dark:border-rose-400/40",
-    inactiveBtn: "bg-white/50 dark:bg-white/[0.04] backdrop-blur-md text-slate-700 dark:text-slate-100 border-white/85 dark:border-white/10 hover:bg-white/85 dark:hover:bg-rose-500/15 hover:border-rose-200/80 dark:hover:border-rose-400/40",
-    iconBoxActive: "bg-rose-500 text-white border-rose-400 shadow-xs",
-    iconBoxInactive: "bg-rose-100/80 dark:bg-rose-500/20 text-rose-600 dark:text-rose-300 border-rose-200/70 dark:border-rose-400/30",
-    badgeInactive: "bg-rose-50/90 dark:bg-rose-500/20 text-rose-700 dark:text-rose-200 border-rose-200/70 dark:border-rose-400/30",
-    dotBg: "bg-rose-500",
+    accentHex: "#f472b6",
+    dotBg: "bg-[#f472b6]",
+    lightIconBg: "bg-[#f472b6]/15 text-[#be185d] dark:bg-[#f472b6]/25 dark:text-[#f9a8d4]",
   },
   about: {
-    activeBtn: "text-violet-950 dark:text-white border-violet-300/80 dark:border-violet-400/40",
-    activeGrad: "from-violet-100/95 via-purple-50/90 to-violet-100/95 dark:from-violet-500/30 dark:to-purple-500/25 shadow-[0_8px_20px_-6px_rgba(139,92,246,0.25)] border border-violet-300/75 dark:border-violet-400/40",
-    inactiveBtn: "bg-white/50 dark:bg-white/[0.04] backdrop-blur-md text-slate-700 dark:text-slate-100 border-white/85 dark:border-white/10 hover:bg-white/85 dark:hover:bg-violet-500/15 hover:border-violet-200/80 dark:hover:border-violet-400/40",
-    iconBoxActive: "bg-violet-500 text-white border-violet-400 shadow-xs",
-    iconBoxInactive: "bg-violet-100/80 dark:bg-violet-500/20 text-violet-600 dark:text-violet-300 border-violet-200/70 dark:border-violet-400/30",
-    badgeInactive: "bg-violet-50/90 dark:bg-violet-500/20 text-violet-700 dark:text-violet-200 border-violet-200/70 dark:border-violet-400/30",
+    accentHex: "#8b5cf6",
     dotBg: "bg-violet-500",
-  },
-  experience: {
-    activeBtn: "text-sky-950 dark:text-white border-sky-300/80 dark:border-sky-400/40",
-    activeGrad: "from-sky-100/95 via-cyan-50/90 to-sky-100/95 dark:from-sky-500/30 dark:to-cyan-500/25 shadow-[0_8px_20px_-6px_rgba(14,165,233,0.24)] border border-sky-300/75 dark:border-sky-400/40",
-    inactiveBtn: "bg-white/50 dark:bg-white/[0.04] backdrop-blur-md text-slate-700 dark:text-slate-100 border-white/85 dark:border-white/10 hover:bg-white/85 dark:hover:bg-sky-500/15 hover:border-sky-200/80 dark:hover:border-sky-400/40",
-    iconBoxActive: "bg-sky-500 text-white border-sky-400 shadow-xs",
-    iconBoxInactive: "bg-sky-100/80 dark:bg-sky-500/20 text-sky-600 dark:text-sky-300 border-sky-200/70 dark:border-sky-400/30",
-    badgeInactive: "bg-sky-50/90 dark:bg-sky-500/20 text-sky-700 dark:text-sky-200 border-sky-200/70 dark:border-sky-400/30",
-    dotBg: "bg-sky-500",
-  },
-  projects: {
-    activeBtn: "text-cyan-950 dark:text-white border-cyan-300/80 dark:border-cyan-400/40",
-    activeGrad: "from-cyan-100/95 via-teal-50/90 to-cyan-100/95 dark:from-cyan-500/30 dark:to-teal-500/25 shadow-[0_8px_20px_-6px_rgba(6,182,212,0.24)] border border-cyan-300/75 dark:border-cyan-400/40",
-    inactiveBtn: "bg-white/50 dark:bg-white/[0.04] backdrop-blur-md text-slate-700 dark:text-slate-100 border-white/85 dark:border-white/10 hover:bg-white/85 dark:hover:bg-cyan-500/15 hover:border-cyan-200/80 dark:hover:border-cyan-400/40",
-    iconBoxActive: "bg-cyan-500 text-white border-cyan-400 shadow-xs",
-    iconBoxInactive: "bg-cyan-100/80 dark:bg-cyan-500/20 text-cyan-600 dark:text-cyan-300 border-cyan-200/70 dark:border-cyan-400/30",
-    badgeInactive: "bg-cyan-50/90 dark:bg-cyan-500/20 text-cyan-700 dark:text-cyan-200 border-cyan-200/70 dark:border-cyan-400/30",
-    dotBg: "bg-cyan-500",
-  },
-  certificates: {
-    activeBtn: "text-emerald-950 dark:text-white border-emerald-300/80 dark:border-emerald-400/40",
-    activeGrad: "from-emerald-100/95 via-teal-50/90 to-emerald-100/95 dark:from-emerald-500/30 dark:to-teal-500/25 shadow-[0_8px_20px_-6px_rgba(16,185,129,0.24)] border border-emerald-300/75 dark:border-emerald-400/40",
-    inactiveBtn: "bg-white/50 dark:bg-white/[0.04] backdrop-blur-md text-slate-700 dark:text-slate-100 border-white/85 dark:border-white/10 hover:bg-white/85 dark:hover:bg-emerald-500/15 hover:border-emerald-200/80 dark:hover:border-emerald-400/40",
-    iconBoxActive: "bg-emerald-500 text-white border-emerald-400 shadow-xs",
-    iconBoxInactive: "bg-emerald-100/80 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border-emerald-200/70 dark:border-emerald-400/30",
-    badgeInactive: "bg-emerald-50/90 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-200 border-emerald-200/70 dark:border-emerald-400/30",
-    dotBg: "bg-emerald-500",
+    lightIconBg: "bg-violet-500/12 text-violet-700 dark:bg-violet-500/25 dark:text-violet-300",
   },
   skills: {
-    activeBtn: "text-amber-950 dark:text-amber-100 border-amber-300/85 dark:border-amber-400/40",
-    activeGrad: "from-amber-100/95 via-yellow-50/90 to-amber-100/95 dark:from-amber-500/25 dark:to-yellow-500/20 shadow-[0_8px_20px_-6px_rgba(245,158,11,0.28)] border border-amber-300/85 dark:border-amber-400/40",
-    inactiveBtn: "bg-white/50 dark:bg-white/[0.04] backdrop-blur-md text-slate-700 dark:text-slate-100 border-white/85 dark:border-white/10 hover:bg-white/85 dark:hover:bg-amber-500/15 hover:border-amber-200/80 dark:hover:border-amber-400/40",
-    iconBoxActive: "bg-amber-400 text-amber-950 border-amber-300 shadow-xs",
-    iconBoxInactive: "bg-amber-100/80 dark:bg-amber-500/20 text-amber-600 dark:text-amber-300 border-amber-200/70 dark:border-amber-400/30",
-    badgeInactive: "bg-amber-50/90 dark:bg-amber-500/20 text-amber-700 dark:text-amber-200 border-amber-200/70 dark:border-amber-400/30",
-    dotBg: "bg-amber-500",
+    accentHex: "#fb923c",
+    dotBg: "bg-[#fb923c]",
+    lightIconBg: "bg-[#fb923c]/16 text-[#c2410c] dark:bg-[#fb923c]/25 dark:text-[#fdba74]",
   },
-  "custom-sections": {
-    activeBtn: "text-orange-950 dark:text-amber-100 border-orange-300/85 dark:border-orange-400/40",
-    activeGrad: "from-yellow-100/95 via-amber-50/90 to-orange-100/95 dark:from-orange-500/25 dark:to-amber-500/20 shadow-[0_8px_20px_-6px_rgba(249,115,22,0.25)] border border-amber-300/85 dark:border-amber-400/40",
-    inactiveBtn: "bg-white/50 dark:bg-white/[0.04] backdrop-blur-md text-slate-700 dark:text-slate-100 border-white/85 dark:border-white/10 hover:bg-white/85 dark:hover:bg-amber-500/15 hover:border-amber-200/80 dark:hover:border-amber-400/40",
-    iconBoxActive: "bg-amber-500 text-white border-amber-400 shadow-xs",
-    iconBoxInactive: "bg-yellow-100/80 dark:bg-amber-500/20 text-amber-600 dark:text-amber-300 border-amber-200/70 dark:border-amber-400/30",
-    badgeInactive: "bg-yellow-50/90 dark:bg-amber-500/20 text-amber-700 dark:text-amber-200 border-amber-200/70 dark:border-amber-400/30",
-    dotBg: "bg-amber-500",
+  experience: {
+    accentHex: "#06b6d4",
+    dotBg: "bg-[#06b6d4]",
+    lightIconBg: "bg-[#06b6d4]/14 text-[#0e7490] dark:bg-[#06b6d4]/25 dark:text-[#67e8f9]",
+  },
+  projects: {
+    accentHex: "#10b981",
+    dotBg: "bg-[#10b981]",
+    lightIconBg: "bg-[#10b981]/14 text-[#047857] dark:bg-[#10b981]/25 dark:text-[#6ee7b7]",
+  },
+  certificates: {
+    accentHex: "#fb923c",
+    dotBg: "bg-[#fb923c]",
+    lightIconBg: "bg-[#fb923c]/14 text-[#c2410c] dark:bg-[#fb923c]/25 dark:text-[#fdba74]",
   },
   contact: {
-    activeBtn: "text-pink-950 dark:text-white border-pink-300/80 dark:border-pink-400/40",
-    activeGrad: "from-pink-100/95 via-rose-50/90 to-pink-100/95 dark:from-pink-500/30 dark:to-rose-500/25 shadow-[0_8px_20px_-6px_rgba(236,72,153,0.24)] border border-pink-300/75 dark:border-pink-400/40",
-    inactiveBtn: "bg-white/50 dark:bg-white/[0.04] backdrop-blur-md text-slate-700 dark:text-slate-100 border-white/85 dark:border-white/10 hover:bg-white/85 dark:hover:bg-pink-500/15 hover:border-pink-200/80 dark:hover:border-pink-400/40",
-    iconBoxActive: "bg-pink-500 text-white border-pink-400 shadow-xs",
-    iconBoxInactive: "bg-pink-100/80 dark:bg-pink-500/20 text-pink-600 dark:text-pink-300 border-pink-200/70 dark:border-pink-400/30",
-    badgeInactive: "bg-pink-50/90 dark:bg-pink-500/20 text-pink-700 dark:text-pink-200 border-pink-200/70 dark:border-pink-400/30",
-    dotBg: "bg-pink-500",
+    accentHex: "#f472b6",
+    dotBg: "bg-[#f472b6]",
+    lightIconBg: "bg-[#f472b6]/14 text-[#be185d] dark:bg-[#f472b6]/25 dark:text-[#f9a8d4]",
   },
   inquiries: {
-    activeBtn: "text-teal-950 dark:text-white border-teal-300/80 dark:border-teal-400/40",
-    activeGrad: "from-teal-100/95 via-emerald-50/90 to-teal-100/95 dark:from-teal-500/30 dark:to-emerald-500/25 shadow-[0_8px_20px_-6px_rgba(20,184,166,0.24)] border border-teal-300/75 dark:border-teal-400/40",
-    inactiveBtn: "bg-white/50 dark:bg-white/[0.04] backdrop-blur-md text-slate-700 dark:text-slate-100 border-white/85 dark:border-white/10 hover:bg-white/85 dark:hover:bg-teal-500/15 hover:border-teal-200/80 dark:hover:border-teal-400/40",
-    iconBoxActive: "bg-teal-500 text-white border-teal-400 shadow-xs",
-    iconBoxInactive: "bg-teal-100/80 dark:bg-teal-500/20 text-teal-600 dark:text-teal-300 border-teal-200/70 dark:border-teal-400/30",
-    badgeInactive: "bg-teal-50/90 dark:bg-teal-500/20 text-teal-700 dark:text-teal-200 border-teal-200/70 dark:border-teal-400/30",
-    dotBg: "bg-teal-500",
+    accentHex: "#10b981",
+    dotBg: "bg-[#10b981]",
+    lightIconBg: "bg-[#10b981]/14 text-[#047857] dark:bg-[#10b981]/25 dark:text-[#6ee7b7]",
+  },
+  "custom-sections": {
+    accentHex: "#fde047",
+    dotBg: "bg-[#fde047]",
+    lightIconBg: "bg-[#fde047]/30 text-[#854d0e] dark:bg-[#fde047]/20 dark:text-[#fde047]",
   },
 };
+
+function renderSidebarIcon(tabId: AdminTab, className = "w-4 h-4") {
+  switch (tabId) {
+    case "desktop-cover":
+    case "mobile-cover":
+      return <LayoutTemplate className={className} />;
+    case "about":
+      return <User className={className} />;
+    case "skills":
+      return <Cpu className={className} />;
+    case "experience":
+      return <Briefcase className={className} />;
+    case "projects":
+      return <FolderGit2 className={className} />;
+    case "certificates":
+      return <Award className={className} />;
+    case "contact":
+      return <Radio className={className} />;
+    case "inquiries":
+      return <Inbox className={className} />;
+    case "custom-sections":
+      return <Sparkles className={className} />;
+  }
+}
 
 interface NavGroup {
   chapterNum?: string;
@@ -195,8 +189,8 @@ interface NavGroup {
     id: AdminTab;
     label: string;
     shortLabel: string;
+    count?: number | string;
     badge: string;
-    accentBg: string;
   }[];
 }
 
@@ -592,9 +586,9 @@ export default function AdminPage() {
   // ═══════════════════════════════════════════════════════════════════
   if (isAuthenticated === null) {
     return (
-      <div className="min-h-screen bg-transparent flex items-center justify-center p-4">
-        <div className="admin-liquid-card liquid-bento-card flex items-center gap-3 font-mono text-sm font-black text-slate-900 dark:text-white px-6 py-5 rounded-3xl">
-          <RefreshCw className="w-5 h-5 animate-spin text-indigo-600 dark:text-cyan-300" />
+      <div className="admin-studio-shell min-h-screen flex items-center justify-center p-4">
+        <div className="admin-liquid-card flex items-center gap-3 font-mono text-sm font-black text-[var(--foreground)] px-6 py-5 rounded-2xl">
+          <RefreshCw className="w-5 h-5 animate-spin text-[var(--brand-indigo)] dark:text-[var(--brand-primary)]" />
           <span>Verifying Socius Session...</span>
         </div>
       </div>
@@ -608,17 +602,17 @@ export default function AdminPage() {
     );
 
     return (
-      <div className="min-h-screen bg-transparent flex flex-col items-center justify-center p-4 sm:p-6 text-slate-900 dark:text-white font-sans selection:bg-indigo-600 selection:text-white relative overflow-hidden">
+      <div className="admin-studio-shell min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 text-[var(--foreground)] font-sans selection:bg-[var(--brand-primary)] selection:text-[#171717] relative overflow-hidden">
         {/* Top Navigation & Theme Toggle Bar */}
         <motion.div
           initial={{ opacity: 0, y: -12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
           className="fixed top-4 inset-x-4 sm:top-6 sm:inset-x-8 z-30 flex items-center justify-between pointer-events-none"
         >
           <Link
             href="/"
-            className="pointer-events-auto inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/80 dark:bg-white/10 backdrop-blur-xl border-2 border-slate-900 dark:border-white/30 shadow-[2.5px_2.5px_0_#0f172a] dark:shadow-[2.5px_2.5px_0_#6366f1] font-mono text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white hover:-translate-y-0.5 transition-all"
+            className="pointer-events-auto inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[var(--surface)] border-[1.5px] border-[#171717] dark:border-white/30 shadow-[2.5px_2.5px_0_#171717] dark:shadow-[2.5px_2.5px_0_rgba(253,224,71,0.35)] font-mono text-xs font-black uppercase tracking-wider text-[var(--foreground)] hover:-translate-y-0.5 transition-all"
           >
             <span>← Portfolio</span>
           </Link>
@@ -626,98 +620,110 @@ export default function AdminPage() {
             type="button"
             onClick={toggleTheme}
             aria-label={isLightTheme ? "Switch to Dark Mode" : "Switch to Light Mode"}
-            className="pointer-events-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/85 dark:bg-white/10 backdrop-blur-xl border border-slate-900/15 dark:border-white/25 shadow-sm font-mono text-xs font-bold text-slate-800 dark:text-amber-200 hover:-translate-y-0.5 transition-all cursor-pointer"
+            className="pointer-events-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[var(--brand-primary)] border-[1.5px] border-[#171717] shadow-[2.5px_2.5px_0_#171717] font-mono text-xs font-black uppercase text-[#171717] hover:-translate-y-0.5 transition-all cursor-pointer"
+            data-keep-ink
           >
             {isLightTheme ? (
               <>
-                <Sun className="w-3.5 h-3.5 text-amber-500" />
+                <Sun className="w-3.5 h-3.5" />
                 <span>Light</span>
               </>
             ) : (
               <>
-                <Moon className="w-3.5 h-3.5 text-sky-300" />
+                <Moon className="w-3.5 h-3.5" />
                 <span>Dark</span>
               </>
             )}
           </button>
         </motion.div>
 
-        {/* Soft Animated Liquid Aurora Aura Behind Card */}
+        {/* Neo-Brutalist Drafting Studio Sign-In Card */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.92, y: 24 }}
+          initial={{ opacity: 0, scale: 0.94, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ type: "spring", stiffness: 260, damping: 24 }}
-          className="relative w-full max-w-[400px]"
+          className="relative w-full max-w-[410px]"
         >
-          <motion.div
-            animate={{ scale: [1, 1.05, 1], opacity: [0.7, 0.95, 0.7] }}
-            transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute -inset-6 rounded-[44px] bg-gradient-to-br from-indigo-500/25 via-cyan-400/20 to-violet-500/20 blur-2xl pointer-events-none"
+          {/* Decorative Washi Tape Strip */}
+          <div
+            className="absolute -top-2.5 left-1/2 -translate-x-1/2 w-24 h-5 bg-[#fde047]/90 border-[1.5px] border-[#171717] -rotate-2 z-30 shadow-[1.5px_1.5px_0_rgba(23,23,23,0.2)] rounded-[3px] pointer-events-none"
             aria-hidden="true"
           />
 
-          <div className="admin-liquid-card liquid-bento-card w-full rounded-[32px] relative z-20">
-            <div
-              className="h-1.5 w-full bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-400"
-              aria-hidden="true"
-            />
+          <div className="relative z-20 rounded-2xl bg-[var(--surface)] border-2 border-[#171717] dark:border-white/25 shadow-[6px_6px_0_#171717] dark:shadow-[6px_6px_0_rgba(253,224,71,0.28)] overflow-hidden">
+            {/* Brand-Kit Accent Spine */}
+            <div className="h-1.5 w-full flex" aria-hidden="true">
+              <span className="flex-1 bg-[#fde047]" />
+              <span className="flex-1 bg-[#6366f1]" />
+              <span className="flex-1 bg-[#10b981]" />
+              <span className="flex-1 bg-[#06b6d4]" />
+              <span className="flex-1 bg-[#f472b6]" />
+              <span className="flex-1 bg-[#fb923c]" />
+            </div>
 
-            <div className="p-7 sm:p-9 space-y-6 relative">
+            <div className="p-7 sm:p-8 space-y-5 relative">
               {inactivityNotice && (
-                <div className="p-3 rounded-2xl bg-indigo-500/10 backdrop-blur-md border border-indigo-500/30 text-slate-900 dark:text-indigo-100 font-mono text-xs flex items-center gap-2">
-                  <Clock className="w-4 h-4 shrink-0 text-indigo-600 dark:text-indigo-300" />
+                <div className="p-3 rounded-xl bg-[#6366f1]/10 border-[1.5px] border-[#6366f1]/35 text-[var(--foreground)] font-mono text-xs flex items-center gap-2">
+                  <Clock className="w-4 h-4 shrink-0 text-[#6366f1] dark:text-[#a5b4fc]" />
                   <span>{inactivityNotice}</span>
                 </div>
               )}
 
               {authError && (
-                <div className="p-3 rounded-2xl bg-rose-500/10 backdrop-blur-md border border-rose-500/40 text-rose-900 dark:text-rose-200 font-mono text-xs flex items-center gap-2">
+                <div className="p-3 rounded-xl bg-rose-500/12 border-[1.5px] border-rose-500/40 text-rose-700 dark:text-rose-200 font-mono text-xs flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" />
                   <span>{authError}</span>
                 </div>
               )}
 
-              {/* Animated Floating Monogram Logo */}
-              <div className="flex flex-col items-center justify-center pt-1">
+              {/* Monogram + Editorial Studio Title */}
+              <div className="flex flex-col items-center text-center pt-1 gap-3">
                 <motion.div
-                  animate={{ y: [0, -6, 0] }}
-                  transition={{ duration: 3.6, repeat: Infinity, ease: "easeInOut" }}
+                  animate={{ y: [0, -4, 0] }}
+                  transition={{ duration: 3.8, repeat: Infinity, ease: "easeInOut" }}
                   className="relative"
                 >
-                  <motion.div
-                    animate={{ rotate: 360 }}
-                    transition={{ duration: 14, repeat: Infinity, ease: "linear" }}
-                    className="absolute -inset-2 rounded-full border-2 border-dashed border-indigo-400/50 dark:border-cyan-400/40 pointer-events-none"
-                  />
-                  <div className="w-20 h-20 rounded-full bg-[#fffdf8] dark:bg-[#131522] border-2 border-slate-900 dark:border-white/40 shadow-[4px_4px_0_#0f172a] dark:shadow-[0_12px_28px_rgba(99,102,241,0.45)] flex items-center justify-center overflow-hidden p-1 relative z-10">
+                  <div className="w-18 h-18 rounded-2xl bg-[var(--background)] border-2 border-[#171717] dark:border-white/30 shadow-[4px_4px_0_#171717] dark:shadow-[4px_4px_0_#6366f1] flex items-center justify-center overflow-hidden p-1.5 relative z-10 -rotate-2">
                     <Image
                       src="/app-logo.png"
                       alt="Harsh Aryan Logo"
-                      width={80}
-                      height={80}
+                      width={72}
+                      height={72}
                       unoptimized
-                      className="w-full h-full object-contain rounded-full select-none"
+                      className="w-full h-full object-contain rounded-xl select-none"
                     />
                   </div>
                 </motion.div>
+
+                <div className="space-y-1">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#10b981]/15 border border-[#10b981]/40 font-mono text-[9.5px] font-black uppercase tracking-[0.14em] text-[#047857] dark:text-[#6ee7b7]">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#10b981] animate-pulse" />
+                    Private Control Room
+                  </span>
+                  <h1
+                    className="text-2xl font-extrabold tracking-[-0.03em] text-[var(--foreground)] leading-tight"
+                    style={{ fontFamily: "'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif" }}
+                  >
+                    Socius Studio
+                  </h1>
+                  <p className="font-mono text-[11px] text-[var(--muted-foreground)]">
+                    harsharyann.me · Admin Access
+                  </p>
+                </div>
               </div>
 
-              {/* Clean Frosted Google Login Dock */}
+              {/* Clean Google Login Dock */}
               <motion.div
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.14, duration: 0.4 }}
-                className="p-3.5 rounded-2xl bg-white/75 dark:bg-white/[0.06] backdrop-blur-md border border-slate-900/12 dark:border-white/15 shadow-inner flex flex-col items-center"
+                transition={{ delay: 0.1, duration: 0.35 }}
+                className="p-3.5 rounded-xl bg-[var(--background)] border-[1.5px] border-[var(--divider)] flex flex-col items-center"
               >
                 {isLoggingIn ? (
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.96 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    className="w-full py-3 px-4 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-slate-900 dark:text-white font-mono text-xs flex items-center justify-center gap-2"
-                  >
-                    <RefreshCw className="w-4 h-4 animate-spin text-indigo-600 dark:text-cyan-300" />
+                  <div className="w-full py-2.5 px-4 rounded-lg bg-[#6366f1]/15 border border-[#6366f1]/30 text-[var(--foreground)] font-mono text-xs flex items-center justify-center gap-2">
+                    <RefreshCw className="w-4 h-4 animate-spin text-[#6366f1] dark:text-[#fde047]" />
                     <span className="font-black">Signing in...</span>
-                  </motion.div>
+                  </div>
                 ) : (
                   <div ref={googleBtnRef} className="w-full flex justify-center min-h-[44px]" />
                 )}
@@ -725,10 +731,10 @@ export default function AdminPage() {
 
               {/* Social Media Handles */}
               <motion.div
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.22, duration: 0.4 }}
-                className="pt-4 border-t border-dashed border-slate-900/15 dark:border-white/15 flex flex-wrap items-center justify-center gap-2.5"
+                transition={{ delay: 0.16, duration: 0.35 }}
+                className="pt-4 border-t border-dashed border-[var(--divider)] flex flex-wrap items-center justify-center gap-2"
               >
                 {visibleLoginSocials.map((item) => (
                   <a
@@ -738,13 +744,7 @@ export default function AdminPage() {
                     rel={item.platform === "email" ? undefined : "noopener noreferrer"}
                     aria-label={item.label}
                     title={item.label}
-                    className={`w-10 h-10 rounded-xl backdrop-blur-md border-2 border-slate-900 flex items-center justify-center hover:-translate-y-1 transition-all ${
-                      item.platform === "linkedin"
-                        ? "bg-sky-100/85 dark:bg-sky-500/15 dark:border-sky-400/40 shadow-[2.5px_2.5px_0_#0f172a] dark:shadow-[2.5px_2.5px_0_#0ea5e9] text-sky-700 dark:text-sky-300 hover:bg-sky-200 dark:hover:bg-sky-500/30"
-                        : item.platform === "email"
-                          ? "bg-rose-100/85 dark:bg-rose-500/15 dark:border-rose-400/40 shadow-[2.5px_2.5px_0_#0f172a] dark:shadow-[2.5px_2.5px_0_#f43f5e] text-rose-600 dark:text-rose-300 hover:bg-rose-200 dark:hover:bg-rose-500/30"
-                          : "bg-white/80 dark:bg-white/10 dark:border-white/25 shadow-[2.5px_2.5px_0_#0f172a] dark:shadow-[2.5px_2.5px_0_#6366f1] text-slate-900 dark:text-white hover:bg-indigo-100 dark:hover:bg-indigo-500/25"
-                    }`}
+                    className="w-9 h-9 rounded-xl bg-[var(--background)] border-[1.5px] border-[#171717] dark:border-white/25 shadow-[2px_2px_0_#171717] dark:shadow-[2px_2px_0_rgba(255,255,255,0.16)] flex items-center justify-center text-[var(--foreground)] hover:bg-[var(--brand-primary)] hover:text-[#171717] hover:-translate-y-0.5 transition-all"
                   >
                     <SocialPlatformIcon platform={item.platform} className="w-4 h-4" />
                   </a>
@@ -758,59 +758,63 @@ export default function AdminPage() {
   }
 
   // ═══════════════════════════════════════════════════════════════════
-  // ── CHAPTER-WISE NAVIGATION STATIONS (01 -> 04 + CUSTOM & BOOKMARKS) ──
+  // ── CHAPTER-WISE NAVIGATION STATIONS (01 -> 04 + CUSTOM SECTIONS) ──
   // ═══════════════════════════════════════════════════════════════════
+  const projectCount = (portfolio.projects || []).length;
+  const certCount = (portfolio.certificates || []).length;
+  const expCount = (portfolio.experiences || []).length;
+  const skillCount = (portfolio.skills || []).length;
+  const customCount = (portfolio.customSections || []).length;
+
   const navGroups: NavGroup[] = [
     {
-      chapterNum: "COVER",
-      groupLabel: "STAGE",
+      chapterNum: "STAGE",
+      groupLabel: "COVER",
       items: [
         {
           id: "desktop-cover",
-          label: "Cover Studio (Laptop & Phone)",
+          label: "Cover Studio",
           shortLabel: "Cover",
-          badge: "Synced",
-          accentBg: "bg-indigo-600 text-white",
+          badge: "Laptop & Phone",
         },
       ],
     },
     {
       chapterNum: "01",
-      groupLabel: "ABOUT, SKILLS & WORK",
+      groupLabel: "IDENTITY & WORK",
       items: [
         {
           id: "about",
-          label: "Identity & Bio Plaque",
+          label: "About & Bio",
           shortLabel: "About",
           badge: "Ch. 01",
-          accentBg: "bg-violet-600 text-white",
         },
         {
           id: "skills",
           label: "Technical Arsenal",
           shortLabel: "Skills",
-          badge: `${(portfolio.skills || []).length} Stacks`,
-          accentBg: "bg-fuchsia-600 text-white",
+          count: skillCount,
+          badge: `${skillCount} Stacks`,
         },
         {
           id: "experience",
           label: "Work & Journey",
           shortLabel: "Work",
-          badge: `${(portfolio.experiences || []).length} Stops`,
-          accentBg: "bg-sky-600 text-white",
+          count: expCount,
+          badge: `${expCount} Stops`,
         },
       ],
     },
     {
       chapterNum: "02",
-      groupLabel: "PROJECTS",
+      groupLabel: "BUILDS",
       items: [
         {
           id: "projects",
           label: "Projects Lab",
           shortLabel: "Projects",
-          badge: `${(portfolio.projects || []).length} Builds`,
-          accentBg: "bg-cyan-600 text-white",
+          count: projectCount,
+          badge: `${projectCount} Builds`,
         },
       ],
     },
@@ -822,41 +826,40 @@ export default function AdminPage() {
           id: "certificates",
           label: "Certificates & Laurels",
           shortLabel: "Certs",
-          badge: `${(portfolio.certificates || []).length} Certs`,
-          accentBg: "bg-emerald-600 text-white",
+          count: certCount,
+          badge: `${certCount} Certs`,
         },
       ],
     },
     {
       chapterNum: "04",
-      groupLabel: "CONTACT & INBOX",
+      groupLabel: "REACH & INBOX",
       items: [
         {
           id: "contact",
-          label: "Station & Coordinates",
-          shortLabel: "Station",
+          label: "Station & Contact",
+          shortLabel: "Contact",
           badge: "Ch. 04",
-          accentBg: "bg-pink-600 text-white",
         },
         {
           id: "inquiries",
           label: "Inquiries Mailbox",
           shortLabel: "Inbox",
-          badge: "Mailbox",
-          accentBg: "bg-teal-600 text-white",
+          count: unseenMailCount > 0 ? unseenMailCount : undefined,
+          badge: unseenMailCount > 0 ? `${unseenMailCount} New` : "Mailbox",
         },
       ],
     },
     {
       chapterNum: "✦",
-      groupLabel: "CUSTOM & BOOKMARKS",
+      groupLabel: "EXTRAS",
       items: [
         {
           id: "custom-sections",
-          label: "Socius",
+          label: "Custom Sections",
           shortLabel: "Custom",
-          badge: `${(portfolio.customSections || []).length} Custom`,
-          accentBg: "bg-amber-500 text-white",
+          count: customCount,
+          badge: `${customCount} Custom`,
         },
       ],
     },
@@ -866,9 +869,10 @@ export default function AdminPage() {
     g.items.map((item) => ({ ...item, groupLabel: g.groupLabel, chapterNum: g.chapterNum }))
   );
   const currentTabMeta = flatTabs.find((t) => t.id === activeTab) || flatTabs[0];
+  const currentTabTheme = SIDEBAR_ITEM_THEMES[currentTabMeta.id];
 
   return (
-    <div className="admin-studio-shell min-h-screen bg-transparent text-slate-900 dark:text-slate-100 selection:bg-indigo-600 selection:text-white font-sans flex flex-col md:flex-row relative">
+    <div className="admin-studio-shell min-h-screen text-[var(--foreground)] selection:bg-[var(--brand-primary)] selection:text-[#171717] font-sans flex flex-col md:flex-row relative">
       <AdminPwaGuideModal
         open={pwa.showGuideModal}
         onClose={() => pwa.setShowGuideModal(false)}
@@ -877,80 +881,75 @@ export default function AdminPage() {
 
       {/* ── FLOATING STATUS TOASTS ── */}
       {isSaving && !toastMessage && (
-        <div className="fixed bottom-6 left-6 z-50 flex items-center gap-2.5 px-5 py-3 rounded-full bg-indigo-600/90 backdrop-blur-2xl text-white font-mono text-xs font-black uppercase tracking-wider shadow-[0_14px_34px_-10px_rgba(79,70,229,0.55),inset_0_1px_0_rgba(255,255,255,0.4)] border border-white/30">
-          <RefreshCw className="w-4 h-4 animate-spin text-white shrink-0" />
+        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#6366f1] text-white font-mono text-xs font-black uppercase tracking-wider border-[1.5px] border-[#171717] shadow-[3px_3px_0_#171717]">
+          <RefreshCw className="w-3.5 h-3.5 animate-spin text-white shrink-0" />
           <span>Saving &amp; Syncing...</span>
         </div>
       )}
 
       {toastMessage && (
-        <div className="fixed bottom-6 left-6 z-50 flex items-center gap-2.5 px-5 py-3 rounded-full bg-slate-900/88 dark:bg-white/90 backdrop-blur-2xl text-white dark:text-slate-950 font-mono text-xs font-bold shadow-[0_14px_34px_-10px_rgba(15,23,42,0.45),inset_0_1px_0_rgba(255,255,255,0.25)] border border-white/20 dark:border-black/10">
-          <CheckCircle className="w-4 h-4 text-emerald-400 dark:text-emerald-600 shrink-0" />
+        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#171717] dark:bg-[var(--brand-primary)] text-white dark:text-[#171717] font-mono text-xs font-black border-[1.5px] border-[#171717] dark:border-[#171717] shadow-[3px_3px_0_rgba(253,224,71,0.85)] dark:shadow-[3px_3px_0_rgba(255,255,255,0.2)]">
+          <CheckCircle className="w-4 h-4 text-[#10b981] dark:text-[#171717] shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {saveError && (
-        <div className="fixed bottom-6 left-6 z-50 flex items-center gap-2.5 px-5 py-3 rounded-full bg-rose-600/90 backdrop-blur-2xl text-white font-mono text-xs font-bold shadow-[0_14px_34px_-10px_rgba(225,29,72,0.5),inset_0_1px_0_rgba(255,255,255,0.35)] border border-white/30">
+        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-rose-600 text-white font-mono text-xs font-black border-[1.5px] border-[#171717] shadow-[3px_3px_0_#171717]">
           <AlertCircle className="w-4 h-4 text-white shrink-0" />
           <span>{saveError}</span>
         </div>
       )}
 
-      {/* ── MOBILE TOP HEADER (Right-side Drawer Trigger) ── */}
-      <div className="md:hidden sticky top-0 z-40 flex items-center justify-between px-4 py-3 bg-white/75 dark:bg-[#0b0e17]/80 backdrop-blur-2xl border-b border-white/80 dark:border-white/15">
-        <div className="min-w-0 pr-2">
-          <span className="font-['Space_Grotesk'] text-sm font-black uppercase tracking-tight text-slate-900 dark:text-white block leading-none">
-            Socius Studio
-          </span>
-          <div className="mt-1 flex items-center gap-1.5 min-w-0">
-            {currentTabMeta.chapterNum && (
-              <span className="px-1.5 py-[1px] rounded-full bg-slate-900/[0.07] dark:bg-white/12 font-mono text-[8px] font-black uppercase tracking-wider text-slate-700 dark:text-slate-200 shrink-0">
-                {currentTabMeta.chapterNum}
-              </span>
-            )}
-            <span className="font-mono text-[9.5px] font-bold text-slate-500 dark:text-slate-400 uppercase truncate">
-              {currentTabMeta.label}
+      {/* ── MOBILE TOP HEADER ── */}
+      <div className="md:hidden sticky top-0 z-40 flex items-center justify-between px-3.5 py-2.5 bg-[var(--surface)]/95 backdrop-blur-md border-b-[1.5px] border-[var(--border)]/20 dark:border-[var(--divider)]">
+        <div className="flex items-center gap-2.5 min-w-0 pr-2">
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            className="w-9 h-9 rounded-xl bg-[var(--background)] border-[1.5px] border-[#171717] dark:border-[var(--divider)] shadow-[2px_2px_0_#171717] dark:shadow-none text-[var(--foreground)] flex items-center justify-center cursor-pointer shrink-0"
+            aria-label="Toggle navigation menu"
+          >
+            {isMobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+          </button>
+          <div className="min-w-0">
+            <span
+              className="text-sm font-extrabold tracking-[-0.02em] text-[var(--foreground)] block leading-none truncate"
+              style={{ fontFamily: "'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif" }}
+            >
+              Socius Studio
             </span>
+            <div className="mt-1 flex items-center gap-1.5 min-w-0">
+              <span
+                className="w-1.5 h-1.5 rounded-full shrink-0"
+                style={{ backgroundColor: currentTabTheme.accentHex }}
+              />
+              <span className="font-mono text-[9.5px] font-bold text-[var(--muted-foreground)] uppercase truncate">
+                {currentTabMeta.label}
+              </span>
+            </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={toggleTheme}
             aria-label={isLightTheme ? "Switch to Dark Mode" : "Switch to Light Mode"}
-            title={isLightTheme ? "Light Mode (Click for Dark)" : "Dark Mode (Click for Light)"}
-            className="w-8 h-8 rounded-full bg-white/80 dark:bg-white/10 hover:bg-white dark:hover:bg-white/20 border border-slate-900/12 dark:border-white/20 text-amber-500 dark:text-sky-300 inline-flex items-center justify-center cursor-pointer backdrop-blur-xl shadow-2xs transition-colors"
+            title={isLightTheme ? "Switch to Dark Mode" : "Switch to Light Mode"}
+            className="w-8.5 h-8.5 rounded-xl bg-[var(--background)] border-[1.5px] border-[var(--border)]/25 dark:border-[var(--divider)] text-[var(--foreground)] inline-flex items-center justify-center cursor-pointer"
           >
-            {isLightTheme ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+            {isLightTheme ? <Sun className="w-3.5 h-3.5 text-amber-500" /> : <Moon className="w-3.5 h-3.5 text-[var(--brand-primary)]" />}
           </button>
-          {pwa.canShowInstall && (
-            <button
-              type="button"
-              onClick={() => void pwa.triggerInstall()}
-              className="px-2.5 py-1.5 rounded-full bg-white/80 dark:bg-white/10 border border-white/80 dark:border-white/20 text-slate-900 dark:text-white font-mono text-[10px] font-black uppercase tracking-wider cursor-pointer backdrop-blur-xl shadow-xs"
-              title="Install Socius Admin as an App"
-            >
-              Install
-            </button>
-          )}
           <button
             type="button"
             onClick={() => void saveInstantly(portfolio, "All edits saved!")}
             disabled={isSaving}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-mono text-xs font-black uppercase border border-white/30 shadow-md cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--brand-primary)] border-[1.5px] border-[#171717] shadow-[2px_2px_0_#171717] text-[#171717] font-mono text-[11px] font-black uppercase cursor-pointer"
+            data-keep-ink
           >
             <Save className="w-3.5 h-3.5" />
             <span>{isSaving ? "..." : "Save"}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="p-2 rounded-full bg-white/75 dark:bg-white/10 border border-white/80 dark:border-white/20 text-slate-900 dark:text-white cursor-pointer backdrop-blur-xl shadow-xs"
-            aria-label="Toggle navigation menu"
-          >
-            {isMobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
         </div>
       </div>
@@ -958,91 +957,151 @@ export default function AdminPage() {
       {/* Mobile Menu Backdrop */}
       {isMobileMenuOpen && (
         <div
-          className="md:hidden fixed inset-0 bg-slate-900/35 z-40 backdrop-blur-sm"
+          className="md:hidden fixed inset-0 bg-[#0d0e15]/50 z-40 backdrop-blur-[2px]"
           onClick={() => setIsMobileMenuOpen(false)}
         />
       )}
 
       {/* ═══════════════════════════════════════════════════════════════════ */}
-      {/* ── RIGHT-SIDE iOS LIQUID GLASS SIDEBAR DOCK (ZERO ICONS / LOGOS) ── */}
+      {/* ── LEFT NEO-BRUTALIST STUDIO SIDEBAR RAIL ── */}
       {/* ═══════════════════════════════════════════════════════════════════ */}
       <aside
-        className={`fixed z-50 top-2.5 bottom-2.5 right-2.5 rounded-[28px] md:top-3.5 md:bottom-3.5 md:right-3.5 md:rounded-[30px] overflow-hidden bg-white/84 dark:bg-[#0d111e]/88 backdrop-blur-[34px] backdrop-saturate-[185%] text-slate-900 dark:text-slate-100 border border-slate-900/[0.11] dark:border-white/[0.14] flex flex-col justify-between transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] shadow-[-10px_18px_48px_-14px_rgba(15,23,42,0.14),inset_0_1px_0_rgba(255,255,255,1)] dark:shadow-[-12px_24px_60px_-12px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.12)] ${
-          isSidebarCollapsed ? "md:w-[82px]" : "md:w-[274px]"
-        } w-[286px] ${
-          isMobileMenuOpen ? "translate-x-0 shadow-2xl" : "translate-x-[calc(100%+20px)] md:translate-x-0"
+        className={`fixed z-50 top-2.5 bottom-2.5 left-2.5 rounded-2xl md:top-3 md:bottom-3 md:left-3 overflow-hidden bg-[var(--surface)] text-[var(--foreground)] border-[1.5px] border-[#171717] dark:border-[var(--divider)] flex flex-col justify-between transition-all duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] shadow-[4px_4px_0_rgba(23,23,23,0.14)] dark:shadow-[4px_4px_0_rgba(0,0,0,0.55)] ${
+          isSidebarCollapsed ? "md:w-[76px]" : "md:w-[268px]"
+        } w-[278px] ${
+          isMobileMenuOpen ? "translate-x-0 shadow-2xl" : "-translate-x-[calc(100%+20px)] md:translate-x-0"
         }`}
       >
-        {/* Optical Liquid Glass Specular Sheen Overlay */}
-        <div
-          className="absolute inset-0 pointer-events-none opacity-75 dark:opacity-35"
-          style={{
-            background:
-              "linear-gradient(155deg, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0.03) 48%, rgba(255,255,255,0.12) 100%)",
-          }}
-          aria-hidden="true"
-        />
+        {/* Top Brand-Kit Accent Spine */}
+        <div className="h-1 w-full flex shrink-0" aria-hidden="true">
+          <span className="flex-1 bg-[#fde047]" />
+          <span className="flex-1 bg-[#6366f1]" />
+          <span className="flex-1 bg-[#10b981]" />
+          <span className="flex-1 bg-[#06b6d4]" />
+          <span className="flex-1 bg-[#f472b6]" />
+          <span className="flex-1 bg-[#fb923c]" />
+        </div>
 
-        {/* Mobile Floating Drawer Header (Zero Icons / Logos) */}
-        <div className="relative z-10 md:hidden flex items-center justify-between px-4 pt-3 pb-2 border-b border-slate-900/[0.08] dark:border-white/[0.1] shrink-0">
-          <div className="flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-indigo-500" aria-hidden="true" />
-            <span className="font-mono text-[10px] font-black uppercase tracking-[0.2em] text-slate-600 dark:text-slate-300">
-              Chapters
-            </span>
+        {/* Studio Masthead Header */}
+        <div
+          className={`px-3 pt-3 pb-2.5 border-b border-[var(--divider)] shrink-0 flex items-center gap-2 ${
+            isSidebarCollapsed ? "flex-col justify-center" : "justify-between"
+          }`}
+        >
+          <div className={`flex items-center gap-2.5 min-w-0 ${isSidebarCollapsed ? "justify-center" : ""}`}>
+            <div className="w-9 h-9 rounded-xl bg-[var(--background)] border-[1.5px] border-[#171717] dark:border-white/25 shadow-[2px_2px_0_#171717] dark:shadow-[2px_2px_0_rgba(253,224,71,0.28)] overflow-hidden p-0.5 shrink-0">
+              <Image
+                src="/app-logo.png"
+                alt="Socius"
+                width={36}
+                height={36}
+                unoptimized
+                className="w-full h-full object-contain rounded-lg"
+              />
+            </div>
+            {!isSidebarCollapsed && (
+              <div className="min-w-0">
+                <div
+                  className="text-[15px] font-extrabold tracking-[-0.03em] text-[var(--foreground)] leading-none truncate"
+                  style={{ fontFamily: "'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif" }}
+                >
+                  Socius Studio
+                </div>
+                <div className="mt-1 flex items-center gap-1.5 font-mono text-[9.5px] font-bold text-[var(--muted-foreground)] truncate">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#10b981] shrink-0" />
+                  <span className="truncate">harsharyann.me</span>
+                </div>
+              </div>
+            )}
           </div>
+
+          <button
+            type="button"
+            onClick={() => setIsSidebarCollapsed((prev) => !prev)}
+            className="hidden md:inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[var(--background)] hover:bg-[var(--brand-primary)] hover:text-[#171717] hover:border-[#171717] border border-[var(--divider)] text-[var(--muted-foreground)] cursor-pointer shrink-0 transition-all"
+            title={isSidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
+            aria-label={isSidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
+          >
+            {isSidebarCollapsed ? <PanelLeftOpen className="w-3.5 h-3.5" /> : <PanelLeftClose className="w-3.5 h-3.5" />}
+          </button>
+
           <button
             type="button"
             onClick={() => setIsMobileMenuOpen(false)}
-            className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-slate-900/[0.05] dark:bg-white/[0.1] border border-slate-900/10 dark:border-white/20 text-slate-800 dark:text-white cursor-pointer"
+            className="md:hidden inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[var(--background)] border border-[var(--divider)] text-[var(--foreground)] cursor-pointer shrink-0"
             aria-label="Close navigation menu"
           >
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
 
-        {/* Minimal Collapse Toggle Row (Desktop Only — Zero Brand / Status Text) */}
-        <div
-          className={`relative z-10 hidden md:flex items-center px-3.5 pt-2.5 pb-0.5 shrink-0 ${
-            isSidebarCollapsed ? "justify-center" : "justify-end"
-          }`}
-        >
-          <button
-            type="button"
-            onClick={() => setIsSidebarCollapsed((prev) => !prev)}
-            className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-white dark:bg-white/[0.1] hover:bg-slate-50 dark:hover:bg-white/[0.2] border border-slate-900/12 dark:border-white/20 backdrop-blur-xl text-slate-700 dark:text-white cursor-pointer shrink-0 transition-all hover:scale-105 active:scale-95 shadow-2xs font-mono text-sm font-black leading-none"
-            title={isSidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
-            aria-label={isSidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
-          >
-            {isSidebarCollapsed ? "‹" : "›"}
-          </button>
-        </div>
+        {/* Mini Live Portfolio Pulse Counters */}
+        {!isSidebarCollapsed && (
+          <div className="px-3 pt-2.5 pb-1 shrink-0">
+            <div className="grid grid-cols-3 gap-1.5 p-1.5 rounded-xl bg-[var(--background)] border border-[var(--divider)]">
+              <div className="text-center py-1 rounded-lg bg-[var(--surface)] border border-[var(--divider)]/60">
+                <div
+                  className="text-xs font-extrabold leading-none text-[var(--foreground)]"
+                  style={{ fontFamily: "'Bricolage Grotesque', sans-serif" }}
+                >
+                  {projectCount}
+                </div>
+                <div className="mt-0.5 font-mono text-[8px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">
+                  Builds
+                </div>
+              </div>
+              <div className="text-center py-1 rounded-lg bg-[var(--surface)] border border-[var(--divider)]/60">
+                <div
+                  className="text-xs font-extrabold leading-none text-[var(--foreground)]"
+                  style={{ fontFamily: "'Bricolage Grotesque', sans-serif" }}
+                >
+                  {certCount}
+                </div>
+                <div className="mt-0.5 font-mono text-[8px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">
+                  Certs
+                </div>
+              </div>
+              <div className="text-center py-1 rounded-lg bg-[var(--surface)] border border-[var(--divider)]/60">
+                <div
+                  className="text-xs font-extrabold leading-none text-[var(--foreground)]"
+                  style={{ fontFamily: "'Bricolage Grotesque', sans-serif" }}
+                >
+                  {expCount}
+                </div>
+                <div className="mt-0.5 font-mono text-[8px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">
+                  Stops
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
-        {/* Pure iOS Liquid Glass Chapter-Wise Navigation Pills (Clean Hidden Scrollbar) */}
-        <nav className="admin-sidebar-nav relative z-10 px-3 py-1.5 space-y-2 flex-1 overflow-y-auto">
+        {/* Chapter-Wise Navigation */}
+        <nav className="admin-sidebar-nav px-2.5 py-2 space-y-2.5 flex-1 overflow-y-auto">
           {navGroups.map((group, groupIdx) => (
             <div key={group.groupLabel} className="space-y-1">
               {isSidebarCollapsed ? (
                 groupIdx > 0 && (
-                  <div className="mx-auto my-1 w-7 h-px bg-slate-900/[0.1] dark:bg-white/[0.1]" aria-hidden="true" />
+                  <div className="mx-auto my-1.5 w-8 h-px bg-[var(--divider)]" aria-hidden="true" />
                 )
               ) : (
-                <div className="px-1.5 pt-0.5 flex items-center gap-1.5">
+                <div className="px-1.5 pt-0.5 pb-0.5 flex items-center gap-1.5">
                   {group.chapterNum && (
-                    <span className="px-1.5 py-[1px] rounded-full bg-slate-900/[0.07] dark:bg-white/[0.1] font-mono text-[8px] font-black tracking-wider text-slate-700 dark:text-slate-200 shrink-0">
+                    <span className="font-mono text-[8.5px] font-black tracking-wider text-[var(--muted-foreground)] shrink-0">
                       {group.chapterNum}
                     </span>
                   )}
-                  <span className="font-mono text-[8.5px] font-black uppercase tracking-[0.15em] text-slate-500 dark:text-slate-400 truncate">
+                  <span className="font-mono text-[8.5px] font-black uppercase tracking-[0.16em] text-[var(--muted-foreground)]/80 truncate">
                     {group.groupLabel}
                   </span>
-                  <span className="h-px flex-1 bg-slate-900/[0.08] dark:bg-white/[0.1]" aria-hidden="true" />
+                  <span className="h-px flex-1 bg-[var(--divider)]" aria-hidden="true" />
                 </div>
               )}
 
               {group.items.map((tab) => {
                 const isActive = activeTab === tab.id;
                 const themeStyles = SIDEBAR_ITEM_THEMES[tab.id];
+                const isInboxWithNew = tab.id === "inquiries" && unseenMailCount > 0;
                 return (
                   <button
                     key={tab.id}
@@ -1053,42 +1112,67 @@ export default function AdminPage() {
                       setIsMobileMenuOpen(false);
                     }}
                     className={`relative w-full flex items-center ${
-                      isSidebarCollapsed ? "justify-center px-1.5 py-1.5" : "justify-between px-3 py-1.5"
-                    } rounded-[14px] font-mono text-[11px] border transition-all duration-200 cursor-pointer group ${
+                      isSidebarCollapsed ? "justify-center p-1.5" : "justify-between px-2 py-1.5"
+                    } rounded-xl text-[12px] border-[1.5px] transition-all duration-150 cursor-pointer group ${
                       isActive
-                        ? "text-slate-950 dark:text-white font-black border-transparent"
-                        : "bg-slate-900/[0.025] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.09] border-slate-900/[0.07] dark:border-white/[0.08] text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white font-semibold"
+                        ? "border-transparent font-extrabold text-[#171717]"
+                        : "border-transparent hover:bg-[var(--background)] hover:border-[var(--divider)] text-[var(--foreground)]/85 hover:text-[var(--foreground)] font-semibold"
                     }`}
                   >
                     {isActive && (
                       <motion.span
                         layoutId="adminSidebarActivePill"
-                        transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                        className="absolute inset-0 rounded-[14px] bg-white dark:bg-white/[0.15] border border-slate-900/12 dark:border-white/25 shadow-[0_6px_16px_-4px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,1)] dark:shadow-[0_6px_20px_-4px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.2)] pointer-events-none"
+                        transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                        className="absolute inset-0 rounded-xl bg-[var(--brand-primary)] border-[1.5px] border-[#171717] shadow-[2.5px_2.5px_0_#171717] dark:shadow-[2.5px_2.5px_0_rgba(255,255,255,0.18)] pointer-events-none"
                       />
                     )}
 
-                    {isSidebarCollapsed ? (
-                      <span className="relative z-10 text-[10px] font-black tracking-tight truncate">
-                        {tab.shortLabel}
+                    <div className={`relative z-10 flex items-center ${isSidebarCollapsed ? "justify-center" : "gap-2.5 min-w-0 flex-1"}`}>
+                      <span
+                        className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-transform duration-150 ${
+                          isActive
+                            ? "bg-[#171717] text-[var(--brand-primary)]"
+                            : themeStyles.lightIconBg
+                        }`}
+                      >
+                        {renderSidebarIcon(tab.id, "w-3.5 h-3.5")}
                       </span>
-                    ) : (
-                      <div className="relative z-10 flex items-center justify-between gap-2 w-full min-w-0">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <span
-                            className={`w-1.5 h-1.5 rounded-full shrink-0 transition-transform duration-200 ${
-                              isActive ? `${themeStyles.dotBg} scale-125` : "bg-slate-400/70 dark:bg-white/30"
-                            }`}
-                          />
-                          <span className="truncate tracking-tight">{tab.label}</span>
-                        </div>
-                        {tab.id === "inquiries" && unseenMailCount > 0 && (
-                          <span className="px-1.5 py-0.2 rounded-full bg-rose-500 text-white font-mono text-[9px] font-black shrink-0">
-                            {unseenMailCount}
-                          </span>
-                        )}
-                      </div>
-                    )}
+
+                      {!isSidebarCollapsed && (
+                        <span
+                          className={`truncate tracking-[-0.01em] text-[12.5px] ${
+                            isActive ? "text-[#171717]" : ""
+                          }`}
+                          style={isActive ? { color: "#171717" } : undefined}
+                        >
+                          {tab.label}
+                        </span>
+                      )}
+                    </div>
+
+                    {isSidebarCollapsed ? (
+                      isInboxWithNew && (
+                        <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-[var(--surface)]" />
+                      )
+                    ) : isInboxWithNew ? (
+                      <span
+                        className="relative z-10 px-1.5 py-0.5 rounded-md bg-rose-500 border border-[#171717] text-white font-mono text-[9px] font-black leading-none shrink-0"
+                        data-keep-ink
+                      >
+                        {unseenMailCount}
+                      </span>
+                    ) : tab.count !== undefined ? (
+                      <span
+                        className={`relative z-10 px-1.5 py-0.5 rounded-md font-mono text-[9.5px] font-bold leading-none shrink-0 ${
+                          isActive
+                            ? "bg-[#171717]/12 text-[#171717]"
+                            : "bg-[var(--background)] border border-[var(--divider)] text-[var(--muted-foreground)]"
+                        }`}
+                        data-keep-ink={isActive ? true : undefined}
+                      >
+                        {tab.count}
+                      </span>
+                    ) : null}
                   </button>
                 );
               })}
@@ -1096,23 +1180,23 @@ export default function AdminPage() {
           ))}
         </nav>
 
-        {/* Bottom Glass Action Dock & Account Bar (Zero Logos / Icons) */}
-        <div className="relative z-10 shrink-0">
-          <div className="p-2.5 border-t border-slate-900/[0.08] dark:border-white/[0.1] bg-slate-900/[0.02] dark:bg-white/[0.02] space-y-2">
+        {/* Bottom Studio Action Dock & Account Bar */}
+        <div className="shrink-0 border-t border-[var(--divider)] bg-[var(--background)]/75">
+          <div className="p-2.5 space-y-1.5">
             {isSidebarCollapsed ? (
               <div className="flex flex-col gap-1.5 items-center">
                 <button
                   type="button"
                   onClick={() => void saveInstantly(portfolio, "All edits saved!")}
                   disabled={isSaving}
-                  className={`w-full py-1.5 rounded-full border font-mono text-[9.5px] font-black uppercase cursor-pointer transition-transform hover:-translate-y-0.5 disabled:opacity-50 shadow-2xs ${
+                  className={`w-full h-8 rounded-lg border-[1.5px] border-[#171717] font-mono text-[9.5px] font-black uppercase cursor-pointer transition-all flex items-center justify-center disabled:opacity-50 ${
                     isDirty
-                      ? "bg-amber-300/90 text-amber-950 border-amber-400/70"
-                      : "bg-emerald-500/15 dark:bg-emerald-500/25 text-emerald-800 dark:text-emerald-200 border-emerald-500/35"
+                      ? "bg-[#fb923c] text-[#171717] shadow-[2px_2px_0_#171717]"
+                      : "bg-[#10b981]/20 border-[#10b981]/50 text-[#047857] dark:text-[#6ee7b7]"
                   }`}
                   title="Save All Edits (Ctrl+S)"
                 >
-                  {isSaving ? "..." : "Save"}
+                  <Save className="w-3.5 h-3.5" />
                 </button>
                 <button
                   type="button"
@@ -1123,37 +1207,27 @@ export default function AdminPage() {
                     setToastMessage("✦ Refreshed from cloud!");
                     setTimeout(() => setToastMessage(null), 2500);
                   }}
-                  className="w-full py-1.5 rounded-full bg-white dark:bg-white/[0.08] hover:bg-slate-50 border border-slate-900/12 dark:border-white/15 font-mono text-[9.5px] font-bold text-slate-700 dark:text-sky-200 cursor-pointer transition-all"
+                  className="w-full h-8 rounded-lg bg-[var(--surface)] border border-[var(--divider)] text-[var(--foreground)] flex items-center justify-center cursor-pointer hover:border-[var(--brand-indigo)]"
                   title="Sync from Cloud"
                 >
-                  Sync
+                  <CloudDownload className="w-3.5 h-3.5" />
                 </button>
                 <Link
                   href="/"
                   target="_blank"
-                  className="w-full py-1.5 rounded-full bg-white dark:bg-white/[0.08] hover:bg-slate-50 border border-slate-900/12 dark:border-white/15 font-mono text-[9.5px] font-bold text-slate-700 dark:text-white text-center cursor-pointer transition-all"
+                  className="w-full h-8 rounded-lg bg-[var(--surface)] border border-[var(--divider)] text-[var(--foreground)] flex items-center justify-center cursor-pointer hover:border-[var(--brand-indigo)]"
                   title="View Live Website"
                 >
-                  Live
+                  <ArrowUpRight className="w-3.5 h-3.5" />
                 </Link>
                 <button
                   type="button"
                   onClick={toggleTheme}
-                  className="w-full py-1.5 rounded-full bg-white dark:bg-white/[0.08] hover:bg-slate-50 border border-slate-900/12 dark:border-white/15 font-mono text-[9.5px] font-bold text-slate-700 dark:text-amber-200 flex items-center justify-center cursor-pointer transition-all"
+                  className="w-full h-8 rounded-lg bg-[var(--surface)] border border-[var(--divider)] text-[var(--foreground)] flex items-center justify-center cursor-pointer hover:border-[var(--brand-primary)]"
                   title={isLightTheme ? "Switch to Dark Mode" : "Switch to Light Mode"}
                 >
-                  {isLightTheme ? <Sun className="w-3 h-3 text-amber-500" /> : <Moon className="w-3 h-3 text-sky-300" />}
+                  {isLightTheme ? <Sun className="w-3.5 h-3.5 text-amber-500" /> : <Moon className="w-3.5 h-3.5 text-[var(--brand-primary)]" />}
                 </button>
-                {pwa.canShowInstall && (
-                  <button
-                    type="button"
-                    onClick={() => void pwa.triggerInstall()}
-                    className="w-full py-1.5 rounded-full bg-indigo-500/15 dark:bg-indigo-400/20 hover:bg-indigo-500/25 border border-indigo-500/30 font-mono text-[9.5px] font-bold text-indigo-800 dark:text-indigo-200 cursor-pointer transition-all"
-                    title="Install Admin App"
-                  >
-                    App
-                  </button>
-                )}
               </div>
             ) : (
               <>
@@ -1161,26 +1235,30 @@ export default function AdminPage() {
                   type="button"
                   onClick={() => void saveInstantly(portfolio, "All edits saved!")}
                   disabled={isSaving}
-                  className={`w-full py-2 px-3.5 rounded-full border backdrop-blur-xl hover:-translate-y-0.5 active:translate-y-0 font-mono text-[10.5px] font-black uppercase tracking-wider flex items-center justify-between transition-all cursor-pointer disabled:opacity-50 shadow-2xs ${
+                  className={`w-full py-2 px-3 rounded-xl border-[1.5px] font-mono text-[10.5px] font-black uppercase tracking-wider flex items-center justify-between transition-all cursor-pointer disabled:opacity-50 ${
                     isDirty
-                      ? "bg-amber-400/25 dark:bg-amber-500/30 text-amber-950 dark:text-amber-100 border-amber-500/45"
-                      : "bg-emerald-500/15 dark:bg-emerald-500/22 text-emerald-900 dark:text-emerald-100 border-emerald-500/35"
+                      ? "bg-[#fb923c] border-[#171717] text-[#171717] shadow-[2.5px_2.5px_0_#171717] hover:-translate-y-0.5"
+                      : "bg-[#10b981]/14 border-[#10b981]/45 text-[#047857] dark:text-[#6ee7b7] hover:bg-[#10b981]/20"
                   }`}
+                  data-keep-ink={isDirty ? true : undefined}
                   title="Save All Edits (Ctrl+S / Cmd+S)"
                 >
-                  <span>{isSaving ? "Saving..." : "Save All Edits"}</span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Save className="w-3.5 h-3.5" />
+                    <span>{isSaving ? "Saving..." : isDirty ? "Save Changes" : "All Synced"}</span>
+                  </span>
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[8.5px] font-black ${
+                    className={`px-1.5 py-0.5 rounded text-[8.5px] font-black leading-none ${
                       isDirty
-                        ? "bg-amber-500/25 text-amber-950 dark:text-amber-100"
-                        : "bg-white/90 dark:bg-white/15 text-emerald-800 dark:text-emerald-200"
+                        ? "bg-[#171717] text-[#fde047]"
+                        : "bg-[#10b981]/20 text-[#047857] dark:text-[#a7f3d0]"
                     }`}
                   >
-                    {isDirty ? "DRAFT" : "SYNCED"}
+                    {isDirty ? "DRAFT" : "⌘S"}
                   </span>
                 </button>
 
-                <div className="flex items-center gap-1.5">
+                <div className="grid grid-cols-3 gap-1.5">
                   <button
                     type="button"
                     onClick={async () => {
@@ -1190,18 +1268,20 @@ export default function AdminPage() {
                       setToastMessage("✦ Refreshed from cloud!");
                       setTimeout(() => setToastMessage(null), 2500);
                     }}
-                    className="flex-1 py-1.5 px-2 rounded-full bg-white dark:bg-white/[0.08] hover:bg-slate-50 dark:hover:bg-white/[0.16] border border-slate-900/12 dark:border-white/15 font-mono text-[10px] font-bold text-slate-800 dark:text-sky-200 text-center whitespace-nowrap cursor-pointer transition-all shadow-2xs"
+                    className="py-1.5 px-2 rounded-lg bg-[var(--surface)] hover:bg-[var(--background)] border border-[var(--divider)] font-mono text-[10px] font-bold text-[var(--foreground)] inline-flex items-center justify-center gap-1 cursor-pointer transition-all"
                     title="Pull latest saved data from cloud"
                   >
-                    Sync
+                    <CloudDownload className="w-3 h-3" />
+                    <span>Sync</span>
                   </button>
 
                   <Link
                     href="/"
                     target="_blank"
-                    className="flex-1 py-1.5 px-2 rounded-full bg-white dark:bg-white/[0.08] hover:bg-slate-50 dark:hover:bg-white/[0.16] border border-slate-900/12 dark:border-white/15 font-mono text-[10px] font-bold text-slate-800 dark:text-white text-center whitespace-nowrap cursor-pointer transition-all shadow-2xs"
+                    className="py-1.5 px-2 rounded-lg bg-[var(--surface)] hover:bg-[var(--background)] border border-[var(--divider)] font-mono text-[10px] font-bold text-[var(--foreground)] inline-flex items-center justify-center gap-0.5 cursor-pointer transition-all"
                   >
-                    Live Site ↗
+                    <span>Live</span>
+                    <ArrowUpRight className="w-3 h-3" />
                   </Link>
 
                   <button
@@ -1209,7 +1289,7 @@ export default function AdminPage() {
                     onClick={toggleTheme}
                     aria-label={isLightTheme ? "Switch to Dark Mode" : "Switch to Light Mode"}
                     title={isLightTheme ? "Switch to Dark Mode" : "Switch to Light Mode"}
-                    className="py-1.5 px-2.5 rounded-full bg-white dark:bg-white/[0.08] hover:bg-slate-50 dark:hover:bg-white/[0.16] border border-slate-900/12 dark:border-white/15 font-mono text-[10px] font-bold text-slate-800 dark:text-amber-200 inline-flex items-center gap-1 whitespace-nowrap cursor-pointer transition-all shadow-2xs shrink-0"
+                    className="py-1.5 px-2 rounded-lg bg-[var(--surface)] hover:bg-[var(--background)] border border-[var(--divider)] font-mono text-[10px] font-bold text-[var(--foreground)] inline-flex items-center justify-center gap-1 cursor-pointer transition-all"
                   >
                     {isLightTheme ? (
                       <>
@@ -1218,7 +1298,7 @@ export default function AdminPage() {
                       </>
                     ) : (
                       <>
-                        <Moon className="w-3 h-3 text-sky-300" />
+                        <Moon className="w-3 h-3 text-[var(--brand-primary)]" />
                         <span>Dark</span>
                       </>
                     )}
@@ -1229,8 +1309,7 @@ export default function AdminPage() {
                   <button
                     type="button"
                     onClick={() => void pwa.triggerInstall()}
-                    className="w-full py-1.5 px-3 rounded-full bg-indigo-500/10 dark:bg-indigo-400/18 hover:bg-indigo-500/18 dark:hover:bg-indigo-400/28 border border-indigo-500/25 dark:border-indigo-300/30 font-mono text-[10px] font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-200 text-center cursor-pointer transition-all"
-                    title="Install Private Admin App"
+                    className="w-full py-1.5 px-3 rounded-lg bg-[#6366f1]/12 hover:bg-[#6366f1]/20 border border-[#6366f1]/35 font-mono text-[9.5px] font-black uppercase tracking-wider text-[#4f46e5] dark:text-[#a5b4fc] text-center cursor-pointer transition-all"
                   >
                     Install Admin App ↗
                   </button>
@@ -1239,15 +1318,15 @@ export default function AdminPage() {
             )}
           </div>
 
-          {/* Account & Sign Out (Pure Text, Zero Logo / Favicon) */}
-          <div className="px-3.5 py-2 border-t border-slate-900/[0.08] dark:border-white/[0.1] bg-slate-900/[0.025] dark:bg-white/[0.03] flex items-center justify-between gap-2">
+          {/* Account & Sign Out Row */}
+          <div className="px-3 py-2 border-t border-[var(--divider)] flex items-center justify-between gap-2">
             {!isSidebarCollapsed && (
               <div className="min-w-0">
-                <span className="block font-mono text-[11px] font-black text-slate-900 dark:text-white truncate leading-tight">
+                <span className="block text-[11.5px] font-bold text-[var(--foreground)] truncate leading-tight">
                   {authUser?.name || portfolio.personal?.name || "Harsh Aryan"}
                 </span>
-                <span className="flex items-center gap-1.5 font-mono text-[9px] font-semibold text-emerald-700 dark:text-emerald-400 truncate mt-0.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                <span className="flex items-center gap-1 font-mono text-[9px] font-semibold text-[#047857] dark:text-[#6ee7b7] truncate mt-0.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#10b981] shrink-0" />
                   <span className="truncate">{authUser?.email || "Super Admin"}</span>
                 </span>
               </div>
@@ -1256,27 +1335,104 @@ export default function AdminPage() {
             <button
               type="button"
               onClick={() => void handleLogout()}
-              className={`px-2.5 py-1.5 rounded-full bg-rose-500/12 dark:bg-rose-500/18 hover:bg-rose-500 hover:text-white border border-rose-500/25 dark:border-rose-400/30 font-mono text-[9.5px] font-black uppercase tracking-wider text-rose-600 dark:text-rose-300 transition-all cursor-pointer shrink-0 ${
-                isSidebarCollapsed ? "mx-auto w-full text-center" : ""
+              className={`inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-500/12 hover:bg-rose-500 hover:text-white border border-rose-500/30 font-mono text-[9.5px] font-black uppercase tracking-wider text-rose-600 dark:text-rose-300 transition-all cursor-pointer shrink-0 ${
+                isSidebarCollapsed ? "mx-auto w-full" : ""
               }`}
               title="Log Out"
             >
-              {isSidebarCollapsed ? "Exit" : "Log Out"}
+              <LogOut className="w-3 h-3" />
+              {!isSidebarCollapsed && <span>Exit</span>}
             </button>
           </div>
         </div>
       </aside>
 
       {/* ═══════════════════════════════════════════════════════════════════ */}
-      {/* ── MAIN WORKSPACE (OFFSET FOR RIGHT-SIDE LIQUID GLASS SIDEBAR) ── */}
+      {/* ── MAIN WORKSPACE (OFFSET FOR LEFT STUDIO SIDEBAR) ── */}
       {/* ═══════════════════════════════════════════════════════════════════ */}
       <div
-        className={`flex-1 flex flex-col min-h-screen transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-          isSidebarCollapsed ? "md:mr-[102px]" : "md:mr-[294px]"
+        className={`flex-1 flex flex-col min-h-screen transition-all duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          isSidebarCollapsed ? "md:ml-[96px]" : "md:ml-[288px]"
         }`}
       >
+        {/* Sticky Desktop Command Bar */}
+        <header className="hidden md:flex sticky top-0 z-30 items-center justify-between gap-4 px-6 py-2.5 bg-[var(--background)]/88 backdrop-blur-md border-b border-[var(--divider)]">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span
+              className="px-2 py-0.5 rounded-md border-[1.5px] border-[#171717] dark:border-white/25 font-mono text-[9px] font-black uppercase tracking-[0.14em] leading-none shrink-0"
+              style={{
+                backgroundColor: currentTabTheme.accentHex,
+                color: currentTabTheme.accentHex === "#fde047" ? "#171717" : "#FFFFFF",
+              }}
+              data-keep-ink
+            >
+              {currentTabMeta.chapterNum || "STUDIO"}
+            </span>
+            <span
+              className="text-sm font-extrabold tracking-[-0.02em] text-[var(--foreground)] truncate"
+              style={{ fontFamily: "'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif" }}
+            >
+              {currentTabMeta.label}
+            </span>
+            <span className="h-3.5 w-px bg-[var(--divider)] shrink-0" aria-hidden="true" />
+            <span
+              className={`inline-flex items-center gap-1.5 font-mono text-[10px] font-bold shrink-0 ${
+                isDirty
+                  ? "text-[#c2410c] dark:text-[#fdba74]"
+                  : "text-[#047857] dark:text-[#6ee7b7]"
+              }`}
+            >
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  isDirty ? "bg-[#fb923c] animate-pulse" : "bg-[#10b981]"
+                }`}
+              />
+              {isDirty ? "Unsaved edits" : "All changes synced"}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isLightTheme ? "Switch to Dark Mode" : "Switch to Light Mode"}
+              className="h-8 px-2.5 rounded-lg bg-[var(--surface)] border border-[var(--divider)] hover:border-[var(--border)]/40 text-[var(--foreground)] font-mono text-[10px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition-all"
+            >
+              {isLightTheme ? (
+                <>
+                  <Sun className="w-3.5 h-3.5 text-amber-500" />
+                  <span>Light</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="w-3.5 h-3.5 text-[var(--brand-primary)]" />
+                  <span>Dark</span>
+                </>
+              )}
+            </button>
+            <Link
+              href="/"
+              target="_blank"
+              className="h-8 px-3 rounded-lg bg-[var(--surface)] border border-[var(--divider)] hover:border-[var(--border)]/40 text-[var(--foreground)] font-mono text-[10px] font-bold inline-flex items-center gap-1 transition-all"
+            >
+              <span>View Site</span>
+              <ArrowUpRight className="w-3 h-3" />
+            </Link>
+            <button
+              type="button"
+              onClick={() => void saveInstantly(portfolio, "All edits saved!")}
+              disabled={isSaving}
+              className="h-8 px-3.5 rounded-lg bg-[var(--brand-primary)] border-[1.5px] border-[#171717] shadow-[2px_2px_0_#171717] hover:-translate-y-0.5 active:translate-y-0 text-[#171717] font-mono text-[10.5px] font-black uppercase tracking-wider inline-flex items-center gap-1.5 cursor-pointer transition-all disabled:opacity-50"
+              data-keep-ink
+            >
+              <Save className="w-3.5 h-3.5" />
+              <span>{isSaving ? "Saving..." : "Save"}</span>
+            </button>
+          </div>
+        </header>
+
         {/* Active Station Content */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 pb-24 max-w-[1440px] w-full">
+        <main className="flex-1 p-4 sm:p-6 lg:p-7 pb-24 max-w-[1440px] w-full mx-auto">
           <AnimatePresence mode="wait">
             <motion.div
               key={activeTab}
@@ -1384,7 +1540,7 @@ export default function AdminPage() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 14, scale: 0.96 }}
             transition={{ duration: 0.18 }}
-            className="fixed bottom-4 left-4 z-40 flex flex-col items-start gap-2.5 max-w-[calc(100vw-2rem)]"
+            className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-2.5 max-w-[calc(100vw-2rem)]"
           >
             <AnimatePresence>
               {isMailTrayOpen && (
@@ -1393,7 +1549,7 @@ export default function AdminPage() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 10, scale: 0.97 }}
               transition={{ duration: 0.18 }}
-              className="w-[calc(100vw-2rem)] sm:w-[390px] max-h-[62vh] rounded-[26px] bg-[#ffffffeb] dark:bg-[#0e1320f2] backdrop-blur-2xl border border-slate-900/12 dark:border-white/18 shadow-[0_24px_60px_-14px_rgba(15,23,42,0.28)] dark:shadow-[0_26px_64px_-12px_rgba(0,0,0,0.88)] overflow-hidden flex flex-col"
+              className="w-[calc(100vw-2rem)] sm:w-[390px] max-h-[62vh] rounded-2xl bg-[var(--surface)] border-[1.5px] border-[#171717] dark:border-[var(--divider)] shadow-[4px_4px_0_#171717] dark:shadow-[4px_4px_0_rgba(0,0,0,0.65)] overflow-hidden flex flex-col"
             >
               {/* Tray Header */}
               <div className="px-4 py-3 border-b border-slate-900/10 dark:border-white/10 flex items-center justify-between gap-2 shrink-0">
@@ -1571,10 +1727,10 @@ export default function AdminPage() {
         <button
           type="button"
           onClick={() => setIsMailTrayOpen((prev) => !prev)}
-          className={`inline-flex items-center gap-2.5 px-3.5 py-2 rounded-full border backdrop-blur-2xl transition-all cursor-pointer shadow-[0_12px_28px_-8px_rgba(15,23,42,0.2)] dark:shadow-[0_14px_32px_-8px_rgba(0,0,0,0.8)] font-mono text-[11px] ${
+          className={`inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl border-[1.5px] transition-all cursor-pointer shadow-[3px_3px_0_#171717] dark:shadow-[3px_3px_0_rgba(0,0,0,0.55)] font-mono text-[11px] ${
             unseenMailCount > 0
-              ? "bg-[#fffffff2] dark:bg-[#131828f2] border-rose-500/45 text-slate-900 dark:text-white hover:-translate-y-0.5"
-              : "bg-[#ffffffe0] dark:bg-[#0e1320eb] border-slate-900/12 dark:border-white/16 text-slate-800 dark:text-slate-200 hover:-translate-y-0.5"
+              ? "bg-[var(--surface)] border-[#171717] dark:border-rose-400/60 text-[var(--foreground)] hover:-translate-y-0.5"
+              : "bg-[var(--surface)] border-[#171717]/30 dark:border-[var(--divider)] text-[var(--foreground)] hover:-translate-y-0.5"
           }`}
           title="Open Mail Notifications"
         >
