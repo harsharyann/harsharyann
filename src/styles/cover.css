@@ -30,9 +30,9 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  background-color: #faf8f3;
+  background-color: var(--background);
   background-image: none;
-  color: #000000;
+  color: var(--foreground);
   font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -666,23 +666,23 @@ html:not(.dark) .dcf-squiggle-line path { stroke: #ea580c; }
 
 /* Action Buttons in Light Mode — Clear Hierarchy: Primary Projects / Calm Secondary Outlines / Subtle Résumé */
 html:not(.dark) .dcf-btn.is-projects:not(.dcf-preview-dark *), .dcf-preview-light .dcf-btn.is-projects{
-  background: #4f46e5 !important;
+  background: var(--brand-indigo) !important;
   border: 2px solid #000000 !important;
   color: #ffffff !important;
   box-shadow: 3px 3px 0 #1e1b4b !important;
   font-weight: 800;
 }
 html:not(.dark) .dcf-btn.is-projects:hover:not(.dcf-preview-dark *), .dcf-preview-light .dcf-btn.is-projects:hover{
-  background: #4338ca !important;
+  background: #4f46e5 !important;
   box-shadow: 4.5px 4.5px 0 #1e1b4b !important;
 }
 
 html:not(.dark) .dcf-btn.is-about:not(.dcf-preview-dark *), .dcf-preview-light .dcf-btn.is-about,
 html:not(.dark) .dcf-btn.is-contact:not(.dcf-preview-dark *), .dcf-preview-light .dcf-btn.is-contact{
-  background: #fffdf8 !important;
-  border: 1.5px solid #000000 !important;
-  color: #111827 !important;
-  box-shadow: 2.5px 2.5px 0 #000000 !important;
+  background: var(--surface) !important;
+  border: 1.5px solid var(--border) !important;
+  color: var(--foreground) !important;
+  box-shadow: 2.5px 2.5px 0 var(--border) !important;
   font-weight: 700;
 }
 html:not(.dark) .dcf-btn.is-about:hover:not(.dcf-preview-dark *), .dcf-preview-light .dcf-btn.is-about:hover{
@@ -721,7 +721,7 @@ html:not(.dark) .dcf-btn.is-resume:hover:not(.dcf-preview-dark *), .dcf-preview-
 
 /* Dark Mode: Crisp B&W Aesthetic with Radiant Neon Wordmark */
 html.dark .dcf-root:not(.dcf-preview-light *), .dcf-preview-dark .dcf-root{
-  background-color: #07080d;
+  background-color: var(--background);
   background-image: none;
   color: #ffffff;
 }
@@ -958,10 +958,10 @@ html.dark .dcf-btn.is-solid:hover:not(.dcf-preview-light *), .dcf-preview-dark .
 }
 
 html.dark .dcf-btn.is-outline:not(.dcf-preview-light *), .dcf-preview-dark .dcf-btn.is-outline{
-  background: #141414;
-  color: #ffffff;
-  border-color: #ffffff;
-  box-shadow: 3px 3px 0 #ffffff;
+  background: var(--surface);
+  color: var(--foreground);
+  border-color: var(--border);
+  box-shadow: 3px 3px 0 var(--border);
 }
 
 html.dark .dcf-btn.is-outline:hover:not(.dcf-preview-light *), .dcf-preview-dark .dcf-btn.is-outline:hover{
@@ -1198,8 +1198,11 @@ html.dark .dcf-scroll-link:hover .dcf-scroll-arrow-box:not(.dcf-preview-light *)
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 6;
+  z-index: 1;
   overflow: hidden;
+  opacity: 0.8;
+  -webkit-mask-image: radial-gradient(ellipse 40% 34% at 56% 38%, transparent 0%, rgba(0, 0, 0, 0.12) 48%, rgba(0, 0, 0, 0.98) 82%, #000 100%);
+  mask-image: radial-gradient(ellipse 40% 34% at 56% 38%, transparent 0%, rgba(0, 0, 0, 0.12) 48%, rgba(0, 0, 0, 0.98) 82%, #000 100%);
 }
 
 .dcf-doodle {
@@ -1352,11 +1355,11 @@ html.dark .dcf-hero-headline-text:not(.dcf-preview-light *), .dcf-preview-dark .
   align-items: center;
   gap: 6px;
   height: 38px;
-  padding: 0 16px;
+  padding: 0 13px;
   border-radius: 999px;
   border: 1.5px solid #000000;
   font-family: 'Space Grotesk', system-ui, sans-serif;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 800;
   letter-spacing: -0.01em;
   text-decoration: none;
@@ -1384,48 +1387,140 @@ html.dark .dcf-hero-headline-text:not(.dcf-preview-light *), .dcf-preview-dark .
   stroke: #ffffff;
 }
 
-/* Enter Portfolio Hero CTA Button */
+/* Enter Portfolio Hero CTA Button — Crisp Editorial Neo-Brutalist Command Pill */
 .dcf-enter-cta-btn {
+  position: relative !important;
   display: inline-flex !important;
   align-items: center !important;
-  gap: 12px !important;
-  padding: 8px 18px !important;
-  background: #fde047 !important;
-  color: #000000 !important;
-  border: 2px solid #000000 !important;
-  border-radius: 14px !important;
-  box-shadow: 4px 4px 0 #000000 !important;
-  font-family: inherit !important;
+  gap: 14px !important;
+  height: 48px !important;
+  padding: 0 8px 0 22px !important;
+  overflow: hidden !important;
+  isolation: isolate !important;
+  background: var(--foreground) !important;
+  color: var(--background) !important;
+  border: 2px solid var(--foreground) !important;
+  border-radius: 999px !important;
+  box-shadow: 4px 4px 0 var(--brand-primary) !important;
+  font-family: 'Space Grotesk', system-ui, sans-serif !important;
   cursor: pointer !important;
   user-select: none !important;
-  transition: transform 0.15s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.15s ease, background-color 0.15s ease !important;
+  transform: translate3d(0, 0, 0);
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.24s ease,
+    border-color 0.24s ease !important;
+}
+
+.dcf-enter-cta-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--brand-primary);
+  transform: translate3d(0, 102%, 0);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dcf-enter-cta-btn:hover {
-  background: #facc15 !important;
-  transform: translate(-1.5px, -1.5px) !important;
-  box-shadow: 5.5px 5.5px 0 #000000 !important;
+  color: #171717 !important;
+  border-color: #171717 !important;
+  transform: translate3d(-2px, -2px, 0) !important;
+  box-shadow: 6px 6px 0 #171717 !important;
+}
+
+.dcf-enter-cta-btn:hover::before {
+  transform: translate3d(0, 0, 0);
 }
 
 .dcf-enter-cta-btn:active {
-  transform: translate(2px, 2px) !important;
-  box-shadow: 1.5px 1.5px 0 #000000 !important;
+  transform: translate3d(2px, 2px, 0) !important;
+  box-shadow: 1.5px 1.5px 0 #171717 !important;
+  transition-duration: 0.08s !important;
 }
 
-html.dark .dcf-enter-cta-btn:not(.dcf-preview-light *), .dcf-preview-dark .dcf-enter-cta-btn{
-  background: #fde047 !important;
-  color: #000000 !important;
-  border: 2px solid #000000 !important;
-  box-shadow: 4px 4px 0 #ffffff !important;
+.dcf-enter-cta-label {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
 }
 
-html.dark .dcf-enter-cta-btn:hover:not(.dcf-preview-light *), .dcf-preview-dark .dcf-enter-cta-btn:hover{
-  background: #facc15 !important;
-  box-shadow: 5.5px 5.5px 0 #ffffff !important;
+.dcf-enter-cta-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: var(--brand-primary);
+  color: #171717;
+  flex-shrink: 0;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.24s ease,
+    color 0.24s ease;
 }
 
-html.dark .dcf-enter-cta-btn:active:not(.dcf-preview-light *), .dcf-preview-dark .dcf-enter-cta-btn:active{
-  box-shadow: 1.5px 1.5px 0 #ffffff !important;
+.dcf-enter-cta-btn:hover .dcf-enter-cta-icon {
+  background: #171717;
+  color: var(--brand-primary);
+  transform: translate3d(0, 2px, 0) scale(1.04);
+}
+
+.dcf-enter-cta-icon svg {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dcf-enter-cta-btn:hover .dcf-enter-cta-icon svg {
+  transform: translate3d(0, 1.5px, 0);
+}
+
+html.dark .dcf-enter-cta-btn:not(.dcf-preview-light *),
+.dcf-preview-dark .dcf-enter-cta-btn {
+  background: #FAF8F3 !important;
+  color: #171717 !important;
+  border: 2px solid #FAF8F3 !important;
+  box-shadow: 4px 4px 0 var(--brand-primary) !important;
+}
+
+html.dark .dcf-enter-cta-btn:hover:not(.dcf-preview-light *),
+.dcf-preview-dark .dcf-enter-cta-btn:hover {
+  color: #171717 !important;
+  border-color: var(--brand-primary) !important;
+  box-shadow: 6px 6px 0 var(--brand-indigo) !important;
+}
+
+html.dark .dcf-enter-cta-btn:active:not(.dcf-preview-light *),
+.dcf-preview-dark .dcf-enter-cta-btn:active {
+  box-shadow: 1.5px 1.5px 0 var(--brand-indigo) !important;
+}
+
+html.dark .dcf-enter-cta-btn:not(.dcf-preview-light *) .dcf-enter-cta-icon,
+.dcf-preview-dark .dcf-enter-cta-btn .dcf-enter-cta-icon {
+  background: #171717;
+  color: var(--brand-primary);
+}
+
+html.dark .dcf-enter-cta-btn:hover:not(.dcf-preview-light *) .dcf-enter-cta-icon,
+.dcf-preview-dark .dcf-enter-cta-btn:hover .dcf-enter-cta-icon {
+  background: #171717;
+  color: #FAF8F3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dcf-enter-cta-btn::before,
+  .dcf-enter-cta-icon,
+  .dcf-enter-cta-icon svg {
+    transition: none !important;
+  }
+  .dcf-enter-cta-btn:hover .dcf-enter-cta-icon,
+  .dcf-enter-cta-btn:hover .dcf-enter-cta-icon svg {
+    transform: none !important;
+  }
 }
 
 .dcf-btn.is-outline {
@@ -2391,142 +2486,306 @@ html.dark .daily-spark-signature:not(.daily-spark-preview-light *), .daily-spark
 }
 
 
-/* ── CoverSkillPlayground ── */
-
-.csp-viewport {
+/* ── The Curious Lab (Hand-Drawn Animated Scientific Sketchbook) ── */
+.clab-viewport {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%);
   mask-image: linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%);
 }
 
-.csp-track {
-  animation-name: csp-marquee;
+.clab-viewport::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.clab-track {
+  animation-name: clab-marquee;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
   will-change: transform;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
-.csp-viewport:hover .csp-track,
-.csp-viewport:focus-within .csp-track {
+.clab-item {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: translate3d(0, 0, 0);
+}
+
+.clab-viewport:hover .clab-track,
+.clab-viewport:focus-within .clab-track,
+.clab-root[data-paused="true"] .clab-track {
   animation-play-state: paused;
 }
 
-@keyframes csp-marquee {
+.clab-root[data-paused="true"] .clab-track,
+.clab-root[data-paused="true"] .clab-svg * {
+  animation-play-state: paused !important;
+}
+
+@keyframes clab-marquee {
   0% { transform: translate3d(0, 0, 0); }
   100% { transform: translate3d(-50%, 0, 0); }
 }
 
-.csp-chip {
-  transform: rotate(var(--csp-tilt, 0deg));
+.clab-root[data-theme="dark"] .clab-svg {
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--clab-accent) 28%, transparent));
 }
 
-.csp-chip:hover {
-  transform: translateY(-3px) rotate(0deg) scale(1.05);
+.clab-tooltip {
+  animation: clab-tooltip-in 0.28s cubic-bezier(0.22, 1.4, 0.36, 1) both;
 }
 
-.csp-chip-hop {
-  animation: csp-hop 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+@keyframes clab-tooltip-in {
+  from { opacity: 0; transform: translate(-50%, calc(-100% + 6px)) scale(0.92); }
+  to { opacity: 1; transform: translate(-50%, -100%) scale(1); }
 }
 
-@keyframes csp-hop {
-  0% { transform: rotate(var(--csp-tilt, 0deg)) scale(1); }
-  25% { transform: translateY(-10px) rotate(0deg) scale(1.12); }
-  55% { transform: translateY(1px) rotate(2deg) scale(0.96, 1.06); }
-  78% { transform: translateY(-4px) rotate(-1deg) scale(1.03); }
-  100% { transform: rotate(var(--csp-tilt, 0deg)) scale(1); }
+.clab-burst {
+  animation: clab-burst-pop 0.75s cubic-bezier(0.2, 1.3, 0.4, 1) both;
 }
 
-.csp-doodle-jump {
-  animation: csp-doodle-leap 0.65s cubic-bezier(0.25, 1.5, 0.5, 1) both;
+@keyframes clab-burst-pop {
+  0% { opacity: 0; transform: scale(0.6); }
+  35% { opacity: 1; transform: scale(1.08); }
+  100% { opacity: 0.75; transform: scale(1.16); }
 }
 
-@keyframes csp-doodle-leap {
-  0% { transform: translate(-50%, 0) scale(1); }
-  30% { transform: translate(-50%, -18px) rotate(-8deg) scale(1.16); }
-  60% { transform: translate(-50%, 2px) rotate(6deg) scale(0.95, 1.08); }
-  100% { transform: translate(-50%, 0) scale(1); }
+/* 1. Python: Curious crawling snake */
+.clab-py-body {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: clab-py-slither 2.8s ease-in-out infinite;
+}
+.clab-py-head {
+  animation: clab-py-bob 2.2s ease-in-out infinite;
+}
+.clab-py-tongue {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: clab-py-flick 3.2s ease-in-out infinite;
+}
+.clab-active .clab-py-head { animation-duration: 0.55s; }
+.clab-active .clab-py-tongue { animation-duration: 0.65s; }
+
+@keyframes clab-py-slither {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(-1.5px) scaleY(1.08); }
+}
+@keyframes clab-py-bob {
+  0%, 100% { transform: translate(71px, 22px) rotate(-4deg); }
+  50% { transform: translate(71px, 19px) rotate(6deg); }
+}
+@keyframes clab-py-flick {
+  0%, 58%, 100% { opacity: 0; transform: scaleX(0.2); }
+  66%, 80% { opacity: 1; transform: scaleX(1.05); }
 }
 
-.csp-idle-bob {
-  animation: csp-bob 2.6s ease-in-out infinite;
+/* 2. SQL: Opening database cylinder & streaming query packets */
+.clab-sql-lid {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: clab-sql-open 3.4s ease-in-out infinite;
+}
+.clab-sql-p1 { animation: clab-sql-drop 2.6s ease-in infinite; }
+.clab-sql-p2 { animation: clab-sql-drop 2.6s ease-in 0.85s infinite; }
+.clab-sql-p3 { animation: clab-sql-drop 2.6s ease-in 1.7s infinite; }
+.clab-active .clab-sql-lid { animation-duration: 0.9s; }
+.clab-active .clab-sql-p1, .clab-active .clab-sql-p2, .clab-active .clab-sql-p3 { animation-duration: 0.85s; }
+
+@keyframes clab-sql-open {
+  0%, 100% { transform: translateY(0); }
+  35%, 65% { transform: translateY(-3.5px) rotate(-2deg); }
+}
+@keyframes clab-sql-drop {
+  0% { opacity: 0; transform: translateY(-2px) scale(0.75); }
+  25% { opacity: 1; transform: translateY(4px) scale(1); }
+  80% { opacity: 0.95; transform: translateY(15px) scale(0.82); }
+  100% { opacity: 0; transform: translateY(19px) scale(0.4); }
 }
 
-.csp-idle-swing {
-  transform-origin: 50% 100%;
-  animation: csp-swing 3.1s ease-in-out infinite;
+/* 3. Machine Learning: Neural network signal pulse */
+.clab-ml-pulse-line {
+  stroke-dasharray: 62;
+  animation: clab-dash-flow 2.8s ease-in-out infinite;
+}
+.clab-ml-pulse-line-2 {
+  stroke-dasharray: 66;
+  animation: clab-dash-flow 2.8s ease-in-out 1.4s infinite;
+}
+.clab-ml-dot-1 { animation: clab-ml-travel-1 2.8s ease-in-out infinite; }
+.clab-ml-dot-2 { animation: clab-ml-travel-2 2.8s ease-in-out 1.4s infinite; }
+.clab-ml-n2b { animation: clab-node-glow 2.8s ease-in-out 0.9s infinite; }
+.clab-ml-n3 { animation: clab-node-glow 2.8s ease-in-out 1.8s infinite; }
+.clab-active .clab-ml-dot-1, .clab-active .clab-ml-dot-2, .clab-active .clab-ml-pulse-line { animation-duration: 0.95s; }
+
+@keyframes clab-dash-flow {
+  0% { stroke-dashoffset: 66; opacity: 0.25; }
+  45%, 65% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: -66; opacity: 0.25; }
+}
+@keyframes clab-ml-travel-1 {
+  0% { transform: translate(0, 0); opacity: 0; }
+  15% { opacity: 1; }
+  50% { transform: translate(26px, 10px); opacity: 1; }
+  90% { transform: translate(53px, 10px); opacity: 1; }
+  100% { transform: translate(53px, 10px); opacity: 0; }
+}
+@keyframes clab-ml-travel-2 {
+  0% { transform: translate(0, 0); opacity: 0; }
+  15% { opacity: 1; }
+  50% { transform: translate(26px, -26px); opacity: 1; }
+  90% { transform: translate(53px, -10px); opacity: 1; }
+  100% { transform: translate(53px, -10px); opacity: 0; }
+}
+@keyframes clab-node-glow {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.18); }
 }
 
-.csp-idle-peek {
-  animation: csp-peek 3.8s ease-in-out infinite;
+/* 4. Data Analytics: Sweeping magnifying glass discovering peaks */
+.clab-an-lens {
+  animation: clab-lens-sweep 3.8s ease-in-out infinite;
+}
+.clab-an-peak {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: clab-node-glow 3.8s ease-in-out 1.5s infinite;
+}
+.clab-active .clab-an-lens { animation-duration: 1.2s; }
+
+@keyframes clab-lens-sweep {
+  0%, 100% { transform: translate(-8px, 10px); }
+  48% { transform: translate(21px, -6px); }
+  78% { transform: translate(39px, -10px); }
 }
 
-.csp-tail {
-  transform-origin: 12px -4px;
-  animation: csp-wag 1.9s ease-in-out infinite alternate;
+/* 5. Pandas: Bubbling laboratory flask */
+.clab-pd-b1 { animation: clab-bubble-rise 2.4s ease-out infinite; }
+.clab-pd-b2 { animation: clab-bubble-rise 2.8s ease-out 0.9s infinite; }
+.clab-pd-b3 { animation: clab-bubble-rise 2.2s ease-out 1.5s infinite; }
+.clab-pd-wave {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: clab-wave-rock 2.6s ease-in-out infinite;
+}
+.clab-active .clab-pd-b1, .clab-active .clab-pd-b2, .clab-active .clab-pd-b3 { animation-duration: 0.75s; }
+
+@keyframes clab-bubble-rise {
+  0% { opacity: 0; transform: translateY(18px) scale(0.5); }
+  30% { opacity: 1; }
+  85% { opacity: 0.85; transform: translateY(-6px) scale(1.05); }
+  100% { opacity: 0; transform: translateY(-12px) scale(0.7); }
+}
+@keyframes clab-wave-rock {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg); }
 }
 
-.csp-spark {
-  animation: csp-twinkle 2.4s ease-in-out infinite alternate;
+/* 6. NumPy: Floating numerical matrices */
+.clab-np-left { animation: clab-matrix-a 3.2s ease-in-out infinite; }
+.clab-np-right { animation: clab-matrix-b 3.2s ease-in-out infinite; }
+.clab-np-times {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: clab-times-spin 4.4s linear infinite;
+}
+.clab-active .clab-np-times { animation-duration: 0.9s; }
+
+@keyframes clab-matrix-a {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(2px, -3px); }
+}
+@keyframes clab-matrix-b {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(-2px, 3px); }
+}
+@keyframes clab-times-spin {
+  0%, 70% { transform: rotate(0deg) scale(1); }
+  85% { transform: rotate(90deg) scale(1.22); }
+  100% { transform: rotate(180deg) scale(1); }
 }
 
-.csp-pop-bubble {
-  animation: csp-bubble-in 0.35s cubic-bezier(0.25, 1.6, 0.4, 1) both;
+/* 7. Scikit-learn: Decision tree tracing prediction path */
+.clab-sk-path {
+  stroke-dasharray: 52;
+  animation: clab-tree-trace 3.2s ease-in-out infinite;
+}
+.clab-sk-leaf {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: clab-node-glow 3.2s ease-in-out 1.6s infinite;
+}
+.clab-active .clab-sk-path { animation-duration: 1.05s; }
+
+@keyframes clab-tree-trace {
+  0% { stroke-dashoffset: 52; opacity: 0.3; }
+  45%, 78% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0.3; }
 }
 
-@keyframes csp-bob {
-  0%, 100% { transform: translate(-50%, 0); }
-  50% { transform: translate(-50%, -4px); }
+/* 8. Power BI: Dynamically growing & bouncing bar chart */
+.clab-bi-bar {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+}
+.clab-bi-1 { animation: clab-bar-bounce 2.8s cubic-bezier(0.3, 1.4, 0.5, 1) infinite; }
+.clab-bi-2 { animation: clab-bar-bounce 2.8s cubic-bezier(0.3, 1.4, 0.5, 1) 0.25s infinite; }
+.clab-bi-3 { animation: clab-bar-bounce 2.8s cubic-bezier(0.3, 1.4, 0.5, 1) 0.5s infinite; }
+.clab-bi-4 { animation: clab-bar-bounce 2.8s cubic-bezier(0.3, 1.4, 0.5, 1) 0.75s infinite; }
+.clab-bi-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: clab-node-glow 2s ease-in-out infinite;
+}
+.clab-active .clab-bi-bar { animation-duration: 0.9s; }
+
+@keyframes clab-bar-bounce {
+  0%, 100% { transform: scaleY(0.86); }
+  40% { transform: scaleY(1.1); }
+  65% { transform: scaleY(0.97); }
 }
 
-@keyframes csp-swing {
-  0%, 100% { transform: translate(-50%, 0) rotate(-4deg); }
-  50% { transform: translate(-50%, -2px) rotate(4deg); }
+/* 9. Custom Orbital Atom Specimen */
+.clab-at-orbits {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: clab-atom-tilt 7s linear infinite;
+}
+.clab-at-e1 { animation: clab-node-glow 2.4s ease-in-out infinite; }
+.clab-at-e2 { animation: clab-node-glow 2.4s ease-in-out 1.2s infinite; }
+.clab-active .clab-at-orbits { animation-duration: 1.8s; }
+
+@keyframes clab-atom-tilt {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }
 
-@keyframes csp-peek {
-  0%, 70%, 100% { transform: translate(-50%, 0); }
-  82% { transform: translate(-50%, -5px) scale(1.06); }
-}
-
-@keyframes csp-wag {
-  0% { transform: rotate(-10deg); }
-  100% { transform: rotate(12deg); }
-}
-
-@keyframes csp-twinkle {
-  0% { transform: scale(0.85) rotate(-8deg); opacity: 0.6; }
-  100% { transform: scale(1.15) rotate(12deg); opacity: 1; }
-}
-
-@keyframes csp-bubble-in {
-  0% { opacity: 0; transform: translate(-50%, 8px) scale(0.5); }
-  100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
-}
-
+/* Full Reduced Motion Accessibility */
 @media (prefers-reduced-motion: reduce) {
-  .csp-viewport {
+  .clab-viewport {
     overflow-x: auto;
     -webkit-mask-image: none;
     mask-image: none;
   }
-  .csp-track {
+  .clab-track {
     animation: none !important;
     width: auto !important;
     justify-content: center;
     flex-wrap: wrap;
     padding: 0 12px;
   }
-  .csp-dup {
+  .clab-dup,
+  .clab-pathway {
     display: none !important;
   }
-  .csp-idle-bob,
-  .csp-idle-swing,
-  .csp-idle-peek,
-  .csp-tail,
-  .csp-spark,
-  .csp-chip-hop,
-  .csp-doodle-jump,
-  .csp-pop-bubble {
+  .clab-svg *,
+  .clab-tooltip,
+  .clab-burst {
     animation: none !important;
   }
 }
-

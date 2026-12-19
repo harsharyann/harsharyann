@@ -6,6 +6,138 @@ import type { PortfolioData } from "@/data/portfolioData";
 import { resolveRoleTrack } from "@/lib/roleTrack";
 import { resolveCoverSkillChips, resolveCoverSkillColor } from "@/lib/coverSkills";
 
+export const COVER_NAME_FONTS = [
+  { id: "bricolage", label: "Bricolage", family: "'Bricolage Grotesque', system-ui, sans-serif", weight: 800, tracking: "-0.04em" },
+  { id: "jakarta", label: "Jakarta", family: "'Plus Jakarta Sans', system-ui, sans-serif", weight: 800, tracking: "-0.04em" },
+  { id: "grotesk", label: "Space", family: "'Space Grotesk', system-ui, sans-serif", weight: 700, tracking: "-0.035em" },
+  { id: "syne", label: "Syne", family: "'Syne', system-ui, sans-serif", weight: 800, tracking: "-0.03em" },
+  { id: "brush", label: "Brush", family: "'Amanojaku', 'Dela Gothic One', system-ui, sans-serif", weight: 900, tracking: "0.03em" },
+] as const;
+
+export function smartTitleCase(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return trimmed;
+  // Convert all-lowercase single/multi words cleanly (e.g. "undergrad" -> "Undergrad")
+  // or all-caps longer strings (e.g. "HARSH ARYAN" -> "Harsh Aryan"), preserving acronyms like "IIT"
+  if (trimmed === trimmed.toLowerCase()) {
+    return trimmed.replace(/\b\w/g, (c) => c.toUpperCase());
+  }
+  if (trimmed === trimmed.toUpperCase() && trimmed.length > 3) {
+    return trimmed.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+  }
+  return trimmed;
+}
+
+interface CoverHeroNameProps {
+  personal?: PortfolioData["personal"];
+  fallback?: string;
+  isDark?: boolean;
+  compact?: boolean;
+  align?: "left" | "center";
+  adaptiveColor?: string;
+  adaptiveSecondaryColor?: string;
+  className?: string;
+}
+
+/**
+ * Shared configurable hero display name for both Desktop & Mobile covers.
+ * Supports 5 curated fonts, hand-drawn curved SVG underline (never clips descenders),
+ * clean marker highlight, solid accent word, or minimal plain text.
+ * Automatically adapts to the cover photo palette unless overridden in Admin.
+ */
+export function CoverHeroName({
+  personal,
+  fallback = "Harsh Aryan",
+  isDark = false,
+  compact = false,
+  align = "left",
+  adaptiveColor,
+  adaptiveSecondaryColor,
+  className = "",
+}: CoverHeroNameProps) {
+  const fontId = personal?.coverNameFont || "bricolage";
+  const fontDef = COVER_NAME_FONTS.find((f) => f.id === fontId) || COVER_NAME_FONTS[0];
+  const accentStyle = personal?.coverNameAccentStyle || "underline";
+  const customAccent = (personal?.coverNameAccentColor || "").trim();
+  const autoAccent = (adaptiveColor || "").trim();
+  const autoSecondary = (adaptiveSecondaryColor || "").trim();
+  const accentHex = customAccent || autoAccent || (isDark ? "#6366F1" : "#FDE047");
+  const accentStrokeHex = customAccent || autoSecondary || (isDark ? "#818CF8" : "#F59E0B");
+  const textAccentHex = customAccent || autoAccent || (isDark ? "#FDE047" : "#4F46E5");
+
+  const rawName = (personal?.desktopWordmark || personal?.name || fallback).trim();
+  const displayName = fontId === "brush" ? rawName.toUpperCase() : smartTitleCase(rawName);
+  const parts = displayName.split(/\s+/);
+  const hasTwoWords = parts.length >= 2;
+  const lastWord = hasTwoWords ? parts.pop() : displayName;
+  const firstPart = hasTwoWords ? parts.join(" ") : "";
+
+  return (
+    <h1
+      className={`text-[var(--foreground)] select-none ${
+        compact
+          ? "text-[clamp(2rem,8.8vw,2.75rem)] leading-[1.02]"
+          : "text-[clamp(2.65rem,5.2vw,4.45rem)] leading-[0.98]"
+      } ${align === "center" ? "text-center" : "text-left"} ${className}`}
+      style={{
+        fontFamily: fontDef.family,
+        fontWeight: fontDef.weight,
+        letterSpacing: fontDef.tracking,
+      }}
+    >
+      {firstPart ? <span>{firstPart} </span> : null}
+      <span
+        className="relative inline-block transition-colors duration-500"
+        style={accentStyle === "solid" ? { color: textAccentHex } : undefined}
+      >
+        {accentStyle === "highlight" && (
+          <span
+            aria-hidden="true"
+            className="absolute -inset-x-1.5 bottom-[8%] h-[36%] -z-10 -rotate-[1.2deg] rounded-[4px] transition-colors duration-500"
+            style={{
+              backgroundColor: customAccent || autoAccent
+                ? `${accentHex}55`
+                : isDark
+                  ? "rgba(99, 102, 241, 0.42)"
+                  : "rgba(253, 224, 71, 0.65)",
+            }}
+          />
+        )}
+        <span className="relative z-10">{lastWord}</span>
+        {accentStyle === "underline" && (
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 180 18"
+            preserveAspectRatio="none"
+            className={`pointer-events-none absolute left-[-2%] w-[104%] overflow-visible ${
+              compact ? "-bottom-[7px] h-[9px]" : "-bottom-[11px] h-[12px]"
+            }`}
+          >
+            <path
+              d="M3 10.5 C46 3.5, 132 3, 177 9.5"
+              fill="none"
+              stroke={accentHex}
+              strokeWidth={compact ? "6" : "7"}
+              strokeLinecap="round"
+              opacity={isDark ? "0.92" : "0.92"}
+              style={{ transition: "stroke 500ms ease" }}
+            />
+            <path
+              d="M8 13.5 C52 7.5, 128 7, 171 12.2"
+              fill="none"
+              stroke={accentStrokeHex}
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              opacity="0.65"
+              style={{ transition: "stroke 500ms ease" }}
+            />
+          </svg>
+        )}
+      </span>
+    </h1>
+  );
+}
+
 interface CoverAffiliationBadgeProps {
   personal?: PortfolioData["personal"];
   compact?: boolean;
@@ -13,7 +145,8 @@ interface CoverAffiliationBadgeProps {
 }
 
 /**
- * Structured, high-readability neo-brutalist affiliation & active role badge.
+ * Structured, high-readability affiliation & active role eyebrow badge.
+ * Supports 3 Admin-selectable styles: editorial (default), brutalist, inline.
  * Reads strictly from existing verified portfolio fields — no hardcoded claims.
  */
 export function CoverAffiliationBadge({
@@ -33,10 +166,11 @@ export function CoverAffiliationBadge({
   }
 
   const escapedWorkplace = workplace.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const displayRole =
+  const rawDisplayRole =
     workplace && rawRole.toLowerCase().includes(`@ ${workplace.toLowerCase()}`)
       ? rawRole.replace(new RegExp(`\\s*@\\s*${escapedWorkplace}`, "i"), "").trim()
       : rawRole;
+  const displayRole = smartTitleCase(rawDisplayRole);
 
   const customTrackColor = (personal?.coverRoleTrackColor || "").trim();
   const track = resolveRoleTrack(
@@ -47,6 +181,8 @@ export function CoverAffiliationBadge({
     personal?.aboutRoleStatusText,
     personal?.aboutRoleIcon
   );
+  const badgeStyle = personal?.coverBadgeStyle || "editorial";
+  const accentColor = customTrackColor || "#10B981";
 
   // Compose optional academic affiliation subtitle strictly from existing personal data
   const showEduLine = personal?.showEducationBadge !== false;
@@ -62,122 +198,128 @@ export function CoverAffiliationBadge({
     eduMeta,
   ].filter(Boolean);
 
+  if (badgeStyle === "inline") {
+    return (
+      <div
+        aria-label={ariaParts.join(" — ")}
+        className={`inline-flex flex-col gap-0.5 ${compact ? "items-center" : "items-start"} ${className}`}
+      >
+        <div
+          className={`inline-flex items-center flex-wrap gap-x-2 gap-y-0.5 leading-none ${
+            compact ? "justify-center" : "justify-start"
+          }`}
+        >
+          <span
+            className="w-2 h-2 rounded-full shrink-0"
+            style={{ backgroundColor: accentColor }}
+            aria-hidden="true"
+          />
+          {Boolean(displayRole) && (
+            <span
+              className={`${compact ? "text-[11px]" : "text-[12.5px]"} font-bold uppercase tracking-[0.12em] text-[var(--foreground)]`}
+              style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}
+            >
+              {displayRole}
+            </span>
+          )}
+          {Boolean(displayRole) && Boolean(workplace) && (
+            <span className="text-[var(--muted-foreground)] opacity-50 select-none" aria-hidden="true">
+              /
+            </span>
+          )}
+          {Boolean(workplace) && (
+            <span
+              className={`${compact ? "text-[11px]" : "text-[12px]"} font-mono font-bold tracking-[0.04em]`}
+              style={{ color: accentColor }}
+            >
+              {workplace}
+            </span>
+          )}
+        </div>
+        {Boolean(eduMeta) && (
+          <span className="font-mono text-[10px] font-medium text-[var(--muted-foreground)] pl-4">
+            {eduMeta}
+          </span>
+        )}
+      </div>
+    );
+  }
+
+  const isBrutalist = badgeStyle === "brutalist";
+
   return (
     <div
       aria-label={ariaParts.join(" — ")}
-      className={`group/pill inline-flex flex-col rounded-xl bg-[#fffdf6]/95 dark:bg-stone-900/90 border-2 border-black dark:border-white shadow-[3px_3px_0_#000] dark:shadow-[3px_3px_0_#fff] overflow-hidden transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:transform-none motion-reduce:transition-none ${
-        compact ? "max-w-full backdrop-blur-lg" : "max-w-xl"
+      className={`group/pill inline-flex flex-col overflow-hidden transition-all duration-200 motion-reduce:transition-none ${
+        compact ? "max-w-full" : "max-w-xl"
+      } ${
+        isBrutalist
+          ? "rounded-xl bg-[var(--surface)] border-2 border-[var(--border)] shadow-[3px_3px_0_var(--border)]"
+          : "rounded-full bg-[var(--surface)] border-[1.5px] border-[var(--border)]/80 dark:border-white/25 shadow-[2px_2px_0_var(--border)] dark:shadow-[2px_2px_0_rgba(255,255,255,0.16)]"
       } ${className}`}
-      style={customTrackColor ? { borderColor: customTrackColor } : undefined}
     >
-      {/* Top Row: Role Title & Organization + Status Indicator */}
+      {/* Clean Single Eyebrow Row */}
       <div
         className={`flex items-center flex-wrap ${
           compact
-            ? "justify-center gap-x-2 gap-y-1 px-3 py-1.5"
-            : "justify-start gap-x-2.5 gap-y-1.5 px-3.5 py-2"
+            ? "justify-center gap-x-2 gap-y-0.5 px-3 py-1"
+            : "justify-start gap-x-2.5 gap-y-0.5 px-3.5 py-1.5"
         }`}
       >
-        {/* Live Status Pill */}
+        {/* Crisp Solid Status Dot (No blurry neon halo) */}
         <span
-          className="inline-flex items-center gap-1.5 shrink-0"
+          className="inline-flex h-2 w-2 rounded-full shrink-0"
+          style={{ backgroundColor: accentColor }}
           title={track.label}
-        >
-          <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
-            <span
-              className={`animate-ping motion-reduce:animate-none absolute inline-flex h-full w-full rounded-full ${
-                customTrackColor ? "" : track.beaconRing
-              } opacity-75`}
-              style={customTrackColor ? { backgroundColor: customTrackColor } : undefined}
-            />
-            <span
-              className={`relative inline-flex rounded-full h-2 w-2 ${
-                customTrackColor ? "" : track.beaconCore
-              }`}
-              style={customTrackColor ? { backgroundColor: customTrackColor } : undefined}
-            />
-          </span>
-          <span
-            className={`font-mono ${
-              compact ? "text-[9.5px]" : "text-[10px]"
-            } font-black uppercase tracking-wider leading-none flex items-center gap-1 ${
-              customTrackColor ? "" : track.labelColor
-            }`}
-            style={customTrackColor ? { color: customTrackColor } : undefined}
-          >
-            <span aria-hidden="true" className="inline-flex items-center">
-              {track.icon}
-            </span>
-            <span>{track.label}</span>
-          </span>
-        </span>
+          aria-hidden="true"
+        />
 
-        {/* Divider */}
-        {(Boolean(displayRole) || Boolean(workplace)) && (
-          <span
-            className="hidden sm:inline-block h-3.5 w-[1.5px] bg-black/15 dark:bg-white/20 shrink-0"
-            aria-hidden="true"
-          />
-        )}
-
-        {/* Role + @ Organization */}
+        {/* Role + Workplace */}
         <div
-          className={`inline-flex items-center flex-wrap ${
+          className={`inline-flex items-center flex-wrap leading-none ${
             compact ? "justify-center gap-1.5" : "gap-2"
           }`}
         >
           {Boolean(displayRole) && (
             <span
               className={`${
-                compact ? "text-[11.5px]" : "text-xs sm:text-[13.5px]"
-              } font-black tracking-tight text-stone-950 dark:text-white font-['Space_Grotesk'] leading-tight`}
+                compact ? "text-[11px]" : "text-[12.5px]"
+              } font-bold tracking-[-0.01em] text-[var(--foreground)]`}
+              style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}
             >
               {displayRole}
             </span>
           )}
 
+          {Boolean(displayRole) && Boolean(workplace) && (
+            <span
+              className="h-3 w-[1.5px] bg-[var(--divider)] shrink-0"
+              aria-hidden="true"
+            />
+          )}
+
           {Boolean(workplace) && (
             <span
-              className={`inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md border font-mono ${
-                compact ? "text-[10px]" : "text-[10.5px] sm:text-[11px]"
-              } font-black uppercase tracking-wider leading-none ${
-                customTrackColor
-                  ? "text-stone-950 dark:text-stone-50"
-                  : track.workplaceBadgeBg
-              }`}
-              style={
-                customTrackColor
-                  ? {
-                      backgroundColor: `${customTrackColor}22`,
-                      borderColor: `${customTrackColor}70`,
-                    }
-                  : undefined
-              }
+              className={`${
+                compact ? "text-[10.5px]" : "text-[11.5px]"
+              } font-mono font-extrabold tracking-[0.03em]`}
+              style={{ color: accentColor }}
             >
-              <span
-                className={`${
-                  customTrackColor ? "" : track.workplaceAtColor
-                } font-sans font-bold`}
-                style={customTrackColor ? { color: customTrackColor } : undefined}
-                aria-hidden="true"
-              >
-                @
-              </span>
-              <span>{workplace}</span>
+              {workplace}
             </span>
           )}
         </div>
       </div>
 
-      {/* Bottom Academic Affiliation Line (only when verified personal data is present) */}
+      {/* Optional Academic Line (only when verified data exists) */}
       {Boolean(eduMeta) && (
         <div
-          className={`flex items-center gap-1.5 border-t border-dashed border-black/15 dark:border-white/15 bg-black/[0.025] dark:bg-white/[0.04] ${
-            compact ? "justify-center px-2.5 py-1 text-[9.5px]" : "justify-start px-3.5 py-1 text-[10.5px]"
-          } font-mono font-bold text-stone-700 dark:text-stone-300 leading-tight`}
+          className={`flex items-center gap-1.5 border-t border-dashed border-[var(--divider)] ${
+            compact ? "justify-center px-3 py-0.5 text-[9.5px]" : "justify-start px-3.5 py-0.5 text-[10px]"
+          } font-mono font-medium text-[var(--muted-foreground)] leading-tight`}
         >
           <GraduationCap
-            className={`${compact ? "w-3 h-3" : "w-3.5 h-3.5"} shrink-0 text-stone-600 dark:text-stone-300`}
+            className={`${compact ? "w-2.5 h-2.5" : "w-3 h-3"} shrink-0 opacity-75`}
             aria-hidden="true"
           />
           <span className={compact ? "truncate max-w-[290px]" : ""}>{eduMeta}</span>

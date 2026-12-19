@@ -53,7 +53,7 @@ export function SiteFooter() {
   };
 
   return (
-    <footer className="w-full mt-8 sm:mt-12 pt-4 sm:pt-5 pb-6 sm:pb-5 border-t border-black/10 dark:border-white/10 bg-gradient-to-b from-stone-100/75 to-stone-200/50 dark:from-[#0c0d12]/85 dark:to-[#07080d]/95 backdrop-blur-xl text-black dark:text-white transition-colors duration-200">
+    <footer className="w-full mt-8 sm:mt-12 pt-4 sm:pt-5 pb-6 sm:pb-5 border-t border-[var(--divider)] bg-[var(--surface)]/85 dark:bg-[var(--background)]/90 backdrop-blur-xl text-[var(--foreground)] transition-colors duration-200">
       <div className="max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3.5">
         
         {/* ── MAIN TIER: BRAND (DESKTOP), SLIM EDITORIAL INDEX RAIL & CONNECT ── */}

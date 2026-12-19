@@ -199,6 +199,8 @@ export interface CoverSkillChip {
   id: string;
   label: string;
   color?: string;
+  description?: string;
+  illustration?: string;
 }
 
 export interface PortfolioData {
@@ -264,9 +266,16 @@ export interface PortfolioData {
     showDesktopCurrentRole?: boolean;
     showMobileCurrentRole?: boolean;
     showCoverSkills?: boolean;
+    coverLabTitle?: string;
     coverSkills?: CoverSkillChip[];
     coverPersonaColor?: string;
     coverRoleTrackColor?: string;
+    coverLayout?: "split" | "reversed" | "centered";
+    coverNameFont?: "bricolage" | "jakarta" | "grotesk" | "syne" | "brush";
+    coverNameAccentStyle?: "underline" | "highlight" | "solid" | "none";
+    coverNameAccentColor?: string;
+    coverBadgeStyle?: "editorial" | "brutalist" | "inline";
+    showCoverDoodles?: boolean;
     locationBadgeColor?: string;
     showAboutRole?: boolean;
     showEducationBadge?: boolean;
@@ -563,15 +572,16 @@ export const portfolioData: PortfolioData = {
     showDesktopCurrentRole: true,
     showMobileCurrentRole: true,
     showCoverSkills: true,
+    coverLabTitle: "The Curious Lab",
     coverSkills: [
-      { id: "python", label: "Python", color: "amber" },
-      { id: "sql", label: "SQL", color: "sky" },
-      { id: "data-analytics", label: "Data Analytics", color: "emerald" },
-      { id: "machine-learning", label: "Machine Learning", color: "indigo" },
-      { id: "power-bi", label: "Power BI", color: "rose" },
-      { id: "pandas", label: "Pandas", color: "teal" },
-      { id: "numpy", label: "NumPy", color: "cyan" },
-      { id: "scikit-learn", label: "Scikit-Learn", color: "violet" },
+      { id: "python", label: "Python", color: "yellow", illustration: "python", description: "A curious snake untangles code." },
+      { id: "sql", label: "SQL", color: "cyan", illustration: "sql", description: "Query packets flow into a little database." },
+      { id: "machine-learning", label: "Machine Learning", color: "violet", illustration: "ml", description: "Signals travel through a tiny neural network." },
+      { id: "data-analytics", label: "Data Analytics", color: "emerald", illustration: "analytics", description: "Discovering stories hidden inside data." },
+      { id: "pandas", label: "Pandas", color: "rose", illustration: "pandas", description: "Bubbling frames reshape messy tables." },
+      { id: "numpy", label: "NumPy", color: "sky", illustration: "numpy", description: "Matrices crunch numbers in rhythm." },
+      { id: "scikit-learn", label: "Scikit-learn", color: "indigo", illustration: "sklearn", description: "Decision branches trace every prediction." },
+      { id: "power-bi", label: "Power BI", color: "orange", illustration: "powerbi", description: "Hand-drawn charts bounce insights alive." },
     ],
     coverPersonaColor: "",
     coverRoleTrackColor: "",

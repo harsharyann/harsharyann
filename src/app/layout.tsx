@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
+import { cacheTag, cacheLife } from "next/cache";
 import "./globals.css";
 import { ScrollProgressBar } from "@/components/ScrollProgressBar";
 import { MagazineNav } from "@/components/MagazineNav";
@@ -7,9 +8,12 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import { PortfolioProvider } from "@/context/PortfolioContext";
 import { ServerPortfolioHydrator } from "@/components/ServerPortfolioHydrator";
 import { FluidBackground } from "@/components/FluidBackground";
-import { getCachedPublicPortfolio, getVerifiedLocalResumeUrl } from "@/lib/portfolioStore";
+import {
+  PORTFOLIO_CACHE_TAG,
+  getCachedPublicPortfolio,
+  getVerifiedLocalResumeUrl,
+} from "@/lib/portfolioStore";
 import { PortfolioData, Project } from "@/data/portfolioData";
-import { formatGoogleDriveImageUrl } from "@/lib/googleDrive";
 import {
   getSiteUrl,
   isPlaceholderProfileUrl,
@@ -34,6 +38,9 @@ export const viewport: Viewport = {
  * Automatically updates whenever user modifies personal info, projects, skills or headline in Admin!
  */
 export async function generateMetadata(): Promise<Metadata> {
+  "use cache";
+  cacheTag(PORTFOLIO_CACHE_TAG);
+  cacheLife({ stale: 300, revalidate: 300, expire: 3600 });
   const data: PortfolioData = await getCachedPublicPortfolio();
   const personal = data.personal || {};
   const name = personal.name?.trim() || "Harsh Aryan";
@@ -53,9 +60,6 @@ export async function generateMetadata(): Promise<Metadata> {
     personal.mobilePhotoUrl ||
     personal.aboutPhotoUrl ||
     "/app-logo.png";
-  const photoUrl = rawOgPhoto.startsWith("data:")
-    ? "/app-logo.png"
-    : formatGoogleDriveImageUrl(rawOgPhoto) || "/app-logo.png";
   const seoTitle = role ? `${name} — ${role}${college && !role.toLowerCase().includes(college.toLowerCase()) ? ` @ ${college}` : ""}` : name;
 
   // Dynamic SEO keywords extracted from user's current projects, skills & technologies
@@ -84,8 +88,9 @@ export async function generateMetadata(): Promise<Metadata> {
     ])
   );
 
+  const absolutePhotoUrl = resolveSeoImageUrl(rawOgPhoto, siteUrl);
+
   return {
-    metadataBase: new URL(siteUrl),
     title: {
       default: seoTitle,
       template: `%s | ${name}`,
@@ -106,18 +111,18 @@ export async function generateMetadata(): Promise<Metadata> {
       telephone: false,
     },
     alternates: {
-      canonical: "/",
+      canonical: siteUrl,
     },
     openGraph: {
       title: seoTitle,
       description: headline,
-      url: "/",
+      url: siteUrl,
       siteName: name,
       locale: "en_US",
       type: "website",
       images: [
         {
-          url: photoUrl,
+          url: absolutePhotoUrl,
           width: 1200,
           height: 630,
           alt: seoTitle,
@@ -129,7 +134,7 @@ export async function generateMetadata(): Promise<Metadata> {
       title: seoTitle,
       description: headline,
       creator: "@harsharyann",
-      images: [photoUrl],
+      images: [absolutePhotoUrl],
     },
     robots: {
       index: true,
@@ -308,7 +313,7 @@ export default async function RootLayout({
           href="https://fonts.gstatic.com"
         />
         <link
-          href="https://fonts.googleapis.com/css2?family=Bungee&family=Caveat:wght@600;700&family=Dela+Gothic+One&family=Patrick+Hand&family=Permanent+Marker&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Reenie+Beanie&family=Space+Grotesk:wght@500;600;700;900&family=Syne:wght@700;800;900&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Bungee&family=Caveat:wght@600;700&family=Dela+Gothic+One&family=Patrick+Hand&family=Permanent+Marker&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Reenie+Beanie&family=Space+Grotesk:wght@500;600;700;900&family=Syne:wght@700;800;900&display=swap"
           rel="stylesheet"
         />
         <script

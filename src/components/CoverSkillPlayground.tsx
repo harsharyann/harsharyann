@@ -1,240 +1,466 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
+import { Pause, Play } from "lucide-react";
 import type { PortfolioData } from "@/data/portfolioData";
-import { resolveCoverSkillChips, resolveCoverSkillColor } from "@/lib/coverSkills";
-
-type PlayDoodleKind = "cat" | "bird" | "ghost" | "mushroom" | "yeti" | "kid";
-
-const DOODLE_ROTATION: PlayDoodleKind[] = [
-  "cat",
-  "bird",
-  "ghost",
-  "mushroom",
-  "yeti",
-  "kid",
-];
-
-const REACTION_WORDS = ["yay!", "boop!", "nice!", "★", "zap!", "fun!", "cool!", "woah!"];
-const CHIP_TILTS = [-2.4, 1.9, -1.3, 2.3, -1.9, 1.5, -2.1, 1.7];
+import {
+  inferLabIllustration,
+  resolveCoverSkillChips,
+  resolveCoverSkillColor,
+  resolveLabDescription,
+  type LabIllustrationKind,
+} from "@/lib/coverSkills";
 
 /**
- * Hand-drawn mini sketchbook characters matching DoodleCrewCover's ink style.
- * Colorful pastel fills in Light Mode, crisp charcoal + white ink in Dark Mode.
+ * Hand-drawn, scientifically inspired animated SVG scenes for The Curious Lab.
+ * Uses CSS variables:
+ *   --clab-ink    (notebook pen ink / chalkboard chalk)
+ *   --clab-accent (per-skill color accent)
+ *   --clab-paper  (inner fill matching background)
  */
-function MiniPlayDoodle({
+function LabIllustration({
   kind,
-  isDark = false,
   compact = false,
 }: {
-  kind: PlayDoodleKind;
-  isDark?: boolean;
+  kind: LabIllustrationKind;
   compact?: boolean;
 }) {
-  const stroke = isDark ? "#ffffff" : "#000000";
-  const bodyFill = isDark ? "#18181b" : undefined;
-  const size = compact ? 26 : 34;
+  const w = compact ? 64 : 78;
+  const h = compact ? 44 : 52;
 
   switch (kind) {
-    case "cat":
+    case "python":
+      // Curious hand-drawn snake gently undulating & peeking toward its label
       return (
-        <svg viewBox="-26 -44 52 46" width={size} height={Math.round(size * 0.88)} aria-hidden="true">
-          {/* Wiggling tail peeking on right */}
+        <svg
+          viewBox="0 0 92 56"
+          width={w}
+          height={h}
+          className="clab-svg clab-svg-python overflow-visible"
+          aria-hidden="true"
+        >
+          {/* Subtle coiled ground sketch */}
           <path
-            className="csp-tail"
-            d="M12 -4 C21 -6 24 -16 20 -24"
+            d="M12 45 C26 48 64 47 78 44"
             fill="none"
-            stroke={stroke}
-            strokeWidth="2.8"
+            stroke="var(--clab-ink)"
+            strokeOpacity="0.22"
+            strokeWidth="1.2"
+            strokeDasharray="2.5 3"
             strokeLinecap="round"
           />
-          {/* Ears */}
-          <path d="M-16 -24 L-19 -39 L-5 -31 Z" fill={bodyFill ?? "#e9d5ff"} stroke={stroke} strokeWidth="2.2" strokeLinejoin="round" />
-          <path d="M5 -31 L19 -39 L16 -24 Z" fill={bodyFill ?? "#e9d5ff"} stroke={stroke} strokeWidth="2.2" strokeLinejoin="round" />
-          <path d="M-14 -26 L-16 -35 L-8 -30 Z" fill="#f472b6" opacity="0.7" />
-          <path d="M8 -30 L16 -35 L14 -26 Z" fill="#f472b6" opacity="0.7" />
-          {/* Head */}
-          <ellipse cx="0" cy="-16" rx="18" ry="15" fill={bodyFill ?? "#fffdf8"} stroke={stroke} strokeWidth="2.2" />
-          {/* Blush */}
-          <circle cx="-10" cy="-12" r="3" fill="#f472b6" opacity="0.55" />
-          <circle cx="10" cy="-12" r="3" fill="#f472b6" opacity="0.55" />
-          {/* Happy eyes */}
-          <circle cx="-6" cy="-18" r="2.3" fill={stroke} />
-          <circle cx="6" cy="-18" r="2.3" fill={stroke} />
-          <circle cx="-5.3" cy="-18.7" r="0.8" fill={isDark ? "#000" : "#fff"} />
-          <circle cx="6.7" cy="-18.7" r="0.8" fill={isDark ? "#000" : "#fff"} />
-          {/* Nose & smile */}
-          <path d="M-2 -14 L2 -14 L0 -11.5 Z" fill="#f43f5e" />
-          <path d="M-4 -10 Q0 -7 4 -10" fill="none" stroke={stroke} strokeWidth="1.6" strokeLinecap="round" />
-          {/* Whiskers */}
-          <path d="M-13 -13 L-22 -14 M-13 -10 L-22 -9 M13 -13 L22 -14 M13 -10 L22 -9" stroke={stroke} strokeWidth="1.3" strokeLinecap="round" />
-          {/* Little paws resting on chip edge */}
-          <ellipse cx="-8" cy="-1" rx="4.5" ry="3.2" fill={bodyFill ?? "#fffdf8"} stroke={stroke} strokeWidth="2" />
-          <ellipse cx="8" cy="-1" rx="4.5" ry="3.2" fill={bodyFill ?? "#fffdf8"} stroke={stroke} strokeWidth="2" />
-        </svg>
-      );
-
-    case "bird":
-      return (
-        <svg viewBox="-26 -42 52 44" width={size} height={Math.round(size * 0.85)} aria-hidden="true">
-          {/* Feet */}
-          <path d="M-5 0 L-5 -5 M-9 0 L-1 0 M5 0 L5 -5 M1 0 L9 0" stroke={stroke} strokeWidth="2" strokeLinecap="round" />
-          {/* Crest tuft */}
-          <path d="M-4 -29 L2 -40 L8 -28 Z" fill="#fde047" stroke={stroke} strokeWidth="2" strokeLinejoin="round" />
-          <circle cx="2" cy="-40" r="2.6" fill="#f43f5e" stroke={stroke} strokeWidth="1.3" />
-          {/* Tail */}
-          <path d="M-14 -14 L-23 -19 L-20 -9 Z" fill={bodyFill ?? "#7dd3fc"} stroke={stroke} strokeWidth="2" strokeLinejoin="round" />
-          {/* Body */}
-          <ellipse cx="0" cy="-16" rx="15" ry="13.5" fill={bodyFill ?? "#bae6fd"} stroke={stroke} strokeWidth="2.2" />
-          {/* Wing */}
-          <path d="M-10 -16 C-2 -18 2 -11 -4 -8 C-9 -7 -13 -12 -10 -16 Z" fill={isDark ? "#27272a" : "#38bdf8"} stroke={stroke} strokeWidth="1.8" />
-          {/* Beak */}
-          <path d="M13 -19 L23 -16 L13 -12 Z" fill="#f59e0b" stroke={stroke} strokeWidth="1.8" strokeLinejoin="round" />
-          {/* Blush */}
-          <circle cx="8" cy="-13" r="2.6" fill="#fb7185" opacity="0.6" />
-          {/* Eyes */}
-          <circle cx="4" cy="-19" r="2.5" fill={stroke} />
-          <circle cx="10" cy="-19" r="2.2" fill={stroke} />
-          <circle cx="4.6" cy="-19.8" r="0.8" fill={isDark ? "#000" : "#fff"} />
-        </svg>
-      );
-
-    case "ghost":
-      return (
-        <svg viewBox="-24 -42 48 44" width={size} height={Math.round(size * 0.9)} aria-hidden="true">
-          {/* Waving little arms */}
-          <ellipse cx="-17" cy="-16" rx="4.5" ry="3.2" transform="rotate(-25 -17 -16)" fill={bodyFill ?? "#ffffff"} stroke={stroke} strokeWidth="2" />
-          <ellipse cx="17" cy="-19" rx="4.5" ry="3.2" transform="rotate(30 17 -19)" fill={bodyFill ?? "#ffffff"} stroke={stroke} strokeWidth="2" />
-          {/* Body */}
+          {/* Undulating snake body */}
           <path
-            d="M-15 -2 L-15 -22 C-15 -34 -8 -39 0 -39 C8 -39 15 -34 15 -22 L15 -2 C9 1 5 -3 0 0 C-5 -3 -9 1 -15 -2 Z"
-            fill={bodyFill ?? "#ffffff"}
-            stroke={stroke}
-            strokeWidth="2.2"
+            className="clab-py-body"
+            d="M12 36 C20 22 30 42 42 29 C54 16 62 34 71 23"
+            fill="none"
+            stroke="var(--clab-accent)"
+            strokeWidth="7.5"
+            strokeLinecap="round"
+          />
+          <path
+            className="clab-py-body"
+            d="M12 36 C20 22 30 42 42 29 C54 16 62 34 71 23"
+            fill="none"
+            stroke="var(--clab-ink)"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeDasharray="1 0"
+          />
+          {/* Tiny sketchbook scale dashes */}
+          <path
+            className="clab-py-body"
+            d="M23 32 l2 2 M35 32 l2 -1 M48 25 l2 2 M59 27 l2 -1"
+            fill="none"
+            stroke="var(--clab-ink)"
+            strokeWidth="1.2"
+            strokeLinecap="round"
+            strokeOpacity="0.6"
+          />
+          {/* Animated head + eye + forked tongue */}
+          <g className="clab-py-head" transform="translate(71, 22)">
+            <ellipse
+              cx="4"
+              cy="-1"
+              rx="8"
+              ry="5.8"
+              fill="var(--clab-accent)"
+              stroke="var(--clab-ink)"
+              strokeWidth="1.8"
+            />
+            <circle cx="5.5" cy="-2.2" r="1.5" fill="var(--clab-ink)" />
+            <circle cx="6" cy="-2.7" r="0.55" fill="var(--clab-paper)" />
+            {/* Tiny smile line */}
+            <path d="M5 1.5 Q8 2.8 10 1" fill="none" stroke="var(--clab-ink)" strokeWidth="1.1" strokeLinecap="round" />
+            {/* Flicking forked tongue */}
+            <path
+              className="clab-py-tongue"
+              d="M11.5 -0.2 L17.5 0.5 L20 -1.8 M17.5 0.5 L20 2.5"
+              fill="none"
+              stroke="#F43F5E"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </g>
+        </svg>
+      );
+
+    case "sql":
+      // Miniature database cylinder whose lid opens while data packets flow in
+      return (
+        <svg
+          viewBox="0 0 92 56"
+          width={w}
+          height={h}
+          className="clab-svg clab-svg-sql overflow-visible"
+          aria-hidden="true"
+        >
+          {/* Floating query packets streaming downward into the open cylinder */}
+          <g className="clab-sql-p1">
+            <rect x="33" y="4" width="6" height="4.5" rx="1" fill="var(--clab-accent)" stroke="var(--clab-ink)" strokeWidth="1.2" />
+          </g>
+          <g className="clab-sql-p2">
+            <rect x="44" y="2" width="5.5" height="4.5" rx="1" fill="var(--clab-paper)" stroke="var(--clab-accent)" strokeWidth="1.4" />
+          </g>
+          <g className="clab-sql-p3">
+            <circle cx="55" cy="6" r="2.6" fill="var(--clab-accent)" stroke="var(--clab-ink)" strokeWidth="1.1" />
+          </g>
+          {/* Cylinder body */}
+          <path
+            d="M25 22 L25 43 C25 48 67 48 67 43 L67 22"
+            fill="var(--clab-paper)"
+            stroke="var(--clab-ink)"
+            strokeWidth="1.8"
             strokeLinejoin="round"
           />
-          {/* Blush */}
-          <circle cx="-8.5" cy="-18" r="2.7" fill="#f472b6" opacity="0.55" />
-          <circle cx="8.5" cy="-18" r="2.7" fill="#f472b6" opacity="0.55" />
-          {/* Eyes */}
-          <circle cx="-5" cy="-23" r="2.6" fill={stroke} />
-          <circle cx="5" cy="-23" r="2.6" fill={stroke} />
-          <circle cx="-4.3" cy="-23.8" r="0.9" fill={isDark ? "#000" : "#fff"} />
-          <circle cx="5.7" cy="-23.8" r="0.9" fill={isDark ? "#000" : "#fff"} />
-          {/* Cute "o" mouth */}
-          <ellipse cx="0" cy="-15.5" rx="2.8" ry="2.2" fill={stroke} />
+          {/* Table row lines */}
+          <path
+            d="M25 30 C25 35 67 35 67 30"
+            fill="none"
+            stroke="var(--clab-accent)"
+            strokeWidth="1.7"
+          />
+          <path
+            d="M25 37 C25 42 67 42 67 37"
+            fill="none"
+            stroke="var(--clab-ink)"
+            strokeOpacity="0.45"
+            strokeWidth="1.2"
+            strokeDasharray="3 2.5"
+          />
+          {/* Opening top ellipse lid */}
+          <g className="clab-sql-lid">
+            <ellipse
+              cx="46"
+              cy="22"
+              rx="21"
+              ry="6"
+              fill="var(--clab-accent)"
+              fillOpacity="0.32"
+              stroke="var(--clab-ink)"
+              strokeWidth="1.8"
+            />
+            <ellipse
+              cx="46"
+              cy="22"
+              rx="14"
+              ry="2.6"
+              fill="none"
+              stroke="var(--clab-accent)"
+              strokeWidth="1.2"
+              strokeDasharray="2 2"
+            />
+          </g>
         </svg>
       );
 
-    case "mushroom":
+    case "ml":
+      // 3-layer miniature neural network with sequentially pulsing signal paths
       return (
-        <svg viewBox="-24 -42 48 44" width={size} height={Math.round(size * 0.9)} aria-hidden="true">
-          {/* Stem */}
-          <path d="M-8 0 C-9 -8 -8 -14 -7 -18 L7 -18 C8 -14 9 -8 8 0 Z" fill={bodyFill ?? "#fef3c7"} stroke={stroke} strokeWidth="2.2" strokeLinejoin="round" />
-          {/* Cap */}
-          <path d="M-21 -18 C-22 -34 -10 -40 0 -40 C10 -40 22 -34 21 -18 C11 -14 -11 -14 -21 -18 Z" fill={isDark ? "#be123c" : "#fb7185"} stroke={stroke} strokeWidth="2.2" strokeLinejoin="round" />
-          {/* Spots */}
-          <circle cx="-9" cy="-27" r="3.6" fill="#ffffff" />
-          <circle cx="5" cy="-32" r="3" fill="#ffffff" />
-          <circle cx="12" cy="-23" r="2.5" fill="#ffffff" />
-          {/* Blush & face */}
-          <circle cx="-5" cy="-9" r="2" fill="#f472b6" opacity="0.6" />
-          <circle cx="5" cy="-9" r="2" fill="#f472b6" opacity="0.6" />
-          <circle cx="-3.5" cy="-12" r="1.6" fill={stroke} />
-          <circle cx="3.5" cy="-12" r="1.6" fill={stroke} />
-          <path d="M-2 -8.5 Q0 -6.5 2 -8.5" fill="none" stroke={stroke} strokeWidth="1.4" strokeLinecap="round" />
+        <svg
+          viewBox="0 0 92 56"
+          width={w}
+          height={h}
+          className="clab-svg clab-svg-ml overflow-visible"
+          aria-hidden="true"
+        >
+          {/* Synaptic connections */}
+          <g stroke="var(--clab-ink)" strokeOpacity="0.35" strokeWidth="1.3">
+            <line x1="20" y1="18" x2="46" y2="12" />
+            <line x1="20" y1="18" x2="46" y2="28" />
+            <line x1="20" y1="18" x2="46" y2="44" />
+            <line x1="20" y1="38" x2="46" y2="12" />
+            <line x1="20" y1="38" x2="46" y2="28" />
+            <line x1="20" y1="38" x2="46" y2="44" />
+            <line x1="46" y1="12" x2="73" y2="28" />
+            <line x1="46" y1="28" x2="73" y2="28" />
+            <line x1="46" y1="44" x2="73" y2="28" />
+          </g>
+          {/* Glowing active path */}
+          <path
+            className="clab-ml-pulse-line"
+            d="M20 18 L46 28 L73 28"
+            fill="none"
+            stroke="var(--clab-accent)"
+            strokeWidth="2.1"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            className="clab-ml-pulse-line-2"
+            d="M20 38 L46 12 L73 28"
+            fill="none"
+            stroke="var(--clab-accent)"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          {/* Traveling signal dots */}
+          <circle className="clab-ml-dot-1" cx="20" cy="18" r="2.6" fill="var(--clab-accent)" />
+          <circle className="clab-ml-dot-2" cx="20" cy="38" r="2.4" fill="var(--clab-accent)" />
+          {/* Input nodes */}
+          <circle className="clab-ml-n1" cx="20" cy="18" r="5" fill="var(--clab-paper)" stroke="var(--clab-ink)" strokeWidth="1.8" />
+          <circle className="clab-ml-n1b" cx="20" cy="38" r="5" fill="var(--clab-paper)" stroke="var(--clab-ink)" strokeWidth="1.8" />
+          {/* Hidden layer nodes */}
+          <circle className="clab-ml-n2" cx="46" cy="12" r="5" fill="var(--clab-paper)" stroke="var(--clab-ink)" strokeWidth="1.8" />
+          <circle className="clab-ml-n2b" cx="46" cy="28" r="5.3" fill="var(--clab-paper)" stroke="var(--clab-ink)" strokeWidth="1.8" />
+          <circle className="clab-ml-n2c" cx="46" cy="44" r="5" fill="var(--clab-paper)" stroke="var(--clab-ink)" strokeWidth="1.8" />
+          {/* Output node */}
+          <circle className="clab-ml-n3" cx="73" cy="28" r="6" fill="var(--clab-accent)" fillOpacity="0.28" stroke="var(--clab-ink)" strokeWidth="2" />
         </svg>
       );
 
-    case "yeti":
+    case "analytics":
+      // Hand-drawn graph with an animated magnifying glass sweeping across peaks
       return (
-        <svg viewBox="-26 -44 52 46" width={size} height={Math.round(size * 0.88)} aria-hidden="true">
-          {/* Horns */}
-          <path d="M-12 -31 L-18 -42 L-6 -35 Z" fill="#fde047" stroke={stroke} strokeWidth="2" strokeLinejoin="round" />
-          <path d="M12 -31 L18 -42 L6 -35 Z" fill="#fde047" stroke={stroke} strokeWidth="2" strokeLinejoin="round" />
-          {/* Fluffy body peeking */}
-          <path d="M-17 0 C-20 -14 -18 -29 -10 -34 C-4 -38 4 -38 10 -34 C18 -29 20 -14 17 0 Z" fill={bodyFill ?? "#a7f3d0"} stroke={stroke} strokeWidth="2.2" strokeLinejoin="round" />
-          {/* Blush */}
-          <circle cx="-10" cy="-16" r="3" fill="#fb7185" opacity="0.55" />
-          <circle cx="10" cy="-16" r="3" fill="#fb7185" opacity="0.55" />
-          {/* Eyes */}
-          <circle cx="-6" cy="-21" r="2.7" fill={stroke} />
-          <circle cx="6" cy="-21" r="2.7" fill={stroke} />
-          <circle cx="-5.3" cy="-21.8" r="0.9" fill={isDark ? "#000" : "#fff"} />
-          <circle cx="6.7" cy="-21.8" r="0.9" fill={isDark ? "#000" : "#fff"} />
-          {/* Grin + tiny fang */}
-          <path d="M-7 -12 Q0 -7 7 -12" fill="none" stroke={stroke} strokeWidth="2" strokeLinecap="round" />
-          <path d="M2 -10 L3.5 -6.5 L5 -10.5 Z" fill="#ffffff" stroke={stroke} strokeWidth="1" />
-          {/* Little paws on edge */}
-          <ellipse cx="-10" cy="-1" rx="4.5" ry="3" fill={bodyFill ?? "#a7f3d0"} stroke={stroke} strokeWidth="1.9" />
-          <ellipse cx="10" cy="-1" rx="4.5" ry="3" fill={bodyFill ?? "#a7f3d0"} stroke={stroke} strokeWidth="1.9" />
+        <svg
+          viewBox="0 0 92 56"
+          width={w}
+          height={h}
+          className="clab-svg clab-svg-analytics overflow-visible"
+          aria-hidden="true"
+        >
+          {/* Sketchy axes */}
+          <path
+            d="M14 10 L14 45 L80 45"
+            fill="none"
+            stroke="var(--clab-ink)"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          {/* Subtle grid tick marks */}
+          <path
+            d="M14 33 L78 33 M14 21 L78 21"
+            fill="none"
+            stroke="var(--clab-ink)"
+            strokeOpacity="0.16"
+            strokeWidth="1"
+            strokeDasharray="2 3"
+          />
+          {/* Trend curve */}
+          <path
+            className="clab-an-line"
+            d="M18 39 L30 31 L42 35 L55 18 L66 24 L76 13"
+            fill="none"
+            stroke="var(--clab-accent)"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          {/* Peak points */}
+          <circle cx="30" cy="31" r="2.2" fill="var(--clab-paper)" stroke="var(--clab-ink)" strokeWidth="1.4" />
+          <circle className="clab-an-peak" cx="55" cy="18" r="3" fill="var(--clab-accent)" stroke="var(--clab-ink)" strokeWidth="1.4" />
+          <circle cx="76" cy="13" r="2.2" fill="var(--clab-paper)" stroke="var(--clab-ink)" strokeWidth="1.4" />
+          {/* Sweeping magnifying glass */}
+          <g className="clab-an-lens">
+            <line x1="39" y1="31" x2="46" y2="39" stroke="var(--clab-ink)" strokeWidth="2.6" strokeLinecap="round" />
+            <circle cx="33" cy="24" r="9" fill="var(--clab-accent)" fillOpacity="0.22" stroke="var(--clab-ink)" strokeWidth="2" />
+            <path d="M28 20 Q30 17.5 34 18" fill="none" stroke="var(--clab-paper)" strokeWidth="1.4" strokeLinecap="round" />
+          </g>
         </svg>
       );
 
-    case "kid":
+    case "pandas":
+      // Playful laboratory flask with rising bubbles & tiny data particles
+      return (
+        <svg
+          viewBox="0 0 92 56"
+          width={w}
+          height={h}
+          className="clab-svg clab-svg-pandas overflow-visible"
+          aria-hidden="true"
+        >
+          {/* Rising bubbles & data particles above neck */}
+          <circle className="clab-pd-b1" cx="42" cy="14" r="2.6" fill="var(--clab-accent)" fillOpacity="0.55" stroke="var(--clab-ink)" strokeWidth="1.1" />
+          <circle className="clab-pd-b2" cx="49" cy="10" r="3.1" fill="var(--clab-paper)" stroke="var(--clab-accent)" strokeWidth="1.5" />
+          <rect className="clab-pd-b3" x="45" y="16" width="4" height="4" rx="0.8" fill="var(--clab-accent)" stroke="var(--clab-ink)" strokeWidth="1" />
+          {/* Flask liquid */}
+          <path
+            className="clab-pd-liquid"
+            d="M35 32 L57 32 L63 42 C64 44.5 62.5 46 60 46 L32 46 C29.5 46 28 44.5 29 42 Z"
+            fill="var(--clab-accent)"
+            fillOpacity="0.34"
+          />
+          <path
+            className="clab-pd-wave"
+            d="M35 32 Q40.5 29 46 32 T57 32"
+            fill="none"
+            stroke="var(--clab-accent)"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+          {/* Flask glass outline */}
+          <path
+            d="M40 16 L40 24 L29 42 C28 44.5 29.5 46 32 46 L60 46 C62.5 46 64 44.5 63 42 L52 24 L52 16"
+            fill="none"
+            stroke="var(--clab-ink)"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          {/* Lip rim */}
+          <line x1="37" y1="16" x2="55" y2="16" stroke="var(--clab-ink)" strokeWidth="2.1" strokeLinecap="round" />
+          {/* Measurement ticks */}
+          <path d="M35 36 L39 36 M33 40 L38 40" stroke="var(--clab-ink)" strokeWidth="1.3" strokeLinecap="round" strokeOpacity="0.6" />
+        </svg>
+      );
+
+    case "numpy":
+      // Floating numerical matrices that gently rearrange & multiply
+      return (
+        <svg
+          viewBox="0 0 92 56"
+          width={w}
+          height={h}
+          className="clab-svg clab-svg-numpy overflow-visible"
+          aria-hidden="true"
+        >
+          {/* Left matrix bracket */}
+          <g className="clab-np-left">
+            <path d="M18 14 L13 14 L13 42 L18 42" fill="none" stroke="var(--clab-ink)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M35 14 L40 14 L40 42 L35 42" fill="none" stroke="var(--clab-ink)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            <text x="20" y="25" fontSize="9.5" fontFamily="ui-monospace, monospace" fontWeight="800" fill="var(--clab-accent)">1</text>
+            <text x="29" y="25" fontSize="9.5" fontFamily="ui-monospace, monospace" fontWeight="700" fill="var(--clab-ink)">0</text>
+            <text x="20" y="38" fontSize="9.5" fontFamily="ui-monospace, monospace" fontWeight="700" fill="var(--clab-ink)">2</text>
+            <text x="29" y="38" fontSize="9.5" fontFamily="ui-monospace, monospace" fontWeight="800" fill="var(--clab-accent)">3</text>
+          </g>
+          {/* Multiply operator spark */}
+          <g className="clab-np-times">
+            <path d="M44 25 L49 30 M49 25 L44 30" stroke="var(--clab-accent)" strokeWidth="2.1" strokeLinecap="round" />
+          </g>
+          {/* Right matrix bracket */}
+          <g className="clab-np-right">
+            <path d="M58 14 L53 14 L53 42 L58 42" fill="none" stroke="var(--clab-ink)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M75 14 L80 14 L80 42 L75 42" fill="none" stroke="var(--clab-ink)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            <text x="60" y="25" fontSize="9.5" fontFamily="ui-monospace, monospace" fontWeight="700" fill="var(--clab-ink)">4</text>
+            <text x="69" y="25" fontSize="9.5" fontFamily="ui-monospace, monospace" fontWeight="800" fill="var(--clab-accent)">1</text>
+            <text x="60" y="38" fontSize="9.5" fontFamily="ui-monospace, monospace" fontWeight="800" fill="var(--clab-accent)">0</text>
+            <text x="69" y="38" fontSize="9.5" fontFamily="ui-monospace, monospace" fontWeight="700" fill="var(--clab-ink)">5</text>
+          </g>
+        </svg>
+      );
+
+    case "sklearn":
+      // Miniature decision tree that grows branches & highlights a prediction path
+      return (
+        <svg
+          viewBox="0 0 92 56"
+          width={w}
+          height={h}
+          className="clab-svg clab-svg-sklearn overflow-visible"
+          aria-hidden="true"
+        >
+          {/* Secondary branches */}
+          <path
+            d="M46 14 L26 29 M26 29 L16 44 M26 29 L36 44 M66 29 L76 44"
+            fill="none"
+            stroke="var(--clab-ink)"
+            strokeOpacity="0.4"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+          {/* Active prediction path */}
+          <path
+            className="clab-sk-path"
+            d="M46 14 L66 29 L56 44"
+            fill="none"
+            stroke="var(--clab-accent)"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          {/* Root node */}
+          <rect className="clab-sk-root" x="39" y="6" width="14" height="10" rx="3" fill="var(--clab-paper)" stroke="var(--clab-ink)" strokeWidth="1.8" />
+          {/* Split nodes */}
+          <circle cx="26" cy="29" r="4.5" fill="var(--clab-paper)" stroke="var(--clab-ink)" strokeWidth="1.6" />
+          <circle className="clab-sk-mid" cx="66" cy="29" r="4.8" fill="var(--clab-paper)" stroke="var(--clab-ink)" strokeWidth="1.8" />
+          {/* Leaf nodes */}
+          <circle cx="16" cy="44" r="3.5" fill="var(--clab-paper)" stroke="var(--clab-ink)" strokeWidth="1.5" />
+          <circle cx="36" cy="44" r="3.5" fill="var(--clab-paper)" stroke="var(--clab-ink)" strokeWidth="1.5" />
+          <circle className="clab-sk-leaf" cx="56" cy="44" r="4.6" fill="var(--clab-accent)" stroke="var(--clab-ink)" strokeWidth="1.7" />
+          <circle cx="76" cy="44" r="3.5" fill="var(--clab-paper)" stroke="var(--clab-ink)" strokeWidth="1.5" />
+        </svg>
+      );
+
+    case "powerbi":
+      // Hand-drawn bar charts that dynamically grow & bounce into position
+      return (
+        <svg
+          viewBox="0 0 92 56"
+          width={w}
+          height={h}
+          className="clab-svg clab-svg-powerbi overflow-visible"
+          aria-hidden="true"
+        >
+          {/* Baseline */}
+          <line x1="15" y1="45" x2="77" y2="45" stroke="var(--clab-ink)" strokeWidth="1.8" strokeLinecap="round" />
+          {/* Bouncing bars */}
+          <rect className="clab-bi-bar clab-bi-1" x="20" y="29" width="9" height="16" rx="2" fill="var(--clab-paper)" stroke="var(--clab-ink)" strokeWidth="1.7" />
+          <rect className="clab-bi-bar clab-bi-2" x="34" y="20" width="9" height="25" rx="2" fill="var(--clab-accent)" fillOpacity="0.45" stroke="var(--clab-ink)" strokeWidth="1.7" />
+          <rect className="clab-bi-bar clab-bi-3" x="48" y="25" width="9" height="20" rx="2" fill="var(--clab-paper)" stroke="var(--clab-ink)" strokeWidth="1.7" />
+          <rect className="clab-bi-bar clab-bi-4" x="62" y="12" width="9" height="33" rx="2" fill="var(--clab-accent)" stroke="var(--clab-ink)" strokeWidth="1.8" />
+          {/* Tiny highlight crown sparkle */}
+          <path className="clab-bi-spark" d="M66.5 4 L67.6 7 L70.5 8 L67.6 9 L66.5 11.5 L65.4 9 L62.5 8 L65.4 7 Z" fill="var(--clab-accent)" />
+        </svg>
+      );
+
+    case "atom":
     default:
+      // Hand-drawn orbital atom specimen for custom skills added in Admin
       return (
-        <svg viewBox="-24 -44 48 46" width={size} height={Math.round(size * 0.9)} aria-hidden="true">
-          {/* Beanie */}
-          <path d="M-13 -27 C-12 -40 12 -40 13 -27 Z" fill={isDark ? "#4f46e5" : "#fde047"} stroke={stroke} strokeWidth="2.1" strokeLinejoin="round" />
-          <circle cx="0" cy="-39" r="3" fill="#f43f5e" stroke={stroke} strokeWidth="1.5" />
-          {/* Brim */}
-          <rect x="-15" y="-29" width="30" height="6" rx="3" fill={bodyFill ?? "#fffdf8"} stroke={stroke} strokeWidth="2" />
-          {/* Head */}
-          <circle cx="0" cy="-14" r="13.5" fill={bodyFill ?? "#fed7aa"} stroke={stroke} strokeWidth="2.2" />
-          {/* Blush */}
-          <circle cx="-7.5" cy="-11.5" r="2.5" fill="#fb7185" opacity="0.6" />
-          <circle cx="7.5" cy="-11.5" r="2.5" fill="#fb7185" opacity="0.6" />
-          {/* Eyes */}
-          <circle cx="-4.5" cy="-15.5" r="2" fill={stroke} />
-          <circle cx="4.5" cy="-15.5" r="2" fill={stroke} />
-          {/* Big happy smile */}
-          <path d="M-4.5 -9.5 Q0 -5.5 4.5 -9.5" fill="none" stroke={stroke} strokeWidth="1.8" strokeLinecap="round" />
-          {/* Little hands resting */}
-          <circle cx="-11" cy="-2" r="3.4" fill={bodyFill ?? "#fed7aa"} stroke={stroke} strokeWidth="1.8" />
-          <circle cx="11" cy="-2" r="3.4" fill={bodyFill ?? "#fed7aa"} stroke={stroke} strokeWidth="1.8" />
+        <svg
+          viewBox="0 0 92 56"
+          width={w}
+          height={h}
+          className="clab-svg clab-svg-atom overflow-visible"
+          aria-hidden="true"
+        >
+          <g className="clab-at-orbits">
+            <ellipse cx="46" cy="28" rx="24" ry="9" transform="rotate(-24 46 28)" fill="none" stroke="var(--clab-ink)" strokeOpacity="0.7" strokeWidth="1.6" />
+            <ellipse cx="46" cy="28" rx="24" ry="9" transform="rotate(24 46 28)" fill="none" stroke="var(--clab-accent)" strokeWidth="1.7" />
+          </g>
+          <circle cx="46" cy="28" r="5" fill="var(--clab-accent)" stroke="var(--clab-ink)" strokeWidth="1.7" />
+          <circle className="clab-at-e1" cx="27" cy="20" r="2.6" fill="var(--clab-paper)" stroke="var(--clab-ink)" strokeWidth="1.4" />
+          <circle className="clab-at-e2" cx="65" cy="36" r="2.6" fill="var(--clab-accent)" stroke="var(--clab-ink)" strokeWidth="1.3" />
         </svg>
       );
   }
 }
 
-/** Tiny playful spark floating between stickers */
-function TinySpark({ index, isDark }: { index: number; isDark: boolean }) {
-  const stroke = isDark ? "#ffffff" : "#000000";
-  const kind = index % 3;
-  if (kind === 0) {
-    return (
-      <svg viewBox="-10 -10 20 20" width="13" height="13" aria-hidden="true" className="csp-spark shrink-0 opacity-85">
-        <path
-          d="M0 -9 C1 -3 3 -1 9 0 C3 1 1 3 0 9 C-1 3 -3 1 -9 0 C-3 -1 -1 -3 0 -9 Z"
-          fill={isDark ? "#fde047" : "#c084fc"}
-          stroke={stroke}
-          strokeWidth="1.2"
-        />
-      </svg>
-    );
-  }
-  if (kind === 1) {
-    return (
-      <svg viewBox="-10 -10 20 20" width="13" height="13" aria-hidden="true" className="csp-spark shrink-0 opacity-85">
-        <path
-          d="M2 -9 L-6 1 L-1 1 L-3 9 L6 -2 L1 -2 Z"
-          fill="#fbbf24"
-          stroke={stroke}
-          strokeWidth="1.2"
-          strokeLinejoin="round"
-        />
-      </svg>
-    );
-  }
+/** Subtle hand-drawn sparkles shown when a visitor clicks/focuses a skill */
+function LabSparkBurst() {
   return (
-    <svg viewBox="-10 -10 20 20" width="12" height="12" aria-hidden="true" className="csp-spark shrink-0 opacity-80">
-      <path
-        d="M0 7 C-4 4 -8 0.5 -8 -3 C-8 -6 -5 -8 -2.5 -6.5 C-1 -5.8 -0.5 -4.5 0 -3.5 C0.5 -4.5 1 -5.8 2.5 -6.5 C5 -8 8 -6 8 -3 C8 0.5 4 4 0 7 Z"
-        fill={isDark ? "#fb7185" : "#f43f5e"}
-        stroke={stroke}
-        strokeWidth="1.1"
-      />
+    <svg
+      viewBox="0 0 92 56"
+      className="clab-burst pointer-events-none absolute inset-0 w-full h-full overflow-visible"
+      aria-hidden="true"
+    >
+      <path d="M12 10 L13.5 14 L17.5 15.5 L13.5 17 L12 21 L10.5 17 L6.5 15.5 L10.5 14 Z" fill="var(--clab-accent)" />
+      <path d="M79 8 L80.2 11.2 L83.5 12.2 L80.2 13.2 L79 16.5 L77.8 13.2 L74.5 12.2 L77.8 11.2 Z" fill="var(--clab-accent)" />
+      <circle cx="20" cy="42" r="2" fill="var(--clab-ink)" opacity="0.65" />
+      <circle cx="74" cy="40" r="2.2" fill="var(--clab-accent)" />
     </svg>
   );
 }
@@ -247,20 +473,32 @@ interface CoverSkillPlaygroundProps {
 }
 
 /**
- * Playful bottom-of-cover skill strip where hand-drawn doodles perch, peek,
- * bounce, and play with color-coded neo-brutalist skill chips.
- * Always displays at least 8 chips, supports unlimited chips via seamless marquee.
+ * The Curious Lab — An original, animated scientific sketchbook marquee where each
+ * skill is brought to life through a bespoke hand-drawn illustration connected by
+ * a continuous dotted pathway. Fully editable from the Admin Panel.
  */
 export function CoverSkillPlayground({
   personal,
   isDark = false,
   compact = false,
-  isPreview = false,
 }: CoverSkillPlaygroundProps) {
-  const [bouncingKey, setBouncingKey] = useState<string | null>(null);
-  const [reaction, setReaction] = useState<{ key: string; word: string } | null>(null);
-  const reactionCounterRef = useRef(0);
+  const [activeKey, setActiveKey] = useState<string | null>(null);
+  const [isPausedByUser, setIsPausedByUser] = useState(false);
+  const [isOffscreen, setIsOffscreen] = useState(false);
+  const sectionRef = useRef<HTMLElement | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Pause idle CSS animations when off-screen to preserve battery & GPU
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsOffscreen(!entry.isIntersecting),
+      { threshold: 0.05 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -273,169 +511,203 @@ export function CoverSkillPlayground({
   }
 
   const chips = resolveCoverSkillChips(personal?.coverSkills);
-  // Smooth duration proportional to chip count so unlimited chips stay relaxed
-  const marqueeSeconds = Math.max(24, chips.length * 3.4);
+  const labTitle = (personal?.coverLabTitle || "The Curious Lab").trim() || "The Curious Lab";
+  // Ensure each half of the infinite loop is wider than even ultrawide monitors (2560px+)
+  // so there is never an empty gap, snap, or blink when wrapping at -50%.
+  const repeatPerHalf = Math.max(2, Math.ceil(16 / Math.max(1, chips.length)));
+  const marqueeSeconds = Math.max(42, chips.length * repeatPerHalf * 4.5);
 
-  const handleChipPlay = (chipKey: string, e: React.MouseEvent | React.TouchEvent) => {
-    e.stopPropagation();
-    const word = REACTION_WORDS[reactionCounterRef.current % REACTION_WORDS.length];
-    reactionCounterRef.current += 1;
-    setBouncingKey(chipKey);
-    setReaction({ key: chipKey, word });
+  const activateSkill = (key: string, e?: React.MouseEvent | React.FocusEvent) => {
+    if (e && "stopPropagation" in e) e.stopPropagation();
+    setActiveKey(key);
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => {
-      setBouncingKey(null);
-      setReaction(null);
-    }, 950);
+      setActiveKey((cur) => (cur === key ? null : cur));
+    }, 2800);
   };
 
-  const renderChipSet = (duplicate: boolean) =>
+  const renderSpecimenSet = (keyPrefix: string, duplicate: boolean) =>
     chips.map((chip, idx) => {
-      const token = resolveCoverSkillColor(chip.color, idx);
-      const tilt = CHIP_TILTS[idx % CHIP_TILTS.length];
-      // Assign doodles generously across the strip so characters feel alive everywhere
-      const hasDoodle = duplicate ? idx % 2 === 0 : idx % 2 === 0 || idx === chips.length - 1;
-      const doodleKind = DOODLE_ROTATION[(idx + (duplicate ? 2 : 0)) % DOODLE_ROTATION.length];
-      const chipKey = `${duplicate ? "dup" : "main"}-${chip.id}`;
-      const isBouncing = bouncingKey === chipKey;
-      const activeWord = reaction?.key === chipKey ? reaction.word : null;
-      const animClass =
-        idx % 3 === 0 ? "csp-idle-bob" : idx % 3 === 1 ? "csp-idle-swing" : "csp-idle-peek";
+      const token = resolveCoverSkillColor(chip.color, idx, chip.label);
+      const kind = inferLabIllustration(chip.label, chip.illustration);
+      const description = resolveLabDescription(chip, kind);
+      const accent = isDark ? token.inkDark : token.inkLight;
+      const itemKey = `${keyPrefix}-${chip.id}`;
+      const isActive = activeKey === itemKey;
 
       return (
         <div
-          key={chipKey}
+          key={itemKey}
           role={duplicate ? undefined : "listitem"}
-          className="inline-flex items-end shrink-0"
+          aria-hidden={duplicate ? true : undefined}
+          className="clab-item relative inline-flex flex-col items-center shrink-0"
+          style={
+            {
+              ["--clab-accent" as string]: accent,
+            } as React.CSSProperties
+          }
         >
-          <div
-            className={`relative inline-flex flex-col items-center shrink-0 ${
-              compact ? "pt-6" : "pt-8"
-            }`}
+          {/* Floating handwritten tooltip on click/tap/focus */}
+          {!duplicate && isActive && (
+            <div
+              role="tooltip"
+              className="clab-tooltip pointer-events-none select-none absolute -top-1 left-1/2 -translate-x-1/2 -translate-y-full z-30 max-w-[185px] px-2.5 py-1 rounded-lg bg-[var(--surface)] border border-[var(--border)] shadow-[2px_2px_0_var(--clab-accent)] text-center"
+            >
+              <p className="text-[10px] leading-snug font-medium text-[var(--foreground)] whitespace-normal" style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
+                {description}
+              </p>
+            </div>
+          )}
+
+          {/* Open hand-drawn interactive specimen button (no box / no pill container!) */}
+          <button
+            type="button"
+            tabIndex={duplicate ? -1 : 0}
+            aria-label={duplicate ? undefined : `${chip.label}: ${description}`}
+            aria-pressed={duplicate ? undefined : isActive}
+            onClick={(e) => activateSkill(itemKey, e)}
+            onFocus={(e) => activateSkill(itemKey, e)}
+            className={`clab-specimen group/spec relative flex flex-col items-center justify-end gap-0.5 bg-transparent border-0 cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--clab-accent)] rounded-xl transition-transform duration-200 ${
+              compact ? "px-3 pt-1 pb-0.5" : "px-4 pt-1.5 pb-0.5"
+            } ${isActive ? "clab-active scale-105" : "hover:-translate-y-0.5"}`}
           >
-            {/* Comic reaction bubble when tapped */}
-            {activeWord && (
-              <span
-                aria-hidden="true"
-                className="csp-pop-bubble pointer-events-none select-none absolute -top-1 left-1/2 -translate-x-1/2 z-30 px-2 py-0.5 rounded-full bg-yellow-300 text-black border-[1.5px] border-black font-mono text-[9px] font-black uppercase tracking-wider shadow-[1.5px_1.5px_0_#000] whitespace-nowrap"
-              >
-                {activeWord}
-              </span>
-            )}
+            {isActive && <LabSparkBurst />}
 
-            {/* Doodle playing on top of the chip */}
-            {hasDoodle && (
-              <div
-                aria-hidden="true"
-                className={`pointer-events-none select-none absolute left-1/2 -translate-x-1/2 z-10 transition-transform duration-200 ${
-                  compact ? "top-[3px]" : "top-[4px]"
-                } ${isBouncing ? "csp-doodle-jump" : animClass}`}
-                style={{
-                  animationDelay: `${(idx * 0.35).toFixed(2)}s`,
-                }}
-              >
-                <MiniPlayDoodle kind={doodleKind} isDark={isDark} compact={compact} />
-              </div>
-            )}
+            {/* Animated miniature illustration */}
+            <div className="relative z-10 flex items-center justify-center">
+              <LabIllustration kind={kind} compact={compact} />
+            </div>
 
-            {/* Neo-brutalist playful sticker chip */}
-            <button
-              type="button"
-              tabIndex={duplicate ? -1 : 0}
-              onClick={(e) => handleChipPlay(chipKey, e)}
-              aria-label={duplicate ? undefined : `${chip.label} — click to play with doodle`}
-              className={`csp-chip relative z-20 inline-flex items-center gap-1.5 rounded-xl border-[1.5px] font-mono font-bold tracking-tight leading-none whitespace-nowrap cursor-pointer select-none transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-amber-300 ${
-                compact ? "px-2.5 py-1.5 text-[10px]" : "px-3 py-1.5 text-[11.5px]"
-              } ${token.chipClass} ${isBouncing ? "csp-chip-hop" : ""}`}
+            {/* Tiny pathway node dot connecting illustration to the dotted line */}
+            <span
+              aria-hidden="true"
+              className="relative z-10 w-1.5 h-1.5 rounded-full transition-transform duration-200 group-hover/spec:scale-125"
               style={{
-                ["--csp-tilt" as string]: `${tilt}deg`,
+                backgroundColor: accent,
+                boxShadow: isDark ? `0 0 8px ${accent}` : "none",
+              }}
+            />
+
+            {/* Readable notebook/chalkboard skill label */}
+            <span
+              className={`relative z-10 font-mono font-bold tracking-tight whitespace-nowrap leading-none mt-1 transition-colors duration-150 ${
+                compact ? "text-[9.5px]" : "text-[10.5px]"
+              } ${isActive ? "underline decoration-2 underline-offset-4" : ""}`}
+              style={{
+                color: isActive ? accent : "var(--clab-ink)",
+                textDecorationColor: accent,
               }}
             >
-              <span
-                className={`rounded-full shrink-0 ${compact ? "w-1.5 h-1.5" : "w-2 h-2"} ${token.dotClass}`}
-                aria-hidden="true"
-              />
-              <span>{chip.label}</span>
-            </button>
-          </div>
-
-          {/* Floating mini doodle spark between chips */}
-          <span
-            aria-hidden="true"
-            className={`inline-flex items-center justify-center shrink-0 ${
-              compact ? "pt-6 ml-2" : "pt-8 ml-3"
-            }`}
-          >
-            <TinySpark index={idx} isDark={isDark} />
-          </span>
+              {chip.label}
+            </span>
+          </button>
         </div>
       );
     });
 
   return (
     <section
-      aria-label="Core technical skills playground"
+      ref={sectionRef}
+      aria-label={labTitle}
+      data-paused={isPausedByUser || isOffscreen ? "true" : "false"}
+      data-theme={isDark ? "dark" : "light"}
       onClick={(e) => e.stopPropagation()}
       onTouchStart={(e) => e.stopPropagation()}
       onTouchEnd={(e) => e.stopPropagation()}
-      className={`csp-root relative z-20 w-full shrink-0 overflow-hidden select-none ${
+      className={`clab-root relative z-20 w-full shrink-0 overflow-hidden select-none ${
         compact ? "pb-2 pt-0.5" : "pb-2.5 sm:pb-3 pt-1"
       }`}
+      style={
+        {
+          ["--clab-ink" as string]: isDark ? "#F5F5F4" : "#171717",
+          ["--clab-paper" as string]: isDark ? "#0D0E15" : "#FAF8F3",
+        } as React.CSSProperties
+      }
     >
-
-      {/* Subtle sketchbook ground label pill (desktop only, super compact) */}
-      {!compact && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none flex items-center justify-center gap-2 mb-0.5 px-4"
-        >
-          <span className="h-[1px] w-10 border-t border-dashed border-black/25 dark:border-white/25" />
-          <span className="font-mono text-[9px] font-black uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400">
-            ✦ doodle toolkit · tap to play ✦
-          </span>
-          <span className="h-[1px] w-10 border-t border-dashed border-black/25 dark:border-white/25" />
-        </div>
-      )}
-
-      {/* Seamless Marquee Viewport with Soft Edge Fade */}
-      <div
-        className={`csp-viewport relative w-full overflow-hidden ${
-          isPreview ? "csp-in-preview" : ""
-        }`}
+      {/* Discreet corner Pause/Play toggle (accessibility without cluttering the artwork) */}
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          setIsPausedByUser((prev) => !prev);
+        }}
+        aria-pressed={isPausedByUser}
+        aria-label={isPausedByUser ? `Resume ${labTitle} animation` : `Pause ${labTitle} animation`}
+        title={isPausedByUser ? "Resume animation" : "Pause animation"}
+        className="absolute bottom-2 right-3 z-30 inline-flex items-center justify-center w-6 h-6 rounded-full border border-[var(--divider)] bg-[var(--surface)]/80 backdrop-blur-sm text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--border)] transition-colors cursor-pointer opacity-60 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-indigo)]"
       >
+        {isPausedByUser ? (
+          <Play className="w-2.5 h-2.5 fill-current ml-0.5" aria-hidden="true" />
+        ) : (
+          <Pause className="w-2.5 h-2.5 fill-current" aria-hidden="true" />
+        )}
+      </button>
+
+      {/* Continuous horizontal illustrated pathway */}
+      <div
+        className={`clab-viewport relative w-full ${
+          isPausedByUser ? "overflow-x-auto touch-pan-x" : "overflow-hidden"
+        } ${compact ? "pt-6" : "pt-8"}`}
+      >
+        {/* Continuous hand-drawn dotted pathway running across all illustrations */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1200 24"
+          preserveAspectRatio="none"
+          className={`clab-pathway pointer-events-none absolute left-0 right-0 w-full h-5 ${
+            compact ? "bottom-[16px]" : "bottom-[18px]"
+          }`}
+        >
+          <path
+            d="M0 12 Q75 4 150 12 T300 12 T450 12 T600 12 T750 12 T900 12 T1050 12 T1200 12"
+            fill="none"
+            stroke="var(--clab-ink)"
+            strokeOpacity={isDark ? "0.28" : "0.24"}
+            strokeWidth="1.6"
+            strokeDasharray="4 6"
+            strokeLinecap="round"
+          />
+        </svg>
+
         <div
-          className="csp-track flex items-end w-max"
+          className="clab-track flex items-end w-max"
           style={{
             animationDuration: `${marqueeSeconds}s`,
           }}
         >
-          {/* Real semantic group */}
+          {/* Half A: Real semantic list (first copy only) + extra visual clones for ultrawide continuity */}
           <div
-            role="list"
-            aria-label="Technical skills"
-            className={`flex items-end shrink-0 ${compact ? "gap-1.5 pr-1.5" : "gap-2.5 pr-2.5"}`}
+            className={`flex items-end shrink-0 ${compact ? "gap-3 pr-3" : "gap-5 pr-5"}`}
           >
-            {renderChipSet(false)}
+            {Array.from({ length: repeatPerHalf }, (_, rep) => (
+              <div
+                key={`half-a-${rep}`}
+                role={rep === 0 ? "list" : undefined}
+                aria-label={rep === 0 ? `${labTitle} skills` : undefined}
+                aria-hidden={rep > 0 ? true : undefined}
+                className={`flex items-end shrink-0 ${compact ? "gap-3" : "gap-5"}`}
+              >
+                {renderSpecimenSet(`a-${rep}`, rep > 0)}
+              </div>
+            ))}
           </div>
 
-          {/* Seamless duplicate for infinite marquee (hidden from screen readers) */}
+          {/* Half B: Pixel-identical mirror half for seamless -50% infinite loop (hidden from screen readers) */}
           <div
             aria-hidden="true"
-            className={`csp-dup flex items-end shrink-0 ${compact ? "gap-1.5 pr-1.5" : "gap-2.5 pr-2.5"}`}
+            className={`clab-dup flex items-end shrink-0 ${compact ? "gap-3 pr-3" : "gap-5 pr-5"}`}
           >
-            {renderChipSet(true)}
+            {Array.from({ length: repeatPerHalf }, (_, rep) => (
+              <div
+                key={`half-b-${rep}`}
+                className={`flex items-end shrink-0 ${compact ? "gap-3" : "gap-5"}`}
+              >
+                {renderSpecimenSet(`b-${rep}`, true)}
+              </div>
+            ))}
           </div>
         </div>
       </div>
-
-      {/* Hand-drawn dashed ground line under the playful doodles & chips */}
-      <div
-        aria-hidden="true"
-        className={`pointer-events-none mx-4 sm:mx-8 border-b-2 border-dashed ${
-          isDark ? "border-white/20" : "border-black/20"
-        }`}
-      />
     </section>
   );
 }
-

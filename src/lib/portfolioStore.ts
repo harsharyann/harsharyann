@@ -97,15 +97,18 @@ export async function getCachedPublicPortfolio(): Promise<PortfolioData> {
   const { data, source } = await fetchAuthoritativePortfolio();
   if (source === "supabase") {
     cacheLife({
-      stale: 60,
+      stale: 300,
       revalidate: 300,
       expire: 3600,
     });
   } else {
+    // Keep stale >= 300 and expire >= 300 so Next.js 16 App Shell prerender
+    // never treats the cache as runtime/blocking data; short revalidate still
+    // retries Supabase quickly in the background.
     cacheLife({
-      stale: 5,
-      revalidate: 10,
-      expire: 30,
+      stale: 300,
+      revalidate: 60,
+      expire: 3600,
     });
   }
   return sanitizePortfolioForPublic(data);

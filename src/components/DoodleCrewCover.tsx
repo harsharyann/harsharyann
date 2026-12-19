@@ -11,7 +11,8 @@ import { SocialPlatformIcon } from "./SocialIcons"
 import { resolveVisibleSocialLinks } from "@/lib/socialLinks"
 import { DailySpark } from "./DailySpark"
 import { buildPhotoFallbackChain, getPhotoFramingStyle } from "@/lib/photoFraming"
-import { CoverAffiliationBadge } from "./CoverIdentityBlocks"
+import { CoverAffiliationBadge, CoverHeroName } from "./CoverIdentityBlocks"
+import { usePhotoPalette } from "@/lib/colorExtractor"
 import { CoverSkillPlayground } from "./CoverSkillPlayground"
 import { resolveValidResumeUrl } from "@/lib/coverSkills"
 import type { PortfolioData } from "@/data/portfolioData"
@@ -623,8 +624,8 @@ export function CoverBackgroundLayer({ isDark }: { isDark: boolean }) {
         className="absolute inset-0 pointer-events-none"
         style={{
           backgroundImage: isDark
-            ? "linear-gradient(to right, rgba(147, 197, 253, 0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(147, 197, 253, 0.045) 1px, transparent 1px)"
-            : "linear-gradient(to right, rgba(24, 24, 27, 0.048) 1px, transparent 1px), linear-gradient(to bottom, rgba(24, 24, 27, 0.048) 1px, transparent 1px)",
+            ? "linear-gradient(to right, rgba(37, 39, 51, 0.65) 1px, transparent 1px), linear-gradient(to bottom, rgba(37, 39, 51, 0.65) 1px, transparent 1px)"
+            : "linear-gradient(to right, rgba(231, 229, 228, 0.85) 1px, transparent 1px), linear-gradient(to bottom, rgba(231, 229, 228, 0.85) 1px, transparent 1px)",
           backgroundSize: "24px 24px",
         }}
       />
@@ -634,8 +635,8 @@ export function CoverBackgroundLayer({ isDark }: { isDark: boolean }) {
         className="absolute inset-0 pointer-events-none"
         style={{
           backgroundImage: isDark
-            ? "linear-gradient(to right, rgba(99, 102, 241, 0.13) 1px, transparent 1px), linear-gradient(to bottom, rgba(99, 102, 241, 0.13) 1px, transparent 1px)"
-            : "linear-gradient(to right, rgba(24, 24, 27, 0.088) 1px, transparent 1px), linear-gradient(to bottom, rgba(24, 24, 27, 0.088) 1px, transparent 1px)",
+            ? "linear-gradient(to right, rgba(99, 102, 241, 0.14) 1px, transparent 1px), linear-gradient(to bottom, rgba(99, 102, 241, 0.14) 1px, transparent 1px)"
+            : "linear-gradient(to right, rgba(214, 211, 209, 0.72) 1px, transparent 1px), linear-gradient(to bottom, rgba(214, 211, 209, 0.72) 1px, transparent 1px)",
           backgroundSize: "120px 120px",
         }}
       />
@@ -728,6 +729,7 @@ export function DoodleCrewCover({
   const displayPhotoSrc =
     photoCandidates.find((src) => !failedUrls.includes(src)) ||
     photoCandidates[photoCandidates.length - 1];
+  const photoPalette = usePhotoPalette(displayPhotoSrc);
 
   const router = useRouter()
 
@@ -740,9 +742,8 @@ export function DoodleCrewCover({
     if (isPreview) return;
     if (hasLeftRef.current) return;
     hasLeftRef.current = true;
+    window.scrollTo({ top: 0, behavior: "instant" });
     closeCover();
-    const el = document.getElementById("about");
-    if (el) el.scrollIntoView({ behavior: "smooth" });
   }, [closeCover, isPreview])
 
   // Clean native scroll: no event hijacking or wheel trapping; cover stays open until user enters
@@ -845,7 +846,7 @@ export function DoodleCrewCover({
   }
 
   useIso(() => {
-    const el = worldRef.current
+    const el = rootRef.current
     if (!el) return
     const s = sim.current
     const size = () => {
@@ -1050,6 +1051,27 @@ export function DoodleCrewCover({
       {/* ── BACKGROUND LAYER: Rich Sketchbook Paper & Cyber Blueprint Canvas ── */}
       <CoverBackgroundLayer isDark={isDark} />
 
+      {/* Full-Height Floating Doodle Rain (spawns above top bar & falls seamlessly behind The Curious Lab) */}
+      {portfolio?.personal?.showCoverDoodles !== false && doodleList.length > 0 && (
+        <div className="dcf-doodles" aria-hidden="true">
+          {doodleList.map((d, k) => (
+            <div
+              key={k}
+              className="dcf-doodle"
+              ref={(el) => void (doodleRefs.current[k] = el)}
+              style={{ width: d.size, height: d.size, marginLeft: -d.size / 2, marginTop: -d.size / 2 }}
+              onPointerDown={() => popDoodle(k)}
+            >
+              <span className="dcf-doodle-in" style={{ "--d": tl.doodles + k * 65 + "ms" } as React.CSSProperties}>
+                <svg viewBox="-16 -16 32 32" width={d.size} height={d.size}>
+                  <DoodleGraphic kind={d.kind} isDark={isDark} />
+                </svg>
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+
       {/* Top Header Bar with Candy Social Links */}
       <header className="dcf-top-bar">
         <div className="dcf-top-inner">
@@ -1104,36 +1126,27 @@ export function DoodleCrewCover({
       {/* Main Cover Canvas */}
       <div className="dcf-main-canvas" ref={worldRef}>
 
-        {/* Floating Doodles (Ambient playful stars & sparks in background) */}
-        {doodleList.length > 0 && (
-          <div className="dcf-doodles" aria-hidden="true">
-            {doodleList.map((d, k) => (
-              <div
-                key={k}
-                className="dcf-doodle"
-                ref={(el) => void (doodleRefs.current[k] = el)}
-                style={{ width: d.size, height: d.size, marginLeft: -d.size / 2, marginTop: -d.size / 2 }}
-                onPointerDown={() => popDoodle(k)}
-              >
-                <span className="dcf-doodle-in" style={{ "--d": tl.doodles + k * 65 + "ms" } as React.CSSProperties}>
-                  <svg viewBox="-16 -16 32 32" width={d.size} height={d.size}>
-                    <DoodleGraphic kind={d.kind} isDark={isDark} />
-                  </svg>
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
+        {/* ── EDITORIAL HERO STAGE (Supports Admin Layout: split / reversed / centered) ── */}
+        {(() => {
+          const layoutMode = portfolio?.personal?.coverLayout || "split";
+          const isCentered = layoutMode === "centered";
+          const isReversed = layoutMode === "reversed";
 
-        {/* ── TWO-COLUMN HERO STAGE (Photo Frame on Left + Modern Typography & Actions on Right) ── */}
-        <div className="relative z-10 w-full max-w-5xl xl:max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-10 items-center justify-center my-auto py-2 sm:py-4 px-3 sm:px-6">
-          
-          {/* ── LEFT COLUMN: Modern Studio Portrait Photo Frame ── */}
-          <div className="md:col-span-5 flex justify-center order-1">
-            <div className="relative group mx-auto w-full max-w-[280px] sm:max-w-[320px] lg:max-w-[340px] rounded-3xl bg-[#fffdfa] dark:bg-[#13141b] border-2 sm:border-3 border-black dark:border-white shadow-[6px_6px_0_#000] dark:shadow-[6px_6px_0_#fff] p-3.5 sm:p-4 space-y-3 transition-all duration-300 hover:-translate-y-1 hover:shadow-[9px_9px_0_#000] dark:hover:shadow-[9px_9px_0_#fff]">
-              
+          const polaroidNode = (
+            <div
+              className={`relative group mx-auto w-full -rotate-[1.8deg] hover:rotate-0 rounded-3xl bg-[var(--surface)] border-2 sm:border-3 border-[var(--border)] shadow-[7px_7px_0_var(--border)] p-3 sm:p-3.5 space-y-2.5 transition-all duration-300 hover:-translate-y-1 hover:shadow-[10px_10px_0_var(--border)] motion-reduce:transform-none motion-reduce:transition-none ${
+                isCentered
+                  ? "max-w-[205px] sm:max-w-[225px]"
+                  : "max-w-[265px] sm:max-w-[295px] lg:max-w-[325px]"
+              }`}
+            >
+              {/* Subtle Washi Tape Pin */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-2.5 left-1/2 -translate-x-1/2 w-20 h-4 bg-[#FDE047]/65 dark:bg-[#A78BFA]/45 border border-dashed border-[#171717]/30 dark:border-white/35 rounded-[2px] rotate-[1.4deg] z-20"
+              />
               {/* Photo Inset Frame */}
-              <div className="relative aspect-[4/5] w-full rounded-2xl overflow-hidden border-2 border-black/20 dark:border-white/20 bg-stone-200 dark:bg-stone-900 shadow-inner group">
+              <div className={`relative w-full rounded-2xl overflow-hidden border-2 border-black/20 dark:border-white/20 bg-stone-200 dark:bg-stone-900 shadow-inner group ${isCentered ? "aspect-square" : "aspect-[4/5]"}`}>
                 {(portfolio?.personal?.coverPhotoZoom ?? portfolio?.personal?.desktopPhotoZoom ?? 1) < 1 && (
                   <Image
                     src={displayPhotoSrc}
@@ -1151,7 +1164,7 @@ export function DoodleCrewCover({
                   fill
                   priority
                   unoptimized
-                  sizes="(max-width: 1024px) 300px, 340px"
+                  sizes="(max-width: 1024px) 295px, 325px"
                   className="transition-transform duration-300 select-none"
                   style={getPhotoFramingStyle(
                     portfolio?.personal?.coverPhotoZoom ?? portfolio?.personal?.desktopPhotoZoom,
@@ -1164,179 +1177,191 @@ export function DoodleCrewCover({
                     );
                   }}
                 />
-
-                {/* Minimal Architectural Camera Corner Brackets */}
                 <div className="absolute top-2.5 right-2.5 w-3.5 h-3.5 border-t-2 border-r-2 border-white/70 pointer-events-none" />
                 <div className="absolute bottom-2.5 left-2.5 w-3.5 h-3.5 border-b-2 border-l-2 border-white/70 pointer-events-none" />
                 <div className="absolute bottom-2.5 right-2.5 w-3.5 h-3.5 border-b-2 border-r-2 border-white/70 pointer-events-none" />
               </div>
 
               {/* Lower Plaque inside Frame */}
-              <div className="pt-2 border-t-2 border-dashed border-stone-300 dark:border-stone-700/80 flex items-center justify-between font-mono text-xs font-bold">
-                <span className="font-signature text-2xl sm:text-3xl font-bold tracking-wide italic text-black dark:text-white leading-none rotate-[-1deg]">
+              <div className="pt-1.5 border-t-2 border-dashed border-[var(--divider)] flex items-center justify-between font-mono text-xs font-bold">
+                <span className="font-signature text-2xl sm:text-[1.7rem] font-bold tracking-wide italic text-black dark:text-white leading-none rotate-[-1deg]">
                   {portfolio?.personal?.desktopPhotoSignature || portfolio?.personal?.name || "Harsh Aryan"}
                 </span>
                 {Boolean((portfolio?.personal?.desktopPhotoTag || "").trim()) && (
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-400 font-black uppercase text-[10.5px] animate-doodle-float-reverse transition-transform hover:scale-105">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#FDE047]/25 dark:bg-[#FDE047]/15 border border-[#854D0E]/30 dark:border-[#FDE047]/40 text-[var(--highlight-text)] font-black uppercase text-[10.5px] animate-doodle-float-reverse transition-transform hover:scale-105">
                     {portfolio?.personal?.desktopPhotoTag?.trim()}
                   </span>
                 )}
               </div>
             </div>
-          </div>
+          );
 
-          {/* ── RIGHT COLUMN: Clean Name Typography, Role, Subtitle, Skill Chips, Actions, Daily Spark ── */}
-          <div className="md:col-span-7 flex flex-col items-start text-left space-y-2.5 lg:space-y-3 order-2">
-            
-            {/* 1. Primary Name Heading */}
-            <div>
-              <h1 className="font-hero-heading text-4xl sm:text-5xl lg:text-[3.5rem] font-black uppercase tracking-tight text-black dark:text-white leading-[0.95] select-none">
-                {portfolio?.personal?.desktopWordmark || portfolio?.personal?.name || "HARSH ARYAN"}
-              </h1>
-            </div>
+          const identityNode = (
+            <div
+              className={`flex flex-col space-y-3 lg:space-y-3.5 ${
+                isCentered ? "items-center text-center max-w-2xl mx-auto" : "items-start text-left"
+              }`}
+            >
+              {/* Sleek Editorial Eyebrow Affiliation Badge */}
+              <CoverAffiliationBadge personal={portfolio?.personal} compact={isCentered} />
 
-            {/* 2. Refined IIT Madras / Role Affiliation Badge (Hideable via Admin) */}
-            <CoverAffiliationBadge personal={portfolio?.personal} />
-
-            {/* 3. Concise Description / Headline */}
-            <p className="text-[13px] sm:text-sm lg:text-[15px] font-mono font-medium text-stone-700 dark:text-stone-300 leading-relaxed max-w-xl">
-              {portfolio?.personal?.desktopHeadline || portfolio?.personal?.headline || "Exploring Data Science, Machine Learning Foundations & Scientific Computing"}
-            </p>
-
-            {/* 4. Navigation Actions (Clear Primary / Secondary / Résumé Hierarchy) */}
-            <nav aria-label="Cover quick navigation" className="flex flex-wrap items-center gap-2 pt-1">
-              <a
-                href="#projects"
-                onClick={(e) => {
-                  e.preventDefault();
-                  if (isPreview) return;
-                  closeCover();
-                  setTimeout(() => {
-                    document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' });
-                  }, 100);
-                }}
-                className="dcf-btn is-projects is-solid cursor-pointer"
-              >
-                <DoodleIcon kind="bolt" size={14} isDark={isDark} />
-                <span>{portfolio?.personal?.desktopProjectsBtnText || "Explore Projects"}</span>
-                <span className="dcf-btn-arrow" aria-hidden="true">↗</span>
-              </a>
-
-              <a
-                href="#about"
-                onClick={(e) => {
-                  e.preventDefault();
-                  if (isPreview) return;
-                  closeCover();
-                  setTimeout(() => {
-                    document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' });
-                  }, 100);
-                }}
-                className="dcf-btn is-about is-outline cursor-pointer"
-              >
-                <DoodleIcon kind="star" size={14} isDark={isDark} />
-                <span>{portfolio?.personal?.desktopAboutBtnText || "About & Story"}</span>
-              </a>
-
-              <a
-                href="#contact"
-                onClick={(e) => {
-                  e.preventDefault();
-                  if (isPreview) return;
-                  closeCover();
-                  setTimeout(() => {
-                    document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
-                  }, 100);
-                }}
-                className="dcf-btn is-contact is-outline cursor-pointer"
-              >
-                <DoodleIcon kind="plane" size={14} isDark={isDark} />
-                <span>{portfolio?.personal?.desktopContactBtnText || "Contact Desk"}</span>
-              </a>
-
-              {validResumeUrl && (
-                <a
-                  href={validResumeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={(e) => {
-                    if (isPreview) e.preventDefault();
-                  }}
-                  aria-label="View Résumé (opens in a new tab)"
-                  className="dcf-btn is-resume cursor-pointer"
-                >
-                  <FileText className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  <span>View Résumé</span>
-                  <span className="dcf-btn-arrow text-[11px]" aria-hidden="true">↗</span>
-                </a>
-              )}
-            </nav>
-
-            {/* Daily Spark Quote Box */}
-            <div className="w-full max-w-xl pt-0.5">
-              <DailySpark
-                isDark={isDark}
-                previewData={previewData}
-                previewDayIndex={previewDayIndex}
-                isPreview={isPreview}
-              />
-            </div>
-
-            {/* ── ENTER PORTFOLIO HERO CTA (Primary Call-to-Action) ── */}
-            <div className="relative inline-flex items-center pt-2.5 select-none">
-              {/* Floating Comic "CLICK HERE 👇" Speech Bubble */}
-              <div className="absolute -top-3.5 right-6 z-20 pointer-events-none select-none" aria-hidden="true">
-                <div className="px-2.5 py-0.5 bg-yellow-300 text-black border-2 border-black rounded-full font-mono text-[9px] font-black uppercase tracking-wider shadow-[2px_2px_0_#000] flex items-center gap-1.5 animate-bounce motion-reduce:animate-none">
-                  <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping motion-reduce:animate-none shrink-0" />
-                  <span>{portfolio?.personal?.desktopClickHereText || "CLICK HERE"}</span>
-                  <span className="text-[11px] leading-none">👇</span>
-                  <div className="absolute -bottom-1.5 right-4 w-2 h-2 bg-yellow-300 border-r-2 border-b-2 border-black rotate-45" />
-                </div>
+              {/* Configurable Display Name with Curved Hand-Drawn Underline */}
+              <div className="pb-1">
+                <CoverHeroName
+                  personal={portfolio?.personal}
+                  isDark={isDark}
+                  align={isCentered ? "center" : "left"}
+                  adaptiveColor={photoPalette.dominant}
+                  adaptiveSecondaryColor={photoPalette.secondary}
+                />
               </div>
 
-              {/* Interactive Physical Enter Button in Neo-Brutalist Yellow Box */}
-              <button
-                type="button"
-                onClick={triggerLeave}
-                className="dcf-enter-cta-btn group cursor-pointer select-none"
-                aria-label="Click here to enter portfolio"
+              {/* Concise Description / Headline */}
+              <p
+                className={`text-[14.5px] sm:text-[15.5px] lg:text-[16.5px] font-medium text-[var(--muted-foreground)] leading-relaxed ${
+                  isCentered ? "max-w-[560px]" : "max-w-[520px]"
+                }`}
+                style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}
               >
-                {/* Star Pin */}
-                <div className="w-6 h-6 rounded-full bg-black text-amber-300 flex items-center justify-center shrink-0 shadow-xs">
-                  <span className="text-xs font-black">✦</span>
-                </div>
+                {portfolio?.personal?.desktopHeadline || portfolio?.personal?.headline || "Exploring Data Science, Machine Learning Foundations & Scientific Computing"}
+              </p>
 
-                {/* Action Label & Subtitle */}
-                <div className="flex flex-col text-left leading-tight pr-1">
-                  <span className="font-['Space_Grotesk'] text-xs sm:text-[13px] font-black uppercase tracking-wider text-black flex items-center gap-1.5">
-                    <span>{portfolio?.personal?.desktopCtaTitle || "ENTER PORTFOLIO"}</span>
-                    <span className="text-amber-800">✦</span>
-                  </span>
-                  <span className="font-mono text-[9px] text-stone-800 font-bold tracking-tight">
-                    {portfolio?.personal?.desktopCtaSubtitle || "Tap to explore projects & story"}
-                  </span>
-                </div>
+              {/* Navigation Actions */}
+              <nav
+                aria-label="Cover quick navigation"
+                className={`flex flex-wrap items-center gap-1.5 sm:gap-2 pt-1 ${
+                  isCentered ? "justify-center" : "justify-start"
+                }`}
+              >
+                <a
+                  href="#projects"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    if (isPreview) return;
+                    closeCover();
+                    setTimeout(() => {
+                      document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' });
+                    }, 380);
+                  }}
+                  className="dcf-btn is-projects is-solid cursor-pointer"
+                >
+                  <DoodleIcon kind="bolt" size={14} isDark={isDark} />
+                  <span>{portfolio?.personal?.desktopProjectsBtnText || "Explore Projects"}</span>
+                  <span className="dcf-btn-arrow" aria-hidden="true">↗</span>
+                </a>
 
-                {/* Bouncing Arrow Box */}
-                <div className="w-6 h-6 rounded-lg bg-black text-white flex items-center justify-center shadow-xs group-hover:translate-y-0.5 group-hover:scale-105 transition-transform shrink-0">
-                  <svg
-                    viewBox="0 0 16 16"
-                    width="11"
-                    height="11"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
+                <a
+                  href="#about"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    if (isPreview) return;
+                    closeCover();
+                    setTimeout(() => {
+                      document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' });
+                    }, 380);
+                  }}
+                  className="dcf-btn is-about is-outline cursor-pointer"
+                >
+                  <DoodleIcon kind="star" size={14} isDark={isDark} />
+                  <span>{portfolio?.personal?.desktopAboutBtnText || "About & Story"}</span>
+                </a>
+
+                <a
+                  href="#contact"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    if (isPreview) return;
+                    closeCover();
+                    setTimeout(() => {
+                      document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+                    }, 380);
+                  }}
+                  className="dcf-btn is-contact is-outline cursor-pointer"
+                >
+                  <DoodleIcon kind="plane" size={14} isDark={isDark} />
+                  <span>{portfolio?.personal?.desktopContactBtnText || "Contact Desk"}</span>
+                </a>
+
+                {validResumeUrl && (
+                  <a
+                    href={validResumeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => {
+                      if (isPreview) e.preventDefault();
+                    }}
+                    aria-label="View Résumé (opens in a new tab)"
+                    className="dcf-btn is-resume cursor-pointer"
                   >
-                    <path d="M8 2 L8 13 M3 8 L8 13 L13 8" />
-                  </svg>
-                </div>
-              </button>
-            </div>
+                    <FileText className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>View Résumé</span>
+                    <span className="dcf-btn-arrow text-[11px]" aria-hidden="true">↗</span>
+                  </a>
+                )}
+              </nav>
 
-          </div>
-        </div>
+              {/* Daily Spark Quote Box (Hidden in ultra-compact centered mode if screen tight, kept crisp otherwise) */}
+              {!isCentered && (
+                <div className="w-full max-w-xl pt-0.5">
+                  <DailySpark
+                    isDark={isDark}
+                    previewData={previewData}
+                    previewDayIndex={previewDayIndex}
+                    isPreview={isPreview}
+                  />
+                </div>
+              )}
+            </div>
+          );
+
+          return (
+            <div className="relative z-20 w-full max-w-5xl xl:max-w-[1140px] mx-auto flex flex-col items-center justify-center my-auto gap-5 lg:gap-6 py-2 sm:py-3 px-4 sm:px-8 pointer-events-none [&>*]:pointer-events-auto">
+              {isCentered ? (
+                <div className="flex flex-col items-center gap-4">
+                  {polaroidNode}
+                  {identityNode}
+                </div>
+              ) : (
+                <div className="w-full grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 xl:gap-14 items-center justify-center">
+                  <div className={`md:col-span-5 flex justify-center ${isReversed ? "md:order-2" : "md:order-1"}`}>
+                    {polaroidNode}
+                  </div>
+                  <div className={`md:col-span-7 ${isReversed ? "md:order-1" : "md:order-2"}`}>
+                    {identityNode}
+                  </div>
+                </div>
+              )}
+
+              {/* Centered Primary Anchor CTA Above The Curious Lab */}
+              <div className="pt-0.5 flex justify-center select-none">
+                <button
+                  type="button"
+                  onClick={triggerLeave}
+                  className="dcf-enter-cta-btn group cursor-pointer select-none"
+                  aria-label="Enter portfolio"
+                >
+                  <span className="dcf-enter-cta-label">
+                    {portfolio?.personal?.desktopCtaTitle || "ENTER PORTFOLIO"}
+                  </span>
+                  <span className="dcf-enter-cta-icon" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 16 16"
+                      width="14"
+                      height="14"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.4"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M8 2.5 L8 13 M3.5 8.5 L8 13 L12.5 8.5" />
+                    </svg>
+                  </span>
+                </button>
+              </div>
+            </div>
+          );
+        })()}
       </div>
 
       {/* ── BOTTOM PLAYFUL DOODLE SKILL PLAYGROUND (Anchored at bottom of cover) ── */}

@@ -10,7 +10,7 @@ import { ThemeToggle } from "./ThemeToggle";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { useTheme } from "./ThemeProvider";
 import { buildPhotoFallbackChain, getPhotoFramingStyle } from "@/lib/photoFraming";
-import { CoverAffiliationBadge } from "./CoverIdentityBlocks";
+import { CoverAffiliationBadge, CoverHeroName } from "./CoverIdentityBlocks";
 import { CoverSkillPlayground } from "./CoverSkillPlayground";
 import { resolveValidResumeUrl } from "@/lib/coverSkills";
 import { extractPhotoPalette, PhotoPalette, DEFAULT_PHOTO_PALETTE } from "@/lib/colorExtractor";
@@ -62,11 +62,14 @@ export function MobileDoodleCover({
 
   const leaveToSection = (sectionId?: string) => {
     if (isPreview) return;
+    if (!sectionId) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
     closeCover();
     if (sectionId) {
       setTimeout(() => {
         document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth" });
-      }, 120);
+      }, 380);
     }
   };
 
@@ -193,7 +196,7 @@ export function MobileDoodleCover({
         isPreview ? "h-full" : "h-[100dvh] touch-none"
       } ${
         isPreview && isDark ? "dark" : ""
-      } select-none bg-[#faf8f3] dark:bg-[#07080d] text-black dark:text-white flex flex-col justify-between overflow-hidden transition-colors duration-300`}
+      } select-none bg-[var(--background)] text-[var(--foreground)] flex flex-col justify-between overflow-hidden transition-colors duration-300`}
       aria-label="Harsh Aryan Portfolio Mobile Cover"
     >
       {/* ── ADAPTIVE LIQUID GLASSMORPHISM WALLPAPER BACKDROP (Light & Dark Adaptive) ── */}
@@ -237,15 +240,15 @@ export function MobileDoodleCover({
         {/* 3. Frosted Liquid Glass Veil + Subtle Architectural Drafting Grid */}
         <div
           className={`absolute inset-0 backdrop-blur-2xl transition-colors duration-300 ${
-            isDark ? "bg-[#07080d]/55" : "bg-[#faf8f3]/52"
+            isDark ? "bg-[#0D0E15]/60" : "bg-[#FAF8F3]/55"
           }`}
         />
         <div
           className="absolute inset-0"
           style={{
             backgroundImage: isDark
-              ? "linear-gradient(to right, rgba(147, 197, 253, 0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(147, 197, 253, 0.04) 1px, transparent 1px)"
-              : "linear-gradient(to right, rgba(24, 24, 27, 0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(24, 24, 27, 0.035) 1px, transparent 1px)",
+              ? "linear-gradient(to right, rgba(37, 39, 51, 0.85) 1px, transparent 1px), linear-gradient(to bottom, rgba(37, 39, 51, 0.85) 1px, transparent 1px)"
+              : "linear-gradient(to right, rgba(231, 229, 228, 0.9) 1px, transparent 1px), linear-gradient(to bottom, rgba(231, 229, 228, 0.9) 1px, transparent 1px)",
             backgroundSize: "24px 24px",
           }}
         />
@@ -332,7 +335,11 @@ export function MobileDoodleCover({
 
       {/* ── 2. STUDIO PORTRAIT PHOTO PLAQUE (Full Hero Proportions on Phone + Liquid Glass Surface) ── */}
       <div className="relative z-20 flex-1 min-h-0 w-full flex items-center justify-center px-4 py-2">
-        <div className="w-full max-w-[305px] h-full max-h-[365px] min-h-[140px] rounded-3xl bg-[#fffdfa]/82 dark:bg-[#13141b]/74 backdrop-blur-xl border-2 border-black dark:border-white shadow-[6px_6px_0_#000,inset_0_1px_0_rgba(255,255,255,0.65)] dark:shadow-[6px_6px_0_#fff,inset_0_1px_0_rgba(255,255,255,0.12)] p-2.5 flex flex-col gap-2">
+        <div className="relative w-full max-w-[305px] h-full max-h-[365px] min-h-[140px] -rotate-[1deg] rounded-3xl bg-[var(--surface)]/92 backdrop-blur-xl border-2 border-[var(--border)] shadow-[6px_6px_0_var(--border),inset_0_1px_0_rgba(255,255,255,0.65)] dark:shadow-[6px_6px_0_var(--border),inset_0_1px_0_rgba(255,255,255,0.12)] p-2.5 flex flex-col gap-2">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-2 left-1/2 -translate-x-1/2 w-16 h-3.5 bg-[#FDE047]/65 dark:bg-[#A78BFA]/45 border border-dashed border-[#171717]/30 dark:border-white/35 rounded-[2px] rotate-[1.2deg] z-20"
+          />
           {/* Photo Inset Frame */}
           <div className="relative flex-1 min-h-0 w-full rounded-2xl overflow-hidden border-2 border-black/20 dark:border-white/20 bg-stone-200 dark:bg-stone-900 shadow-inner">
             {(portfolio?.personal?.coverPhotoZoom ?? portfolio?.personal?.desktopPhotoZoom ?? 1) < 1 && (
@@ -378,7 +385,7 @@ export function MobileDoodleCover({
               {signature}
             </span>
             {Boolean(photoTag) && (
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-400 font-mono font-black uppercase text-[10.5px] shrink-0">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#FDE047]/25 dark:bg-[#FDE047]/15 border border-[#854D0E]/30 dark:border-[#FDE047]/40 text-[var(--highlight-text)] font-mono font-black uppercase text-[10.5px] shrink-0">
                 {photoTag}
               </span>
             )}
@@ -386,18 +393,29 @@ export function MobileDoodleCover({
         </div>
       </div>
 
-      {/* ── 3. TYPOGRAPHY, ACTIVE ROLE BEACON, ACTIONS & YELLOW ENTER CTA ── */}
+      {/* ── 3. EYEBROW BADGE, CRISP NAME, SUBTITLE, ACTIONS & ENTER CTA ── */}
       <div className="relative z-20 w-full max-w-[390px] mx-auto px-4 pb-1 pt-1 flex flex-col items-center text-center space-y-2 shrink-0">
-        {/* Bold Name Heading */}
-        <h1 className="font-hero-heading text-[clamp(1.7rem,7.6vw,2.35rem)] font-black uppercase tracking-tight text-black dark:text-white leading-none">
-          {wordmark}
-        </h1>
-
-        {/* Refined Affiliation Badge (Consistent with Desktop) */}
+        {/* Sleek Editorial Eyebrow Affiliation Badge */}
         <CoverAffiliationBadge personal={portfolio?.personal} compact />
 
+        {/* Configurable Display Name with Curved Hand-Drawn Underline */}
+        <div className="pb-1.5">
+          <CoverHeroName
+            personal={portfolio?.personal}
+            fallback={wordmark}
+            isDark={isDark}
+            compact
+            align="center"
+            adaptiveColor={photoPalette.dominant}
+            adaptiveSecondaryColor={photoPalette.secondary}
+          />
+        </div>
+
         {/* Headline / Subtitle */}
-        <p className="text-[11.5px] font-mono font-medium text-stone-700 dark:text-stone-300 leading-snug max-w-[350px] line-clamp-2">
+        <p
+          className="text-[12px] font-medium text-[var(--muted-foreground)] leading-snug max-w-[345px] line-clamp-2"
+          style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}
+        >
           {headline}
         </p>
 
@@ -464,17 +482,8 @@ export function MobileDoodleCover({
           )}
         </nav>
 
-        {/* ── YELLOW NEO-BRUTALIST ENTER PORTFOLIO CTA (Exact Laptop Sibling) ── */}
-        <div className="relative w-full max-w-[355px] pt-2">
-          {/* Floating Comic "CLICK HERE 👇" Speech Bubble */}
-          <div className="absolute -top-0.5 right-4 z-20 pointer-events-none select-none" aria-hidden="true">
-            <div className="px-2.5 py-0.5 bg-yellow-300 text-black border-[1.5px] border-black rounded-full font-mono text-[9px] font-black uppercase tracking-wider shadow-[2px_2px_0_#000] flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping motion-reduce:animate-none shrink-0" />
-              <span>{portfolio?.personal?.desktopClickHereText || "CLICK HERE"}</span>
-              <span className="text-[10.5px] leading-none">👇</span>
-            </div>
-          </div>
-
+        {/* ── CRISP EDITORIAL NEO-BRUTALIST ENTER PORTFOLIO CTA ── */}
+        <div className="pt-1.5 flex justify-center w-full">
           <button
             type="button"
             onClick={(e) => {
@@ -482,37 +491,26 @@ export function MobileDoodleCover({
               triggerRipple(e.clientX, e.clientY, e.currentTarget);
               leaveToSection();
             }}
-            className="w-full flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-[#fde047] hover:bg-[#facc15] text-black border-2 border-black shadow-[4.5px_4.5px_0_#000] dark:shadow-[4.5px_4.5px_0_#fff] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-[1.5px_1.5px_0_#000] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-amber-300 cursor-pointer select-none transition-all"
-            aria-label="Click here to enter portfolio"
+            className="dcf-enter-cta-btn group cursor-pointer select-none"
+            aria-label="Enter portfolio"
           >
-            <div className="w-7 h-7 rounded-full bg-black text-amber-300 flex items-center justify-center shrink-0">
-              <span className="text-xs font-black">✦</span>
-            </div>
-
-            <div className="flex flex-col text-left leading-tight flex-1 min-w-0">
-              <span className="font-['Space_Grotesk'] text-[13px] font-black uppercase tracking-wider text-black flex items-center gap-1 truncate">
-                <span>{portfolio?.personal?.desktopCtaTitle || "ENTER PORTFOLIO"}</span>
-                <span className="text-amber-800">✦</span>
-              </span>
-              <span className="font-mono text-[9.5px] text-stone-800 font-bold tracking-tight truncate">
-                {portfolio?.personal?.desktopCtaSubtitle || "Tap to explore projects & story"}
-              </span>
-            </div>
-
-            <div className="w-7 h-7 rounded-lg bg-black text-white flex items-center justify-center shrink-0">
+            <span className="dcf-enter-cta-label">
+              {portfolio?.personal?.desktopCtaTitle || "ENTER PORTFOLIO"}
+            </span>
+            <span className="dcf-enter-cta-icon" aria-hidden="true">
               <svg
                 viewBox="0 0 16 16"
-                width="12"
-                height="12"
+                width="14"
+                height="14"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2.5"
+                strokeWidth="2.4"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               >
-                <path d="M8 2 L8 13 M3 8 L8 13 L13 8" />
+                <path d="M8 2.5 L8 13 M3.5 8.5 L8 13 L12.5 8.5" />
               </svg>
-            </div>
+            </span>
           </button>
         </div>
       </div>

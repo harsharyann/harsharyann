@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useSyncExternalStore } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { DoodleCrewCover } from "@/components/DoodleCrewCover";
 import { MobileDoodleCover } from "@/components/MobileDoodleCover";
 import { Scroll3DSection } from "@/components/Scroll3DSection";
@@ -22,6 +22,7 @@ const subscribeDesktop = (cb: () => void) => {
 
 export default function Home() {
   const { isCoverOpen, data } = usePortfolio();
+  const prefersReducedMotion = useReducedMotion();
   const visibleCustomSections = (data?.customSections || []).filter((s) => s.isVisible !== false);
   const p = data?.personal;
 
@@ -105,24 +106,42 @@ export default function Home() {
 
   return (
     <main className="w-full min-h-screen bg-transparent text-black dark:text-white selection:bg-indigo-600 selection:text-white dark:selection:bg-white dark:selection:text-black transition-colors duration-200">
-      {/* ── 01. COVER SCREEN (Dedicated Mobile & Desktop Versions - Fully Dismissable Portal) ── */}
-      <AnimatePresence mode="wait" initial={false}>
+      {/* ── 01. COVER SCREEN (Layered Drafting-Sheet Peel → Depth Parallax Reveal) ── */}
+      <AnimatePresence initial={false}>
         {isCoverOpen && (
           <motion.div
             key="cover-portal-screen"
             id="cover"
-            initial={false}
-            animate={{
-              y: 0,
-              opacity: 1,
-              transition: { duration: 0.55, ease: [0.16, 1, 0.3, 1] },
-            }}
-            exit={{
-              y: "-105%",
-              opacity: 0,
-              transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] },
-            }}
-            className="fixed inset-0 z-50 w-full h-[100dvh] overflow-hidden touch-none select-none bg-[#faf8f3] dark:bg-[#07080d] text-black dark:text-white transition-colors duration-300"
+            initial={
+              prefersReducedMotion
+                ? { opacity: 0 }
+                : { y: "-104%", opacity: 0.96, scale: 0.985, borderBottomLeftRadius: 32, borderBottomRightRadius: 32 }
+            }
+            animate={
+              prefersReducedMotion
+                ? { opacity: 1, transition: { duration: 0.22 } }
+                : {
+                    y: 0,
+                    opacity: 1,
+                    scale: 1,
+                    borderBottomLeftRadius: 0,
+                    borderBottomRightRadius: 0,
+                    transition: { duration: 0.56, ease: [0.22, 1, 0.36, 1] },
+                  }
+            }
+            exit={
+              prefersReducedMotion
+                ? { opacity: 0, transition: { duration: 0.2 } }
+                : {
+                    y: "-106%",
+                    scale: 0.96,
+                    borderBottomLeftRadius: 42,
+                    borderBottomRightRadius: 42,
+                    transition: { duration: 0.68, ease: [0.76, 0, 0.24, 1] },
+                  }
+            }
+            style={{ transformOrigin: "50% 0%" }}
+            className="fixed inset-0 z-50 w-full h-[100dvh] overflow-hidden touch-none select-none bg-[var(--background)] text-[var(--foreground)] shadow-[0_28px_80px_rgba(0,0,0,0.28)] dark:shadow-[0_28px_90px_rgba(0,0,0,0.65)] transition-colors duration-300 will-change-transform"
           >
             {isDesktopViewport ? (
               <div className="w-full h-full">
@@ -133,22 +152,58 @@ export default function Home() {
                 <MobileDoodleCover />
               </div>
             )}
+
+            {/* Signature leading drafting-edge accent bar visible as the cover peels upward */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] bg-gradient-to-r from-[var(--brand-primary)] via-[var(--brand-indigo)] to-[var(--brand-cyan)] opacity-90 z-[60]"
+            />
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* ── PORTFOLIO MAIN BODY (Smooth Reveal when Cover is dismissed, zero full-page blur jank) ── */}
+      {/* Subtle brand-accented wipe ribbon that trails the lifting cover sheet */}
+      <AnimatePresence initial={false}>
+        {isCoverOpen && !prefersReducedMotion && (
+          <motion.div
+            key="cover-trailing-ribbon"
+            aria-hidden="true"
+            initial={{ y: "-104%", opacity: 0 }}
+            animate={{ y: "-104%", opacity: 0 }}
+            exit={{
+              y: ["-4%", "-108%"],
+              opacity: [0.95, 0.95, 0],
+              transition: { duration: 0.72, delay: 0.05, ease: [0.76, 0, 0.24, 1] },
+            }}
+            className="pointer-events-none fixed inset-x-0 bottom-0 h-2.5 z-[49] bg-[var(--brand-primary)] border-t-2 border-b-2 border-[var(--border)] will-change-transform"
+          />
+        )}
+      </AnimatePresence>
+
+      {/* ── PORTFOLIO MAIN BODY (Depth Parallax Zoom-In as Cover Lifts Away) ── */}
       <motion.div
         key="portfolio-main-body"
         initial={false}
         animate={
-          !isCoverOpen
-            ? { opacity: 1, y: 0 }
-            : { opacity: 0, y: 24 }
+          prefersReducedMotion
+            ? { opacity: isCoverOpen ? 0 : 1, y: 0, scale: 1 }
+            : !isCoverOpen
+              ? {
+                  opacity: 1,
+                  y: 0,
+                  scale: 1,
+                  transition: { duration: 0.76, delay: 0.08, ease: [0.16, 1, 0.3, 1] },
+                }
+              : {
+                  opacity: 0.4,
+                  y: 42,
+                  scale: 0.955,
+                  transition: { duration: 0.45, ease: [0.4, 0, 1, 1] },
+                }
         }
-        transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+        style={{ transformOrigin: "50% 18%" }}
         inert={isCoverOpen ? true : undefined}
-        className={`w-full ${
+        className={`w-full will-change-transform ${
           isCoverOpen ? "pointer-events-none" : ""
         }`}
       >

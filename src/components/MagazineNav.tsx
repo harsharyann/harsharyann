@@ -303,7 +303,7 @@ export function MagazineNav() {
         {/* EXPANDABLE SKETCHBOOK DIRECTORY POPUP */}
         {isOpen && (
           <div
-            className="absolute right-0 top-full mt-3 w-80 bg-[#fffdfa] dark:bg-[#12131c] backdrop-blur-2xl border-2 border-black dark:border-white shadow-[6px_6px_0_#000] dark:shadow-[6px_6px_0_#f59e0b] rounded-2xl p-4 z-50 animate-in fade-in slide-in-from-top-3 duration-150 select-none"
+            className="absolute right-0 top-full mt-3 w-80 bg-[var(--surface)] backdrop-blur-2xl border-2 border-[var(--border)] shadow-[6px_6px_0_var(--border)] dark:shadow-[6px_6px_0_var(--brand-primary)] rounded-2xl p-4 z-50 animate-in fade-in slide-in-from-top-3 duration-150 select-none"
             role="dialog"
             aria-label="Site Navigation Directory"
           >
@@ -422,8 +422,8 @@ export function MagazineNav() {
         <div
           className={`inline-flex items-stretch h-10 rounded-full border-2 transform-gpu transition-[background-color,border-color,box-shadow] duration-200 select-none ${
             isOpen
-              ? "bg-amber-300 text-black border-black shadow-[3.5px_3.5px_0_#000] dark:bg-amber-400 dark:text-black dark:border-black dark:shadow-[3.5px_3.5px_0_#f59e0b]"
-              : "bg-white dark:bg-stone-900 text-black dark:text-white border-black dark:border-white shadow-[3.5px_3.5px_0_#000] dark:shadow-[3.5px_3.5px_0_#fff]"
+              ? "bg-[var(--brand-primary)] text-[#171717] border-[#171717] shadow-[3.5px_3.5px_0_#171717] dark:border-[#171717] dark:shadow-[3.5px_3.5px_0_var(--brand-primary)]"
+              : "bg-[var(--surface)] text-[var(--foreground)] border-[var(--border)] shadow-[3.5px_3.5px_0_var(--border)]"
           }`}
         >
           <button
@@ -442,8 +442,6 @@ export function MagazineNav() {
             <span className="tracking-wide leading-none">
               {isOpen ? "CLOSE ✕" : `${activePage?.shortLabel || "HOME"} ☰`}
             </span>
-
-            <Sparkles className="w-3.5 h-3.5 text-amber-500 transition-transform duration-200 group-hover:rotate-45 motion-reduce:transition-none" />
           </button>
 
           {/* Desktop-only Integrated Theme Toggle (flush rounded-r-full, zero gaps/seams) */}
@@ -454,12 +452,12 @@ export function MagazineNav() {
             aria-checked={!isLight}
             aria-label={isLight ? "Switch to Dark Mode" : "Switch to Light Mode"}
             title={isLight ? "Switch to Dark Mode" : "Switch to Light Mode"}
-            className={`group/theme relative inline-flex items-center justify-center h-full w-10 pr-0.5 rounded-r-full border-l-[1.5px] cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-indigo-600 dark:focus-visible:outline-amber-300 ${
+            className={`group/theme relative inline-flex items-center justify-center h-full w-10 pr-0.5 rounded-r-full border-l-[1.5px] cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[var(--brand-indigo)] dark:focus-visible:outline-[var(--brand-primary)] ${
               isOpen
-                ? "border-black/20 hover:bg-black/10 text-black"
+                ? "border-[#171717]/20 hover:bg-black/10 text-[#171717]"
                 : isLight
-                  ? "border-black/15 hover:bg-amber-100 text-amber-600"
-                  : "border-white/20 hover:bg-white/10 text-cyan-300"
+                  ? "border-[var(--divider)] hover:bg-[#FDE047]/35 text-[var(--highlight-text)]"
+                  : "border-[var(--divider)] hover:bg-white/10 text-[var(--brand-cyan)]"
             }`}
           >
             <span className="relative flex items-center justify-center w-4 h-4">

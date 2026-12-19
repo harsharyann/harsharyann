@@ -5,29 +5,59 @@
 
 @layer base {
   :root {
-    --bg-canvas: #ffffff;
-    --text-primary: #000000;
-    --text-secondary: #262626;
-    --text-muted: #525252;
-    --border-color: #000000;
-    --color-background: #faf8f3;
-    --color-foreground: #0f172a;
-    --color-border: rgba(15, 23, 42, 0.25);
-    --color-muted: #f1f5f9;
-    --color-primary: #4f46e5;
+    /* Official Brand Kit Tokens (Light Mode) */
+    --brand-primary: #FDE047;
+    --brand-indigo: #6366F1;
+    --brand-emerald: #10B981;
+    --brand-cyan: #06B6D4;
+    --brand-rose: #F472B6;
+    --brand-orange: #FB923C;
+
+    --background: #FAF8F3;
+    --surface: #FFFDFA;
+    --foreground: #171717;
+    --muted-foreground: #57534E;
+    --highlight-text: #854D0E;
+    --border: #171717;
+    --grid-color: #E7E5E4;
+    --divider: #D6D3D1;
+
+    /* Aliased legacy tokens mapped directly to Brand Kit */
+    --bg-canvas: var(--background);
+    --text-primary: var(--foreground);
+    --text-secondary: #292524;
+    --text-muted: var(--muted-foreground);
+    --border-color: var(--border);
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-border: var(--divider);
+    --color-muted: var(--grid-color);
+    --color-primary: var(--brand-indigo);
   }
 
+  .dark,
   html.dark {
-    --bg-canvas: #07080d;
-    --text-primary: #ffffff;
-    --text-secondary: #e4e4e7;
-    --text-muted: #a1a1aa;
-    --border-color: #ffffff;
-    --color-background: #0f121b;
-    --color-foreground: #f8fafc;
-    --color-border: rgba(255, 255, 255, 0.22);
-    --color-muted: #1e293b;
-    --color-primary: #818cf8;
+    /* Official Brand Kit Tokens (Dark Mode) */
+    --background: #0D0E15;
+    --surface: #191B26;
+    --foreground: #F5F5F4;
+    --muted-foreground: #B8BBC7;
+    --highlight-text: #FDE047;
+    --border: #E7E5E4;
+    --grid-color: #252733;
+    --divider: #353746;
+
+    /* Aliased legacy tokens mapped directly to Brand Kit */
+    --bg-canvas: var(--background);
+    --text-primary: var(--foreground);
+    --text-secondary: #E7E5E4;
+    --text-muted: var(--muted-foreground);
+    --border-color: var(--border);
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-border: var(--divider);
+    --color-muted: var(--grid-color);
+    --color-primary: var(--brand-indigo);
   }
 }
 
@@ -38,32 +68,32 @@
 html {
   scroll-behavior: smooth;
   background-color: transparent;
-  color: #000000;
+  color: var(--foreground);
   transition: color 0.25s ease;
 }
 
 html.dark {
   background-color: transparent;
-  color: #ffffff;
+  color: var(--foreground);
 }
 
 body {
   background-color: transparent;
-  color: var(--text-primary);
+  color: var(--foreground);
   font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   transition: background-color 0.25s ease, color 0.25s ease;
   overflow-x: hidden;
 }
 
 ::selection {
-  background-color: #4f46e5;
-  color: #ffffff;
+  background-color: var(--brand-primary);
+  color: #171717;
 }
 
 html.dark ::selection {
-  background-color: #6366f1;
-  color: #ffffff;
-  text-shadow: 0 0 6px rgba(255, 255, 255, 0.4);
+  background-color: var(--brand-indigo);
+  color: #F5F5F4;
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.35);
 }
 
 /* Clean Glassmorphic Canvas Backdrop */
@@ -314,18 +344,18 @@ html.dark .liquid-bento-card::before {
 
 /* Hand-Drawn Sketchbook Utility Classes */
 .sketch-box {
-  background: #ffffff;
-  border: 2px solid #000000;
-  box-shadow: 3px 3px 0 #000000;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  box-shadow: 3px 3px 0 var(--border);
   border-radius: 6px;
   transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
 }
 
 html.dark .sketch-box {
-  background: #0f1017;
-  border-color: rgba(255, 255, 255, 0.85);
-  color: #ffffff;
-  box-shadow: 3px 3px 0 rgba(255, 255, 255, 0.95);
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--foreground);
+  box-shadow: 3px 3px 0 var(--border);
 }
 
 .sketch-box-hover {
@@ -334,12 +364,12 @@ html.dark .sketch-box {
 
 .sketch-box-hover:hover {
   transform: translate(-3px, -3px);
-  box-shadow: 6px 6px 0 #000000;
+  box-shadow: 6px 6px 0 var(--border);
 }
 
 html.dark .sketch-box-hover:hover {
-  border-color: #818cf8;
-  box-shadow: 5px 5px 0 #6366f1, 5px 5px 18px rgba(99, 102, 241, 0.35);
+  border-color: var(--brand-indigo);
+  box-shadow: 5px 5px 0 var(--brand-indigo), 5px 5px 18px rgba(99, 102, 241, 0.35);
 }
 
 .sketch-stamp {
@@ -539,27 +569,28 @@ p {
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 7px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #ffffff;
-  border-left: 1px dashed rgba(0, 0, 0, 0.2);
+  background: var(--background);
+  border-left: 1px dashed var(--divider);
 }
 
 html.dark ::-webkit-scrollbar-track {
-  background: #07080d;
-  border-left: 1px dashed rgba(99, 102, 241, 0.25);
+  background: var(--background);
+  border-left: 1px dashed var(--grid-color);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #4f46e5;
+  background: var(--brand-indigo);
   border-radius: 4px;
 }
 
 html.dark ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
+  background: linear-gradient(180deg, var(--brand-indigo) 0%, var(--brand-cyan) 50%, var(--brand-rose) 100%);
   border-radius: 4px;
-  box-shadow: 0 0 10px rgba(168, 85, 247, 0.5);
+  box-shadow: 0 0 10px rgba(99, 102, 241, 0.45);
 }
 
 /* ── Interactive Doodle, Sticker & Section Tag Animations ── */
