@@ -146,44 +146,52 @@ export function SkillsTab({
           </button>
         </div>
 
-        {/* Embedded Section Titles Editor */}
-        <div className="pt-3 border-t-2 border-black/10 grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div>
-            <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-              Section Title (Live Site):
-            </label>
-            <input
-              type="text"
-              value={portfolio.personal?.skillsHeading ?? "TECHNICAL ARSENAL & CORE CAPABILITIES"}
-              onChange={(e) =>
-                setPortfolio((prev) => ({
-                  ...prev,
-                  personal: { ...prev.personal, skillsHeading: e.target.value },
-                }))
-              }
-              placeholder="TECHNICAL ARSENAL & CORE CAPABILITIES"
-              className={INK_INPUT_CLASS}
-            />
+        {/* Embedded Section Titles Editor + Live Stamp Preview */}
+        <div className="pt-3 border-t-2 border-black/10 space-y-3">
+          <div className="flex items-center gap-2.5 flex-wrap px-3.5 py-2.5 rounded-xl bg-[var(--background)]/75 border border-[var(--divider)]">
+            <span className="sketch-stamp font-black">CORE CAPABILITIES</span>
+            <span className="font-mono text-xs font-black uppercase text-[var(--muted-foreground)]">
+              {`// ${(portfolio.personal?.skillsHeading || "TECHNICAL ARSENAL").trim()}`}
+            </span>
           </div>
-          <div>
-            <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
-              Section Narrative Subtitle:
-            </label>
-            <input
-              type="text"
-              value={
-                portfolio.personal?.skillsSubtitle ??
-                "Engineered with mathematical precision, scalable systems architecture, and modern full-stack workflows."
-              }
-              onChange={(e) =>
-                setPortfolio((prev) => ({
-                  ...prev,
-                  personal: { ...prev.personal, skillsSubtitle: e.target.value },
-                }))
-              }
-              placeholder="Engineered with mathematical precision..."
-              className={INK_INPUT_CLASS}
-            />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
+                {"//"} Sub-Section Title (Live Site):
+              </label>
+              <input
+                type="text"
+                value={portfolio.personal?.skillsHeading ?? "TECHNICAL ARSENAL"}
+                onChange={(e) =>
+                  setPortfolio((prev) => ({
+                    ...prev,
+                    personal: { ...prev.personal, skillsHeading: e.target.value },
+                  }))
+                }
+                placeholder="TECHNICAL ARSENAL"
+                className={INK_INPUT_CLASS}
+              />
+            </div>
+            <div>
+              <label className="block font-mono text-[11px] font-bold text-stone-700 mb-1">
+                Section Narrative Subtitle:
+              </label>
+              <input
+                type="text"
+                value={
+                  portfolio.personal?.skillsSubtitle ??
+                  "Engineered with mathematical precision, scalable systems architecture, and modern full-stack workflows."
+                }
+                onChange={(e) =>
+                  setPortfolio((prev) => ({
+                    ...prev,
+                    personal: { ...prev.personal, skillsSubtitle: e.target.value },
+                  }))
+                }
+                placeholder="Engineered with mathematical precision..."
+                className={INK_INPUT_CLASS}
+              />
+            </div>
           </div>
         </div>
       </div>

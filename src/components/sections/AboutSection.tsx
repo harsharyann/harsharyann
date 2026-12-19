@@ -2053,38 +2053,20 @@ export function AboutSection({ id = "about" }: { id?: string }) {
             if (!expEyebrow && !expTitle && !expSubtitle) return null;
 
             return (
-              <div className="pb-5 border-b border-black/10 dark:border-white/10">
-                <div className="space-y-2">
-                  {expEyebrow && (
-                    <div
-                      className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full border font-mono text-[10px] font-black uppercase tracking-[0.18em] text-[#0e7490] dark:text-[#67e8f9]"
-                      style={{
-                        backgroundColor: "rgba(6, 182, 212, 0.1)",
-                        borderColor: "rgba(6, 182, 212, 0.42)",
-                      }}
-                    >
-                      <span
-                        className="w-1.5 h-1.5 rounded-full shrink-0 animate-pulse motion-reduce:animate-none"
-                        style={{ backgroundColor: "#06b6d4" }}
-                        aria-hidden="true"
-                      />
-                      <span>{expEyebrow}</span>
-                    </div>
-                  )}
-                  {expTitle && (
-                    <>
-                      <SketchSectionTitle
-                        as="h3"
-                        text={expTitle}
-                        accent="#06b6d4"
-                        fallbackAccent="#06b6d4"
-                        className="font-hero-heading text-2xl sm:text-4xl font-black uppercase tracking-tight text-black dark:text-white leading-none"
-                      />
-                      <SketchAccentUnderline accent="#06b6d4" fallbackAccent="#06b6d4" compact />
-                    </>
-                  )}
+              <div className="pb-4 border-b border-black/10 dark:border-white/10">
+                <div className="space-y-1.5">
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <span className="sketch-stamp font-black">
+                      {expEyebrow || "EXPERIENCE & CREDENTIALS"}
+                    </span>
+                    {expTitle && (
+                      <span className="font-mono text-xs font-black uppercase text-stone-500 dark:text-stone-400">
+                        {`// ${expTitle}`}
+                      </span>
+                    )}
+                  </div>
                   {expSubtitle && (
-                    <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 max-w-2xl leading-relaxed">
+                    <p className="text-xs sm:text-sm font-mono text-stone-600 dark:text-stone-400 max-w-2xl">
                       {expSubtitle}
                     </p>
                   )}
@@ -2111,8 +2093,8 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                 <div
                   ref={passRackRef}
                   onScroll={handlePassRackScroll}
-                  className={`flex flex-nowrap overflow-x-auto overflow-y-hidden overscroll-x-contain snap-x snap-mandatory gap-4 md:gap-7 lg:gap-8 px-5 md:px-4 -mx-4 md:mx-0 pb-5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden items-start scroll-smooth ${
-                    orderedJourneyStops.length <= 3 ? "lg:justify-center" : "justify-start"
+                  className={`flex flex-nowrap overflow-x-auto overflow-y-hidden overscroll-x-contain snap-x snap-mandatory gap-4 lg:gap-5 px-5 md:px-4 -mx-4 md:mx-0 pb-5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden items-start scroll-smooth ${
+                    orderedJourneyStops.length <= 4 ? "xl:justify-center" : "justify-start"
                   }`}
                   style={{ WebkitOverflowScrolling: "touch" }}
                 >
@@ -2147,13 +2129,13 @@ export function AboutSection({ id = "about" }: { id?: string }) {
                         className={`relative flex flex-col items-center snap-center shrink-0 ${
                           orderedJourneyStops.length === 1
                             ? "w-full max-w-[330px] mx-auto"
-                            : "w-[84vw] max-w-[310px] md:w-[300px]"
+                            : "w-[82vw] max-w-[296px] md:w-[272px] xl:w-[274px]"
                         }`}
                       >
                       {/* Open-Air Hanging Lanyard Pass — Preserved Physics & Flip with Clear Front-Face Readability */}
                       <LanyardBadge
-                        height="495px"
-                        cardWidth={268}
+                        height="490px"
+                        cardWidth={252}
                         strapLabel={exp.company.toUpperCase()}
                         strapText={`${(exp.type || "experience").toLowerCase()} · ${formattedPeriod}`}
                         strapColor={passStrapColor}

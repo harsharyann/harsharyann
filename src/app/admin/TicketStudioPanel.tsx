@@ -280,42 +280,52 @@ export function TicketStudioPanel({
           </div>
 
           {!isProjects && (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-dashed border-[var(--divider)]">
-              <div>
-                <label className="block font-mono text-[10px] font-bold uppercase text-[var(--muted-foreground)] mb-1">
-                  Laurels Pill Title
-                </label>
-                <input
-                  type="text"
-                  value={p.laurelsTitle ?? "LAURELS"}
-                  onChange={(e) => updatePersonal({ laurelsTitle: e.target.value })}
-                  placeholder="LAURELS"
-                  className={INK_INPUT_CLASS}
-                />
+            <div className="space-y-3 pt-2 border-t border-dashed border-[var(--divider)]">
+              <div className="flex items-center gap-2 flex-wrap px-3 py-2 rounded-xl bg-[var(--background)]/75 border border-[var(--divider)]">
+                <span className="sketch-stamp font-black">
+                  {(p.laurelsTitle || "LAURELS").trim()}
+                </span>
+                <span className="font-mono text-[11px] font-black uppercase text-[var(--muted-foreground)]">
+                  {`// ${(p.laurelsBadgeText || "HONORS & ACCOLADES").replace(/^\[|\]$/g, "").trim()}`}
+                </span>
               </div>
-              <div>
-                <label className="block font-mono text-[10px] font-bold uppercase text-[var(--muted-foreground)] mb-1">
-                  Laurels Bracket Tag
-                </label>
-                <input
-                  type="text"
-                  value={p.laurelsBadgeText ?? "[HONORS & ACCOLADES]"}
-                  onChange={(e) => updatePersonal({ laurelsBadgeText: e.target.value })}
-                  placeholder="[HONORS & ACCOLADES]"
-                  className={INK_INPUT_CLASS}
-                />
-              </div>
-              <div>
-                <label className="block font-mono text-[10px] font-bold uppercase text-[var(--muted-foreground)] mb-1">
-                  Laurels Subtitle
-                </label>
-                <input
-                  type="text"
-                  value={p.laurelsSubtitle ?? ""}
-                  onChange={(e) => updatePersonal({ laurelsSubtitle: e.target.value })}
-                  placeholder="Academic accolades, hackathons & papers..."
-                  className={INK_INPUT_CLASS}
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block font-mono text-[10px] font-bold uppercase text-[var(--muted-foreground)] mb-1">
+                    Laurels Stamp Badge
+                  </label>
+                  <input
+                    type="text"
+                    value={p.laurelsTitle ?? "LAURELS"}
+                    onChange={(e) => updatePersonal({ laurelsTitle: e.target.value })}
+                    placeholder="LAURELS"
+                    className={INK_INPUT_CLASS}
+                  />
+                </div>
+                <div>
+                  <label className="block font-mono text-[10px] font-bold uppercase text-[var(--muted-foreground)] mb-1">
+                    Laurels // Label
+                  </label>
+                  <input
+                    type="text"
+                    value={p.laurelsBadgeText ?? "HONORS & ACCOLADES"}
+                    onChange={(e) => updatePersonal({ laurelsBadgeText: e.target.value })}
+                    placeholder="HONORS & ACCOLADES"
+                    className={INK_INPUT_CLASS}
+                  />
+                </div>
+                <div>
+                  <label className="block font-mono text-[10px] font-bold uppercase text-[var(--muted-foreground)] mb-1">
+                    Laurels Subtitle
+                  </label>
+                  <input
+                    type="text"
+                    value={p.laurelsSubtitle ?? ""}
+                    onChange={(e) => updatePersonal({ laurelsSubtitle: e.target.value })}
+                    placeholder="Academic accolades, hackathons & papers..."
+                    className={INK_INPUT_CLASS}
+                  />
+                </div>
               </div>
             </div>
           )}

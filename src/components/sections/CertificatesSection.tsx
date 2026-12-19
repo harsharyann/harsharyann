@@ -447,27 +447,17 @@ export function CertificatesSection({ id = "certificates" }: { id?: string }) {
           className="pt-10 sm:pt-14 border-t border-dashed space-y-6"
           style={{ borderColor: isCrimson ? "rgba(255,255,255,0.22)" : "rgba(0,0,0,0.22)" }}
         >
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-black/15 dark:border-white/10">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-black/10 dark:border-white/10">
             <div className="space-y-1.5">
               <div className="flex items-center gap-2.5 flex-wrap">
-                <span
-                  className="px-3 py-0.5 rounded-full border-2 border-black dark:border-white font-mono text-[10.5px] font-black uppercase tracking-[0.14em]"
-                  style={{
-                    backgroundColor: sectionAccent,
-                    color: accentFg,
-                    boxShadow: isCrimson ? "2px 2px 0 #fff" : "2px 2px 0 #000",
-                  }}
-                >
-                  {p?.laurelsTitle || "LAURELS"}
+                <span className="sketch-stamp font-black">
+                  {(p?.laurelsTitle || "LAURELS").trim()}
                 </span>
-                <span
-                  className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em]"
-                  style={{ color: sectionAccent }}
-                >
-                  {p?.laurelsBadgeText || "[HONORS & ACCOLADES]"}
+                <span className="font-mono text-xs font-black uppercase text-stone-500 dark:text-stone-400">
+                  {`// ${(p?.laurelsBadgeText || "HONORS & ACCOLADES").replace(/^\[|\]$/g, "").trim()}`}
                 </span>
               </div>
-              <p className="text-xs font-mono text-stone-600 dark:text-stone-400">
+              <p className="text-xs sm:text-sm font-mono text-stone-600 dark:text-stone-400 max-w-2xl">
                 {p?.laurelsSubtitle ||
                   "Academic accolades, hackathon triumphs, research publications & technical literature."}
               </p>

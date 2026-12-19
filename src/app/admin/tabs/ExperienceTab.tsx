@@ -497,11 +497,23 @@ export function ExperienceTab({
           </span>
         </div>
 
-        {/* Sub-section Eyebrow, Heading & Subtitle */}
+        {/* Live Sub-Section Stamp Header Preview */}
+        <div className="flex items-center gap-2.5 flex-wrap px-3.5 py-2.5 rounded-xl bg-[var(--background)]/75 border border-[var(--divider)]">
+          <span className="sketch-stamp font-black">
+            {(portfolio.personal?.experienceEyebrow || "Experience & Credentials").trim()}
+          </span>
+          {(portfolio.personal?.experienceTitle || "WORK & JOURNEY").trim() && (
+            <span className="font-mono text-xs font-black uppercase text-[var(--muted-foreground)]">
+              {`// ${(portfolio.personal?.experienceTitle || "WORK & JOURNEY").trim()}`}
+            </span>
+          )}
+        </div>
+
+        {/* Sub-section Stamp Badge, // Title & Subtitle */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
             <label className="block font-mono text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-              Top Eyebrow Label (Leave blank to hide):
+              Stamp Badge Label:
             </label>
             <input
               type="text"
@@ -519,7 +531,7 @@ export function ExperienceTab({
 
           <div>
             <label className="block font-mono text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-              Sub-Section Title (About Page):
+              {"//"} Sub-Section Title:
             </label>
             <input
               type="text"
