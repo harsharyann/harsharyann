@@ -12,17 +12,6 @@ import {
 } from "@/components/ui/ticket-plate"
 import { INK_BUTTON_PRIMARY, INK_CARD_CLASS } from "./shared"
 
-const ACCENT_PRESETS = [
-  { label: "Indigo", hex: "#6366f1" },
-  { label: "Emerald", hex: "#10b981" },
-  { label: "Crimson", hex: "#d9241c" },
-  { label: "Amber", hex: "#f59e0b" },
-  { label: "Cyan", hex: "#0ea5e9" },
-  { label: "Rose", hex: "#f43f5e" },
-  { label: "Purple", hex: "#a855f7" },
-  { label: "Teal", hex: "#14b8a6" },
-]
-
 const SAMPLE_PROJECT: Project = {
   id: "sample-proj-01",
   title: "Neural Search & Document Studio",
@@ -97,12 +86,11 @@ export function TicketStudioPanel({
       ? "grid"
       : "vault"
 
-  const defaultAccent = isProjects
-    ? p.projectsChapterColor || "#6366f1"
-    : p.certificatesChapterColor || "#10b981"
-
-  const customAccent = isProjects ? p.projectsAccentColor || "" : p.certificatesAccentColor || ""
-  const effectiveAccent = (customAccent || defaultAccent).trim()
+  const effectiveAccent = (
+    isProjects
+      ? p.projectsChapterColor || "#6366f1"
+      : p.certificatesChapterColor || "#10b981"
+  ).trim()
 
   const showBarcode = true
   const showSplats = false
@@ -150,7 +138,7 @@ export function TicketStudioPanel({
             </span>
           </div>
           <p className="text-[11px] font-mono text-stone-500 dark:text-stone-400">
-            Configure layout, accent ink, and effects once — tickets automatically adapt to Light &amp; Dark mode on the live site.
+            Choose public layout mode once — tickets automatically adapt to Light &amp; Dark mode and follow the chapter color from <span className="font-bold text-stone-700 dark:text-stone-200">Socius</span>.
           </p>
         </div>
 
@@ -164,10 +152,10 @@ export function TicketStudioPanel({
         </button>
       </div>
 
-      {/* Controls Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {/* Controls Row */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         {/* 1. Layout Mode */}
-        <div className="space-y-1.5">
+        <div className="space-y-1.5 flex-1 max-w-md">
           <label className="block font-mono text-[10.5px] font-black uppercase tracking-wider text-stone-700 dark:text-stone-300">
             Public Layout Mode
           </label>
@@ -207,64 +195,15 @@ export function TicketStudioPanel({
           </div>
         </div>
 
-        {/* 2. Accent Ink */}
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between">
-            <label className="font-mono text-[10.5px] font-black uppercase tracking-wider text-stone-700 dark:text-stone-300">
-              Section Accent Ink
-            </label>
-            {customAccent && (
-              <button
-                type="button"
-                onClick={() =>
-                  updatePersonal(
-                    isProjects ? { projectsAccentColor: "" } : { certificatesAccentColor: "" },
-                  )
-                }
-                className="font-mono text-[9.5px] font-bold text-indigo-600 dark:text-indigo-400 underline cursor-pointer"
-              >
-                Reset to Chapter
-              </button>
-            )}
-          </div>
-          <div className="flex flex-wrap items-center gap-1.5">
-            {ACCENT_PRESETS.map((preset) => {
-              const active = effectiveAccent.toLowerCase() === preset.hex.toLowerCase()
-              return (
-                <button
-                  key={preset.hex}
-                  type="button"
-                  title={preset.label}
-                  onClick={() =>
-                    updatePersonal(
-                      isProjects
-                        ? { projectsAccentColor: preset.hex }
-                        : { certificatesAccentColor: preset.hex },
-                    )
-                  }
-                  className={`w-6 h-6 rounded-full border-2 cursor-pointer transition-transform ${
-                    active ? "scale-110 border-slate-900 dark:border-white ring-2 ring-offset-1 ring-indigo-500/40" : "border-black/25 dark:border-white/25 hover:scale-105"
-                  }`}
-                  style={{ backgroundColor: preset.hex }}
-                />
-              )
-            })}
-            <input
-              type="color"
-              aria-label="Custom section accent color"
-              value={effectiveAccent}
-              onChange={(e) =>
-                updatePersonal(
-                  isProjects
-                    ? { projectsAccentColor: e.target.value }
-                    : { certificatesAccentColor: e.target.value },
-                )
-              }
-              className="w-7 h-7 rounded-md border border-black/30 dark:border-white/25 cursor-pointer p-0 bg-transparent"
-            />
-          </div>
+        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-black/15 dark:border-white/15 bg-slate-50/80 dark:bg-white/[0.04] font-mono text-[10px] text-stone-600 dark:text-stone-300 shrink-0">
+          <span
+            className="w-3 h-3 rounded-full border border-black/20 dark:border-white/30 shrink-0"
+            style={{ backgroundColor: effectiveAccent }}
+          />
+          <span>
+            Accent synced from <span className="font-black text-stone-900 dark:text-white">Socius</span> ({effectiveAccent})
+          </span>
         </div>
-
       </div>
 
       {/* ── LIVE INTERACTIVE PREVIEW ── */}

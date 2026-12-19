@@ -78,7 +78,7 @@ export function CertificatesSection({ id = "certificates" }: { id?: string }) {
   const viewMode: "vault" | "grid" = p?.certificatesViewMode === "grid" ? "grid" : "vault"
   const effectiveStock = useEffectiveStock("auto")
   const isCrimson = effectiveStock === "crimson"
-  const sectionAccent = (p?.certificatesAccentColor || p?.certificatesChapterColor || "#10b981").trim()
+  const sectionAccent = (p?.certificatesChapterColor || "#10b981").trim()
   const accentFg = contrastInk(sectionAccent)
   const showBarcode = true
   const showSplats = false

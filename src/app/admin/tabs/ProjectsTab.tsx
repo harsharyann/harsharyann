@@ -15,6 +15,7 @@ import { Project, PortfolioData } from "@/data/portfolioData";
 import {
   ADMIN_PALETTE_COLORS,
   BaseTabProps,
+  ColorPickerField,
   INK_CARD_CLASS,
   INK_INPUT_CLASS,
   INK_BUTTON_PRIMARY,
@@ -255,7 +256,9 @@ export function ProjectsTab({ portfolio, setPortfolio, saveInstantly }: BaseTabP
           {(portfolio.projects || []).map((proj) => {
             const hex =
               ADMIN_PALETTE_COLORS.find((c) => c.id === proj.color)?.hex ||
-              (proj.color?.startsWith("#") ? proj.color : "#6366f1");
+              (proj.color?.startsWith("#")
+                ? proj.color
+                : (portfolio.personal?.projectsChapterColor || "#6366f1").trim());
 
             return (
               <div
@@ -436,37 +439,59 @@ export function ProjectsTab({ portfolio, setPortfolio, saveInstantly }: BaseTabP
               </div>
 
               {/* Color Theme Selector */}
-              <div className="p-3.5 rounded-2xl bg-[#faf7f0] border-[1.5px] border-black/20 space-y-2">
-                <div className="flex items-center justify-between">
-                  <label className="text-slate-800 font-bold text-xs flex items-center gap-1.5">
-                    <Palette className="w-3.5 h-3.5 text-indigo-600" />
-                    <span>Project Card Color Theme:</span>
+              <div className="p-3.5 rounded-2xl bg-[#faf7f0] dark:bg-white/[0.04] border-[1.5px] border-black/20 dark:border-white/15 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="text-slate-800 dark:text-slate-100 font-bold text-xs flex items-center gap-1.5">
+                    <Palette className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                    <span>Project Card Color:</span>
                   </label>
-                  <span className="text-[10px] font-mono font-black uppercase px-2 py-0.5 rounded-full bg-white border border-black/25 text-stone-800">
-                    {projectForm.color || "amber"}
-                  </span>
+                  {projectForm.color ? (
+                    <button
+                      type="button"
+                      onClick={() => setProjectForm({ ...projectForm, color: "" })}
+                      className="font-mono text-[10px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                    >
+                      Reset to Section Default
+                    </button>
+                  ) : (
+                    <span className="font-mono text-[9.5px] uppercase text-stone-500">
+                      Using Chapter Accent
+                    </span>
+                  )}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-1.5">
                   {ADMIN_PALETTE_COLORS.map((col) => {
-                    const isSelected = (projectForm.color || "amber").toLowerCase() === col.id;
+                    const current = (projectForm.color || "").toLowerCase().trim();
+                    const isSelected = current === col.id || current === col.hex.toLowerCase();
                     return (
                       <button
                         key={col.id}
                         type="button"
-                        onClick={() => setProjectForm({ ...projectForm, color: col.id })}
-                        className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono font-bold border-2 transition-all cursor-pointer ${
+                        onClick={() => setProjectForm({ ...projectForm, color: col.hex })}
+                        className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] font-mono font-bold border-2 transition-all cursor-pointer ${
                           isSelected
                             ? "bg-indigo-600 text-white border-indigo-600 shadow-xs scale-105"
                             : "bg-white dark:bg-white/[0.06] text-stone-800 dark:text-stone-200 border-black/20 dark:border-white/20 hover:border-indigo-400"
                         }`}
                       >
-                        <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: col.hex }} />
+                        <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: col.hex }} />
                         <span>{col.name}</span>
                       </button>
                     );
                   })}
                 </div>
+
+                <ColorPickerField
+                  label="Custom Color (Optional)"
+                  value={
+                    ADMIN_PALETTE_COLORS.find((c) => c.id === projectForm.color)?.hex ||
+                    (projectForm.color?.startsWith("#") ? projectForm.color : "") ||
+                    portfolio.personal?.projectsChapterColor ||
+                    "#6366f1"
+                  }
+                  onChange={(hex) => setProjectForm({ ...projectForm, color: hex })}
+                />
               </div>
 
               {/* GitHub Repo URL & Live Demo URL */}

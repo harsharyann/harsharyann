@@ -170,8 +170,8 @@ export function FluidBackground() {
     const p = portfolio?.personal;
     const map: Record<string, string> = {
       about: (p?.aboutChapterColor || "").trim() || "#f59e0b",
-      projects: (p?.projectsChapterColor || p?.projectsAccentColor || "").trim() || "#6366f1",
-      certificates: (p?.certificatesChapterColor || p?.certificatesAccentColor || "").trim() || "#10b981",
+      projects: (p?.projectsChapterColor || "").trim() || "#6366f1",
+      certificates: (p?.certificatesChapterColor || "").trim() || "#10b981",
       contact: (p?.contactChapterColor || "").trim() || "#f43f5e",
     };
     (portfolio?.customSections || []).forEach((sec) => {

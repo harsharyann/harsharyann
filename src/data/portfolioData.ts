@@ -37,6 +37,7 @@ export interface LaurelItem {
   issuerOrPublisher: string;
   date: string;
   roleOrAward?: string;
+  rank?: string;
   link?: string;
   description: string;
   badge?: string;
@@ -348,14 +349,12 @@ export interface PortfolioData {
     projectsHeading?: string;
     projectsSubtitle?: string;
     projectsViewMode?: "deck" | "grid";
-    projectsAccentColor?: string;
     projectsShowSplats?: boolean;
     projectsShowBarcode?: boolean;
     projectsTilt?: number;
     certificatesHeading?: string;
     certificatesSubtitle?: string;
     certificatesViewMode?: "vault" | "grid";
-    certificatesAccentColor?: string;
     certificatesShowSplats?: boolean;
     certificatesShowBarcode?: boolean;
     certificatesTilt?: number;

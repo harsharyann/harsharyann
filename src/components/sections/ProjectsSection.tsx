@@ -119,7 +119,7 @@ export function ProjectsSection({ id = "projects" }: { id?: string }) {
   const viewMode: "deck" | "grid" = p?.projectsViewMode === "grid" ? "grid" : "deck"
   const effectiveStock = useEffectiveStock("auto")
   const isCrimson = effectiveStock === "crimson"
-  const sectionAccent = (p?.projectsAccentColor || p?.projectsChapterColor || "#6366f1").trim()
+  const sectionAccent = (p?.projectsChapterColor || "#6366f1").trim()
   const accentFg = contrastInk(sectionAccent)
   const showBarcode = true
   const showSplats = false

@@ -97,6 +97,7 @@ export function CertificatesTab({
     badge: "",
     description: "",
     roleOrAward: "",
+    rank: "",
     link: "",
     color: "amber",
     isVisible: true,
@@ -367,7 +368,6 @@ export function CertificatesTab({
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {(portfolio.certificates || []).map((cert, cIdx) => {
               const sectionAccent = (
-                portfolio.personal?.certificatesAccentColor ||
                 portfolio.personal?.certificatesChapterColor ||
                 "#10b981"
               ).trim();
@@ -619,9 +619,11 @@ export function CertificatesTab({
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-1.5 text-[10px] font-mono text-stone-500">
+                      <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono text-stone-500">
                         <span>{item.date}</span>
                         {item.badge && <span className="px-2 py-0.5 rounded-full bg-[#faf7f0] border border-black/20 text-stone-800 font-bold">{item.badge}</span>}
+                        {item.roleOrAward && <span className="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-300 text-amber-900 font-bold">{item.roleOrAward}</span>}
+                        {item.rank && <span className="px-2 py-0.5 rounded-full bg-sky-50 border border-sky-300 text-sky-900 font-bold">#{item.rank}</span>}
                       </div>
 
                       <h4 className="font-['Space_Grotesk'] font-black text-sm text-stone-900 leading-snug uppercase">
@@ -835,7 +837,6 @@ export function CertificatesTab({
                   label="Custom Color (Optional)"
                   value={
                     certForm.color ||
-                    portfolio.personal?.certificatesAccentColor ||
                     portfolio.personal?.certificatesChapterColor ||
                     "#10b981"
                   }
@@ -972,26 +973,39 @@ export function CertificatesTab({
                 </div>
 
                 <div>
-                  <label className="block text-stone-800 font-bold mb-1">Role or Award Rank:</label>
+                  <label className="block text-stone-800 font-bold mb-1">Position / Award (Podium):</label>
                   <input
                     type="text"
                     value={laurelForm.roleOrAward || ""}
                     onChange={(e) => setLaurelForm({ ...laurelForm, roleOrAward: e.target.value })}
-                    placeholder="e.g. Winner / First Author"
+                    placeholder="e.g. 1st Position / Winner / First Author"
                     className={INK_INPUT_CLASS}
                   />
                 </div>
               </div>
 
-              <div>
-                <label className="block text-stone-800 font-bold mb-1">Link URL (Optional):</label>
-                <input
-                  type="text"
-                  value={laurelForm.link || ""}
-                  onChange={(e) => setLaurelForm({ ...laurelForm, link: e.target.value })}
-                  placeholder="https://..."
-                  className={INK_INPUT_CLASS}
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-stone-800 font-bold mb-1">Rank / AIR (Separate from 1st/2nd/3rd):</label>
+                  <input
+                    type="text"
+                    value={laurelForm.rank || ""}
+                    onChange={(e) => setLaurelForm({ ...laurelForm, rank: e.target.value })}
+                    placeholder="e.g. AIR 12 / Rank #4 / Top 1%"
+                    className={INK_INPUT_CLASS}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-stone-800 font-bold mb-1">Link URL (Optional):</label>
+                  <input
+                    type="text"
+                    value={laurelForm.link || ""}
+                    onChange={(e) => setLaurelForm({ ...laurelForm, link: e.target.value })}
+                    placeholder="https://..."
+                    className={INK_INPUT_CLASS}
+                  />
+                </div>
               </div>
 
               <div>
