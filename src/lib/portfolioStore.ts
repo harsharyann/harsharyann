@@ -1,8 +1,12 @@
 import fs from "fs";
 import path from "path";
 import os from "os";
+import { cacheTag, cacheLife } from "next/cache";
 import { portfolioData, PortfolioData } from "@/data/portfolioData";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
+import { sanitizePortfolioForPublic } from "@/lib/seo";
+
+export const PORTFOLIO_CACHE_TAG = "portfolio-data";
 
 export interface ContactMessage {
   id: string;
@@ -42,7 +46,10 @@ export function getVerifiedLocalResumeUrl(rawUrl?: string | null): string | null
   return null;
 }
 
-export async function getFreshPortfolioData(): Promise<PortfolioData> {
+export async function fetchAuthoritativePortfolio(): Promise<{
+  data: PortfolioData;
+  source: "supabase" | "local";
+}> {
   if (isSupabaseConfigured && supabase) {
     try {
       const { data, error } = await supabase
@@ -60,14 +67,48 @@ export async function getFreshPortfolioData(): Promise<PortfolioData> {
           },
         };
         memoryPortfolioCache = mergedData;
-        return mergedData;
+        return { data: mergedData, source: "supabase" };
+      }
+      if (error) {
+        console.warn("Supabase fetch error, falling back to local store:", error.message);
       }
     } catch (sbErr) {
       console.warn("Supabase SSR fetch notice, falling back:", sbErr);
     }
   }
 
-  return getStoredPortfolioData();
+  return { data: getStoredPortfolioData(), source: "local" };
+}
+
+export async function getFreshPortfolioData(): Promise<PortfolioData> {
+  const result = await fetchAuthoritativePortfolio();
+  return result.data;
+}
+
+/**
+ * Tagged, server-cached authoritative public portfolio snapshot for SSR,
+ * `generateMetadata()`, and JSON-LD.
+ * - Instantly invalidated on every Admin save/reset via `revalidateTag(PORTFOLIO_CACHE_TAG, { expire: 0 })`.
+ * - Shortens cache lifetime automatically if Supabase had a transient error so it self-heals fast.
+ */
+export async function getCachedPublicPortfolio(): Promise<PortfolioData> {
+  "use cache";
+  cacheTag(PORTFOLIO_CACHE_TAG);
+  const { data, source } = await fetchAuthoritativePortfolio();
+  if (source === "supabase") {
+    cacheLife({
+      stale: 60,
+      revalidate: 300,
+      expire: 3600,
+    });
+  } else {
+    cacheLife({
+      stale: 5,
+      revalidate: 10,
+      expire: 30,
+    });
+  }
+  return sanitizePortfolioForPublic(data);
 }
 
 export function getStoredPortfolioData(): PortfolioData {

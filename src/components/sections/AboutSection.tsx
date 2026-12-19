@@ -32,6 +32,7 @@ import {
 import { SocialPlatformIcon } from "@/components/SocialIcons"
 import { resolveVisibleSocialLinks } from "@/lib/socialLinks"
 import { usePhotoPalette, hexToRgba } from "@/lib/colorExtractor"
+import { resolveSyncedQuickStats } from "@/lib/portfolioStats"
 
 /**
  * Handcrafted Bespoke Doodle #1 — The Thinker's Spark
@@ -703,7 +704,8 @@ export function getSkillGroupTheme(group: { color?: string } | undefined, idx: n
 
 export function AboutSection({ id = "about" }: { id?: string }) {
   const { data: portfolio } = usePortfolio()
-  const { personal, skills, quickStats, experiences, socialLinks } = portfolio
+  const { personal, skills, experiences, socialLinks } = portfolio
+  const quickStats = resolveSyncedQuickStats(portfolio)
 
   const aboutPhotoCandidates = React.useMemo(
     () => buildPhotoFallbackChain(personal?.aboutPhotoUrl, personal?.coverPhotoUrl),
@@ -1699,7 +1701,8 @@ export function AboutSection({ id = "about" }: { id?: string }) {
             </div>
           </div>
 
-          {/* Quick Stats Grid (Colourful Sketchbook Sticker Cards) */}
+          {/* Quick Stats Grid (Colourful Sketchbook Sticker Cards — Dynamically Synced) */}
+          {quickStats.length > 0 && (
           <div className="space-y-3 pt-3">
             <div>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-mono text-[10px] sm:text-[11px] font-black uppercase tracking-wider shadow-[2px_2px_0_#f59e0b] -rotate-1 select-none">
@@ -1762,6 +1765,7 @@ export function AboutSection({ id = "about" }: { id?: string }) {
               })}
             </div>
           </div>
+          )}
         </div>
       </div>
 

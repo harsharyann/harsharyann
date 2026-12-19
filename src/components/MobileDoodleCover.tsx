@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { Lock, Zap, Star, Send, FileText } from "lucide-react";
+import { Zap, Star, Send, FileText } from "lucide-react";
 import { SocialPlatformIcon } from "./SocialIcons";
 import { resolveVisibleSocialLinks } from "@/lib/socialLinks";
 import { ThemeToggle } from "./ThemeToggle";
@@ -327,17 +327,6 @@ export function MobileDoodleCover({
               <SocialPlatformIcon platform={item.platform} className="w-3.5 h-3.5 min-[380px]:w-4 min-[380px]:h-4" />
             </a>
           ))}
-
-          <a
-            href="/admin"
-            aria-label="Admin Control Center"
-            title="Admin Control Center"
-            className={`${
-              isPreview ? "w-8 h-8" : "w-8 h-8 min-[380px]:w-9 min-[380px]:h-9"
-            } rounded-full border-[1.5px] border-black dark:border-white/80 bg-[#fffdf8] dark:bg-stone-900 text-stone-700 dark:text-stone-300 flex items-center justify-center shadow-[2.5px_2.5px_0_#000] dark:shadow-[2.5px_2.5px_0_#fff] active:translate-y-0.5 transition-all`}
-          >
-            <Lock className="w-3.5 h-3.5 min-[380px]:w-4 min-[380px]:h-4" />
-          </a>
         </div>
       </header>
 

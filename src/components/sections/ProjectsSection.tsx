@@ -277,7 +277,7 @@ export function ProjectsSection({ id = "projects" }: { id?: string }) {
               No Projects Published Yet
             </h3>
             <p className="text-xs font-mono opacity-70 leading-relaxed">
-              Projects added through the Socius Admin Console will be engraved and issued here as numbered die-cut tickets automatically.
+              No projects are currently listed here. New engineering builds and case studies will be published soon.
             </p>
           </div>
           {showBarcode && (

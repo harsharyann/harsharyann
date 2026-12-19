@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
-import { getStoredPortfolioData, saveStoredPortfolioData, resetStoredPortfolioData } from "@/lib/portfolioStore";
+import { revalidatePath, revalidateTag } from "next/cache";
+import {
+  PORTFOLIO_CACHE_TAG,
+  getStoredPortfolioData,
+  saveStoredPortfolioData,
+  resetStoredPortfolioData,
+} from "@/lib/portfolioStore";
 import { isAuthenticated } from "@/lib/auth";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { portfolioData, PortfolioData } from "@/data/portfolioData";
@@ -141,9 +146,12 @@ export async function POST(req: Request) {
       })();
     }
 
-    // Revalidate homepage path cleanly without nuking the entire root layout tree
+    // Immediately invalidate tagged SSR cache & public routes so crawlers & visitors see updates instantly
     try {
+      revalidateTag(PORTFOLIO_CACHE_TAG, { expire: 0 });
       revalidatePath("/");
+      revalidatePath("/sitemap.xml");
+      revalidatePath("/robots.txt");
     } catch {}
 
     // Return compact ACK (never echo multi-MB base64 payload back on every save)
@@ -193,7 +201,10 @@ export async function PUT() {
   }
 
   try {
+    revalidateTag(PORTFOLIO_CACHE_TAG, { expire: 0 });
     revalidatePath("/", "layout");
+    revalidatePath("/sitemap.xml");
+    revalidatePath("/robots.txt");
     revalidatePath("/admin");
   } catch {}
 

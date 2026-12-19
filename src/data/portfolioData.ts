@@ -643,42 +643,30 @@ export const portfolioData: PortfolioData = {
   },
 
   socialLinks: {
-    github: "https://github.com",
-    linkedin: "https://linkedin.com",
-    kaggle: "https://kaggle.com",
-    leetcode: "https://leetcode.com",
+    github: "",
+    linkedin: "",
+    kaggle: "",
+    leetcode: "",
     email: "mailto:harsharyan@outlook.com",
   },
 
-  quickStats: [
-    { value: "AI & DS", label: "Specialization", sublabel: "Machine Learning & Analytics", tag: "SPECIALTY", icon: "✨", color: "amber" },
-    { value: "6+", label: "Python & ML Projects", sublabel: "Hands-on implementations", tag: "PROJECTS", icon: "⚡", color: "emerald" },
-    { value: "5+", label: "Certifications", sublabel: "Courses & Hackathons", tag: "HONORS", icon: "🏆", color: "cyan" },
-    { value: "150+", label: "Coding Problems", sublabel: "Python, DSA & Logic building", tag: "SOLVED", icon: "🔥", color: "rose" },
-  ],
+  quickStats: [],
 
   education: {
-    institution: "Department of Computer Science & Engineering",
-    degree: "Computer Science & Engineering (Artificial Intelligence & Data Science)",
-    duration: "2025 — 2029",
-    status: "Active Academic Program",
-    score: "Active Semesters",
-    courses: [
-      "Programming in Python & C",
-      "Calculus & Linear Algebra",
-      "Discrete Mathematics",
-      "Basic Electronics & Logic Design",
-      "Engineering Physics",
-      "Introduction to Data Analysis",
-    ],
+    institution: "",
+    degree: "",
+    duration: "",
+    status: "",
+    score: "",
+    courses: [],
   },
 
   schooling: {
-    institution: "Higher Secondary School / Junior College",
-    board: "CBSE / State Board",
-    stream: "Science (Physics, Chemistry, Mathematics & Computer Science)",
-    year: "Completed 2025",
-    percentage: "90%+",
+    institution: "",
+    board: "",
+    stream: "",
+    year: "",
+    percentage: "",
   },
 
   projectCategories: [],

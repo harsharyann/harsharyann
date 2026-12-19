@@ -3,6 +3,43 @@ import { formatGoogleDriveImageUrl } from "@/lib/googleDrive";
 
 const DEFAULT_SITE_URL = "https://harsharyann.me";
 
+const PLACEHOLDER_SOCIAL_HOSTS = new Set([
+  "github.com",
+  "www.github.com",
+  "linkedin.com",
+  "www.linkedin.com",
+  "kaggle.com",
+  "www.kaggle.com",
+  "leetcode.com",
+  "www.leetcode.com",
+  "twitter.com",
+  "www.twitter.com",
+  "x.com",
+  "www.x.com",
+  "instagram.com",
+  "www.instagram.com",
+]);
+
+/**
+ * Returns true if a URL is merely a generic root homepage placeholder
+ * (e.g. "https://github.com" or "https://linkedin.com/") without an actual profile path.
+ */
+export function isPlaceholderProfileUrl(rawUrl?: string | null): boolean {
+  const trimmed = (rawUrl || "").trim();
+  if (!trimmed) return true;
+  try {
+    const parsed = new URL(trimmed);
+    const host = parsed.hostname.toLowerCase();
+    const cleanPath = parsed.pathname.replace(/\/+$/, "");
+    if (PLACEHOLDER_SOCIAL_HOSTS.has(host) && !cleanPath) {
+      return true;
+    }
+    return false;
+  } catch {
+    return true;
+  }
+}
+
 export function getSiteUrl(): string {
   return (process.env.NEXT_PUBLIC_SITE_URL || DEFAULT_SITE_URL).replace(/\/+$/, "");
 }

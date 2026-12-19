@@ -1047,7 +1047,7 @@ export function PolaroidCertificateCarousel({
             No Certificates Added Yet
           </h4>
           <p className="text-xs text-stone-500 dark:text-stone-400 max-w-md mx-auto">
-            Certificates and credentials added through the Socius Admin Console will appear here automatically.
+            Verified certificates and credentials will appear here once published.
           </p>
         </div>
       </div>

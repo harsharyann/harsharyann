@@ -7,10 +7,15 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import { PortfolioProvider } from "@/context/PortfolioContext";
 import { ServerPortfolioHydrator } from "@/components/ServerPortfolioHydrator";
 import { FluidBackground } from "@/components/FluidBackground";
-import { getStoredPortfolioData, getVerifiedLocalResumeUrl } from "@/lib/portfolioStore";
+import { getCachedPublicPortfolio, getVerifiedLocalResumeUrl } from "@/lib/portfolioStore";
 import { PortfolioData, Project } from "@/data/portfolioData";
 import { formatGoogleDriveImageUrl } from "@/lib/googleDrive";
-import { getSiteUrl, resolveSeoImageUrl, safeJsonLdStringify, sanitizePortfolioForPublic } from "@/lib/seo";
+import {
+  getSiteUrl,
+  isPlaceholderProfileUrl,
+  resolveSeoImageUrl,
+  safeJsonLdStringify,
+} from "@/lib/seo";
 
 const siteUrl = getSiteUrl();
 
@@ -29,12 +34,19 @@ export const viewport: Viewport = {
  * Automatically updates whenever user modifies personal info, projects, skills or headline in Admin!
  */
 export async function generateMetadata(): Promise<Metadata> {
-  const data: PortfolioData = sanitizePortfolioForPublic(getStoredPortfolioData());
+  const data: PortfolioData = await getCachedPublicPortfolio();
   const personal = data.personal || {};
   const name = personal.name?.trim() || "Harsh Aryan";
-  const role = (personal.role || personal.currentWork || "AI & Data Science Developer").trim();
-  const headline = (personal.headline || personal.bio || "Exploring Data Science, Machine Learning Foundations & Scientific Computing.").slice(0, 160).trim();
-  const college = personal.college?.trim() || "IIT Madras";
+  const role = (personal.aboutCurrentWork || personal.role || personal.currentWork || "Data Science & AI").trim();
+  const college = (personal.aboutWorkPlace || personal.college || "IIT Madras").trim();
+  const headline = (
+    personal.desktopHeadline ||
+    personal.headline ||
+    personal.bio ||
+    ""
+  )
+    .slice(0, 160)
+    .trim();
   const rawOgPhoto =
     personal.coverPhotoUrl ||
     personal.desktopPhotoUrl ||
@@ -44,7 +56,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const photoUrl = rawOgPhoto.startsWith("data:")
     ? "/app-logo.png"
     : formatGoogleDriveImageUrl(rawOgPhoto) || "/app-logo.png";
-  const seoTitle = `${name} — Data Science, AI & Machine Learning`;
+  const seoTitle = role ? `${name} — ${role}${college && !role.toLowerCase().includes(college.toLowerCase()) ? ` @ ${college}` : ""}` : name;
 
   // Dynamic SEO keywords extracted from user's current projects, skills & technologies
   const skillNames = (data.skills || []).flatMap((g) => g.items || []);
@@ -143,20 +155,20 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const initialPortfolioData: PortfolioData = sanitizePortfolioForPublic(getStoredPortfolioData());
+  const initialPortfolioData: PortfolioData = await getCachedPublicPortfolio();
   const initialVerifiedLocalResumeUrl = getVerifiedLocalResumeUrl(
     initialPortfolioData?.personal?.resumeUrl
   );
   const personal = initialPortfolioData.personal || {};
   const name = personal.name?.trim() || "Harsh Aryan";
-  const role = (personal.role || personal.currentWork || "Teaching Assistant & AI Developer").trim();
-  const college = personal.college?.trim() || "IIT Madras";
-  const bio = personal.bio || personal.headline || "Machine Learning & Scientific Computing Developer.";
+  const role = (personal.role || personal.currentWork || "").trim();
+  const college = (personal.college || personal.aboutWorkPlace || "").trim();
+  const bio = personal.bio || personal.headline || "";
   const headline = personal.headline || bio;
   const photoUrl = resolveSeoImageUrl(
     personal.desktopPhotoUrl || personal.aboutPhotoUrl || personal.coverPhotoUrl,
@@ -166,10 +178,22 @@ export default function RootLayout({
   const allSkills = (initialPortfolioData.skills || []).flatMap((g) => g.items || []);
   const sameAsList = [
     ...Object.entries(initialPortfolioData.socialLinks || {})
-      .filter(([key, val]) => key !== "customLinks" && typeof val === "string" && val.startsWith("http"))
+      .filter(
+        ([key, val]) =>
+          key !== "customLinks" &&
+          typeof val === "string" &&
+          val.startsWith("http") &&
+          !isPlaceholderProfileUrl(val)
+      )
       .map(([, val]) => val as string),
     ...(initialPortfolioData.socialLinks?.customLinks || [])
-      .filter((item) => item?.isVisible !== false && typeof item?.url === "string" && item.url.startsWith("http"))
+      .filter(
+        (item) =>
+          item?.isVisible !== false &&
+          typeof item?.url === "string" &&
+          item.url.startsWith("http") &&
+          !isPlaceholderProfileUrl(item.url)
+      )
       .map((item) => item.url),
   ];
 
@@ -180,15 +204,15 @@ export default function RootLayout({
         "@type": "Person",
         "@id": `${siteUrl}/#person`,
         name,
-        jobTitle: role,
-        worksFor: {
-          "@type": "CollegeOrUniversity",
-          name: college,
-        },
-        affiliation: {
-          "@type": "CollegeOrUniversity",
-          name: college,
-        },
+        ...(role ? { jobTitle: role } : {}),
+        ...(college
+          ? {
+              affiliation: {
+                "@type": "CollegeOrUniversity",
+                name: college,
+              },
+            }
+          : {}),
         description: bio,
         image: photoUrl,
         email: personal.email ? `mailto:${personal.email}` : undefined,

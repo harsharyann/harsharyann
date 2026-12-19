@@ -3,7 +3,7 @@
 import * as React from "react"
 import Image from "next/image"
 import { useRouter } from "next/navigation"
-import { Lock, FileText } from "lucide-react"
+import { FileText } from "lucide-react"
 import { useTheme } from "./ThemeProvider"
 import { ThemeToggle } from "./ThemeToggle"
 import { usePortfolio } from "@/context/PortfolioContext"
@@ -1096,9 +1096,6 @@ export function DoodleCrewCover({
                   <SocialPlatformIcon platform={item.platform} className="w-4 h-4" />
                 </a>
               ))}
-              <a href="/admin" className="dcf-social-link is-admin" title="Admin Control Center (Locked)" aria-label="Admin Control Center">
-                <Lock className="w-4 h-4" />
-              </a>
             </div>
           </div>
         </div>

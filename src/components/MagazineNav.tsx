@@ -420,16 +420,16 @@ export function MagazineNav() {
 
         {/* ── COMBINED FLOATING PILL: MENU BUTTON + INTEGRATED DESKTOP THEME TOGGLE ── */}
         <div
-          className={`inline-flex items-center rounded-full border-2 overflow-hidden transition-all duration-200 select-none hover:-translate-y-0.5 ${
+          className={`inline-flex items-stretch h-10 rounded-full border-2 transform-gpu transition-[background-color,border-color,box-shadow] duration-200 select-none ${
             isOpen
               ? "bg-amber-300 text-black border-black shadow-[3.5px_3.5px_0_#000] dark:bg-amber-400 dark:text-black dark:border-black dark:shadow-[3.5px_3.5px_0_#f59e0b]"
-              : "bg-white/90 dark:bg-stone-900/90 text-black dark:text-white border-black dark:border-white shadow-[3.5px_3.5px_0_#000] dark:shadow-[3.5px_3.5px_0_#fff]"
+              : "bg-white dark:bg-stone-900 text-black dark:text-white border-black dark:border-white shadow-[3.5px_3.5px_0_#000] dark:shadow-[3.5px_3.5px_0_#fff]"
           }`}
         >
           <button
             type="button"
             onClick={() => setIsOpen(!isOpen)}
-            className="group relative inline-flex items-center gap-2.5 font-mono text-xs font-black uppercase pl-4 pr-3 py-2.5 cursor-pointer transition-colors hover:bg-black/5 dark:hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-indigo-600 dark:focus-visible:outline-amber-300"
+            className="group relative inline-flex items-center gap-2.5 h-full rounded-l-full font-mono text-xs font-black uppercase pl-4 pr-3 cursor-pointer transition-colors duration-150 hover:bg-black/5 dark:hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-indigo-600 dark:focus-visible:outline-amber-300"
             aria-label="Toggle Menu"
             aria-expanded={isOpen}
           >
@@ -439,22 +439,14 @@ export function MagazineNav() {
               style={{ backgroundColor: activePage?.accentHex || "#f59e0b" }}
             />
 
-            <span className="tracking-wide">
+            <span className="tracking-wide leading-none">
               {isOpen ? "CLOSE ✕" : `${activePage?.shortLabel || "HOME"} ☰`}
             </span>
 
-            <Sparkles className="w-3.5 h-3.5 text-amber-500 group-hover:rotate-45 transition-transform motion-reduce:transition-none" />
+            <Sparkles className="w-3.5 h-3.5 text-amber-500 transition-transform duration-200 group-hover:rotate-45 motion-reduce:transition-none" />
           </button>
 
-          {/* Subtle Divider */}
-          <span
-            aria-hidden="true"
-            className={`w-[1.5px] h-5 shrink-0 ${
-              isOpen ? "bg-black/25" : "bg-black/15 dark:bg-white/20"
-            }`}
-          />
-
-          {/* Desktop-only Integrated Theme Toggle */}
+          {/* Desktop-only Integrated Theme Toggle (flush rounded-r-full, zero gaps/seams) */}
           <button
             type="button"
             onClick={toggleTheme}
@@ -462,19 +454,32 @@ export function MagazineNav() {
             aria-checked={!isLight}
             aria-label={isLight ? "Switch to Dark Mode" : "Switch to Light Mode"}
             title={isLight ? "Switch to Dark Mode" : "Switch to Light Mode"}
-            className={`inline-flex items-center justify-center w-10 h-9 pr-1 cursor-pointer transition-all duration-150 active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-indigo-600 dark:focus-visible:outline-amber-300 ${
+            className={`group/theme relative inline-flex items-center justify-center h-full w-10 pr-0.5 rounded-r-full border-l-[1.5px] cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-indigo-600 dark:focus-visible:outline-amber-300 ${
               isOpen
-                ? "hover:bg-black/10 text-black"
+                ? "border-black/20 hover:bg-black/10 text-black"
                 : isLight
-                  ? "hover:bg-amber-100 text-amber-600"
-                  : "hover:bg-white/10 text-cyan-300"
+                  ? "border-black/15 hover:bg-amber-100 text-amber-600"
+                  : "border-white/20 hover:bg-white/10 text-cyan-300"
             }`}
           >
-            {isLight ? (
-              <Sun className="w-4 h-4 stroke-[2.4]" aria-hidden="true" />
-            ) : (
-              <Moon className="w-4 h-4 stroke-[2.4]" aria-hidden="true" />
-            )}
+            <span className="relative flex items-center justify-center w-4 h-4">
+              <Sun
+                aria-hidden="true"
+                className={`absolute w-4 h-4 stroke-[2.4] transition-all duration-250 ease-out motion-reduce:transition-none ${
+                  isLight
+                    ? "opacity-100 rotate-0 scale-100 group-hover/theme:rotate-45"
+                    : "opacity-0 -rotate-90 scale-50"
+                }`}
+              />
+              <Moon
+                aria-hidden="true"
+                className={`absolute w-4 h-4 stroke-[2.4] transition-all duration-250 ease-out motion-reduce:transition-none ${
+                  !isLight
+                    ? "opacity-100 rotate-0 scale-100 group-hover/theme:-rotate-12"
+                    : "opacity-0 rotate-90 scale-50"
+                }`}
+              />
+            </span>
           </button>
         </div>
       </div>

@@ -1,17 +1,19 @@
 import { connection } from "next/server";
-import { getFreshPortfolioData, getVerifiedLocalResumeUrl } from "@/lib/portfolioStore";
+import {
+  getCachedPublicPortfolio,
+  getFreshPortfolioData,
+  getVerifiedLocalResumeUrl,
+} from "@/lib/portfolioStore";
 import { isAuthenticated } from "@/lib/auth";
-import { sanitizePortfolioForPublic } from "@/lib/seo";
 import { PortfolioHydrateBridge } from "./PortfolioHydrateBridge";
 
 export async function ServerPortfolioHydrator() {
   await connection();
-  const [freshData, authed] = await Promise.all([
-    getFreshPortfolioData(),
-    isAuthenticated(),
-  ]);
-  const payload = authed ? freshData : sanitizePortfolioForPublic(freshData);
-  const verifiedLocalResumeUrl = getVerifiedLocalResumeUrl(freshData?.personal?.resumeUrl);
+  const authed = await isAuthenticated();
+  const payload = authed
+    ? await getFreshPortfolioData()
+    : await getCachedPublicPortfolio();
+  const verifiedLocalResumeUrl = getVerifiedLocalResumeUrl(payload?.personal?.resumeUrl);
   return (
     <PortfolioHydrateBridge
       data={payload}

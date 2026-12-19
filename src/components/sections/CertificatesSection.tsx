@@ -255,7 +255,7 @@ export function CertificatesSection({ id = "certificates" }: { id?: string }) {
               No Certificates Published Yet
             </h3>
             <p className="text-xs font-mono opacity-70 leading-relaxed">
-              Verified certificates added via the Socius Admin Console will be stamped and displayed inside this archival ticket vault automatically.
+              Verified certificates and credentials will appear here once published.
             </p>
           </div>
         </TicketFrameCard>
@@ -417,7 +417,7 @@ export function CertificatesSection({ id = "certificates" }: { id?: string }) {
                   No Laurels Published Yet
                 </h4>
                 <p className="text-xs font-mono opacity-70">
-                  Awards, AIR ranks, research papers, and academic honors added in the Admin Console will shine here as laurel plaques.
+                  Awards, competition rankings, research papers, and academic honors will be showcased here.
                 </p>
               </div>
             </div>

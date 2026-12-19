@@ -768,7 +768,7 @@ export function CircularProjectsCarousel({
   if (!projectsLength) {
     return (
       <div className="p-8 rounded-2xl border border-dashed border-black/15 dark:border-white/15 text-center font-mono text-xs text-stone-500 dark:text-stone-400">
-        No projects published yet. Add builds from the Admin Studio.
+        No projects are currently published. Check back soon for upcoming builds.
       </div>
     )
   }
